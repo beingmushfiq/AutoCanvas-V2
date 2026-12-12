@@ -17,6 +17,8 @@ php_version=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
 node_major=$(node -p 'process.versions.node.split(".")[0]')
 [ "$node_major" = "24" ] || echo "WARNING: Node 24 LTS is pinned; found Node $node_major." >&2
 
+docker info >/dev/null 2>&1 || { echo "Docker is installed but not running. Start it and re-run." >&2; exit 1; }
+
 echo "== Starting MySQL, Redis and Mailpit"
 docker compose -f infrastructure/docker-compose.dev.yml up -d --wait
 
