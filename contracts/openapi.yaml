@@ -1,0 +1,1109 @@
+openapi: 3.1.0
+info:
+  title: AutoCanvas API
+  version: 1.1.0-draft
+  description: >-
+    Contract baseline for core AutoCanvas and growth-service workflows. Extend this
+    contract before implementing additional module endpoints. Browser authentication uses a
+    secure Sanctum session; bearer auth is for authorized non-browser clients.
+servers:
+  - url: https://api.example.com/api/v1
+    description: Production placeholder; replace during deployment
+  - url: http://localhost:8000/api/v1
+    description: Local development
+security:
+  - sanctumSession: []
+  - sanctumBearer: []
+tags:
+  - name: Identity
+  - name: Workspaces
+  - name: Brands
+  - name: Integrations
+  - name: Feed
+  - name: Content
+  - name: Publishing
+  - name: Automation
+  - name: LocalPresence
+  - name: Reputation
+  - name: WhatsApp
+  - name: Websites
+  - name: UGC
+  - name: SocialAutomation
+paths:
+  /me:
+    get:
+      tags: [Identity]
+      summary: Get current user and memberships
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CurrentUserResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /workspaces:
+    get:
+      tags: [Workspaces]
+      summary: List workspaces available to the current user
+      operationId: listWorkspaces
+      responses:
+        '200':
+          description: Workspace list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/Workspace'}
+    post:
+      tags: [Workspaces]
+      summary: Create a personal or organization workspace
+      operationId: createWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WorkspaceCreate'}
+      responses:
+        '201':
+          description: Workspace created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/Workspace'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/brands:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [Brands]
+      summary: List brands in a workspace
+      operationId: listBrands
+      responses:
+        '200':
+          description: Brand list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/Brand'}
+    post:
+      tags: [Brands]
+      summary: Create a brand
+      operationId: createBrand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BrandCreate'}
+      responses:
+        '201':
+          description: Brand created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/Brand'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/integrations/providers:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [Integrations]
+      summary: List supported provider catalog and setup requirements
+      operationId: listIntegrationProviders
+      responses:
+        '200':
+          description: Provider catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/ProviderCatalogItem'}
+  /workspaces/{workspaceId}/integrations/{provider}/authorize:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: provider
+        in: path
+        required: true
+        schema: {type: string}
+    post:
+      tags: [Integrations]
+      summary: Begin OAuth authorization for a provider
+      operationId: beginProviderAuthorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [brand_id]
+              properties:
+                brand_id: {$ref: '#/components/schemas/Id'}
+                return_url: {type: string, format: uri}
+      responses:
+        '200':
+          description: Authorization URL and expiry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [authorization_url, expires_at]
+                    properties:
+                      authorization_url: {type: string, format: uri}
+                      expires_at: {type: string, format: date-time}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/social-accounts:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [Integrations]
+      summary: List connected social accounts and current capabilities
+      operationId: listSocialAccounts
+      responses:
+        '200':
+          description: Social account list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/SocialAccount'}
+  /workspaces/{workspaceId}/feed:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [Feed]
+      summary: Get personalized unified feed
+      operationId: getUnifiedFeed
+      parameters:
+        - name: cursor
+          in: query
+          schema: {type: string}
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 30}
+        - name: platforms
+          in: query
+          description: Comma-separated platform keys
+          schema: {type: string}
+        - name: brand_id
+          in: query
+          schema: {$ref: '#/components/schemas/Id'}
+        - name: query
+          in: query
+          schema: {type: string, maxLength: 200}
+        - name: content_type
+          in: query
+          schema: {type: string}
+        - name: language
+          in: query
+          schema: {type: string}
+      responses:
+        '200':
+          description: Feed page with source provenance
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FeedResponse'}
+  /workspaces/{workspaceId}/feed/{feedItemId}/explanation:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: feedItemId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    get:
+      tags: [Feed]
+      summary: Explain why a feed item is recommended
+      operationId: explainFeedItem
+      responses:
+        '200':
+          description: Evidence-based recommendation explanation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FeedExplanationResponse'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/content:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [Content]
+      summary: List content items
+      operationId: listContent
+      parameters:
+        - name: status
+          in: query
+          schema: {type: string}
+        - name: brand_id
+          in: query
+          schema: {$ref: '#/components/schemas/Id'}
+        - name: cursor
+          in: query
+          schema: {type: string}
+      responses:
+        '200':
+          description: Content list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/ContentItem'}
+    post:
+      tags: [Content]
+      summary: Create a content item or draft
+      operationId: createContent
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ContentCreate'}
+      responses:
+        '201':
+          description: Content created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/ContentItem'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/content/{contentId}/versions:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: contentId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    post:
+      tags: [Content]
+      summary: Create an immutable content version
+      operationId: createContentVersion
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ContentVersionCreate'}
+      responses:
+        '201':
+          description: Version created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/ContentVersion'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /workspaces/{workspaceId}/content/{contentId}/generate:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: contentId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    post:
+      tags: [Content]
+      summary: Request AI generation for content
+      operationId: requestContentGeneration
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GenerationRequest'}
+      responses:
+        '202':
+          description: Generation job accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/AsyncJob'}
+        '402':
+          description: Usage entitlement or credit limit blocks generation
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/content/{contentId}/submit-review:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: contentId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    post:
+      tags: [Content]
+      summary: Submit current version for review
+      operationId: submitContentForReview
+      responses:
+        '202': {description: Review task created}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /workspaces/{workspaceId}/content/{contentId}/approve:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: contentId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    post:
+      tags: [Content]
+      summary: Approve the referenced current content version
+      operationId: approveContent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version_id: {$ref: '#/components/schemas/Id'}
+                comment: {type: string, maxLength: 2000}
+      responses:
+        '200': {description: Version approved}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /workspaces/{workspaceId}/publishing/destinations:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [Publishing]
+      summary: Create destination-specific schedule or immediate publish request
+      operationId: createPublishingDestinations
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PublishingRequest'}
+      responses:
+        '202':
+          description: Publishing destinations accepted for validation/queueing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/PublishingDestination'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/automation/workflows:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [Automation]
+      summary: List workflows
+      operationId: listAutomationWorkflows
+      responses:
+        '200':
+          description: Workflows
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/AutomationWorkflow'}
+    post:
+      tags: [Automation]
+      summary: Create workflow draft
+      operationId: createAutomationWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AutomationWorkflowCreate'}
+      responses:
+        '201': {description: Workflow draft created}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/business-locations:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [LocalPresence]
+      summary: List authorized business locations and current capabilities
+      operationId: listBusinessLocations
+      responses:
+        '200':
+          description: Authorized locations
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BusinessLocationListResponse'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [LocalPresence]
+      summary: Create a location connection request through an approved integration path
+      operationId: connectBusinessLocation
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BusinessLocationConnectRequest'}
+      responses:
+        '202': {description: Connection request accepted for validation}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/business-locations/{locationId}/reviews:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: locationId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    get:
+      tags: [Reputation]
+      summary: List reviews for a verified, authorized business location
+      operationId: listBusinessReviews
+      parameters:
+        - name: cursor
+          in: query
+          schema: {type: string}
+        - name: rating
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 5}
+        - name: unanswered
+          in: query
+          schema: {type: boolean}
+      responses:
+        '200':
+          description: Review list with provider moderation state and freshness
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BusinessReviewListResponse'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /workspaces/{workspaceId}/business-reviews/{reviewId}/reply:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: reviewId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    post:
+      tags: [Reputation]
+      summary: Submit an explicitly authorized and approved review reply where allowed
+      operationId: submitBusinessReviewReply
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BusinessReviewReplyRequest'}
+      responses:
+        '202': {description: Reply submitted; provider moderation state must be reconciled}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/whatsapp/conversations:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [WhatsApp]
+      summary: List authorized WhatsApp conversations
+      operationId: listWhatsAppConversations
+      parameters:
+        - name: cursor
+          in: query
+          schema: {type: string}
+        - name: status
+          in: query
+          schema: {type: string}
+        - name: assigned_to
+          in: query
+          schema: {$ref: '#/components/schemas/Id'}
+      responses:
+        '200':
+          description: Conversation list
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WhatsAppConversationListResponse'}
+  /workspaces/{workspaceId}/whatsapp/messages:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [WhatsApp]
+      summary: Send a consent-checked WhatsApp message or approved template
+      operationId: sendWhatsAppMessage
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WhatsAppSendRequest'}
+      responses:
+        '202': {description: Message accepted for policy validation and delivery}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/websites:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [Websites]
+      summary: List website projects
+      operationId: listWebsiteProjects
+      responses:
+        '200':
+          description: Website projects
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WebsiteProjectListResponse'}
+    post:
+      tags: [Websites]
+      summary: Create website project from an approved brief
+      operationId: createWebsiteProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteProjectCreate'}
+      responses:
+        '201': {description: Website project created}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/websites/{websiteId}/deployments:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: websiteId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    post:
+      tags: [Websites]
+      summary: Build and deploy an immutable approved website release
+      operationId: deployWebsiteRelease
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteDeployRequest'}
+      responses:
+        '202': {description: Deployment build queued}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /workspaces/{workspaceId}/ugc/campaigns:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [UGC]
+      summary: List UGC campaigns
+      operationId: listUGCCampaigns
+      responses:
+        '200':
+          description: UGC campaigns
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UGCCampaignListResponse'}
+    post:
+      tags: [UGC]
+      summary: Create a UGC campaign with brief and rights requirements
+      operationId: createUGCCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UGCCampaignCreate'}
+      responses:
+        '201': {description: UGC campaign created}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/approve:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: deliverableId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Id'}
+    post:
+      tags: [UGC]
+      summary: Approve UGC deliverable after rights and disclosure checks
+      operationId: approveUGCDeliverable
+      responses:
+        '200': {description: Deliverable approved for permitted use}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /workspaces/{workspaceId}/social-automation/recipes:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [SocialAutomation]
+      summary: List social automation recipes compatible with current capabilities
+      operationId: listSocialAutomationRecipes
+      responses:
+        '200':
+          description: Available recipes and restrictions
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SocialAutomationRecipeListResponse'}
+components:
+  securitySchemes:
+    sanctumSession:
+      type: apiKey
+      in: cookie
+      name: autocanvas_session
+      description: First-party browser session cookie. Mutating requests must also satisfy the configured CSRF/XSRF header policy.
+    sanctumBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+      description: For authorized non-browser API clients. First-party browser SPA uses secure Sanctum session cookies and CSRF.
+  parameters:
+    WorkspaceId:
+      name: workspaceId
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Id'}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 16, maxLength: 128}
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+    Forbidden:
+      description: Action blocked by permissions, provider capability or policy gate
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+    NotFound:
+      description: Resource not found or unavailable in current tenant
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+    Conflict:
+      description: State or version conflict
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+  schemas:
+    Id:
+      type: string
+      format: uuid
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            details: {type: object, additionalProperties: true}
+            request_id: {type: string}
+    CurrentUserResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          required: [id, name, email, memberships]
+          properties:
+            id: {$ref: '#/components/schemas/Id'}
+            name: {type: string}
+            email: {type: string, format: email}
+            locale: {type: string}
+            timezone: {type: string}
+            memberships:
+              type: array
+              items:
+                type: object
+                properties:
+                  workspace_id: {$ref: '#/components/schemas/Id'}
+                  workspace_name: {type: string}
+                  role_names: {type: array, items: {type: string}}
+    Workspace:
+      type: object
+      required: [id, name, type, timezone, locale]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        slug: {type: string}
+        type: {type: string, enum: [personal, organization, client]}
+        timezone: {type: string}
+        locale: {type: string}
+        currency: {type: string, minLength: 3, maxLength: 3}
+    WorkspaceCreate:
+      type: object
+      required: [name, type, timezone, locale]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 100}
+        type: {type: string, enum: [personal, organization, client]}
+        timezone: {type: string}
+        locale: {type: string}
+        currency: {type: string, minLength: 3, maxLength: 3}
+    Brand:
+      type: object
+      required: [id, name, status]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        description: {type: string}
+        website_url: {type: string, format: uri}
+        primary_locale: {type: string}
+        status: {type: string, enum: [draft, active, archived]}
+    BrandCreate:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 120}
+        description: {type: string, maxLength: 5000}
+        website_url: {type: string, format: uri}
+        primary_locale: {type: string}
+        timezone: {type: string}
+    ProviderCatalogItem:
+      type: object
+      required: [key, name, connection_status, capabilities]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        connection_status: {type: string, enum: [available, connected, approval_required, unavailable, degraded]}
+        setup_url: {type: string, format: uri}
+        capabilities:
+          type: array
+          items: {$ref: '#/components/schemas/Capability'}
+    Capability:
+      type: object
+      required: [key, status]
+      properties:
+        key: {type: string}
+        status: {type: string, enum: [available, unavailable, approval_required, scope_missing, account_ineligible, temporarily_degraded]}
+        restrictions: {type: array, items: {type: string}}
+        checked_at: {type: string, format: date-time}
+    SocialAccount:
+      type: object
+      required: [id, provider, account_type, display_name, status, capabilities]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        provider: {type: string}
+        account_type: {type: string}
+        display_name: {type: string}
+        username: {type: string}
+        brand_id: {$ref: '#/components/schemas/Id'}
+        status: {type: string}
+        capabilities:
+          type: array
+          items: {$ref: '#/components/schemas/Capability'}
+    FeedItem:
+      type: object
+      required: [id, provider, source_type, collected_at, canonical_url]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        provider: {type: string}
+        source_type: {type: string, enum: [connected_account, followed_source, public_discovery, imported_link, licensed_source]}
+        creator_name: {type: string}
+        text_excerpt: {type: string}
+        canonical_url: {type: string, format: uri}
+        published_at: {type: string, format: date-time}
+        collected_at: {type: string, format: date-time}
+        language: {type: string}
+        available_actions: {type: array, items: {type: string}}
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              key: {type: string}
+              value: {type: number}
+              captured_at: {type: string, format: date-time}
+              definition: {type: string}
+    FeedResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/FeedItem'}
+        meta:
+          type: object
+          properties:
+            next_cursor: {type: string}
+            has_more: {type: boolean}
+            source_coverage: {type: string}
+    FeedExplanationResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            explanation: {type: string}
+            evidence:
+              type: array
+              items: {type: string}
+            generated_at: {type: string, format: date-time}
+            availability: {type: string, enum: [available, insufficient_evidence]}
+    ContentItem:
+      type: object
+      required: [id, brand_id, content_type, status]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        brand_id: {$ref: '#/components/schemas/Id'}
+        title: {type: string}
+        content_type: {type: string}
+        status: {type: string}
+        current_version_id: {$ref: '#/components/schemas/Id'}
+    ContentCreate:
+      type: object
+      required: [brand_id, content_type]
+      properties:
+        brand_id: {$ref: '#/components/schemas/Id'}
+        campaign_id: {$ref: '#/components/schemas/Id'}
+        title: {type: string}
+        content_type: {type: string, enum: [text, image, carousel, video, story, reel, short, article, poll, ad_creative, other]}
+        objective: {type: string}
+        brief: {type: object, additionalProperties: true}
+        source_feed_item_ids: {type: array, items: {$ref: '#/components/schemas/Id'}}
+    ContentVersionCreate:
+      type: object
+      required: [body, expected_current_version]
+      properties:
+        body: {type: object, additionalProperties: true}
+        expected_current_version: {type: integer, minimum: 1}
+        change_summary: {type: string, maxLength: 1000}
+    ContentVersion:
+      type: object
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        version_number: {type: integer}
+        status: {type: string}
+        created_at: {type: string, format: date-time}
+    GenerationRequest:
+      type: object
+      required: [task_type, instructions]
+      properties:
+        task_type: {type: string, enum: [idea, strategy, copy, image, poster, carousel, video_script, video, voice, research, rewrite]}
+        instructions: {type: string, maxLength: 12000}
+        provider_preference: {type: string}
+        model_preference: {type: string}
+        billing_mode: {type: string, enum: [managed, byok, auto]}
+        brand_profile_version: {type: integer}
+        destination_account_ids: {type: array, items: {$ref: '#/components/schemas/Id'}}
+    AsyncJob:
+      type: object
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        status: {type: string, enum: [queued, running, completed, failed, cancelled]}
+        estimated_usage: {type: object, additionalProperties: true}
+        status_url: {type: string, format: uri-reference}
+    PublishingRequest:
+      type: object
+      required: [content_version_id, destinations, mode]
+      properties:
+        content_version_id: {$ref: '#/components/schemas/Id'}
+        destinations:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [social_account_id]
+            properties:
+              social_account_id: {$ref: '#/components/schemas/Id'}
+              scheduled_at: {type: string, format: date-time}
+              timezone: {type: string}
+        mode: {type: string, enum: [schedule, publish_now]}
+        confirm_publish_now: {type: boolean}
+    PublishingDestination:
+      type: object
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        social_account_id: {$ref: '#/components/schemas/Id'}
+        status: {type: string, enum: [validating, pending_approval, scheduled, publishing, published, failed, needs_reauthorization, cancelled]}
+        scheduled_at: {type: string, format: date-time}
+        error_code: {type: string}
+    AutomationWorkflow:
+      type: object
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        status: {type: string, enum: [draft, active, paused, archived]}
+        autonomy_mode: {type: string, enum: [assistant, copilot, autopilot]}
+    AutomationWorkflowCreate:
+      type: object
+      required: [name, definition]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 120}
+        definition: {type: object, additionalProperties: true}
+        autonomy_mode: {type: string, enum: [assistant, copilot, autopilot], default: assistant}
+
+    BusinessLocation:
+      type: object
+      required: [id, provider, display_name, verification_status, capabilities]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        provider: {type: string, const: google_business_profile}
+        display_name: {type: string}
+        address: {type: string}
+        verification_status: {type: string, enum: [verified, unverified, pending, unknown]}
+        sync_status: {type: string}
+        last_synced_at: {type: string, format: date-time}
+        capabilities: {type: array, items: {$ref: '#/components/schemas/Capability'}}
+    BusinessLocationListResponse:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/BusinessLocation'}}
+        meta: {type: object, additionalProperties: true}
+    BusinessLocationConnectRequest:
+      type: object
+      required: [brand_id, authorization_reference]
+      properties:
+        brand_id: {$ref: '#/components/schemas/Id'}
+        authorization_reference: {type: string, description: Short-lived reference to an approved OAuth authorization; never a raw access token}
+    BusinessReview:
+      type: object
+      required: [id, location_id, rating, created_at, provider_state]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        location_id: {$ref: '#/components/schemas/Id'}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        comment: {type: string}
+        created_at: {type: string, format: date-time}
+        provider_state: {type: string, enum: [unanswered, pending, approved, rejected, unknown]}
+        reply: {type: string}
+        source_updated_at: {type: string, format: date-time}
+        retrieved_at: {type: string, format: date-time}
+    BusinessReviewListResponse:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/BusinessReview'}}
+        meta: {type: object, additionalProperties: true}
+    BusinessReviewReplyRequest:
+      type: object
+      required: [reply_text, approval_id, express_consent_record_id]
+      properties:
+        reply_text: {type: string, minLength: 1, maxLength: 4096}
+        approval_id: {$ref: '#/components/schemas/Id'}
+        express_consent_record_id: {$ref: '#/components/schemas/Id'}
+        brand_profile_version: {type: integer}
+    WhatsAppConversation:
+      type: object
+      required: [id, phone_number_id, status, consent_status]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        phone_number_id: {type: string}
+        contact_display: {type: string}
+        status: {type: string, enum: [open, pending, resolved, human_handoff, blocked]}
+        assigned_to: {$ref: '#/components/schemas/Id'}
+        consent_status: {type: string, enum: [valid, missing, withdrawn, unknown]}
+        last_message_at: {type: string, format: date-time}
+    WhatsAppConversationListResponse:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/WhatsAppConversation'}}
+        meta: {type: object, additionalProperties: true}
+    WhatsAppSendRequest:
+      type: object
+      required: [conversation_id, message_type, consent_record_id]
+      properties:
+        conversation_id: {$ref: '#/components/schemas/Id'}
+        message_type: {type: string, enum: [session_text, media, approved_template, interactive]}
+        text: {type: string, maxLength: 4096}
+        template_id: {$ref: '#/components/schemas/Id'}
+        template_parameters: {type: object, additionalProperties: true}
+        media_asset_id: {$ref: '#/components/schemas/Id'}
+        consent_record_id: {$ref: '#/components/schemas/Id'}
+        approval_id: {$ref: '#/components/schemas/Id'}
+    WebsiteProject:
+      type: object
+      required: [id, brand_id, name, status]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        brand_id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        primary_domain: {type: string}
+        status: {type: string, enum: [planning, draft, preview, approved, published, suspended, archived]}
+        active_release_id: {$ref: '#/components/schemas/Id'}
+    WebsiteProjectListResponse:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/WebsiteProject'}}
+    WebsiteProjectCreate:
+      type: object
+      required: [brand_id, name, site_type, brief]
+      properties:
+        brand_id: {$ref: '#/components/schemas/Id'}
+        name: {type: string, minLength: 2, maxLength: 120}
+        site_type: {type: string, enum: [business, portfolio, landing, blog, ecommerce, campaign, other]}
+        brief: {type: object, additionalProperties: true}
+        locale: {type: string}
+    WebsiteDeployRequest:
+      type: object
+      required: [release_id, approval_id, target]
+      properties:
+        release_id: {$ref: '#/components/schemas/Id'}
+        approval_id: {$ref: '#/components/schemas/Id'}
+        target: {type: string, enum: [preview, production]}
+        verified_domain_id: {$ref: '#/components/schemas/Id'}
+    UGCCampaign:
+      type: object
+      required: [id, brand_id, title, status, rights_requirements]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        brand_id: {$ref: '#/components/schemas/Id'}
+        title: {type: string}
+        status: {type: string, enum: [draft, recruiting, production, review, approved, completed, cancelled]}
+        rights_requirements: {type: object, additionalProperties: true}
+    UGCCampaignListResponse:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/UGCCampaign'}}
+    UGCCampaignCreate:
+      type: object
+      required: [brand_id, title, brief, rights_requirements]
+      properties:
+        brand_id: {$ref: '#/components/schemas/Id'}
+        title: {type: string, minLength: 2, maxLength: 160}
+        brief: {type: object, additionalProperties: true}
+        rights_requirements: {type: object, additionalProperties: true, description: Must specify channel, territory, term, paid usage, edits and disclosure requirements}
+        budget_minor: {type: integer, minimum: 0}
+        currency: {type: string, minLength: 3, maxLength: 3}
+    SocialAutomationRecipe:
+      type: object
+      required: [id, name, trigger, actions, restrictions]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        trigger: {type: string}
+        actions: {type: array, items: {type: string}}
+        restrictions: {type: array, items: {type: string}}
+        available: {type: boolean}
+    SocialAutomationRecipeListResponse:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/SocialAutomationRecipe'}}
+

@@ -1,0 +1,10 @@
+# Specification documents are reviewed prose; don't reformat them automatically.
+*.md
+reference/
+contracts/
+infrastructure/
+apps/api/
+pnpm-lock.yaml
+**/dist/
+**/coverage/
+packages/api-client/src/generated/
