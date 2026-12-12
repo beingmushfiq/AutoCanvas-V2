@@ -1,0 +1,70 @@
+# Product & Technical Decision Register
+
+This register records decisions that affect product behavior or architecture. Add a date, decision owner, status and affected documents for every change. For architectural choices, add an ADR in `docs/adr/`.
+
+## Accepted baseline decisions
+
+| ID | Decision | Status | Rationale / consequence |
+|---|---|---|---|
+| D-001 | Product is AutoCanvas, a Social Media Operating System | Accepted | Unified discovery, management, creation, publishing, engagement and analytics. |
+| D-002 | Global audience from individuals to enterprises and agencies | Accepted | Organization, personal workspace, brand and client hierarchy required. |
+| D-003 | Subscription + usage billing + agency + white-label options | Accepted direction | Exact tiers/prices deferred to commercial validation. |
+| D-004 | React + Vite + TypeScript frontend | Accepted | Responsive web-first experience. |
+| D-005 | Laravel API with modular monolith | Accepted | Strong domain boundaries without premature microservices. |
+| D-006 | MySQL primary relational store; Redis queues/cache | Accepted | Production persistence and asynchronous work. |
+| D-007 | S3-compatible object storage | Accepted | Media assets and generated outputs. |
+| D-008 | Multi-provider AI: OpenAI, Anthropic, Gemini | Accepted | Provider gateway, capability routing and evaluation. |
+| D-009 | Managed AI and BYOK | Accepted | Clear billing route and secret encryption required. |
+| D-010 | Assistant, Copilot and Autopilot | Accepted | Scoped, explicit policies and non-bypassable hard stops. |
+| D-011 | Feed is default landing page | Accepted | Hybrid social feed and management command center. |
+| D-012 | Broad authorized public discovery | Accepted | No private-feed scraping, auth bypass or unauthorized scraping. |
+| D-013 | Support listed social channels through capability-based adapters | Accepted direction | Actual feature availability depends on platform permissions and approvals. |
+| D-014 | Theme follows system with user override | Accepted | Light/dark/system, smooth but reduced-motion aware transition. |
+| D-015 | English, Bangla, Banglish and additional languages | Accepted | Locale-aware interface/content; full RTL readiness. |
+| D-016 | Complete product scope delivered in phases | Accepted | “Complete” is the target architecture, not a single big-bang release. |
+| D-017 | Add Google Business Profile and Google Review Management | Accepted scope; API-policy gated | Requires verified access, third-party policy clarification, express consent and provider-specific retention. |
+| D-018 | Add WhatsApp Business automation | Accepted | Cloud API, WABA/phone onboarding, consent/suppression, templates, webhooks, human handoff and cost controls. |
+| D-019 | Add Website Studio / website development | Accepted | Brief-to-deployment workflow, CMS, SEO, domains, forms, isolated builds and rollback. |
+| D-020 | Add UGC creation and creator operations | Accepted | Campaigns, creators, rights/releases, approvals, disclosures and rights-aware distribution. |
+| D-021 | Add policy-aware social media automation | Accepted | Reuses shared workflow engine and per-account capabilities; anti-spam safeguards are mandatory. |
+
+## Deferred implementation decisions
+
+| ID | Question | Owner | Needed by |
+|---|---|---|---|
+| X-001 | Final subscription tiers, quotas and prices | Product/Finance | Before checkout beta |
+| X-002 | Payment provider(s) by country | Finance/Engineering | Before paid launch |
+| X-003 | Initial social connector priority and registered app owner | Product/Engineering | Phase 0–1 |
+| X-004 | Search/discovery data vendors and licenses | Product/Legal | Phase 2 |
+| X-005 | Image/video/voice generation vendors | Product/Engineering | Phase 3 |
+| X-006 | Hosting region, cloud provider and data residency | Engineering/Legal | Before staging with user data |
+| X-007 | White-label domain and enterprise SSO provider | Product/Engineering | Phase 6 |
+| X-008 | Final RPO/RTO and service-level commitments | Engineering/Operations | Before production launch |
+| X-009 | Retention periods per country and data class | Legal/Privacy | Before production launch |
+| X-010 | Written Google GBP third-party SaaS access/policy interpretation | Product/Legal/Engineering | Before any client-side GBP programmatic feature |
+| X-011 | WhatsApp Cloud API app review, onboarding and message pricing by market | Integrations/Legal/Finance | Before WhatsApp production send |
+| X-012 | First website hosting/deployment provider and custom-code isolation policy | Engineering/Operations | Before website deployment epic |
+| X-013 | UGC creator agreement, usage-rights templates and payout model | Product/Legal/Finance | Before UGC marketplace or payouts |
+
+## Change procedure
+
+1. Describe problem and options.
+2. Identify affected product, data, API, UI, security, cost and migration surfaces.
+3. Make recommendation and record consequences.
+4. Obtain required product/security/legal approvals.
+5. Update affected docs and OpenAPI/schema in the same pull request.
+6. Mark superseded decisions and link the replacing decision/ADR.
+
+## Stage 0 engineering decisions (12 Dec 2026)
+
+| ID | Decision | Status | Rationale / consequence |
+|---|---|---|---|
+| D-022 | Monorepo at `autocanvas/` with pnpm workspaces (`apps/web`, `packages/*`); Laravel app in `apps/api` managed by Composer | Accepted | Matches `START_HERE.md` layout. |
+| D-023 | Pinned toolchain: PHP ~8.5.0, Laravel 13.x, Node 24 LTS (`.nvmrc`, `engines`), pnpm 12.29, MySQL 8.4, Redis 7.4 | Accepted | Pack baseline. Node 26 not adopted until all dependencies are validated. |
+| D-024 | PHP quality tools: Pint (Laravel preset + strict types), Larastan level 8 on app code, Pest for tests | Accepted | Pest closures cannot be typed by PHPStan, so `tests/` is excluded from static analysis. |
+| D-025 | Web lint uses oxlint (with React, jsx-a11y and Vitest plugins) instead of ESLint; formatting by Prettier | Accepted | Current Vite template default; much faster. Revisit if a needed ESLint-only rule appears. |
+| D-026 | Web app on TypeScript 7 (native compiler); `packages/api-client` pins TypeScript 5.9 | Accepted | `openapi-typescript` needs the TypeScript 5 JavaScript API, which TS 7 does not expose. Re-unify when the generator supports TS 7. |
+| D-027 | API client generated by `openapi-typescript` + `openapi-fetch`; generated file is committed and CI fails on drift | Accepted | Reviewable contract changes; no hand-edited DTOs. |
+| D-028 | Redis client `predis` in local/CI | Accepted | Works on Windows without a PHP extension. Production images may switch to `phpredis`. |
+| D-029 | CI on GitHub Actions: PHP tests against MySQL/Redis services, contract lint, client drift check, gitleaks, Composer/pnpm audits; Dependabot weekly | Accepted | Implements E00-03. |
+| D-030 | Dependency install scripts denied by default (`allowBuilds` in `pnpm-workspace.yaml`); `@scarf/scarf` telemetry explicitly denied | Accepted | Supply-chain hygiene. |

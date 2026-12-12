@@ -1,0 +1,7 @@
+# Keep LF everywhere (matches .editorconfig); Windows PowerShell scripts work with LF too.
+* text=auto eol=lf
+*.docx binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.svg text eol=lf

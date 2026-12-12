@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, static analysis, tests on MySQL)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: autocanvas_test
+          MYSQL_USER: autocanvas
+          MYSQL_PASSWORD: ci_only
+          MYSQL_ROOT_PASSWORD: ci_root_only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_only --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: redis:7.4-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=3s --health-retries=20
+    env:
+      # Overrides the SQLite defaults in phpunit.xml so CI tests run against the real engines.
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: autocanvas_test
+      DB_USERNAME: autocanvas
+      DB_PASSWORD: ci_only
+      REDIS_HOST: 127.0.0.1
+      REDIS_CLIENT: predis
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, pdo_mysql, bcmath, sodium, gd, zip
+          coverage: none
+          tools: composer:v2
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('apps/api/composer.lock') }}
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: composer validate --no-check-publish
+      - run: composer lint
+      - run: composer analyse
+      - run: php artisan test
+      - name: Dependency vulnerability audit
+        run: composer audit
+
+  web:
+    name: Web, API client and contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - name: Lint OpenAPI contract
+        run: pnpm openapi:lint
+      - name: Check generated API client is up to date
+        run: |
+          pnpm openapi:generate
+          git diff --exit-code -- packages/api-client/src/generated \
+            || (echo "::error::Run 'pnpm openapi:generate' and commit the result." && exit 1)
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Dependency vulnerability audit
+        run: pnpm audit --audit-level high
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Organization-owned repositories also need GITLEAKS_LICENSE (free); personal repos do not.
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

@@ -1,0 +1,7 @@
+packages:
+  - apps/web
+  - packages/*
+
+# Dependency install scripts are denied unless listed here as true.
+allowBuilds:
+  '@scarf/scarf': false

@@ -1,0 +1,38 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Secrets / local environment
+.env
+.env.*
+!.env.example
+.auth/
+.secrets/
+
+# PHP / Laravel
+/vendor/
+.phpunit.cache/
+.phpunit.result.cache
+/storage/*.key
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/bootstrap/cache/*.php
+
+# JS
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Local services / generated data
+*.log
+*.sqlite
+*.sql.gz
+*.dump
+
+# Generated code can be committed only if repository policy explicitly requires it
+# packages/api-client/generated/ should follow the chosen generation policy.

@@ -1,0 +1,24 @@
+{
+  "name": "autocanvas",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0",
+    "pnpm": ">=12.29.0"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "build": "pnpm -r --if-present run build",
+    "openapi:lint": "spectral lint contracts/openapi.yaml --fail-severity=error",
+    "openapi:generate": "pnpm --filter @autocanvas/api-client run generate",
+    "check": "pnpm format:check && pnpm openapi:lint && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@stoplight/spectral-cli": "^6.17.1",
+    "prettier": "^3.10.2"
+  }
+}
