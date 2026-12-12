@@ -1,0 +1,108 @@
+import {
+  CalendarDays,
+  ChartColumn,
+  Clapperboard,
+  Compass,
+  Globe,
+  House,
+  Inbox,
+  Library,
+  MapPin,
+  Megaphone,
+  MessageCircle,
+  Newspaper,
+  Palette,
+  Settings,
+  Sparkles,
+  Star,
+  Users,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react'
+
+export type ModuleId =
+  | 'home'
+  | 'socialHub'
+  | 'discover'
+  | 'brands'
+  | 'aiStudio'
+  | 'ugcStudio'
+  | 'library'
+  | 'calendar'
+  | 'inbox'
+  | 'whatsapp'
+  | 'localPresence'
+  | 'reviews'
+  | 'websites'
+  | 'analytics'
+  | 'automation'
+  | 'advertising'
+  | 'team'
+  | 'settings'
+
+export interface AppModule {
+  id: ModuleId
+  path: string
+  icon: LucideIcon
+  /** Delivery stage from docs/DEVELOPMENT_PLAN.md; null = built, 'later' = not yet scheduled. */
+  plannedStage: number | 'later' | null
+}
+
+export type NavGroupId = 'discover' | 'create' | 'publish' | 'growth' | 'admin'
+
+export interface NavGroup {
+  id: NavGroupId
+  modules: AppModule[]
+}
+
+/** The 18 modules in Design.md §3, grouped for the sidebar. */
+export const navGroups: NavGroup[] = [
+  {
+    id: 'discover',
+    modules: [
+      { id: 'home', path: '/home', icon: House, plannedStage: null },
+      { id: 'socialHub', path: '/social-hub', icon: Newspaper, plannedStage: 6 },
+      { id: 'discover', path: '/discover', icon: Compass, plannedStage: 6 },
+    ],
+  },
+  {
+    id: 'create',
+    modules: [
+      { id: 'brands', path: '/brands', icon: Palette, plannedStage: 3 },
+      { id: 'aiStudio', path: '/ai-studio', icon: Sparkles, plannedStage: 7 },
+      { id: 'ugcStudio', path: '/ugc-studio', icon: Clapperboard, plannedStage: 11 },
+      { id: 'library', path: '/library', icon: Library, plannedStage: 3 },
+    ],
+  },
+  {
+    id: 'publish',
+    modules: [
+      { id: 'calendar', path: '/calendar', icon: CalendarDays, plannedStage: 5 },
+      { id: 'inbox', path: '/inbox', icon: Inbox, plannedStage: 8 },
+      { id: 'whatsapp', path: '/whatsapp', icon: MessageCircle, plannedStage: 11 },
+      { id: 'localPresence', path: '/local-presence', icon: MapPin, plannedStage: 11 },
+      { id: 'reviews', path: '/reviews', icon: Star, plannedStage: 11 },
+    ],
+  },
+  {
+    id: 'growth',
+    modules: [
+      { id: 'websites', path: '/websites', icon: Globe, plannedStage: 11 },
+      { id: 'analytics', path: '/analytics', icon: ChartColumn, plannedStage: 8 },
+      { id: 'automation', path: '/automation', icon: Workflow, plannedStage: 9 },
+      { id: 'advertising', path: '/advertising', icon: Megaphone, plannedStage: 'later' },
+    ],
+  },
+  {
+    id: 'admin',
+    modules: [
+      { id: 'team', path: '/team', icon: Users, plannedStage: 2 },
+      { id: 'settings', path: '/settings', icon: Settings, plannedStage: 2 },
+    ],
+  },
+]
+
+export const allModules: AppModule[] = navGroups.flatMap((group) => group.modules)
+
+/** Design.md / D-011: the feed is the default landing experience. */
+export const DEFAULT_LANDING_PATH = '/social-hub'

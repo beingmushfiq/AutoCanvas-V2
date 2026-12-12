@@ -1,0 +1,172 @@
+{
+  "app": {
+    "name": "AutoCanvas",
+    "tagline": "Social Media Operating System",
+    "skipToContent": "Skip to main content",
+    "devBuild": "Development build"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "groups": {
+      "discover": "Home & Discover",
+      "create": "Brand & Create",
+      "publish": "Publish & Engage",
+      "growth": "Web & Growth",
+      "admin": "Administration"
+    },
+    "modules": {
+      "home": {
+        "label": "Home",
+        "description": "Overview, tasks, approvals, failures and upcoming activity."
+      },
+      "socialHub": {
+        "label": "Social Hub",
+        "description": "For You, Connected, Following, Discover and Saved feeds."
+      },
+      "discover": {
+        "label": "Discover",
+        "description": "Topics, keywords, hashtags, creators, competitors and trends."
+      },
+      "brands": {
+        "label": "Brands",
+        "description": "Profile, audience, identity, strategy, channels and knowledge."
+      },
+      "aiStudio": {
+        "label": "AI Studio",
+        "description": "Briefs, copy, posters, carousels, images, video, voice and variants."
+      },
+      "ugcStudio": {
+        "label": "UGC Studio",
+        "description": "Creator campaigns, briefs, submissions, rights and approvals."
+      },
+      "library": {
+        "label": "Content Library",
+        "description": "Drafts, media, templates, collections and versions."
+      },
+      "calendar": {
+        "label": "Calendar",
+        "description": "Calendar, queue, bulk upload and publishing history."
+      },
+      "inbox": {
+        "label": "Inbox",
+        "description": "Comments, mentions, conversations, assignments and saved replies."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Business inbox, templates, consent, flows and campaigns."
+      },
+      "localPresence": {
+        "label": "Local Presence",
+        "description": "Google Business Profile locations, listing health, posts and media."
+      },
+      "reviews": {
+        "label": "Reviews & Reputation",
+        "description": "Review inbox, reply approval and reputation reporting."
+      },
+      "websites": {
+        "label": "Websites",
+        "description": "Website projects, page builder, CMS, SEO, forms and deployments."
+      },
+      "analytics": {
+        "label": "Analytics",
+        "description": "Platform, content, audience, campaign and service reporting."
+      },
+      "automation": {
+        "label": "Automation",
+        "description": "Workflows, builder, run history, policies and limits."
+      },
+      "advertising": {
+        "label": "Advertising",
+        "description": "Ad accounts, campaigns, creatives, spend and change history."
+      },
+      "team": {
+        "label": "Team",
+        "description": "Members, collaborators, roles, tasks, approvals and client access."
+      },
+      "settings": {
+        "label": "Settings",
+        "description": "Connections, AI providers, usage, subscription, security and privacy."
+      }
+    }
+  },
+  "topBar": {
+    "workspace": "Workspace",
+    "noWorkspace": "No workspace",
+    "allBrands": "All brands",
+    "search": "Search or jump to…",
+    "create": "Create",
+    "notifications": "Notifications",
+    "account": "Account",
+    "needsSignIn": "Available after sign-in is built (Stage 2)."
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "switchTo": "Theme: {{name}}"
+  },
+  "commandPalette": {
+    "title": "Command palette",
+    "placeholder": "Type a module name or command…",
+    "empty": "No matching modules or commands.",
+    "navigate": "Go to",
+    "commands": "Commands"
+  },
+  "placeholder": {
+    "plannedIn": "Planned for {{stage}}",
+    "notBuilt": "{{module}} is not built yet",
+    "body": "This module is part of the AutoCanvas plan but has no working features in this build. Nothing here is simulated.",
+    "stage": "Stage {{number}}",
+    "later": "a later stage",
+    "goHome": "Go to Home"
+  },
+  "home": {
+    "title": "Home",
+    "welcome": "Welcome to AutoCanvas",
+    "intro": "Your command center for brands, content, publishing and growth services.",
+    "quickActions": "Quick actions",
+    "actions": {
+      "create": "Create content",
+      "connect": "Connect account",
+      "addBrand": "Add brand",
+      "campaign": "Start campaign"
+    },
+    "actionUnavailable": "Arrives in {{stage}}.",
+    "attention": "Needs attention",
+    "attentionEmptyTitle": "Nothing needs your attention",
+    "attentionEmptyBody": "Failed posts, pending approvals and expiring connections will appear here once you have workspaces and content."
+  },
+  "status": {
+    "title": "System status",
+    "api": "API",
+    "database": "Database",
+    "cache": "Cache",
+    "checking": "Checking…",
+    "ok": "Available",
+    "unavailable": "Unavailable",
+    "unreachable": "The API could not be reached. Is the API server running?",
+    "lastChecked": "Last checked {{time}}",
+    "refresh": "Check again"
+  },
+  "states": {
+    "loading": "Loading…",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Try again. If it keeps happening, contact support with the reference below.",
+    "reference": "Reference: {{id}}",
+    "retry": "Try again",
+    "forbiddenTitle": "You don't have access",
+    "forbiddenBody": "Ask a workspace owner or admin for the permission you need.",
+    "offline": "You're offline. Changes can't be saved until your connection returns.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you're looking for doesn't exist or you don't have access to it."
+  },
+  "common": {
+    "close": "Close",
+    "dismiss": "Dismiss"
+  }
+}

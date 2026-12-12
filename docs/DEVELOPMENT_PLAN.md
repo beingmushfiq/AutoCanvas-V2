@@ -25,7 +25,7 @@ Each stage ends with a demo-able, tested, mergeable result. Stages follow the pa
 
 **Exit:** clone → bootstrap → all checks green on a PR.
 
-### Stage 1 — API & web foundations (E01, E03)
+### Stage 1 — API & web foundations (E01, E03) — ✅ done 12 Dec 2026
 - Laravel `/api/v1` group, `health/live` and `health/ready`, standard error envelope, request-ID/correlation middleware, structured JSON logs.
 - OpenAPI → TypeScript generation (`openapi-typescript` + `openapi-fetch`) into `packages/api-client`.
 - React app shell: router (TanStack Router or React Router), TanStack Query, Tailwind with tokens from `Design.md`, light/dark/system theme toggle, 248/72 px sidebar with the 18 grouped modules (unbuilt ones shown as "coming soon", with no false affordances), top bar with workspace/brand switchers, error boundary, and loading/empty/error/forbidden/offline states.

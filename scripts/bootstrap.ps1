@@ -32,8 +32,13 @@ if (($nodeVersion -split '\.')[0] -ne '24') {
     Write-Warning "Node 24 LTS is the pinned version; found Node $nodeVersion. Run: fnm use 24"
 }
 
+# Under 'Stop', PowerShell 5.1 turns a native command's stderr into a terminating error,
+# so relax it just for this probe and judge by the exit code.
+$ErrorActionPreference = 'Continue'
 docker info *> $null
-if ($LASTEXITCODE -ne 0) { throw 'Docker is installed but not running. Start Docker Desktop and re-run.' }
+$dockerExit = $LASTEXITCODE
+$ErrorActionPreference = 'Stop'
+if ($dockerExit -ne 0) { throw 'Docker is installed but not running. Start Docker Desktop, wait until it says "Engine running", then re-run.' }
 
 Write-Host '== Starting MySQL, Redis and Mailpit'
 Invoke-Native 'docker compose up' { docker compose -f infrastructure/docker-compose.dev.yml up -d --wait }

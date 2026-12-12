@@ -1,0 +1,41 @@
+/*
+ * AutoCanvas design tokens (Design.md §2). The single source for colour values:
+ * components use the semantic Tailwind names mapped in index.css, never raw hex.
+ */
+:root {
+  --canvas: #f6f7fa;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #eef1f6;
+  --text-primary: #18202b;
+  --text-secondary: #657184;
+  --border: #e2e6ed;
+  --accent: #385ce5;
+  --accent-contrast: #ffffff;
+  --success: #18865b;
+  --warning: #a96a15;
+  --danger: #c13f4a;
+  --info: #2875b8;
+  --overlay: rgb(13 17 24 / 0.45);
+  --shadow-float: 0 12px 32px rgb(24 32 43 / 0.14), 0 2px 6px rgb(24 32 43 / 0.08);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --canvas: #0d1118;
+  --surface: #151b25;
+  --surface-raised: #1c2431;
+  --surface-muted: #222c3a;
+  --text-primary: #f2f5f9;
+  --text-secondary: #a8b3c3;
+  --border: #2d3746;
+  --accent: #8aa2ff;
+  --accent-contrast: #0d1118;
+  --success: #56c596;
+  --warning: #e8b45f;
+  --danger: #f08088;
+  --info: #76b8f0;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}

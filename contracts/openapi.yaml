@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.1.0-draft
+  version: 1.2.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -15,6 +15,8 @@ security:
   - sanctumSession: []
   - sanctumBearer: []
 tags:
+  - name: Health
+    description: Unauthenticated liveness and readiness probes for load balancers and orchestration.
   - name: Identity
   - name: Workspaces
   - name: Brands
@@ -30,6 +32,46 @@ tags:
   - name: UGC
   - name: SocialAutomation
 paths:
+  /health/live:
+    get:
+      tags: [Health]
+      summary: Liveness probe
+      description: Returns 200 when the API process can serve requests. Checks no dependencies.
+      operationId: getHealthLive
+      security: []
+      responses:
+        "200":
+          description: Process is alive
+          headers:
+            X-Request-Id: {$ref: "#/components/headers/RequestId"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/HealthLiveResponse"}
+  /health/ready:
+    get:
+      tags: [Health]
+      summary: Readiness probe
+      description: >-
+        Checks required dependencies (database, cache) with short timeouts. Returns 503 when any
+        required dependency is unavailable. Reports only check names and states; never hostnames,
+        versions or error text.
+      operationId: getHealthReady
+      security: []
+      responses:
+        "200":
+          description: All required dependencies are available
+          headers:
+            X-Request-Id: {$ref: "#/components/headers/RequestId"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/HealthReadyResponse"}
+        "503":
+          description: At least one required dependency is unavailable
+          headers:
+            X-Request-Id: {$ref: "#/components/headers/RequestId"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/HealthReadyResponse"}
   /me:
     get:
       tags: [Identity]
@@ -665,6 +707,12 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/SocialAutomationRecipeListResponse'}
 components:
+  headers:
+    RequestId:
+      description: >-
+        Correlation ID for this request. Echoes a valid client-supplied X-Request-Id, otherwise
+        server-generated. Matches error.request_id and server logs.
+      schema: {type: string, maxLength: 128}
   securitySchemes:
     sanctumSession:
       type: apiKey
@@ -712,11 +760,40 @@ components:
       description: Validation failed
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          schema: {$ref: "#/components/schemas/ErrorResponse"}
+    TooManyRequests:
+      description: Rate limit exceeded; retry after the number of seconds in Retry-After
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema: {type: integer, minimum: 0}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ErrorResponse"}
+    ServiceUnavailable:
+      description: A required dependency or provider is temporarily unavailable
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ErrorResponse"}
   schemas:
     Id:
       type: string
       format: uuid
+    HealthLiveResponse:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [ok]}
+    HealthReadyResponse:
+      type: object
+      required: [status, checks]
+      properties:
+        status: {type: string, enum: [ok, unavailable]}
+        checks:
+          type: object
+          description: One entry per required dependency.
+          additionalProperties: {type: string, enum: [ok, unavailable]}
+          example: {database: ok, cache: ok}
     ErrorResponse:
       type: object
       required: [error]

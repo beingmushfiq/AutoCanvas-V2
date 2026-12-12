@@ -1,7 +1,9 @@
+import '@fontsource-variable/inter'
+import './index.css'
+import './i18n/index.ts'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import { App } from './App.tsx'
+import { App } from './app/App.tsx'
 
 const root = document.getElementById('root')
 if (!root) {
