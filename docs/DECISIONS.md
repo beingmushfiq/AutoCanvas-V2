@@ -68,3 +68,15 @@ This register records decisions that affect product behavior or architecture. Ad
 | D-028 | Redis client `predis` in local/CI | Accepted | Works on Windows without a PHP extension. Production images may switch to `phpredis`. |
 | D-029 | CI on GitHub Actions: PHP tests against MySQL/Redis services, contract lint, client drift check, gitleaks, Composer/pnpm audits; Dependabot weekly | Accepted | Implements E00-03. |
 | D-030 | Dependency install scripts denied by default (`allowBuilds` in `pnpm-workspace.yaml`); `@scarf/scarf` telemetry explicitly denied | Accepted | Supply-chain hygiene. |
+
+## Stage 1 decisions (12 Dec 2026)
+
+| ID | Decision | Status | Rationale / consequence |
+|---|---|---|---|
+| D-031 | Web stack: React Router 8 data router, TanStack Query, react-i18next with type-checked keys, Radix primitives (`radix-ui`), `cmdk` command palette, Tailwind v4 with CSS-variable tokens, `tailwind-merge`, Lucide icons, self-hosted Inter | Accepted | Accessible primitives and typed translation keys from day one. `cn()` teaches tailwind-merge the token names. |
+| D-032 | In development Vite proxies `/api` to Laravel so the SPA and API share an origin | Accepted | First-party Sanctum cookies with no CORS. Production must also be same-site; decide with hosting (X-006). |
+| D-033 | Every response carries `X-Request-Id` (a safe client value is echoed, otherwise `req_<ulid>`). The ID is in the error envelope and in Laravel `Context`, so it reaches logs and queued jobs. Deployed environments log JSON lines to stderr (`LOG_STACK=json`) | Accepted | Implements E01-05/E01-06 correlation. |
+| D-034 | All `/api/*` failures use the standard envelope through one renderer. Unexpected errors return a generic message; details go only to logs | Accepted | No stack traces, SQL or provider details reach clients. |
+| D-035 | Readiness checks the database and cache only; object storage joins in Stage 3. Failure reasons are logged, never returned | Accepted | The probe is unauthenticated. |
+| D-036 | Unbuilt modules render an honest "not built yet / planned for Stage N" page. The default landing stays `/social-hub` (D-011) even before the feed exists | Accepted | No false affordances. Unavailable actions use `aria-disabled` plus a described reason instead of `disabled`. |
+| D-037 | Theme preference is stored in `localStorage` (`autocanvas.theme`) and applied pre-paint by an inline script | Accepted | Move to `user_preferences.theme_mode` once accounts exist (Stage 2). The inline script needs a CSP hash before production. |
