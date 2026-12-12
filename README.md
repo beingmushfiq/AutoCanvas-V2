@@ -30,6 +30,9 @@ The bootstrap starts MySQL, Redis and Mailpit, installs dependencies, creates `a
 | All PHP checks | `cd apps/api && composer check` (Pint, PHPStan level 8, Pest) |
 | Regenerate API client after editing `contracts/openapi.yaml` | `pnpm openapi:generate` |
 | Format | `pnpm format` / `cd apps/api && composer format` |
+| Send queued email (verification, invitations) | `cd apps/api && php artisan queue:work` |
+| Read local email | Mailpit at http://localhost:8025 |
+| Load demo accounts | `cd apps/api && php artisan db:seed` (accounts and password are listed in `database/seeders/DatabaseSeeder.php`; local only) |
 
 Locally, PHP tests run on in-memory SQLite for speed; CI runs them against MySQL 8.4 and Redis 7.4.
 

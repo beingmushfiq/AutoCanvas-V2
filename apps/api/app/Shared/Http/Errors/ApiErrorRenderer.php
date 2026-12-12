@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -59,6 +60,10 @@ final class ApiErrorRenderer
             // Cross-tenant records are also reported as not found (never 403) to avoid leaking existence.
             $e instanceof ModelNotFoundException, $e instanceof NotFoundHttpException => [
                 404, 'not_found', 'The requested resource was not found.', [], [],
+            ],
+            // CSRF token missing or stale, usually because the session expired.
+            $e instanceof TokenMismatchException, $e instanceof HttpExceptionInterface && $e->getStatusCode() === 419 => [
+                419, 'auth.session_expired', 'Your session expired. Refresh the page and try again.', [], [],
             ],
             $e instanceof MethodNotAllowedHttpException => [
                 405, 'method_not_allowed', 'This method is not supported for this endpoint.', [], $this->headersOf($e),

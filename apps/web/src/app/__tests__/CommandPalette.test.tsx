@@ -1,12 +1,10 @@
 import { screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { jsonResponse, renderApp } from '../../test/render.tsx'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { mockApi } from '../../test/mockApi.ts'
+import { renderApp } from '../../test/render.tsx'
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => jsonResponse(200, { status: 'ok', checks: { database: 'ok', cache: 'ok' } })),
-  )
+  mockApi()
 })
 
 describe('command palette', () => {
@@ -34,6 +32,7 @@ describe('command palette', () => {
 
   it('says when nothing matches', async () => {
     const { user } = renderApp('/home')
+    await screen.findByRole('heading', { level: 1 }) // shell loaded
     await user.keyboard('{Control>}k{/Control}')
     await user.type(
       await screen.findByPlaceholderText('Type a module name or command…'),

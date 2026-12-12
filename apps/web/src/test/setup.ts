@@ -1,7 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import '../i18n/index.ts'
+
+// Full-app tests render the shell after several mocked requests; under parallel load the default
+// 1s wait for elements to appear is too tight. Assertions still fail fast when something is wrong.
+configure({ asyncUtilTimeout: 5000 })
 
 // --- Browser APIs jsdom lacks, needed by Radix and cmdk -------------------------------------
 

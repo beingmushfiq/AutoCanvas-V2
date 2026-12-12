@@ -1,7 +1,10 @@
-import { Bell, ChevronDown, CircleUser, Menu as MenuIcon, Plus, Search } from 'lucide-react'
+import { ChevronDown, Menu as MenuIcon, Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button.tsx'
 import { IconButton } from '../../components/ui/IconButton.tsx'
+import { AccountMenu } from '../../features/account/AccountMenu.tsx'
+import { NotificationsMenu } from '../../features/notifications/NotificationsMenu.tsx'
+import { WorkspaceSwitcher } from '../../features/workspaces/WorkspaceSwitcher.tsx'
 import { ThemeToggle } from '../theme/ThemeToggle.tsx'
 
 interface TopBarProps {
@@ -10,12 +13,11 @@ interface TopBarProps {
 }
 
 /**
- * Workspace, brand, create, notifications and account controls stay visible but explain they
- * need sign-in (Stage 2) instead of pretending to work (Design.md "no false affordances").
+ * Workspace switcher, brand selector, search, create, notifications, theme and account.
+ * Controls for modules not built yet explain when they arrive instead of pretending to work.
  */
 export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
   const { t } = useTranslation()
-  const needsSignIn = t('topBar.needsSignIn')
   const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
 
   return (
@@ -27,25 +29,16 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
         onClick={onOpenMobileNav}
       />
 
-      <div className="flex min-w-0 items-center gap-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          unavailableReason={needsSignIn}
-          hintAlign="start"
-          className="max-w-44"
-          aria-label={`${t('topBar.workspace')}: ${t('topBar.noWorkspace')}`}
-        >
-          <span className="truncate">{t('topBar.noWorkspace')}</span>
-          <ChevronDown aria-hidden className="size-4 text-fg-muted" />
-        </Button>
+      {/* Fixed width: the search box is the part that gives way on narrow screens. */}
+      <div className="flex shrink-0 items-center gap-1">
+        <WorkspaceSwitcher />
         <span aria-hidden className="hidden text-fg-muted sm:inline">
           /
         </span>
         <Button
           variant="ghost"
           size="sm"
-          unavailableReason={needsSignIn}
+          unavailableReason={t('topBar.brandsLater')}
           className="hidden sm:inline-flex"
         >
           {t('topBar.allBrands')}
@@ -60,7 +53,7 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
           aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
           className="flex h-9 w-full max-w-md min-w-0 items-center gap-2 overflow-hidden rounded-control border border-border bg-surface-muted px-3 text-sm text-fg-muted hover:text-fg"
         >
-          <Search aria-hidden className="size-4" />
+          <Search aria-hidden className="size-4 shrink-0" />
           <span className="hidden flex-1 truncate text-start sm:inline">{t('topBar.search')}</span>
           <kbd className="hidden rounded border border-border bg-surface px-1.5 font-sans text-xs sm:inline">
             {isMac ? '⌘K' : 'Ctrl K'}
@@ -74,27 +67,17 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
           variant="primary"
           size="sm"
           icon={<Plus aria-hidden className="size-4" />}
-          unavailableReason={needsSignIn}
+          unavailableReason={t('topBar.createLater')}
           hintAlign="end"
           className="hidden sm:inline-flex"
         >
           {t('topBar.create')}
         </Button>
-        <IconButton
-          label={t('topBar.notifications')}
-          icon={<Bell aria-hidden className="size-5" />}
-          unavailableReason={needsSignIn}
-          hintAlign="end"
-        />
+        <NotificationsMenu />
         <div className="hidden sm:block">
           <ThemeToggle />
         </div>
-        <IconButton
-          label={t('topBar.account')}
-          icon={<CircleUser aria-hidden className="size-5" />}
-          unavailableReason={needsSignIn}
-          hintAlign="end"
-        />
+        <AccountMenu />
       </div>
     </header>
   )

@@ -1,15 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { expectNoA11yViolations } from '../../test/axe.ts'
-import { jsonResponse, renderApp } from '../../test/render.tsx'
+import { mockApi } from '../../test/mockApi.ts'
+import { renderApp } from '../../test/render.tsx'
 import { setMedia } from '../../test/setup.ts'
 import { allModules } from '../navigation.ts'
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => jsonResponse(200, { status: 'ok', checks: { database: 'ok', cache: 'ok' } })),
-  )
+  mockApi()
 })
 
 describe('app shell', () => {
@@ -61,15 +59,13 @@ describe('app shell', () => {
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
-  it('explains why sign-in-dependent controls are unavailable instead of faking them', async () => {
+  it('explains why controls for unbuilt modules are unavailable instead of faking them', async () => {
     const { user } = renderApp('/home')
     const create = await screen.findByRole('button', { name: 'Create' })
     expect(create).toHaveAttribute('aria-disabled', 'true')
-    expect(create).toHaveAccessibleDescription('Available after sign-in is built (Stage 2).')
+    expect(create).toHaveAccessibleDescription('Creating content arrives in Stage 5.')
     await user.click(create) // no navigation or side effect
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Welcome to AutoCanvas' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome, Test' })).toBeInTheDocument()
   })
 
   it('has a skip link and a focusable main landmark', async () => {

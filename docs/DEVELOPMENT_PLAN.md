@@ -31,7 +31,7 @@ Each stage ends with a demo-able, tested, mergeable result. Stages follow the pa
 - React app shell: router (TanStack Router or React Router), TanStack Query, Tailwind with tokens from `Design.md`, light/dark/system theme toggle, 248/72 px sidebar with the 18 grouped modules (unbuilt ones shown as "coming soon", with no false affordances), top bar with workspace/brand switchers, error boundary, and loading/empty/error/forbidden/offline states.
 - Design-system primitives on Radix (or React Aria): button, field, select, dialog, drawer, toast, tabs, menu, command palette shell; axe tests.
 
-### Stage 2 — Identity & tenancy (E02) — the critical foundation
+### Stage 2 — Identity & tenancy (E02) — ✅ done 12 Dec 2026
 - Sanctum SPA cookie auth, registration, email verification (Mailpit), password reset, session list/revoke, rate limits, no account enumeration.
 - MFA (TOTP + recovery codes); required for owners/admins.
 - Personal workspace on signup; organizations, invitations (hashed tokens), memberships, roles/permissions using the pack's permission keys.

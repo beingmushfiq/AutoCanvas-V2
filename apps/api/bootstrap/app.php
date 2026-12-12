@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Http\Middleware\EnsureEmailIsVerified;
+use App\Modules\Identity\Http\Middleware\RequirePasswordConfirmation;
+use App\Modules\Tenancy\Http\Middleware\RequireWorkspacePermission;
+use App\Modules\Tenancy\Http\Middleware\ResolveWorkspace;
 use App\Shared\Http\Errors\ApiErrorRenderer;
 use App\Shared\Http\Middleware\AssignRequestId;
 use Illuminate\Foundation\Application;
@@ -19,6 +23,21 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // First, so even failures in later middleware carry a correlation ID.
         $middleware->prepend(AssignRequestId::class);
+
+        // First-party SPA requests (SANCTUM_STATEFUL_DOMAINS) get session cookies and CSRF checks.
+        $middleware->statefulApi();
+        $middleware->throttleApi();
+
+        $middleware->alias([
+            'workspace' => ResolveWorkspace::class,
+            'permission' => RequireWorkspacePermission::class,
+            'verified.email' => EnsureEmailIsVerified::class,
+            // Used by Fortify's two-factor routes; answers 423 in the standard error envelope.
+            'password.confirm' => RequirePasswordConfirmation::class,
+        ]);
+
+        // Unauthenticated API calls get 401 JSON, never a redirect to a login page.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $isApi = fn (Request $request): bool => $request->is('api/*');

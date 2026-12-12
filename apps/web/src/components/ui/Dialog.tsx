@@ -53,26 +53,26 @@ export function Dialog({
           )}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
-          <div className="flex items-start justify-between gap-4 p-5 pb-3">
-            <div className="flex flex-col gap-1">
-              <RadixDialog.Title className="text-base font-semibold">{title}</RadixDialog.Title>
-              {description && (
-                <RadixDialog.Description className="text-sm text-fg-muted">
-                  {description}
-                </RadixDialog.Description>
-              )}
-            </div>
-            <RadixDialog.Close
-              aria-label={t('common.close')}
-              className="-me-1 -mt-1 inline-flex size-8 items-center justify-center rounded-control text-fg-muted hover:bg-surface-muted"
-            >
-              <X aria-hidden className="size-4" />
-            </RadixDialog.Close>
+          <div className="flex flex-col gap-1 p-5 pe-14 pb-3">
+            <RadixDialog.Title className="text-base font-semibold">{title}</RadixDialog.Title>
+            {description && (
+              <RadixDialog.Description className="text-sm text-fg-muted">
+                {description}
+              </RadixDialog.Description>
+            )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
           {footer && (
             <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>
           )}
+          {/* Last in DOM order so opening the dialog focuses the first field, not Close;
+              still reachable by Tab and Escape, and shown top-right. */}
+          <RadixDialog.Close
+            aria-label={t('common.close')}
+            className="absolute end-4 top-4 inline-flex size-8 items-center justify-center rounded-control text-fg-muted hover:bg-surface-muted"
+          >
+            <X aria-hidden className="size-4" />
+          </RadixDialog.Close>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

@@ -4,23 +4,48 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
+use App\Modules\Tenancy\Application\PermissionCatalog;
+use App\Modules\Tenancy\Domain\Workspace;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        Event::subscribe(RecordAuthenticationEvents::class);
+
+        // Bind {workspace} for every route, even when the controller does not type-hint it:
+        // ResolveWorkspace needs the model to check membership.
+        Route::model('workspace', Workspace::class);
+        $this->configureRateLimits();
+
+        Artisan::command('autocanvas:sync-permissions', function (): void {
+            PermissionCatalog::sync();
+            $this->info('Permissions and system roles synced.');
+        })->purpose('Sync the permission registry and system roles');
+    }
+
+    /** docs/SECURITY.md §2/§5: progressive limits on sensitive endpoints. */
+    private function configureRateLimits(): void
+    {
+        $byUserOrIp = fn (Request $request): string => (string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($byUserOrIp($request)));
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
+        RateLimiter::for('verification', fn (Request $request) => Limit::perMinute(6)->by($byUserOrIp($request)));
+        RateLimiter::for('invitation-lookup', fn (Request $request) => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(30)->by($byUserOrIp($request)));
     }
 }

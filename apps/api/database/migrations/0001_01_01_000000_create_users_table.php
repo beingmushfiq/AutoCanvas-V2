@@ -8,18 +8,25 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+            $table->uuid('id')->primary(); // UUIDv7 (time-ordered), see docs/DATA_MODEL.md §1
+            $table->string('name', 100);
+            $table->string('email', 254)->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('locale', 16)->default('en');
+            $table->string('timezone', 64)->default('UTC');
+            $table->string('status', 20)->default('active');
             $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('user_preferences', function (Blueprint $table) {
+            $table->foreignUuid('user_id')->primary()->constrained()->cascadeOnDelete();
+            $table->string('theme_mode', 10)->default('system');
+            $table->string('default_landing', 64)->nullable();
             $table->timestamps();
         });
 
@@ -31,7 +38,7 @@ return new class extends Migration
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
+            $table->foreignUuid('user_id')->nullable()->index();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->longText('payload');
@@ -39,13 +46,11 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('user_preferences');
+        Schema::dropIfExists('users');
     }
 };

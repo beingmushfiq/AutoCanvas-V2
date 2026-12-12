@@ -101,7 +101,8 @@
     "create": "Create",
     "notifications": "Notifications",
     "account": "Account",
-    "needsSignIn": "Available after sign-in is built (Stage 2)."
+    "brandsLater": "Brands arrive in Stage 3.",
+    "createLater": "Creating content arrives in Stage 5."
   },
   "theme": {
     "label": "Theme",
@@ -139,7 +140,8 @@
     "actionUnavailable": "Arrives in {{stage}}.",
     "attention": "Needs attention",
     "attentionEmptyTitle": "Nothing needs your attention",
-    "attentionEmptyBody": "Failed posts, pending approvals and expiring connections will appear here once you have workspaces and content."
+    "attentionEmptyBody": "Failed posts, pending approvals and expiring connections will appear here once you have workspaces and content.",
+    "welcomeName": "Welcome, {{name}}"
   },
   "status": {
     "title": "System status",
@@ -167,6 +169,267 @@
   },
   "common": {
     "close": "Close",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "cancel": "Cancel",
+    "save": "Save changes"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordLength": "Use 12 to 128 characters.",
+    "passwordMismatch": "The passwords do not match.",
+    "nameLength": "Use 2 to 100 characters.",
+    "currency": "Use a three-letter currency code such as USD or BDT."
+  },
+  "auth": {
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password"
+    },
+    "passwordHint": "At least 12 characters. A short sentence is easy to remember and hard to guess.",
+    "signIn": {
+      "title": "Sign in",
+      "description": "Welcome back to AutoCanvas.",
+      "link": "Sign in",
+      "remember": "Keep me signed in",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "invalid": "That email and password don't match an account.",
+      "noAccount": "New to AutoCanvas?"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "description": "You'll get a personal workspace right away.",
+      "link": "Create an account",
+      "haveAccount": "Already have an account?",
+      "submit": "Create account",
+      "checkEmailTitle": "Check your email",
+      "checkEmailHeading": "We sent a link to {{email}}",
+      "checkEmailBody": "Open it to verify your address, then sign in. If you already have an account with this email, we sent sign-in help instead."
+    },
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "hint": "Enter the 6-digit code from your authenticator app.",
+      "recoveryHint": "Enter one of your recovery codes. Each code works once.",
+      "codeLabel": "Authentication code",
+      "recoveryLabel": "Recovery code",
+      "submit": "Continue",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use an authenticator code instead",
+      "invalid": "That code didn't work. Check it and try again."
+    },
+    "verify": {
+      "title": "Verify your email",
+      "verifying": "Verifying your email…",
+      "successTitle": "Email verified",
+      "successSignedIn": "Thanks. You can now create organizations and invite your team.",
+      "successSignedOut": "Thanks. Sign in to continue.",
+      "continue": "Continue to AutoCanvas",
+      "invalidTitle": "This link didn't work",
+      "invalidBody": "It may have expired or already been used. Sign in and request a new verification email."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your email and we'll send you a reset link.",
+      "submit": "Send reset link",
+      "sent": "If an account exists for that email, a password reset link is on its way. It expires in 60 minutes.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "For {{email}}. You'll be signed out on every device.",
+      "submit": "Set new password",
+      "done": "Your password has been changed. Sign in with your new password.",
+      "invalidLink": "This reset link is invalid or has expired.",
+      "requestNew": "Request a new link"
+    }
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "contributor": "Contributor",
+    "viewer": "Viewer"
+  },
+  "workspaces": {
+    "switcherLabel": "Workspace: {{name}}",
+    "yourWorkspaces": "Your workspaces",
+    "type": {
+      "personal": "Personal",
+      "organization": "Organization",
+      "client": "Client"
+    },
+    "create": {
+      "menu": "Create organization workspace",
+      "title": "Create an organization workspace",
+      "description": "A shared workspace for your team or business. You'll be its owner.",
+      "name": "Workspace name",
+      "organization": "Organization name",
+      "organizationHint": "Optional. Defaults to the workspace name.",
+      "submit": "Create workspace",
+      "verifyFirst": "Verify your email to create organization workspaces."
+    }
+  },
+  "invitations": {
+    "title": "Workspace invitation",
+    "heading": "Join {{workspace}}",
+    "body": "{{inviter}} invited {{email}} to join as {{role}}.",
+    "someone": "Someone",
+    "signInToAccept": "Sign in to accept",
+    "createAccount": "Create an account",
+    "accept": "Join {{workspace}}",
+    "mismatch": "This invitation is for {{email}}, but you're signed in as {{current}}. Sign in with the invited address to accept it.",
+    "verifyFirst": "Verify your email address first, then open this page again to accept.",
+    "invalidTitle": "This invitation link doesn't work",
+    "invalidBody": "It may have expired, been revoked or already been used. Ask the person who invited you for a new link."
+  },
+  "notifications": {
+    "labelUnread": "Notifications, {{count}} unread",
+    "markAllRead": "Mark all read",
+    "unread": "Unread",
+    "emptyTitle": "No notifications",
+    "emptyBody": "Invitations and team updates will appear here.",
+    "invited": "{{inviter}} invited you to {{workspace}}. Check your email for the link.",
+    "accepted": "{{member}} joined {{workspace}}.",
+    "generic": "You have a new notification."
+  },
+  "account": {
+    "signOut": "Sign out",
+    "signOutFailed": "Couldn't sign out. Try again.",
+    "verifyBanner": "Verify your email ({{email}}) to create organizations and invite people.",
+    "resendVerification": "Resend email",
+    "verifySent": "Sent. Check your inbox.",
+    "mfaBanner": "{{workspace}} requires two-factor authentication. You can look around, but changes are blocked until you turn it on.",
+    "setUpTwoFactor": "Set up two-factor"
+  },
+  "team": {
+    "description": "People with access to {{workspace}} and what they can do.",
+    "members": "Members",
+    "role": "Role",
+    "you": "you",
+    "twoFactorOn": "Two-factor on",
+    "twoFactorOff": "No two-factor",
+    "actionsFor": "Actions for {{name}}",
+    "columns": {
+      "member": "Member",
+      "security": "Security",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "invite": {
+      "button": "Invite people",
+      "title": "Invite someone",
+      "description": "They'll get an email with a link to join {{workspace}}. Links expire after 7 days.",
+      "submit": "Send invitation",
+      "sent": "Invitation sent to {{email}}."
+    },
+    "changeRole": {
+      "menu": "Change role",
+      "title": "Change role for {{name}}"
+    },
+    "remove": {
+      "menu": "Remove from workspace",
+      "title": "Remove {{name}}?",
+      "body": "They lose access to this workspace immediately. You can invite them again later.",
+      "confirm": "Remove"
+    },
+    "leave": {
+      "button": "Leave",
+      "title": "Leave {{workspace}}?",
+      "body": "You lose access immediately. To come back, someone will need to invite you again.",
+      "confirm": "Leave workspace"
+    },
+    "pending": "Pending invitations",
+    "noPendingTitle": "No pending invitations",
+    "noPendingBody": "Invitations you send appear here until they're accepted.",
+    "invitedAs": "{{role}} · invited by {{by}} · expires {{date}}",
+    "revoke": "Revoke"
+  },
+  "settings": {
+    "description": "Your profile and security, and settings for the current workspace.",
+    "saved": "Changes saved.",
+    "timezone": "Time zone",
+    "timezoneHint": "Used to show dates and schedule times, for example Asia/Dhaka.",
+    "tabs": {
+      "profile": "Profile",
+      "security": "Security",
+      "workspace": "Workspace",
+      "audit": "Audit log"
+    },
+    "profile": {
+      "title": "Profile",
+      "emailHint": "Changing your email isn't available yet."
+    },
+    "security": {
+      "confirmTitle": "Confirm your password",
+      "confirmBody": "For your security, confirm your password before changing two-factor settings.",
+      "confirm": "Confirm",
+      "wrongPassword": "That password is incorrect.",
+      "passwordTitle": "Password",
+      "passwordBody": "Changing your password signs you out on every other device.",
+      "currentPassword": "Current password",
+      "changePassword": "Change password",
+      "passwordChanged": "Password changed. Other devices have been signed out.",
+      "twoFactorTitle": "Two-factor authentication",
+      "twoFactorOn": "Two-factor authentication is on.",
+      "twoFactorBody": "Add a second step at sign-in with an authenticator app. Owners and admins of organization workspaces need this to make changes.",
+      "turnOn": "Turn on two-factor",
+      "scan": "Scan this QR code with your authenticator app, then enter the 6-digit code it shows.",
+      "qrAlt": "QR code for your authenticator app",
+      "manualKey": "Can't scan? Enter this key instead:",
+      "activate": "Activate",
+      "recoveryTitle": "Recovery codes",
+      "recoveryBody": "Store these somewhere safe. Each one signs you in once if you lose your authenticator.",
+      "showCodes": "Show recovery codes",
+      "regenerate": "Generate new codes",
+      "turnOff": "Turn off two-factor",
+      "sessionsTitle": "Where you're signed in",
+      "signOutOthers": "Sign out other devices",
+      "othersSignedOut": "Signed out of all other devices.",
+      "signOut": "Sign out",
+      "thisDevice": "This device",
+      "unknownDevice": "Unknown device",
+      "lastActive": "Last active {{time}}"
+    },
+    "workspace": {
+      "title": "{{name}}",
+      "readOnly": "Only owners and admins can change these settings.",
+      "name": "Workspace name",
+      "currency": "Currency",
+      "currencyHint": "Three-letter code used for budgets and billing, such as USD or BDT.",
+      "requireMfa": "Require two-factor authentication for everyone",
+      "requireMfaHint": "Members without it can still view, but can't make changes until they turn it on.",
+      "requireMfaSelfFirst": "Turn on two-factor for your own account first (Security tab)."
+    },
+    "audit": {
+      "title": "Audit log",
+      "body": "A permanent record of security and administration changes in this workspace. Entries can't be edited or deleted.",
+      "empty": "No audit events yet.",
+      "when": "When",
+      "who": "Who",
+      "what": "What",
+      "reference": "Reference",
+      "system": "System",
+      "more": "Load more"
+    }
+  },
+  "audit": {
+    "workspace": {
+      "created": "Created the workspace",
+      "updated": "Changed workspace settings"
+    },
+    "member": {
+      "roles_changed": "Changed a member's role",
+      "removed": "Removed a member",
+      "left": "Left the workspace"
+    },
+    "invitation": {
+      "created": "Sent an invitation",
+      "revoked": "Revoked an invitation",
+      "accepted": "Accepted an invitation"
+    }
   }
 }

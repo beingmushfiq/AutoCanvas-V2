@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Tenancy\Application;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * The stable permission registry and system role definitions (docs/DATA_MODEL.md §2).
+ *
+ * Permission keys are an API contract: add new keys freely, never rename or reuse one.
+ * sync() is idempotent and runs from the tenancy migration; run `php artisan
+ * autocanvas:sync-permissions` after adding keys or changing role grants.
+ */
+final class PermissionCatalog
+{
+    /** @var array<string, string> key => description */
+    public const PERMISSIONS = [
+        'workspace.view' => 'View the workspace and its members',
+        'workspace.manage' => 'Change workspace settings',
+        'brand.view' => 'View brands',
+        'brand.manage' => 'Create and edit brands',
+        'content.create' => 'Create content',
+        'content.edit' => 'Edit content',
+        'content.delete' => 'Delete content',
+        'content.approve' => 'Approve content',
+        'content.publish' => 'Schedule and publish content',
+        'connection.manage' => 'Connect and disconnect social and service accounts',
+        'inbox.moderate' => 'Reply to and moderate conversations',
+        'analytics.view' => 'View analytics',
+        'analytics.export' => 'Export analytics and reports',
+        'automation.manage' => 'Create and change automations',
+        'billing.manage' => 'Manage subscription and billing',
+        'team.manage' => 'Invite members and change their roles',
+        'audit.view' => 'View the audit log',
+    ];
+
+    public const OWNER = 'owner';
+
+    public const ADMIN = 'admin';
+
+    /**
+     * System roles, most privileged first. '*' grants every permission.
+     *
+     * @var array<string, array{name: string, description: string, rank: int, permissions: list<string>}>
+     */
+    public const SYSTEM_ROLES = [
+        self::OWNER => [
+            'name' => 'Owner',
+            'description' => 'Full control, including billing and ownership.',
+            'rank' => 100,
+            'permissions' => ['*'],
+        ],
+        self::ADMIN => [
+            'name' => 'Admin',
+            'description' => 'Manages the workspace, team, connections and automations. No billing.',
+            'rank' => 80,
+            'permissions' => [
+                'workspace.view', 'workspace.manage', 'brand.view', 'brand.manage',
+                'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
+                'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
+                'automation.manage', 'team.manage', 'audit.view',
+            ],
+        ],
+        'editor' => [
+            'name' => 'Editor',
+            'description' => 'Creates, approves and publishes content; manages brands and the inbox.',
+            'rank' => 60,
+            'permissions' => [
+                'workspace.view', 'brand.view', 'brand.manage',
+                'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
+                'inbox.moderate', 'analytics.view', 'analytics.export',
+            ],
+        ],
+        'contributor' => [
+            'name' => 'Contributor',
+            'description' => 'Drafts and edits content for review.',
+            'rank' => 40,
+            'permissions' => ['workspace.view', 'brand.view', 'content.create', 'content.edit', 'analytics.view'],
+        ],
+        'viewer' => [
+            'name' => 'Viewer',
+            'description' => 'Read-only access.',
+            'rank' => 20,
+            'permissions' => ['workspace.view', 'brand.view', 'analytics.view'],
+        ],
+    ];
+
+    /** Roles whose holders must use two-factor authentication in organization workspaces. */
+    public const PRIVILEGED_ROLES = [self::OWNER, self::ADMIN];
+
+    /** @return list<string> */
+    public static function permissionsFor(string $roleKey): array
+    {
+        $granted = self::SYSTEM_ROLES[$roleKey]['permissions'] ?? [];
+
+        return $granted === ['*'] ? array_keys(self::PERMISSIONS) : $granted;
+    }
+
+    public static function sync(): void
+    {
+        DB::transaction(function (): void {
+            foreach (self::PERMISSIONS as $key => $description) {
+                DB::table('permissions')->updateOrInsert(['key' => $key], ['description' => $description]);
+            }
+            /** @var array<string, int> $permissionIds */
+            $permissionIds = DB::table('permissions')->pluck('id', 'key')->all();
+
+            foreach (self::SYSTEM_ROLES as $key => $role) {
+                $existing = DB::table('roles')->whereNull('workspace_id')->where('key', $key)->value('id');
+                $roleId = is_string($existing) ? $existing : (string) Str::uuid7();
+                $now = now();
+
+                DB::table('roles')->updateOrInsert(
+                    ['id' => $roleId],
+                    [
+                        'workspace_id' => null,
+                        'key' => $key,
+                        'name' => $role['name'],
+                        'description' => $role['description'],
+                        'is_system' => true,
+                        'rank' => $role['rank'],
+                        'updated_at' => $now,
+                        'created_at' => $now,
+                    ],
+                );
+
+                DB::table('role_permissions')->where('role_id', $roleId)->delete();
+                DB::table('role_permissions')->insert(array_map(
+                    fn (string $permission): array => ['role_id' => $roleId, 'permission_id' => $permissionIds[$permission]],
+                    self::permissionsFor($key),
+                ));
+            }
+        });
+    }
+}

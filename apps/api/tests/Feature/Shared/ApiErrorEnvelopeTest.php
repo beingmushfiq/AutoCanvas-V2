@@ -7,6 +7,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function (): void {
@@ -72,4 +73,10 @@ it('returns JSON errors even when the client does not ask for JSON', function ()
         ->assertNotFound()
         ->assertHeader('Content-Type', 'application/json')
         ->assertJsonPath('error.code', 'not_found');
+});
+
+it('maps CSRF failures to auth.session_expired', function (): void {
+    Route::get('api/v1/__test/csrf', fn () => throw new TokenMismatchException)->middleware('api');
+
+    $this->getJson('/api/v1/__test/csrf')->assertStatus(419)->assertJsonPath('error.code', 'auth.session_expired');
 });

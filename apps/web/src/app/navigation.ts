@@ -96,8 +96,8 @@ export const navGroups: NavGroup[] = [
   {
     id: 'admin',
     modules: [
-      { id: 'team', path: '/team', icon: Users, plannedStage: 2 },
-      { id: 'settings', path: '/settings', icon: Settings, plannedStage: 2 },
+      { id: 'team', path: '/team', icon: Users, plannedStage: null },
+      { id: 'settings', path: '/settings', icon: Settings, plannedStage: null },
     ],
   },
 ]

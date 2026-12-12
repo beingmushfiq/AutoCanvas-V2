@@ -3,11 +3,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
 import { OfflineBanner } from '../../components/states/OfflineBanner.tsx'
+import { AccountBanners } from '../../features/account/AccountBanners.tsx'
 import { Dialog } from '../../components/ui/Dialog.tsx'
 import { IconButton } from '../../components/ui/IconButton.tsx'
 import { cn } from '../../lib/cn.ts'
 import { useMediaQuery } from '../../lib/hooks/useMediaQuery.ts'
 import { readStored, writeStored } from '../../lib/storage.ts'
+import { ThemePreferenceSync } from '../theme/ThemePreferenceSync.tsx'
 import { ThemeToggle } from '../theme/ThemeToggle.tsx'
 import { CommandPalette } from './CommandPalette.tsx'
 import { SidebarNav } from './SidebarNav.tsx'
@@ -99,6 +101,9 @@ export function AppShell() {
             onOpenCommandPalette={() => setPaletteOpen(true)}
           />
           <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-4 empty:hidden md:px-8">
+              <AccountBanners />
+            </div>
             <Outlet />
           </main>
         </div>
@@ -120,6 +125,7 @@ export function AppShell() {
       </Dialog>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <ThemePreferenceSync />
     </div>
   )
 }

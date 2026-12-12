@@ -2,12 +2,81 @@
 
 declare(strict_types=1);
 
+use App\Modules\Audit\Http\Controllers\AuditEventController;
+use App\Modules\Identity\Http\Controllers\CurrentUserController;
+use App\Modules\Identity\Http\Controllers\EmailVerificationController;
+use App\Modules\Identity\Http\Controllers\NotificationController;
+use App\Modules\Identity\Http\Controllers\RegisterController;
+use App\Modules\Identity\Http\Controllers\SessionController;
+use App\Modules\Tenancy\Http\Controllers\InvitationAcceptanceController;
+use App\Modules\Tenancy\Http\Controllers\InvitationController;
+use App\Modules\Tenancy\Http\Controllers\MemberController;
+use App\Modules\Tenancy\Http\Controllers\RoleController;
+use App\Modules\Tenancy\Http\Controllers\WorkspaceController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
 // Mounted at /api/v1 (see bootstrap/app.php). Keep in step with contracts/openapi.yaml.
+// Sign-in, password and two-factor routes come from Fortify under /api/v1/auth (config/fortify.php).
 
 Route::prefix('health')->group(function (): void {
     Route::get('live', [HealthController::class, 'live'])->name('health.live');
     Route::get('ready', [HealthController::class, 'ready'])->name('health.ready');
+});
+
+// --- Public identity endpoints -------------------------------------------------------------
+Route::prefix('auth')->group(function (): void {
+    Route::post('register', RegisterController::class)->middleware('throttle:register')->name('auth.register');
+    Route::post('email/verify/{user}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->whereUuid('user')->middleware('throttle:verification')->name('auth.verification.verify');
+    Route::post('email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware(['auth:sanctum', 'throttle:verification'])->name('auth.verification.send');
+});
+
+Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'lookup'])
+    ->middleware('throttle:invitation-lookup')->name('invitations.lookup');
+
+// --- Authenticated --------------------------------------------------------------------------
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('me', [CurrentUserController::class, 'show'])->name('me.show');
+    Route::patch('me', [CurrentUserController::class, 'update'])->name('me.update');
+
+    Route::get('me/sessions', [SessionController::class, 'index'])->name('me.sessions.index');
+    Route::delete('me/sessions', [SessionController::class, 'destroyOthers'])->name('me.sessions.destroy-others');
+    Route::delete('me/sessions/{session}', [SessionController::class, 'destroy'])->name('me.sessions.destroy');
+
+    Route::get('me/notifications', [NotificationController::class, 'index'])->name('me.notifications.index');
+    Route::post('me/notifications/read-all', [NotificationController::class, 'readAll'])->name('me.notifications.read-all');
+    Route::post('me/notifications/{notification}/read', [NotificationController::class, 'read'])
+        ->whereUuid('notification')->name('me.notifications.read');
+
+    Route::post('invitations/accept', [InvitationAcceptanceController::class, 'accept'])
+        ->middleware(['verified.email', 'throttle:invitation-lookup'])->name('invitations.accept');
+
+    Route::get('workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
+    Route::post('workspaces', [WorkspaceController::class, 'store'])->middleware('verified.email')->name('workspaces.store');
+
+    // Everything below acts inside one workspace. `workspace` resolves the caller's membership
+    // (404 if none) and `permission:<key>` checks it. Child bindings are scoped to the workspace.
+    Route::prefix('workspaces/{workspace}')->whereUuid('workspace')->middleware('workspace')->scopeBindings()
+        ->group(function (): void {
+            Route::get('/', [WorkspaceController::class, 'show'])->middleware('permission:workspace.view')->name('workspaces.show');
+            Route::patch('/', [WorkspaceController::class, 'update'])->middleware('permission:workspace.manage')->name('workspaces.update');
+
+            Route::get('members', [MemberController::class, 'index'])->middleware('permission:workspace.view')->name('members.index');
+            Route::patch('members/{membership}', [MemberController::class, 'update'])
+                ->whereUuid('membership')->middleware('permission:team.manage')->name('members.update');
+            // Leaving is allowed without team.manage; the service enforces the rules.
+            Route::delete('members/{membership}', [MemberController::class, 'destroy'])
+                ->whereUuid('membership')->name('members.destroy');
+
+            Route::get('invitations', [InvitationController::class, 'index'])->middleware('permission:team.manage')->name('invitations.index');
+            Route::post('invitations', [InvitationController::class, 'store'])
+                ->middleware(['permission:team.manage', 'verified.email', 'throttle:invitations'])->name('invitations.store');
+            Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])
+                ->whereUuid('invitation')->middleware('permission:team.manage')->name('invitations.destroy');
+
+            Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
+            Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+        });
 });

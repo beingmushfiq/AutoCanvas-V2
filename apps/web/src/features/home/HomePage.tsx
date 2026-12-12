@@ -5,11 +5,13 @@ import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { PageHeader } from '../../app/pages/PageHeader.tsx'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
+import { useSignedInUser } from '../auth/session.ts'
 import { SystemStatusCard } from './SystemStatusCard.tsx'
 
 /** Home / Command Center (Design.md §4.1). Shows no fabricated metrics. */
 export function HomePage() {
   const { t } = useTranslation()
+  const user = useSignedInUser()
   useDocumentTitle(t('home.title'))
 
   const actions = [
@@ -21,7 +23,10 @@ export function HomePage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
-      <PageHeader title={t('home.welcome')} description={t('home.intro')} />
+      <PageHeader
+        title={t('home.welcomeName', { name: user.name.split(' ')[0] })}
+        description={t('home.intro')}
+      />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 lg:col-span-2">
           <Card title={t('home.quickActions')}>

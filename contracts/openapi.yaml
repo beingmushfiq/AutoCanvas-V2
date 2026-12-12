@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.2.0-draft
+  version: 1.3.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -72,25 +72,471 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/HealthReadyResponse"}
+  /auth/csrf-cookie:
+    get:
+      tags: [Identity]
+      summary: Initialise CSRF protection
+      description: Sets the XSRF-TOKEN cookie. The SPA calls this once before its first state-changing request and sends the value back in the X-XSRF-TOKEN header.
+      operationId: getCsrfCookie
+      security: []
+      responses:
+        "204": {description: Cookie set}
+  /auth/register:
+    post:
+      tags: [Identity]
+      summary: Register an account
+      description: >-
+        Always answers 202 with the same body, whether or not the email is already registered, so
+        the endpoint cannot be used to discover accounts. New users receive a verification email and
+        get a personal workspace; existing users receive a notice instead. Does not sign the user in.
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RegisterRequest"}
+      responses:
+        "202":
+          description: Verification email sent if the address can be registered
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StatusResponse"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /auth/email/verify/{userId}/{hash}:
+    post:
+      tags: [Identity]
+      summary: Verify an email address
+      description: Called by the web app with the parameters from the emailed link. The signature is checked; the link expires after 60 minutes. Repeating a successful verification is harmless.
+      operationId: verifyEmail
+      security: []
+      parameters:
+        - {name: userId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: hash, in: path, required: true, schema: {type: string}}
+        - {name: expires, in: query, required: true, schema: {type: integer}}
+        - {name: signature, in: query, required: true, schema: {type: string}}
+      responses:
+        "204": {description: Email verified}
+        "403": {$ref: "#/components/responses/Forbidden"}
+  /auth/email/verification-notification:
+    post:
+      tags: [Identity]
+      summary: Resend the verification email
+      description: Sends a new verification link to the signed-in user if their email is not yet verified.
+      operationId: resendEmailVerification
+      responses:
+        "202":
+          description: Sent (or already verified)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StatusResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /auth/login:
+    post:
+      tags: [Identity]
+      summary: Sign in
+      description: Starts a session. When the account has two-factor authentication, the response has two_factor true and the client must complete /auth/two-factor-challenge.
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string}
+                remember: {type: boolean}
+      responses:
+        "200":
+          description: Signed in, or second factor required
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [two_factor]
+                properties:
+                  two_factor: {type: boolean}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /auth/two-factor-challenge:
+    post:
+      tags: [Identity]
+      summary: Complete sign-in with a second factor
+      description: Accepts either a current authenticator code or an unused recovery code.
+      operationId: twoFactorChallenge
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: {type: string}
+                recovery_code: {type: string}
+      responses:
+        "204": {description: Signed in}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /auth/logout:
+    post:
+      tags: [Identity]
+      summary: Sign out
+      description: Ends the current session.
+      operationId: logout
+      responses:
+        "204": {description: Signed out}
+  /auth/forgot-password:
+    post:
+      tags: [Identity]
+      summary: Request a password reset link
+      description: Always answers with the same success message so the endpoint cannot reveal whether an account exists.
+      operationId: forgotPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: {type: string, format: email}
+      responses:
+        "200":
+          description: Link sent if the account exists
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StatusResponse"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /auth/reset-password:
+    post:
+      tags: [Identity]
+      summary: Reset a password with an emailed token
+      description: Sets a new password. All existing sessions of the account are signed out.
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, email, password, password_confirmation]
+              properties:
+                token: {type: string}
+                email: {type: string, format: email}
+                password: {type: string, minLength: 12, maxLength: 128}
+                password_confirmation: {type: string}
+      responses:
+        "200": {description: Password reset}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /auth/user/password:
+    put:
+      tags: [Identity]
+      summary: Change password
+      description: Requires the current password. Other sessions are signed out.
+      operationId: updatePassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, password, password_confirmation]
+              properties:
+                current_password: {type: string}
+                password: {type: string, minLength: 12, maxLength: 128}
+                password_confirmation: {type: string}
+      responses:
+        "200": {description: Password changed}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /auth/user/confirm-password:
+    post:
+      tags: [Identity]
+      summary: Confirm password for a sensitive action
+      description: Opens a short window in which sensitive actions such as changing two-factor settings are allowed.
+      operationId: confirmPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: {type: string}
+      responses:
+        "201": {description: Password confirmed}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /auth/user/confirmed-password-status:
+    get:
+      tags: [Identity]
+      summary: Check whether the password was recently confirmed
+      description: Lets the client decide whether to ask for the password before a sensitive action.
+      operationId: getConfirmedPasswordStatus
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [confirmed]
+                properties:
+                  confirmed: {type: boolean}
+  /auth/user/two-factor-authentication:
+    post:
+      tags: [Identity]
+      summary: Start two-factor enrolment
+      description: Generates a secret and recovery codes. Two-factor is not active until confirmed with a code. Requires a recent password confirmation (423 otherwise).
+      operationId: enableTwoFactor
+      responses:
+        "200": {description: Enrolment started}
+        "423": {$ref: "#/components/responses/PasswordConfirmationRequired"}
+    delete:
+      tags: [Identity]
+      summary: Turn off two-factor authentication
+      description: Requires a recent password confirmation (423 otherwise).
+      operationId: disableTwoFactor
+      responses:
+        "200": {description: Two-factor turned off}
+        "423": {$ref: "#/components/responses/PasswordConfirmationRequired"}
+  /auth/user/confirmed-two-factor-authentication:
+    post:
+      tags: [Identity]
+      summary: Confirm two-factor enrolment
+      description: Activates two-factor authentication after the user proves their authenticator works.
+      operationId: confirmTwoFactor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: {type: string}
+      responses:
+        "200": {description: Two-factor active}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "423": {$ref: "#/components/responses/PasswordConfirmationRequired"}
+  /auth/user/two-factor-qr-code:
+    get:
+      tags: [Identity]
+      summary: Get the enrolment QR code
+      description: SVG QR code for the pending or active secret.
+      operationId: getTwoFactorQrCode
+      responses:
+        "200":
+          description: QR code
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [svg, url]
+                properties:
+                  svg: {type: string}
+                  url: {type: string}
+        "423": {$ref: "#/components/responses/PasswordConfirmationRequired"}
+  /auth/user/two-factor-secret-key:
+    get:
+      tags: [Identity]
+      summary: Get the enrolment secret for manual entry
+      description: For authenticator apps that cannot scan a QR code.
+      operationId: getTwoFactorSecretKey
+      responses:
+        "200":
+          description: Secret key
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [secretKey]
+                properties:
+                  secretKey: {type: string}
+        "423": {$ref: "#/components/responses/PasswordConfirmationRequired"}
+  /auth/user/two-factor-recovery-codes:
+    get:
+      tags: [Identity]
+      summary: Show recovery codes
+      description: Each code can be used once in place of an authenticator code.
+      operationId: getRecoveryCodes
+      responses:
+        "200":
+          description: Recovery codes
+          content:
+            application/json:
+              schema: {type: array, items: {type: string}}
+        "423": {$ref: "#/components/responses/PasswordConfirmationRequired"}
+    post:
+      tags: [Identity]
+      summary: Regenerate recovery codes
+      description: Replaces all recovery codes; the old ones stop working.
+      operationId: regenerateRecoveryCodes
+      responses:
+        "200": {description: Regenerated}
+        "423": {$ref: "#/components/responses/PasswordConfirmationRequired"}
   /me:
     get:
       tags: [Identity]
       summary: Get current user and memberships
+      description: The signed-in user's profile, security state and workspace memberships.
       operationId: getCurrentUser
       responses:
-        '200':
+        "200":
           description: Current user
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CurrentUserResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+              schema: {$ref: "#/components/schemas/CurrentUserResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+    patch:
+      tags: [Identity]
+      summary: Update profile and preferences
+      description: Name, locale, time zone and theme. Email changes are not supported yet.
+      operationId: updateCurrentUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ProfileUpdate"}
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CurrentUserResponse"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /me/sessions:
+    get:
+      tags: [Identity]
+      summary: List active sessions
+      description: Browser sessions for the signed-in user. Session identifiers are never exposed; each entry has an opaque id.
+      operationId: listSessions
+      responses:
+        "200":
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/UserSession"}}
+    delete:
+      tags: [Identity]
+      summary: Sign out all other sessions
+      description: Ends every session except the current one and invalidates "remember me" tokens.
+      operationId: revokeOtherSessions
+      responses:
+        "204": {description: Other sessions ended}
+  /me/sessions/{sessionId}:
+    delete:
+      tags: [Identity]
+      summary: Sign out one session
+      description: Ends a single other session. Use /auth/logout for the current one.
+      operationId: revokeSession
+      parameters:
+        - {name: sessionId, in: path, required: true, schema: {type: string}}
+      responses:
+        "204": {description: Session ended}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /me/notifications:
+    get:
+      tags: [Identity]
+      summary: List in-app notifications
+      description: Newest first, cursor paginated.
+      operationId: listNotifications
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Notification"}}
+                  meta: {$ref: "#/components/schemas/NotificationMeta"}
+  /me/notifications/{notificationId}/read:
+    post:
+      tags: [Identity]
+      summary: Mark a notification read
+      description: Idempotent.
+      operationId: markNotificationRead
+      parameters:
+        - {name: notificationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "204": {description: Marked read}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /me/notifications/read-all:
+    post:
+      tags: [Identity]
+      summary: Mark all notifications read
+      description: Marks every unread notification of the signed-in user as read.
+      operationId: markAllNotificationsRead
+      responses:
+        "204": {description: All marked read}
+  /invitations/lookup:
+    post:
+      tags: [Workspaces]
+      summary: Look up an invitation by token
+      description: Lets the invitee see which workspace invited them before signing in or registering. The token travels in the body, never the URL.
+      operationId: lookupInvitation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/InvitationToken"}
+      responses:
+        "200":
+          description: Invitation details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/InvitationPreview"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /invitations/accept:
+    post:
+      tags: [Workspaces]
+      summary: Accept an invitation
+      description: The signed-in, verified user must own the invited email address.
+      operationId: acceptInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/InvitationToken"}
+      responses:
+        "200":
+          description: Joined
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/WorkspaceResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces:
     get:
       tags: [Workspaces]
       summary: List workspaces available to the current user
+      description: Only workspaces where the user has an active membership.
       operationId: listWorkspaces
       responses:
-        '200':
+        "200":
           description: Workspace list
           content:
             application/json:
@@ -100,26 +546,228 @@ paths:
                 properties:
                   data:
                     type: array
-                    items: {$ref: '#/components/schemas/Workspace'}
+                    items: {$ref: "#/components/schemas/Workspace"}
     post:
       tags: [Workspaces]
-      summary: Create a personal or organization workspace
+      summary: Create an organization workspace
+      description: Creates an organization and its first workspace with the caller as owner. Personal workspaces are created automatically at registration. Requires a verified email.
       operationId: createWorkspace
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/WorkspaceCreate'}
+            schema: {$ref: "#/components/schemas/WorkspaceCreate"}
       responses:
-        '201':
+        "201":
           description: Workspace created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/WorkspaceResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Workspaces]
+      summary: Get a workspace
+      description: Requires workspace.view.
+      operationId: getWorkspace
+      responses:
+        "200":
+          description: Workspace
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/WorkspaceResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [Workspaces]
+      summary: Update workspace settings
+      description: Requires workspace.manage. Requiring two-factor for all members is available for organization workspaces and only to a caller who has two-factor enabled.
+      operationId: updateWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/WorkspaceUpdate"}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/WorkspaceResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/members:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Workspaces]
+      summary: List members
+      description: Requires workspace.view.
+      operationId: listMembers
+      responses:
+        "200":
+          description: Members
           content:
             application/json:
               schema:
                 type: object
+                required: [data]
                 properties:
-                  data: {$ref: '#/components/schemas/Workspace'}
-        '422': {$ref: '#/components/responses/ValidationError'}
+                  data: {type: array, items: {$ref: "#/components/schemas/Member"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/members/{memberId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: memberId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Workspaces]
+      summary: Change a member's roles
+      description: >-
+        Requires team.manage. Members cannot change their own roles; only owners can grant or
+        remove the owner role; a workspace always keeps at least one owner.
+      operationId: updateMemberRoles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role_keys]
+              properties:
+                role_keys: {type: array, minItems: 1, items: {type: string}}
+      responses:
+        "200":
+          description: Updated member
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/Member"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+    delete:
+      tags: [Workspaces]
+      summary: Remove a member or leave
+      description: Requires team.manage, except members may always remove themselves. The last owner cannot be removed; only owners can remove owners.
+      operationId: removeMember
+      responses:
+        "204": {description: Removed}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/invitations:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Workspaces]
+      summary: List pending invitations
+      description: Requires team.manage.
+      operationId: listInvitations
+      responses:
+        "200":
+          description: Pending invitations
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Invitation"}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Workspaces]
+      summary: Invite someone
+      description: >-
+        Requires team.manage and a verified email. Only owners can invite owners. Re-inviting the
+        same email replaces the previous pending invitation. Invitations expire after 7 days.
+      operationId: createInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, role_key]
+              properties:
+                email: {type: string, format: email}
+                role_key: {type: string}
+      responses:
+        "201":
+          description: Invitation sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/Invitation"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /workspaces/{workspaceId}/invitations/{invitationId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: invitationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [Workspaces]
+      summary: Revoke an invitation
+      description: Requires team.manage. The link stops working immediately.
+      operationId: revokeInvitation
+      responses:
+        "204": {description: Revoked}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/roles:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Workspaces]
+      summary: List assignable roles
+      description: System roles plus any custom roles of this workspace, with their permissions. Requires workspace.view.
+      operationId: listRoles
+      responses:
+        "200":
+          description: Roles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Role"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/audit-events:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Workspaces]
+      summary: List audit events
+      description: Append-only security and administration log for the workspace, newest first. Requires audit.view.
+      operationId: listAuditEvents
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AuditEvent"}}
+                  meta: {$ref: "#/components/schemas/CursorMeta"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/brands:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -761,6 +1409,11 @@ components:
       content:
         application/json:
           schema: {$ref: "#/components/schemas/ErrorResponse"}
+    PasswordConfirmationRequired:
+      description: The action needs a recent password confirmation (POST /auth/user/confirm-password)
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ErrorResponse"}
     TooManyRequests:
       description: Rate limit exceeded; retry after the number of seconds in Retry-After
       headers:
@@ -806,46 +1459,209 @@ components:
             message: {type: string}
             details: {type: object, additionalProperties: true}
             request_id: {type: string}
+    StatusResponse:
+      type: object
+      required: [status, message]
+      properties:
+        status: {type: string}
+        message: {type: string}
+    CursorMeta:
+      type: object
+      required: [next_cursor, prev_cursor, per_page]
+      properties:
+        next_cursor: {type: [string, "null"]}
+        prev_cursor: {type: [string, "null"]}
+        per_page: {type: integer}
+    NotificationMeta:
+      allOf:
+        - {$ref: "#/components/schemas/CursorMeta"}
+        - type: object
+          required: [unread_count]
+          properties:
+            unread_count: {type: integer}
+    RegisterRequest:
+      type: object
+      required: [name, email, password, password_confirmation]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        email: {type: string, format: email, maxLength: 254}
+        password: {type: string, minLength: 12, maxLength: 128}
+        password_confirmation: {type: string}
+        locale: {type: string}
+        timezone: {type: string, description: IANA time zone such as Asia/Dhaka}
+    ProfileUpdate:
+      type: object
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        locale: {type: string}
+        timezone: {type: string}
+        theme_mode: {type: string, enum: [system, light, dark]}
     CurrentUserResponse:
       type: object
+      required: [data]
       properties:
         data:
           type: object
-          required: [id, name, email, memberships]
+          required: [id, name, email, email_verified, locale, timezone, two_factor_enabled, preferences, memberships]
           properties:
-            id: {$ref: '#/components/schemas/Id'}
+            id: {$ref: "#/components/schemas/Id"}
             name: {type: string}
             email: {type: string, format: email}
+            email_verified: {type: boolean}
             locale: {type: string}
             timezone: {type: string}
+            two_factor_enabled: {type: boolean}
+            preferences:
+              type: object
+              required: [theme_mode]
+              properties:
+                theme_mode: {type: string, enum: [system, light, dark]}
             memberships:
               type: array
               items:
                 type: object
+                required: [workspace_id, workspace_name, workspace_type, role_keys]
                 properties:
-                  workspace_id: {$ref: '#/components/schemas/Id'}
+                  workspace_id: {$ref: "#/components/schemas/Id"}
                   workspace_name: {type: string}
-                  role_names: {type: array, items: {type: string}}
+                  workspace_type: {type: string, enum: [personal, organization, client]}
+                  role_keys: {type: array, items: {type: string}}
+    WorkspaceResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/Workspace"}
     Workspace:
       type: object
-      required: [id, name, type, timezone, locale]
+      required: [id, name, slug, type, timezone, locale, currency, mfa_required, organization, membership]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
+        id: {$ref: "#/components/schemas/Id"}
         name: {type: string}
         slug: {type: string}
         type: {type: string, enum: [personal, organization, client]}
         timezone: {type: string}
         locale: {type: string}
         currency: {type: string, minLength: 3, maxLength: 3}
+        mfa_required: {type: boolean, description: Every member must use two-factor authentication.}
+        organization:
+          type: [object, "null"]
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+        membership:
+          type: object
+          description: The caller's own membership.
+          required: [id, role_keys, permissions, mfa_satisfied]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            role_keys: {type: array, items: {type: string}}
+            permissions: {type: array, items: {type: string}}
+            mfa_satisfied:
+              type: boolean
+              description: False when this workspace requires two-factor for the caller and it is not enabled; changes are then refused with mfa.required.
     WorkspaceCreate:
       type: object
-      required: [name, type, timezone, locale]
+      required: [name]
       properties:
         name: {type: string, minLength: 2, maxLength: 100}
-        type: {type: string, enum: [personal, organization, client]}
+        organization_name: {type: string, minLength: 2, maxLength: 100, description: Defaults to the workspace name.}
         timezone: {type: string}
         locale: {type: string}
         currency: {type: string, minLength: 3, maxLength: 3}
+    WorkspaceUpdate:
+      type: object
+      properties:
+        name: {type: string, minLength: 2, maxLength: 100}
+        timezone: {type: string}
+        locale: {type: string}
+        currency: {type: string, minLength: 3, maxLength: 3}
+        mfa_required: {type: boolean}
+    Member:
+      type: object
+      required: [id, user, role_keys, status, joined_at, is_current_user]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        user:
+          type: object
+          required: [id, name, email, two_factor_enabled]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            email: {type: string, format: email}
+            two_factor_enabled: {type: boolean}
+        role_keys: {type: array, items: {type: string}}
+        status: {type: string, enum: [active, suspended]}
+        joined_at: {type: string, format: date-time}
+        is_current_user: {type: boolean}
+    InvitationToken:
+      type: object
+      required: [token]
+      properties:
+        token: {type: string, minLength: 20, maxLength: 128}
+    Invitation:
+      type: object
+      required: [id, email, role_key, invited_by, expires_at, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        email: {type: string, format: email}
+        role_key: {type: string}
+        invited_by: {type: [string, "null"], description: Inviter's name.}
+        expires_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+    InvitationPreview:
+      type: object
+      required: [workspace_name, inviter_name, email, role_key, expires_at]
+      properties:
+        workspace_name: {type: string}
+        inviter_name: {type: [string, "null"]}
+        email: {type: string, format: email}
+        role_key: {type: string}
+        expires_at: {type: string, format: date-time}
+    Role:
+      type: object
+      required: [key, name, description, is_system, permissions]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        description: {type: string}
+        is_system: {type: boolean}
+        permissions: {type: array, items: {type: string}}
+    UserSession:
+      type: object
+      required: [id, ip_address, user_agent, last_active_at, is_current]
+      properties:
+        id: {type: string, description: Opaque identifier; not the session cookie value.}
+        ip_address: {type: [string, "null"]}
+        user_agent: {type: [string, "null"]}
+        last_active_at: {type: string, format: date-time}
+        is_current: {type: boolean}
+    Notification:
+      type: object
+      required: [id, type, data, read_at, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        type: {type: string, description: Stable key such as workspace.invitation_accepted.}
+        data: {type: object, additionalProperties: true}
+        read_at: {type: [string, "null"], format: date-time}
+        created_at: {type: string, format: date-time}
+    AuditEvent:
+      type: object
+      required: [id, action, actor, subject_type, subject_id, request_id, metadata, occurred_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        action: {type: string, description: Stable key such as member.role_changed.}
+        actor:
+          type: [object, "null"]
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+        subject_type: {type: [string, "null"]}
+        subject_id: {type: [string, "null"]}
+        request_id: {type: [string, "null"]}
+        metadata: {type: object, additionalProperties: true}
+        occurred_at: {type: string, format: date-time}
     Brand:
       type: object
       required: [id, name, status]

@@ -1,14 +1,40 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.tsx'
+import { RequireAuth } from '../features/auth/RequireAuth.tsx'
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.tsx'
+import { SignInPage } from '../features/auth/SignInPage.tsx'
+import { SignUpPage } from '../features/auth/SignUpPage.tsx'
+import { VerifyEmailPage } from '../features/auth/VerifyEmailPage.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
+import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
 import { ModulePlaceholderPage } from '../features/placeholder/ModulePlaceholderPage.tsx'
+import { SettingsPage } from '../features/settings/SettingsPage.tsx'
+import { TeamPage } from '../features/team/TeamPage.tsx'
 import { allModules, DEFAULT_LANDING_PATH } from './navigation.ts'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { RouteErrorPage } from './pages/RouteErrorPage.tsx'
 import { AppShell } from './shell/AppShell.tsx'
 
 export const routes: RouteObject[] = [
+  // Public pages (own layout, no app shell).
+  { path: 'sign-in', element: <SignInPage />, errorElement: <RouteErrorPage /> },
+  { path: 'sign-up', element: <SignUpPage />, errorElement: <RouteErrorPage /> },
+  { path: 'verify-email', element: <VerifyEmailPage />, errorElement: <RouteErrorPage /> },
+  { path: 'forgot-password', element: <ForgotPasswordPage />, errorElement: <RouteErrorPage /> },
+  { path: 'reset-password', element: <ResetPasswordPage />, errorElement: <RouteErrorPage /> },
   {
-    element: <AppShell />,
+    path: 'invitations/accept',
+    element: <AcceptInvitationPage />,
+    errorElement: <RouteErrorPage />,
+  },
+
+  // Everything else requires a signed-in user and an active workspace.
+  {
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
     errorElement: <RouteErrorPage />,
     children: [
       {
@@ -16,6 +42,8 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to={DEFAULT_LANDING_PATH} replace /> },
           { path: 'home', element: <HomePage /> },
+          { path: 'team', element: <TeamPage /> },
+          { path: 'settings', element: <SettingsPage /> },
           ...allModules
             .filter((module) => module.plannedStage !== null)
             .map((module) => ({

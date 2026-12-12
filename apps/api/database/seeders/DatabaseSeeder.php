@@ -4,24 +4,60 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Modules\Identity\Domain\User;
+use App\Modules\Tenancy\Application\PermissionCatalog;
+use App\Modules\Tenancy\Application\WorkspaceProvisioner;
+use App\Modules\Tenancy\Domain\MembershipStatus;
+use App\Modules\Tenancy\Domain\Role;
+use App\Modules\Tenancy\Domain\WorkspaceMembership;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
+/**
+ * LOCAL DEVELOPMENT ONLY. Fictional demo accounts for trying the app:
+ *
+ *   owner@autocanvas.test   / local-demo-password  (owner of "Demo Studio")
+ *   editor@autocanvas.test  / local-demo-password  (editor in "Demo Studio")
+ *
+ * Run with: php artisan db:seed. Refuses to run in production.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    public const DEMO_PASSWORD = 'local-demo-password';
 
-    /**
-     * Seed the application's database.
-     */
-    public function run(): void
+    public function run(WorkspaceProvisioner $provisioner): void
     {
-        // User::factory(10)->create();
+        if (app()->isProduction()) {
+            throw new RuntimeException('The demo seeder must never run in production.');
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        PermissionCatalog::sync();
+
+        $owner = $this->demoUser('Demo Owner', 'owner@autocanvas.test', $provisioner);
+        $editor = $this->demoUser('Demo Editor', 'editor@autocanvas.test', $provisioner);
+
+        $studio = $provisioner->createOrganization($owner, ['name' => 'Demo Studio', 'organization_name' => 'Demo Studio Ltd']);
+
+        $membership = WorkspaceMembership::query()->create([
+            'workspace_id' => $studio->id,
+            'user_id' => $editor->id,
+            'status' => MembershipStatus::Active,
+            'joined_at' => now(),
         ]);
+        $membership->roles()->attach(Role::query()->whereNull('workspace_id')->where('key', 'editor')->value('id'));
+    }
+
+    private function demoUser(string $name, string $email, WorkspaceProvisioner $provisioner): User
+    {
+        $user = User::query()->create([
+            'name' => $name,
+            'email' => $email,
+            'password' => self::DEMO_PASSWORD,
+        ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $user->preference()->create(['theme_mode' => 'system']);
+        $provisioner->createPersonal($user);
+
+        return $user;
     }
 }

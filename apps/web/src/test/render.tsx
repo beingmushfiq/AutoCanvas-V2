@@ -31,7 +31,7 @@ export function renderWithProviders(ui: ReactElement) {
   return { ...render(<AppProviders queryClient={testQueryClient()}>{ui}</AppProviders>), user }
 }
 
-/** Stubs fetch for GET /api/v1/health/ready. */
+/** JSON Response helper for fetch stubs. */
 export function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,

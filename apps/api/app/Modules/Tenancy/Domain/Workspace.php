@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Tenancy\Domain;
+
+use Database\Factories\WorkspaceFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * The tenant boundary. Every tenant-owned record carries workspace_id.
+ *
+ * @property string $id
+ * @property string|null $organization_id
+ * @property string|null $owner_user_id
+ * @property WorkspaceType $type
+ * @property string $name
+ * @property string $slug
+ * @property string $timezone
+ * @property string $locale
+ * @property string $currency
+ * @property bool $mfa_required
+ * @property-read Organization|null $organization
+ */
+#[Fillable(['organization_id', 'owner_user_id', 'type', 'name', 'slug', 'timezone', 'locale', 'currency', 'mfa_required'])]
+#[UseFactory(WorkspaceFactory::class)]
+class Workspace extends Model
+{
+    /** @use HasFactory<WorkspaceFactory> */
+    use HasFactory, HasUuids;
+
+    /** Mirrors the column defaults so they are present before a refresh. */
+    protected $attributes = ['timezone' => 'UTC', 'locale' => 'en', 'currency' => 'USD', 'mfa_required' => false, 'status' => 'active'];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => WorkspaceType::class,
+            'mfa_required' => 'boolean',
+        ];
+    }
+
+    public function isOrganization(): bool
+    {
+        return $this->type === WorkspaceType::Organization;
+    }
+
+    /** @return BelongsTo<Organization, $this> */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    /** @return HasMany<WorkspaceMembership, $this> */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(WorkspaceMembership::class);
+    }
+
+    /** @return HasMany<Invitation, $this> */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
+    }
+}

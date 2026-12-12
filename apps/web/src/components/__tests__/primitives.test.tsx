@@ -85,7 +85,8 @@ describe('Dialog', () => {
     await user.click(trigger)
     const dialog = await screen.findByRole('dialog', { name: 'Delete draft' })
     expect(dialog).toHaveAccessibleDescription('This cannot be undone.')
-    expect(dialog.contains(document.activeElement)).toBe(true)
+    // Focus lands on the first field, not the Close button (which comes last in DOM order).
+    expect(screen.getByRole('textbox', { name: 'Reason' })).toHaveFocus()
     await expectNoA11yViolations()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
