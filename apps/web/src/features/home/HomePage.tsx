@@ -19,7 +19,12 @@ export function HomePage() {
 
   const actions = [
     { key: 'create', icon: PenSquare, stage: 5 },
-    { key: 'connect', icon: Link2, stage: 4 },
+    {
+      key: 'connect',
+      icon: Link2,
+      to: '/settings?tab=connections',
+      permission: 'connection.manage',
+    },
     { key: 'addBrand', icon: Palette, to: '/brands?create=1', permission: 'brand.manage' },
     { key: 'campaign', icon: CalendarPlus, stage: 5 },
   ] as const satisfies readonly {

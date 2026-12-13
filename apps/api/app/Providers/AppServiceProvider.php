@@ -7,6 +7,10 @@ namespace App\Providers;
 use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
 use App\Modules\Media\Application\DiskMediaStorage;
 use App\Modules\Media\Application\MediaStorage;
+use App\Modules\SocialConnections\Application\LocalSecretVault;
+use App\Modules\SocialConnections\Application\SecretVault;
+use App\Modules\SocialConnections\Connectors\ConnectorRegistry;
+use App\Modules\SocialConnections\Connectors\TestNetworkConnector;
 use App\Modules\Tenancy\Application\PermissionCatalog;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Shared\Console\SetUpLocalStorage;
@@ -23,6 +27,22 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(MediaStorage::class, fn () => new DiskMediaStorage((string) config('media.disk')));
+
+        $this->app->singleton(SecretVault::class, fn () => new LocalSecretVault(
+            config('secrets.local_key'),
+            (string) config('secrets.local_key_version'),
+            (string) config('app.key'),
+            $this->app->isProduction(),
+        ));
+
+        $this->app->singleton(ConnectorRegistry::class, function (): ConnectorRegistry {
+            $registry = new ConnectorRegistry;
+            if (config('connectors.test_network_enabled') && ! $this->app->isProduction()) {
+                $registry->register(new TestNetworkConnector((string) config('app.web_url')));
+            }
+
+            return $registry;
+        });
     }
 
     public function boot(): void
@@ -53,6 +73,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
         RateLimiter::for('verification', fn (Request $request) => Limit::perMinute(6)->by($byUserOrIp($request)));
         RateLimiter::for('invitation-lookup', fn (Request $request) => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('oauth-start', fn (Request $request) => Limit::perMinute(10)->by($byUserOrIp($request)));
+        RateLimiter::for('oauth-callback', fn (Request $request) => Limit::perMinute(20)->by($byUserOrIp($request)));
         RateLimiter::for('media-uploads', fn (Request $request) => Limit::perMinute(60)->by($byUserOrIp($request)));
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(30)->by($byUserOrIp($request)));
     }

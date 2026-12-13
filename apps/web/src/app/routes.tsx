@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { TestNetworkConsentPage } from '../features/connections/TestNetworkConsentPage.tsx'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.tsx'
 import { RequireAuth } from '../features/auth/RequireAuth.tsx'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.tsx'
@@ -28,6 +29,12 @@ export const routes: RouteObject[] = [
   {
     path: 'invitations/accept',
     element: <AcceptInvitationPage />,
+    errorElement: <RouteErrorPage />,
+  },
+  // Consent screen of the development-only AutoCanvas Test Network (not a real provider).
+  {
+    path: 'dev/test-network/consent',
+    element: <TestNetworkConsentPage />,
     errorElement: <RouteErrorPage />,
   },
 

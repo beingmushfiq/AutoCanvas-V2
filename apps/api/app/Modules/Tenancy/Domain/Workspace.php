@@ -6,6 +6,8 @@ namespace App\Modules\Tenancy\Domain;
 
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\Media\Domain\MediaAsset;
+use App\Modules\SocialConnections\Domain\SocialAccount;
+use App\Modules\SocialConnections\Domain\SocialConnection;
 use Database\Factories\WorkspaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -75,6 +77,18 @@ class Workspace extends Model
     public function media(): HasMany
     {
         return $this->hasMany(MediaAsset::class);
+    }
+
+    /** @return HasMany<SocialConnection, $this> */
+    public function connections(): HasMany
+    {
+        return $this->hasMany(SocialConnection::class);
+    }
+
+    /** @return HasMany<SocialAccount, $this> */
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
     }
 
     /** @return HasMany<Invitation, $this> */

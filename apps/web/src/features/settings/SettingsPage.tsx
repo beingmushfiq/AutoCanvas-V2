@@ -4,6 +4,7 @@ import { PageHeader } from '../../app/pages/PageHeader.tsx'
 import { Tabs } from '../../components/ui/Tabs.tsx'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
+import { ConnectionsSettings } from '../connections/ConnectionsSettings.tsx'
 import { AuditLogSettings } from './AuditLogSettings.tsx'
 import { ProfileSettings } from './ProfileSettings.tsx'
 import { SecuritySettings } from './SecuritySettings.tsx'
@@ -19,6 +20,11 @@ export function SettingsPage() {
     { value: 'profile', label: t('settings.tabs.profile'), content: <ProfileSettings /> },
     { value: 'security', label: t('settings.tabs.security'), content: <SecuritySettings /> },
     { value: 'workspace', label: t('settings.tabs.workspace'), content: <WorkspaceSettings /> },
+    {
+      value: 'connections',
+      label: t('settings.tabs.connections'),
+      content: <ConnectionsSettings />,
+    },
     ...(can('audit.view')
       ? [{ value: 'audit', label: t('settings.tabs.audit'), content: <AuditLogSettings /> }]
       : []),

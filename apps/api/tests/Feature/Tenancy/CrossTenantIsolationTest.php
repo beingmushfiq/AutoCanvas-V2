@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Audit\Application\AuditLog;
 use App\Modules\Media\Domain\MediaAsset;
+use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\Tenancy\Application\InvitationService;
 use App\Modules\Tenancy\Application\WorkspaceAccess;
 use App\Modules\Tenancy\Application\WorkspaceContext;
@@ -29,6 +30,9 @@ beforeEach(function (): void {
         'workspace_id' => $this->beta->id, 'storage_key' => 'beta/1', 'filename' => 'b.png',
         'declared_mime' => 'image/png', 'size_bytes' => 10, 'status' => 'ready',
     ])->id;
+    connectTestNetwork($this, $this->bob, $this->beta);
+    $this->betaConnection = connectionOf($this->beta)->id;
+    $this->betaAccount = SocialAccount::query()->where('connection_id', $this->betaConnection)->firstOrFail()->id;
 });
 
 dataset('workspace endpoints', [
@@ -56,20 +60,27 @@ dataset('workspace endpoints', [
     'update media' => ['PATCH', '/workspaces/{w}/media/{a}'],
     'delete media' => ['DELETE', '/workspaces/{w}/media/{a}'],
     'complete media upload' => ['POST', '/workspaces/{w}/media/{a}/complete'],
+    'list providers' => ['GET', '/workspaces/{w}/integrations/providers'],
+    'start authorization' => ['POST', '/workspaces/{w}/integrations/test_network/authorize'],
+    'list connections' => ['GET', '/workspaces/{w}/connections'],
+    'refresh connection' => ['POST', '/workspaces/{w}/connections/{c}/refresh'],
+    'disconnect' => ['DELETE', '/workspaces/{w}/connections/{c}'],
+    'list social accounts' => ['GET', '/workspaces/{w}/social-accounts'],
+    'assign social account' => ['PATCH', '/workspaces/{w}/social-accounts/{s}'],
 ]);
 
-$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10];
+$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10, 'brand_id' => null];
 
 it('lets the workspace owner reach the same endpoint (positive control)', function (string $method, string $path) use ($body): void {
     // Guards against the isolation tests passing vacuously because the route itself 404s.
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount]);
 
     $status = $this->actingAs($this->bob)->json($method, $url, $body)->status();
     expect($status)->not->toBe(404)->and($status)->toBeLessThan(500);
 })->with('workspace endpoints');
 
 it('hides another tenant\'s workspace as not found', function (string $method, string $path) use ($body): void {
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)
         ->assertNotFound()
@@ -77,12 +88,12 @@ it('hides another tenant\'s workspace as not found', function (string $method, s
 })->with('workspace endpoints');
 
 it('does not resolve another tenant\'s child IDs under one\'s own workspace', function (string $method, string $path) use ($body): void {
-    if (! preg_match('/\{[miba]\}/', $path)) {
+    if (! preg_match('/\{[mibacs]\}/', $path)) {
         expect(true)->toBeTrue(); // only child-resource routes apply
 
         return;
     }
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)->assertNotFound();
 })->with('workspace endpoints');

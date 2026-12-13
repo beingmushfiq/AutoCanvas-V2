@@ -10,6 +10,7 @@ use App\Modules\Identity\Http\Controllers\NotificationController;
 use App\Modules\Identity\Http\Controllers\RegisterController;
 use App\Modules\Identity\Http\Controllers\SessionController;
 use App\Modules\Media\Http\Controllers\MediaController;
+use App\Modules\SocialConnections\Http\Controllers\ConnectionController;
 use App\Modules\Tenancy\Http\Controllers\InvitationAcceptanceController;
 use App\Modules\Tenancy\Http\Controllers\InvitationController;
 use App\Modules\Tenancy\Http\Controllers\MemberController;
@@ -80,6 +81,19 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+
+            // Social connections: OAuth authorization, accounts and capabilities.
+            Route::get('integrations/providers', [ConnectionController::class, 'providers'])->middleware('permission:workspace.view')->name('integrations.providers');
+            Route::post('integrations/{provider}/authorize', [ConnectionController::class, 'authorize'])
+                ->where('provider', '[a-z_]{2,40}')->middleware(['permission:connection.manage', 'throttle:oauth-start'])->name('integrations.authorize');
+            Route::get('connections', [ConnectionController::class, 'index'])->middleware('permission:workspace.view')->name('connections.index');
+            Route::post('connections/{connection}/refresh', [ConnectionController::class, 'refresh'])
+                ->whereUuid('connection')->middleware('permission:connection.manage')->name('connections.refresh');
+            Route::delete('connections/{connection}', [ConnectionController::class, 'destroy'])
+                ->whereUuid('connection')->middleware('permission:connection.manage')->name('connections.destroy');
+            Route::get('social-accounts', [ConnectionController::class, 'accounts'])->middleware('permission:workspace.view')->name('social-accounts.index');
+            Route::patch('social-accounts/{socialAccount}', [ConnectionController::class, 'updateAccount'])
+                ->whereUuid('socialAccount')->middleware('permission:connection.manage')->name('social-accounts.update');
 
             // Brands: details plus a versioned profile (draft -> approved).
             Route::get('brands', [BrandController::class, 'index'])->middleware('permission:brand.view')->name('brands.index');

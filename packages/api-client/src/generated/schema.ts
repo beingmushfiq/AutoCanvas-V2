@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Readiness probe
-         * @description Checks required dependencies (database, cache) with short timeouts. Returns 503 when any required dependency is unavailable. Reports only check names and states; never hostnames, versions or error text.
+         * @description Checks required dependencies (database, cache, media storage) with short timeouts. Returns 503 when any required dependency is unavailable. Reports only check names and states; never hostnames, versions or error text.
          */
         get: operations["getHealthReady"];
         put?: never;
@@ -985,8 +985,11 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List supported provider catalog and setup requirements */
-        get: operations["listIntegrationProviders"];
+        /**
+         * List connectable providers
+         * @description Requires workspace.view. Every provider AutoCanvas plans to support, with honest availability: only providers whose app review and configuration are complete in this environment can be connected. Test providers are flagged and never available in production.
+         */
+        get: operations["listProviders"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1007,8 +1010,101 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Begin OAuth authorization for a provider */
-        post: operations["beginProviderAuthorization"];
+        /**
+         * Start connecting an account
+         * @description Requires connection.manage. Creates a single-use, 10-minute OAuth state bound to the caller, workspace and provider (with PKCE where supported) and returns the provider's consent URL. The browser is sent there; the provider returns it to /oauth/{provider}/callback.
+         */
+        post: operations["startAuthorization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/oauth/{provider}/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * OAuth redirect target (browser only)
+         * @description Where providers send the browser after consent. Validates the state (single use, unexpired, same signed-in user), exchanges the code server-side, stores encrypted credentials, discovers accounts and capabilities, then redirects to the web app's Connections page with either `connected=<provider>` or `connection_error=<code>`. Never returns JSON or tokens.
+         */
+        get: operations["oauthCallback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List connections
+         * @description Requires workspace.view. Includes each connection's accounts and their capabilities. Tokens are never returned.
+         */
+        get: operations["listConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/connections/{connectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect
+         * @description Requires connection.manage. Revokes access at the provider where supported, deletes stored credentials and marks the accounts disconnected.
+         */
+        delete: operations["disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/connections/{connectionId}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Re-check accounts and capabilities
+         * @description Requires connection.manage. Refreshes the token if needed, then re-discovers accounts and capabilities.
+         */
+        post: operations["refreshConnection"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1024,7 +1120,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List connected social accounts and current capabilities */
+        /**
+         * List connected social accounts
+         * @description Requires workspace.view. Optionally filtered to one brand.
+         */
         get: operations["listSocialAccounts"];
         put?: never;
         post?: never;
@@ -1032,6 +1131,29 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/social-accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Assign an account to a brand
+         * @description Requires connection.manage. The brand must belong to the same workspace.
+         */
+        patch: operations["updateSocialAccount"];
         trace?: never;
     };
     "/workspaces/{workspaceId}/feed": {
@@ -1426,7 +1548,8 @@ export interface components {
              * @description One entry per required dependency.
              * @example {
              *       "database": "ok",
-             *       "cache": "ok"
+             *       "cache": "ok",
+             *       "storage": "ok"
              *     }
              */
             checks: {
@@ -1767,28 +1890,61 @@ export interface components {
         ProviderCatalogItem: {
             key: string;
             name: string;
+            description: string;
+            /** @description A development test provider; never a real network and never available in production. */
+            is_test: boolean;
             /** @enum {string} */
-            connection_status: "available" | "connected" | "approval_required" | "unavailable" | "degraded";
-            /** Format: uri */
-            setup_url?: string;
-            capabilities: components["schemas"]["Capability"][];
+            availability: "available" | "app_review_required" | "not_configured" | "disabled";
+            unavailable_reason: string | null;
+            /** @description Permissions requested at connect time and why each is needed. */
+            scopes: {
+                scope: string;
+                reason: string;
+            }[];
+            capability_keys: string[];
         };
+        /** @enum {string} */
+        CapabilityStatus: "available" | "unavailable" | "approval_required" | "scope_missing" | "account_ineligible" | "temporarily_degraded" | "unknown";
         Capability: {
+            /** @description Stable capability key such as content.publish.image. */
             key: string;
-            /** @enum {string} */
-            status: "available" | "unavailable" | "approval_required" | "scope_missing" | "account_ineligible" | "temporarily_degraded";
-            restrictions?: string[];
+            status: components["schemas"]["CapabilityStatus"];
+            /** @description Why the capability is not available */
+            reason: string | null;
+            required_scopes: string[];
             /** Format: date-time */
-            checked_at?: string;
+            checked_at: string;
+        };
+        Connection: {
+            id: components["schemas"]["Id"];
+            provider: string;
+            provider_name: string;
+            is_test: boolean;
+            display_name: string;
+            /** @enum {string} */
+            status: "active" | "needs_reauthorization" | "revoked";
+            scopes: string[];
+            connected_by: string | null;
+            /** Format: date-time */
+            connected_at: string;
+            /** Format: date-time */
+            token_expires_at: string | null;
+            /** Format: date-time */
+            last_validated_at: string | null;
+            last_error: string | null;
+            accounts: components["schemas"]["SocialAccount"][];
         };
         SocialAccount: {
             id: components["schemas"]["Id"];
+            connection_id: components["schemas"]["Id"];
             provider: string;
             account_type: string;
             display_name: string;
-            username?: string;
-            brand_id?: components["schemas"]["Id"];
-            status: string;
+            username: string | null;
+            avatar_url: string | null;
+            brand_id: string | null;
+            /** @enum {string} */
+            status: "active" | "disconnected";
             capabilities: components["schemas"]["Capability"][];
         };
         FeedItem: {
@@ -3637,7 +3793,7 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
-    listIntegrationProviders: {
+    listProviders: {
         parameters: {
             query?: never;
             header?: never;
@@ -3655,13 +3811,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["ProviderCatalogItem"][];
+                        data: components["schemas"]["ProviderCatalogItem"][];
                     };
                 };
             };
+            404: components["responses"]["NotFound"];
         };
     };
-    beginProviderAuthorization: {
+    startAuthorization: {
         parameters: {
             query?: never;
             header?: never;
@@ -3671,36 +3828,57 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
-                    brand_id: components["schemas"]["Id"];
-                    /** Format: uri */
-                    return_url?: string;
+                    brand_id?: components["schemas"]["Id"] | null;
                 };
             };
         };
         responses: {
-            /** @description Authorization URL and expiry */
+            /** @description Consent URL */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: {
-                            /** Format: uri */
-                            authorization_url: string;
-                            /** Format: date-time */
-                            expires_at: string;
-                        };
+                        authorization_url: string;
+                        /** Format: date-time */
+                        expires_at: string;
                     };
                 };
             };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
         };
     };
-    listSocialAccounts: {
+    oauthCallback: {
+        parameters: {
+            query?: {
+                state?: string;
+                code?: string;
+                error?: string;
+            };
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to the web app */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listConnections: {
         parameters: {
             query?: never;
             header?: never;
@@ -3711,17 +3889,130 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Social account list */
+            /** @description Connections */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["SocialAccount"][];
+                        data: components["schemas"]["Connection"][];
                     };
                 };
             };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    refreshConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated connection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Connection"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listSocialAccounts: {
+        parameters: {
+            query?: {
+                brand_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accounts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SocialAccount"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateSocialAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    brand_id?: components["schemas"]["Id"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SocialAccount"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
         };
     };
     getUnifiedFeed: {

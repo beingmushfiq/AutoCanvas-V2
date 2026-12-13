@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Modules\Identity\Domain\User;
+use App\Modules\SocialConnections\Domain\SocialConnection;
 use App\Modules\Tenancy\Application\WorkspaceProvisioner;
 use App\Modules\Tenancy\Domain\MembershipStatus;
 use App\Modules\Tenancy\Domain\Role;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Modules\Tenancy\Domain\WorkspaceMembership;
 use App\Modules\Tenancy\Domain\WorkspaceType;
+use Illuminate\Testing\TestResponse;
 use PragmaRX\Google2FA\Google2FA;
 
 /** A verified user (optionally with two-factor) who owns a new organization workspace. */
@@ -66,4 +68,25 @@ function pngBytes(int $width = 64, int $height = 48): string
 function createBrand($test, $workspace, string $name = 'Northwind Coffee'): array
 {
     return $test->postJson("/api/v1/workspaces/{$workspace->id}/brands", ['name' => $name])->assertCreated()->json('data');
+}
+
+/**
+ * Runs the real OAuth flow against the test network: start, "consent" with a scenario (the code
+ * carries the PKCE challenge, as the consent page does), then the browser callback.
+ *
+ * @return array{response: TestResponse, state: string, code: string}
+ */
+function connectTestNetwork($test, $user, $workspace, string $scenario = 'full', ?string $brandId = null): array
+{
+    $start = $test->actingAs($user)->postJson("/api/v1/workspaces/{$workspace->id}/integrations/test_network/authorize", array_filter(['brand_id' => $brandId]))
+        ->assertOk();
+    parse_str((string) parse_url($start->json('authorization_url'), PHP_URL_QUERY), $q);
+    $code = "tn.{$scenario}.{$q['code_challenge']}";
+
+    return ['response' => $test->get('/api/v1/oauth/test_network/callback?'.http_build_query(['state' => $q['state'], 'code' => $code])), 'state' => $q['state'], 'code' => $code];
+}
+
+function connectionOf($workspace): SocialConnection
+{
+    return SocialConnection::query()->where('workspace_id', $workspace->id)->latest()->firstOrFail();
 }

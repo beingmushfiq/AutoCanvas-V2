@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.4.0-draft
+  version: 1.5.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -1088,77 +1088,182 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/integrations/providers:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
+      - {$ref: "#/components/parameters/WorkspaceId"}
     get:
       tags: [Integrations]
-      summary: List supported provider catalog and setup requirements
-      operationId: listIntegrationProviders
+      summary: List connectable providers
+      description: >-
+        Requires workspace.view. Every provider AutoCanvas plans to support, with honest
+        availability: only providers whose app review and configuration are complete in this
+        environment can be connected. Test providers are flagged and never available in production.
+      operationId: listProviders
       responses:
-        '200':
+        "200":
           description: Provider catalog
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/ProviderCatalogItem'}
-  /workspaces/{workspaceId}/integrations/{provider}/authorize:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: provider
-        in: path
-        required: true
-        schema: {type: string}
-    post:
-      tags: [Integrations]
-      summary: Begin OAuth authorization for a provider
-      operationId: beginProviderAuthorization
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [brand_id]
-              properties:
-                brand_id: {$ref: '#/components/schemas/Id'}
-                return_url: {type: string, format: uri}
-      responses:
-        '200':
-          description: Authorization URL and expiry
           content:
             application/json:
               schema:
                 type: object
                 required: [data]
                 properties:
-                  data:
-                    type: object
-                    required: [authorization_url, expires_at]
-                    properties:
-                      authorization_url: {type: string, format: uri}
-                      expires_at: {type: string, format: date-time}
-        '422': {$ref: '#/components/responses/ValidationError'}
-  /workspaces/{workspaceId}/social-accounts:
+                  data: {type: array, items: {$ref: "#/components/schemas/ProviderCatalogItem"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/integrations/{provider}/authorize:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-    get:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: provider, in: path, required: true, schema: {type: string}}
+    post:
       tags: [Integrations]
-      summary: List connected social accounts and current capabilities
-      operationId: listSocialAccounts
+      summary: Start connecting an account
+      description: >-
+        Requires connection.manage. Creates a single-use, 10-minute OAuth state bound to the caller,
+        workspace and provider (with PKCE where supported) and returns the provider's consent URL.
+        The browser is sent there; the provider returns it to /oauth/{provider}/callback.
+      operationId: startAuthorization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brand_id: {oneOf: [{$ref: "#/components/schemas/Id"}, {type: "null"}]}
       responses:
-        '200':
-          description: Social account list
+        "200":
+          description: Consent URL
           content:
             application/json:
               schema:
                 type: object
+                required: [authorization_url, expires_at]
                 properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/SocialAccount'}
+                  authorization_url: {type: string}
+                  expires_at: {type: string, format: date-time}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /oauth/{provider}/callback:
+    parameters:
+      - {name: provider, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Integrations]
+      summary: OAuth redirect target (browser only)
+      description: >-
+        Where providers send the browser after consent. Validates the state (single use, unexpired,
+        same signed-in user), exchanges the code server-side, stores encrypted credentials, discovers
+        accounts and capabilities, then redirects to the web app's Connections page with either
+        `connected=<provider>` or `connection_error=<code>`. Never returns JSON or tokens.
+      operationId: oauthCallback
+      parameters:
+        - {name: state, in: query, schema: {type: string}}
+        - {name: code, in: query, schema: {type: string}}
+        - {name: error, in: query, schema: {type: string}}
+      responses:
+        "302": {description: Redirect to the web app}
+  /workspaces/{workspaceId}/connections:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Integrations]
+      summary: List connections
+      description: Requires workspace.view. Includes each connection's accounts and their capabilities. Tokens are never returned.
+      operationId: listConnections
+      responses:
+        "200":
+          description: Connections
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Connection"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/connections/{connectionId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: connectionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [Integrations]
+      summary: Disconnect
+      description: Requires connection.manage. Revokes access at the provider where supported, deletes stored credentials and marks the accounts disconnected.
+      operationId: disconnect
+      responses:
+        "204": {description: Disconnected}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/connections/{connectionId}/refresh:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: connectionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Integrations]
+      summary: Re-check accounts and capabilities
+      description: Requires connection.manage. Refreshes the token if needed, then re-discovers accounts and capabilities.
+      operationId: refreshConnection
+      responses:
+        "200":
+          description: Updated connection
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/Connection"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/social-accounts:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Integrations]
+      summary: List connected social accounts
+      description: Requires workspace.view. Optionally filtered to one brand.
+      operationId: listSocialAccounts
+      parameters:
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Accounts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/SocialAccount"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/social-accounts/{accountId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: accountId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Integrations]
+      summary: Assign an account to a brand
+      description: Requires connection.manage. The brand must belong to the same workspace.
+      operationId: updateSocialAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brand_id: {oneOf: [{$ref: "#/components/schemas/Id"}, {type: "null"}]}
+      responses:
+        "200":
+          description: Updated account
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/SocialAccount"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
   /workspaces/{workspaceId}/feed:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -2137,37 +2242,67 @@ components:
         created_at: {type: string, format: date-time}
     ProviderCatalogItem:
       type: object
-      required: [key, name, connection_status, capabilities]
+      required: [key, name, description, is_test, availability, unavailable_reason, scopes, capability_keys]
       properties:
         key: {type: string}
         name: {type: string}
-        connection_status: {type: string, enum: [available, connected, approval_required, unavailable, degraded]}
-        setup_url: {type: string, format: uri}
-        capabilities:
+        description: {type: string}
+        is_test: {type: boolean, description: A development test provider; never a real network and never available in production.}
+        availability: {type: string, enum: [available, app_review_required, not_configured, disabled]}
+        unavailable_reason: {type: [string, "null"]}
+        scopes:
           type: array
-          items: {$ref: '#/components/schemas/Capability'}
+          description: Permissions requested at connect time and why each is needed.
+          items:
+            type: object
+            required: [scope, reason]
+            properties:
+              scope: {type: string}
+              reason: {type: string}
+        capability_keys: {type: array, items: {type: string}}
+    CapabilityStatus:
+      type: string
+      enum: [available, unavailable, approval_required, scope_missing, account_ineligible, temporarily_degraded, unknown]
     Capability:
       type: object
-      required: [key, status]
+      required: [key, status, reason, required_scopes, checked_at]
       properties:
-        key: {type: string}
-        status: {type: string, enum: [available, unavailable, approval_required, scope_missing, account_ineligible, temporarily_degraded]}
-        restrictions: {type: array, items: {type: string}}
+        key: {type: string, description: Stable capability key such as content.publish.image.}
+        status: {$ref: "#/components/schemas/CapabilityStatus"}
+        reason: {type: [string, "null"], description: Why the capability is not available, in plain language.}
+        required_scopes: {type: array, items: {type: string}}
         checked_at: {type: string, format: date-time}
+    Connection:
+      type: object
+      required: [id, provider, provider_name, is_test, display_name, status, scopes, connected_by, connected_at, token_expires_at, last_validated_at, last_error, accounts]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        provider: {type: string}
+        provider_name: {type: string}
+        is_test: {type: boolean}
+        display_name: {type: string}
+        status: {type: string, enum: [active, needs_reauthorization, revoked]}
+        scopes: {type: array, items: {type: string}}
+        connected_by: {type: [string, "null"]}
+        connected_at: {type: string, format: date-time}
+        token_expires_at: {type: [string, "null"], format: date-time}
+        last_validated_at: {type: [string, "null"], format: date-time}
+        last_error: {type: [string, "null"]}
+        accounts: {type: array, items: {$ref: "#/components/schemas/SocialAccount"}}
     SocialAccount:
       type: object
-      required: [id, provider, account_type, display_name, status, capabilities]
+      required: [id, connection_id, provider, account_type, display_name, username, avatar_url, brand_id, status, capabilities]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
+        id: {$ref: "#/components/schemas/Id"}
+        connection_id: {$ref: "#/components/schemas/Id"}
         provider: {type: string}
         account_type: {type: string}
         display_name: {type: string}
-        username: {type: string}
-        brand_id: {$ref: '#/components/schemas/Id'}
-        status: {type: string}
-        capabilities:
-          type: array
-          items: {$ref: '#/components/schemas/Capability'}
+        username: {type: [string, "null"]}
+        avatar_url: {type: [string, "null"]}
+        brand_id: {type: [string, "null"]}
+        status: {type: string, enum: [active, disconnected]}
+        capabilities: {type: array, items: {$ref: "#/components/schemas/Capability"}}
     FeedItem:
       type: object
       required: [id, provider, source_type, collected_at, canonical_url]

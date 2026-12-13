@@ -296,7 +296,8 @@
     "emptyBody": "Invitations and team updates will appear here.",
     "invited": "{{inviter}} invited you to {{workspace}}. Check your email for the link.",
     "accepted": "{{member}} joined {{workspace}}.",
-    "generic": "You have a new notification."
+    "generic": "You have a new notification.",
+    "needsReauth": "{{connection}} in {{workspace}} needs to be reconnected."
   },
   "account": {
     "signOut": "Sign out",
@@ -359,7 +360,8 @@
       "profile": "Profile",
       "security": "Security",
       "workspace": "Workspace",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "connections": "Connections"
     },
     "profile": {
       "title": "Profile",
@@ -443,6 +445,15 @@
     "media": {
       "uploaded": "Uploaded media",
       "deleted": "Deleted media"
+    },
+    "connection": {
+      "authorized": "Connected an account",
+      "reauthorized": "Reconnected an account",
+      "disconnected": "Disconnected an account",
+      "needs_reauthorization": "A connection needed reconnecting"
+    },
+    "social_account": {
+      "brand_changed": "Assigned an account to a brand"
     }
   },
   "brands": {
@@ -643,6 +654,104 @@
     "picker": {
       "empty": "No ready images",
       "emptyBody": "Upload images in the Content Library first."
+    }
+  },
+  "connections": {
+    "connected": "Connected accounts",
+    "available": "Add a connection",
+    "availableBody": "AutoCanvas only connects through each network's official API, with the permissions listed before you approve.",
+    "emptyTitle": "No accounts connected",
+    "emptyBody": "Connect a social account to publish, read comments and see analytics for it.",
+    "testBadge": "Test only",
+    "connect": "Connect",
+    "notYetAvailable": "Not available yet",
+    "unavailable": "This network can't be connected yet.",
+    "needsPermission": "You need permission to manage connections in this workspace.",
+    "meta": "{{provider}} · connected by {{name}} on {{date}}",
+    "brandFor": "Brand for {{name}}",
+    "recheck": "Re-check permissions",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect {{name}}?",
+    "disconnectBody": "AutoCanvas deletes the stored access and stops using these accounts. You can connect them again later.",
+    "reauthNotice": "The network no longer accepts AutoCanvas's access for this connection. Reconnect to continue.",
+    "status": {
+      "active": "Connected",
+      "needs_reauthorization": "Needs reconnecting"
+    },
+    "accountTypes": {
+      "business": "Business account",
+      "creator": "Creator account",
+      "personal": "Personal profile",
+      "page": "Page"
+    },
+    "capabilityStatus": {
+      "available": "Available",
+      "unavailable": "Unavailable",
+      "approval_required": "Needs network approval",
+      "scope_missing": "Permission missing",
+      "account_ineligible": "Not for this account type",
+      "temporarily_degraded": "Temporarily limited",
+      "unknown": "Unknown"
+    },
+    "capabilities": {
+      "account_read_profile": "Read profile",
+      "content_publish_text": "Publish text posts",
+      "content_publish_image": "Publish images",
+      "content_publish_carousel": "Publish carousels",
+      "content_publish_video": "Publish videos",
+      "comments_read": "Read comments",
+      "comments_reply": "Reply to comments",
+      "analytics_account_read": "Account analytics",
+      "analytics_content_read": "Post analytics"
+    },
+    "dialog": {
+      "title": "Connect {{name}}",
+      "description": "You'll be sent to the network to approve access, then brought back here.",
+      "testNotice": "This is a simulated network for development. Nothing is posted anywhere real.",
+      "permissions": "AutoCanvas will ask for",
+      "brand": "Attach new accounts to brand",
+      "noBrand": "No brand",
+      "continue": "Continue to {{name}}"
+    },
+    "outcome": {
+      "connected": "Account connected. Check its permissions below.",
+      "errors": {
+        "access_denied": "The connection was cancelled at the network. Nothing was connected.",
+        "invalid_state": "That connection attempt expired or was already used. Start again.",
+        "exchange_failed": "The network didn't confirm the connection. Try again.",
+        "forbidden": "You no longer have permission to manage connections in that workspace.",
+        "provider_unavailable": "That network can't be connected yet.",
+        "provider_error": "The network reported an error. Try again later.",
+        "failed": "Something went wrong while connecting. Try again."
+      }
+    },
+    "consent": {
+      "title": "AutoCanvas Test Network",
+      "description": "AutoCanvas is asking to manage your test account.",
+      "banner": "Simulated network for development and testing. This is not a real social network.",
+      "scenario": "Pretend the account owner…",
+      "invalid": "This consent link is incomplete or doesn't point back to AutoCanvas.",
+      "allow": "Allow access",
+      "deny": "Cancel",
+      "scenarios": {
+        "full": {
+          "title": "Allows everything",
+          "body": "Two accounts; publishing works except video, which needs network approval."
+        },
+        "limited": {
+          "title": "Allows profile and analytics only",
+          "body": "Publishing and comments are missing permissions."
+        },
+        "personal": {
+          "title": "Has a personal profile",
+          "body": "One personal profile that can't publish through apps."
+        },
+        "expiring": {
+          "title": "Revokes access soon",
+          "body": "Access expires almost at once and can't be renewed, so the connection needs reconnecting."
+        }
+      }
     }
   }
 }

@@ -46,7 +46,7 @@ Each stage ends with a demo-able, tested, mergeable result. Stages follow the pa
 - Private media library: S3-compatible storage (MinIO locally), upload validation (magic bytes, size, type), opaque keys, signed URLs, renditions via a queued job.
 - Approval flow for extracted facts (pending/approved).
 
-### Stage 4 — Connector framework & first connector (E05)
+### Stage 4 — Connector framework & first connector (E05) — ✅ done 13 Dec 2026 (test network; first real connector pending app review)
 - `ProviderConnector` interface, provider catalogue, OAuth start/callback with single-use state and PKCE, envelope-encrypted tokens, refresh locks, revocation.
 - Per-account capability registry; backend re-checks capability before acting; UI renders from capability data.
 - **Fixture connector** with success, denied, rate-limited, revoked, malformed and partial scenarios, plus a contract test harness.

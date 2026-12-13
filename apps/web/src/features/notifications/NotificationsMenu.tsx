@@ -17,6 +17,11 @@ function describe(n: AppNotification, t: ReturnType<typeof useTranslation>['t'])
   switch (n.type) {
     case 'workspace.invited':
       return t('notifications.invited', { inviter: d.inviter_name, workspace: d.workspace_name })
+    case 'connection.needs_reauthorization':
+      return t('notifications.needsReauth', {
+        connection: d.connection_name,
+        workspace: d.workspace_name,
+      })
     case 'workspace.invitation_accepted':
       return t('notifications.accepted', { member: d.member_name, workspace: d.workspace_name })
     default:
