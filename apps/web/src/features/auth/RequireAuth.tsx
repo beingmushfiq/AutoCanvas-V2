@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router'
 import { ErrorState } from '../../components/states/ErrorState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
 import { ApiError } from '../../lib/api.ts'
+import { ActiveBrandProvider } from '../brands/ActiveBrandProvider.tsx'
 import { WorkspaceProvider } from '../workspaces/WorkspaceProvider.tsx'
 import { useCurrentUser } from './session.ts'
 
@@ -31,5 +32,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     return <Navigate to={`/sign-in?next=${encodeURIComponent(next)}`} replace />
   }
 
-  return <WorkspaceProvider>{children}</WorkspaceProvider>
+  return (
+    <WorkspaceProvider>
+      <ActiveBrandProvider>{children}</ActiveBrandProvider>
+    </WorkspaceProvider>
+  )
 }

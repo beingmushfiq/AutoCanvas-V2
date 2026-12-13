@@ -51,3 +51,19 @@ function currentTotp(): string
 {
     return (new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP');
 }
+
+/** A real PNG of the given size, generated in memory. */
+function pngBytes(int $width = 64, int $height = 48): string
+{
+    $image = imagecreatetruecolor($width, $height);
+    imagefill($image, 0, 0, (int) imagecolorallocate($image, 56, 92, 229));
+    ob_start();
+    imagepng($image);
+
+    return (string) ob_get_clean();
+}
+
+function createBrand($test, $workspace, string $name = 'Northwind Coffee'): array
+{
+    return $test->postJson("/api/v1/workspaces/{$workspace->id}/brands", ['name' => $name])->assertCreated()->json('data');
+}

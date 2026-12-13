@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 ./scripts/bootstrap.sh
 ```
 
-The bootstrap starts MySQL, Redis and Mailpit, installs dependencies, creates `apps/api/.env`, runs migrations and generates the API client.
+The bootstrap starts MySQL, Redis, Mailpit and SeaweedFS (S3-compatible media storage), installs dependencies, creates `apps/api/.env`, runs migrations, creates the local media bucket and generates the API client.
 
 | Task | Command |
 |---|---|
@@ -30,7 +30,7 @@ The bootstrap starts MySQL, Redis and Mailpit, installs dependencies, creates `a
 | All PHP checks | `cd apps/api && composer check` (Pint, PHPStan level 8, Pest) |
 | Regenerate API client after editing `contracts/openapi.yaml` | `pnpm openapi:generate` |
 | Format | `pnpm format` / `cd apps/api && composer format` |
-| Send queued email (verification, invitations) | `cd apps/api && php artisan queue:work` |
+| Run background jobs (email, media processing) | `cd apps/api && php artisan queue:work --queue=default,media` |
 | Read local email | Mailpit at http://localhost:8025 |
 | Load demo accounts | `cd apps/api && php artisan db:seed` (accounts and password are listed in `database/seeders/DatabaseSeeder.php`; local only) |
 

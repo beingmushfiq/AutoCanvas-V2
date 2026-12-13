@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Modules\Audit\Http\Controllers\AuditEventController;
+use App\Modules\Brands\Http\Controllers\BrandController;
 use App\Modules\Identity\Http\Controllers\CurrentUserController;
 use App\Modules\Identity\Http\Controllers\EmailVerificationController;
 use App\Modules\Identity\Http\Controllers\NotificationController;
 use App\Modules\Identity\Http\Controllers\RegisterController;
 use App\Modules\Identity\Http\Controllers\SessionController;
+use App\Modules\Media\Http\Controllers\MediaController;
 use App\Modules\Tenancy\Http\Controllers\InvitationAcceptanceController;
 use App\Modules\Tenancy\Http\Controllers\InvitationController;
 use App\Modules\Tenancy\Http\Controllers\MemberController;
@@ -78,5 +80,27 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+
+            // Brands: details plus a versioned profile (draft -> approved).
+            Route::get('brands', [BrandController::class, 'index'])->middleware('permission:brand.view')->name('brands.index');
+            Route::post('brands', [BrandController::class, 'store'])->middleware('permission:brand.manage')->name('brands.store');
+            Route::prefix('brands/{brand}')->whereUuid('brand')->group(function (): void {
+                Route::get('/', [BrandController::class, 'show'])->middleware('permission:brand.view')->name('brands.show');
+                Route::patch('/', [BrandController::class, 'update'])->middleware('permission:brand.manage')->name('brands.update');
+                Route::get('profile/versions', [BrandController::class, 'versions'])->middleware('permission:brand.view')->name('brands.versions');
+                Route::put('profile/draft', [BrandController::class, 'saveDraft'])->middleware('permission:brand.manage')->name('brands.draft.save');
+                Route::delete('profile/draft', [BrandController::class, 'discardDraft'])->middleware('permission:brand.manage')->name('brands.draft.discard');
+                Route::post('profile/draft/approve', [BrandController::class, 'approveDraft'])->middleware('permission:brand.manage')->name('brands.draft.approve');
+            });
+
+            // Media library: presigned direct uploads, inspected before use.
+            Route::get('media', [MediaController::class, 'index'])->middleware('permission:brand.view')->name('media.index');
+            Route::post('media/uploads', [MediaController::class, 'startUpload'])->middleware(['permission:content.create', 'throttle:media-uploads'])->name('media.uploads');
+            Route::prefix('media/{media}')->whereUuid('media')->group(function (): void {
+                Route::get('/', [MediaController::class, 'show'])->middleware('permission:brand.view')->name('media.show');
+                Route::patch('/', [MediaController::class, 'update'])->middleware('permission:content.edit')->name('media.update');
+                Route::delete('/', [MediaController::class, 'destroy'])->middleware('permission:content.delete')->name('media.destroy');
+                Route::post('complete', [MediaController::class, 'complete'])->middleware('permission:content.create')->name('media.complete');
+            });
         });
 });

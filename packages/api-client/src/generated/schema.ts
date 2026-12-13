@@ -761,15 +761,219 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List brands in a workspace */
+        /**
+         * List brands in a workspace
+         * @description Requires brand.view. Archived brands are included only when status=archived is requested.
+         */
         get: operations["listBrands"];
         put?: never;
-        /** Create a brand */
+        /**
+         * Create a brand
+         * @description Requires brand.manage. Creates the brand with an empty draft profile.
+         */
         post: operations["createBrand"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/brands/{brandId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a brand
+         * @description Requires brand.view. Includes the approved profile and the current draft, if any.
+         */
+        get: operations["getBrand"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update brand details or archive it
+         * @description Requires brand.manage. Details are not versioned; the profile is (see /profile/draft).
+         */
+        patch: operations["updateBrand"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/brands/{brandId}/profile/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the draft profile
+         * @description Requires brand.manage. Replaces the draft document, creating a draft from the approved profile if none exists. Send the draft's revision as `revision` (0 when no draft exists); a stale revision returns 409 so concurrent edits are never silently overwritten.
+         */
+        put: operations["saveBrandProfileDraft"];
+        post?: never;
+        /**
+         * Discard the draft profile
+         * @description Requires brand.manage. The approved profile is unchanged.
+         */
+        delete: operations["discardBrandProfileDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/brands/{brandId}/profile/draft/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve the draft profile
+         * @description Requires brand.manage. The draft becomes the approved, immutable profile version used by AI and content features; the previous version is kept as history. Refused with brand.unconfirmed_facts while any fact taken from an external source is unconfirmed.
+         */
+        post: operations["approveBrandProfileDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/brands/{brandId}/profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List profile versions
+         * @description Requires brand.view. Newest first; includes the draft.
+         */
+        get: operations["listBrandProfileVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/media/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a media upload
+         * @description Requires content.create. Checks the declared type, size and workspace storage quota, then returns a short-lived presigned URL. The client uploads the file directly to storage, then calls /complete. Files are private; nothing is public until signed for an authorized user.
+         */
+        post: operations["createMediaUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/media/{assetId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                assetId: components["parameters"]["AssetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish an upload
+         * @description Requires content.create. Queues inspection (real file type, size, dimensions) and thumbnail creation. Poll the asset until status is ready, rejected or failed.
+         */
+        post: operations["completeMediaUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List media
+         * @description Requires brand.view. Newest first, cursor paginated.
+         */
+        get: operations["listMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/media/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                assetId: components["parameters"]["AssetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a media asset
+         * @description Requires brand.view. Signed URLs in the response expire after 10 minutes.
+         */
+        get: operations["getMedia"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a media asset
+         * @description Requires content.delete. Removes it from the library immediately; stored files are deleted in the background.
+         */
+        delete: operations["deleteMedia"];
+        options?: never;
+        head?: never;
+        /**
+         * Update alt text, rights or brand
+         * @description Requires content.edit.
+         */
+        patch: operations["updateMedia"];
         trace?: never;
     };
     "/workspaces/{workspaceId}/integrations/providers": {
@@ -1418,23 +1622,147 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
         };
+        BrandResponse: {
+            data: components["schemas"]["Brand"];
+        };
         Brand: {
             id: components["schemas"]["Id"];
             name: string;
-            description?: string;
-            /** Format: uri */
-            website_url?: string;
-            primary_locale?: string;
+            slug: string;
+            description: string | null;
+            website_url: string | null;
+            category: string | null;
+            primary_locale: string;
+            timezone: string;
             /** @enum {string} */
-            status: "draft" | "active" | "archived";
+            status: "active" | "archived";
+            logo: components["schemas"]["MediaAsset"] | null;
+            approved_profile: components["schemas"]["BrandProfileVersion"] | null;
+            draft_profile: components["schemas"]["BrandProfileVersion"] | null;
+            /** Format: date-time */
+            created_at: string;
         };
         BrandCreate: {
             name: string;
             description?: string;
             /** Format: uri */
             website_url?: string;
+            category?: string;
             primary_locale?: string;
             timezone?: string;
+        };
+        BrandUpdate: {
+            name?: string;
+            description?: string | null;
+            /** Format: uri */
+            website_url?: string | null;
+            category?: string | null;
+            primary_locale?: string;
+            timezone?: string;
+            /** @enum {string} */
+            status?: "active" | "archived";
+            logo_asset_id?: components["schemas"]["Id"] | null;
+        };
+        BrandProfileVersion: {
+            id: components["schemas"]["Id"];
+            /** @description Sequential per brand */
+            version: number;
+            /** @enum {string} */
+            status: "draft" | "approved" | "superseded";
+            /** @description Increments on every draft save; used for conflict detection. */
+            revision: number;
+            profile: components["schemas"]["BrandProfileData"];
+            change_summary: string | null;
+            created_by: string | null;
+            /** Format: date-time */
+            created_at: string;
+            approved_by: string | null;
+            /** Format: date-time */
+            approved_at: string | null;
+            /** @description Facts from external sources still awaiting confirmation. */
+            unconfirmed_facts: number;
+        };
+        /** @description Where a fact came from. Facts not entered by a person stay unconfirmed until reviewed. */
+        FactSource: {
+            /** @enum {string} */
+            source: "manual" | "website" | "document" | "ai";
+            source_url?: string | null;
+            confirmed: boolean;
+        };
+        /** @description The versioned brand profile document. AI and content features read an approved version. */
+        BrandProfileData: {
+            positioning?: string;
+            mission?: string;
+            goals?: string[];
+            audience_summary?: string;
+            voice?: {
+                tone?: string[];
+                guidelines?: string;
+                preferred_terms?: string[];
+                avoided_terms?: string[];
+                example_phrases?: string[];
+            };
+            audiences?: {
+                name: string;
+                description?: string;
+                needs?: string[];
+            }[];
+            content_pillars?: {
+                name: string;
+                description?: string;
+                enabled?: boolean;
+            }[];
+            products?: {
+                name: string;
+                description?: string;
+                url?: string | null;
+                claims?: (components["schemas"]["FactSource"] & {
+                    text: string;
+                    evidence?: string | null;
+                })[];
+            }[];
+            /** @description Guardrails such as prohibited claims or topics. */
+            rules?: {
+                /** @enum {string} */
+                type: "prohibited_claim" | "prohibited_topic" | "required_disclosure" | "legal_language" | "other";
+                text: string;
+                /** @enum {string} */
+                severity: "block" | "warn";
+            }[];
+            competitors?: {
+                name: string;
+                url?: string | null;
+                notes?: string;
+            }[];
+        };
+        MediaAssetResponse: {
+            data: components["schemas"]["MediaAsset"];
+        };
+        MediaAsset: {
+            id: components["schemas"]["Id"];
+            brand_id: string | null;
+            /** @description Display name only; never used as a storage path. */
+            filename: string;
+            /** @description Detected from file content once processed. */
+            mime_type: string | null;
+            size_bytes: number;
+            width: number | null;
+            height: number | null;
+            alt_text: string | null;
+            /** @enum {string} */
+            rights_status: "owned" | "licensed" | "unknown";
+            /** @enum {string} */
+            status: "pending" | "processing" | "ready" | "rejected" | "failed";
+            failure_reason: string | null;
+            /** @description Short-lived signed URLs; null until the asset is ready. */
+            urls: {
+                original: string | null;
+                thumbnail: string | null;
+                /** Format: date-time */
+                expires_at: string | null;
+            };
+            /** Format: date-time */
+            created_at: string;
         };
         ProviderCatalogItem: {
             key: string;
@@ -1826,6 +2154,8 @@ export interface components {
     };
     parameters: {
         WorkspaceId: components["schemas"]["Id"];
+        BrandId: components["schemas"]["Id"];
+        AssetId: components["schemas"]["Id"];
         IdempotencyKey: string;
     };
     requestBodies: never;
@@ -2892,7 +3222,9 @@ export interface operations {
     };
     listBrands: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: "active" | "archived";
+            };
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
@@ -2908,10 +3240,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["Brand"][];
+                        data: components["schemas"]["Brand"][];
                     };
                 };
             };
+            404: components["responses"]["NotFound"];
         };
     };
     createBrand: {
@@ -2935,11 +3268,372 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["BrandResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Brand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandUpdate"];
+            };
+        };
+        responses: {
+            /** @description Updated brand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    saveBrandProfileDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    revision: number;
+                    change_summary?: string;
+                    profile: components["schemas"]["BrandProfileData"];
+                };
+            };
+        };
+        responses: {
+            /** @description Draft saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": {
-                        data?: components["schemas"]["Brand"];
+                        data: components["schemas"]["BrandProfileVersion"];
                     };
                 };
             };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    discardBrandProfileDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Draft discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    approveBrandProfileDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    revision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Approved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BrandProfileVersion"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listBrandProfileVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BrandProfileVersion"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    filename: string;
+                    /** @enum {string} */
+                    content_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+                    size_bytes: number;
+                    brand_id?: components["schemas"]["Id"];
+                };
+            };
+        };
+        responses: {
+            /** @description Upload ready */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MediaAsset"];
+                        upload: {
+                            /** @enum {string} */
+                            method: "PUT";
+                            url: string;
+                            headers: {
+                                [key: string]: string;
+                            };
+                            /** Format: date-time */
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    completeMediaUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                assetId: components["parameters"]["AssetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Processing */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listMedia: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                brand_id?: components["schemas"]["Id"];
+                status?: "pending" | "processing" | "ready" | "rejected" | "failed";
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Media */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MediaAsset"][];
+                        meta: components["schemas"]["CursorMeta"] & {
+                            usage_bytes: number;
+                            quota_bytes: number;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                assetId: components["parameters"]["AssetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Asset */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                assetId: components["parameters"]["AssetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                assetId: components["parameters"]["AssetId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    alt_text?: string | null;
+                    /** @enum {string} */
+                    rights_status?: "owned" | "licensed" | "unknown";
+                    brand_id?: components["schemas"]["Id"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
         };
     };

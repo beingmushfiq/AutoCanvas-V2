@@ -101,7 +101,6 @@
     "create": "Create",
     "notifications": "Notifications",
     "account": "Account",
-    "brandsLater": "Brands arrive in Stage 3.",
     "createLater": "Creating content arrives in Stage 5."
   },
   "theme": {
@@ -141,7 +140,8 @@
     "attention": "Needs attention",
     "attentionEmptyTitle": "Nothing needs your attention",
     "attentionEmptyBody": "Failed posts, pending approvals and expiring connections will appear here once you have workspaces and content.",
-    "welcomeName": "Welcome, {{name}}"
+    "welcomeName": "Welcome, {{name}}",
+    "needsPermission": "You don't have permission to do this in this workspace."
   },
   "status": {
     "title": "System status",
@@ -179,7 +179,9 @@
     "passwordLength": "Use 12 to 128 characters.",
     "passwordMismatch": "The passwords do not match.",
     "nameLength": "Use 2 to 100 characters.",
-    "currency": "Use a three-letter currency code such as USD or BDT."
+    "currency": "Use a three-letter currency code such as USD or BDT.",
+    "brandName": "Use 2 to 120 characters.",
+    "url": "Enter a full web address starting with https:// or http://."
   },
   "auth": {
     "fields": {
@@ -430,6 +432,217 @@
       "created": "Sent an invitation",
       "revoked": "Revoked an invitation",
       "accepted": "Accepted an invitation"
+    },
+    "brand": {
+      "created": "Added a brand",
+      "updated": "Changed brand details",
+      "archived": "Archived a brand",
+      "profile_approved": "Approved a brand profile",
+      "draft_discarded": "Discarded a brand profile draft"
+    },
+    "media": {
+      "uploaded": "Uploaded media",
+      "deleted": "Deleted media"
+    }
+  },
+  "brands": {
+    "description": "The brands managed in {{workspace}}. AI and content features use each brand's approved profile.",
+    "breadcrumb": "Breadcrumb",
+    "showArchived": "Show archived brands",
+    "emptyTitle": "No brands yet",
+    "emptyBody": "Add a brand to record its voice, audience, products and guardrails. Everything you create later builds on it.",
+    "emptyArchived": "No archived brands.",
+    "selector": {
+      "label": "Brand: {{name}}",
+      "none": "No brands in this workspace yet."
+    },
+    "create": {
+      "menu": "Add a brand",
+      "button": "Add brand",
+      "title": "Add a brand",
+      "description": "Start with the basics. You'll fill in the profile next.",
+      "submit": "Add brand"
+    },
+    "fields": {
+      "name": "Brand name",
+      "description": "Short description",
+      "website": "Website",
+      "category": "Category",
+      "categoryHint": "For example: Coffee shop, SaaS, Fashion retail."
+    },
+    "status": {
+      "approved": "Profile approved (v{{version}})",
+      "draftPending": "Approved v{{version}} · draft changes pending",
+      "notApproved": "Profile not approved yet",
+      "archived": "Archived"
+    },
+    "tabs": {
+      "profile": "Profile",
+      "details": "Details",
+      "history": "Version history"
+    },
+    "details": {
+      "title": "Brand details",
+      "logo": "Logo",
+      "chooseLogo": "Choose logo",
+      "changeLogo": "Change logo",
+      "removeLogo": "Remove",
+      "logoSet": "Logo updated.",
+      "logoRemoved": "Logo removed.",
+      "archive": "Archive brand",
+      "restore": "Restore brand",
+      "archived": "Brand archived.",
+      "restored": "Brand restored."
+    },
+    "history": {
+      "title": "Version history",
+      "body": "Every approved profile is kept unchanged, so you can always see which version content was based on.",
+      "empty": "No versions yet.",
+      "version": "Version {{version}}",
+      "draftBy": "Draft started by {{name}} · {{date}}",
+      "approvedBy": "Approved by {{name}} · {{date}}",
+      "status": {
+        "draft": "Draft",
+        "approved": "Current",
+        "superseded": "Superseded"
+      }
+    },
+    "profile": {
+      "editingDraft": "Editing draft version {{version}}. Changes apply once approved.",
+      "viewingApproved": "Showing approved version {{version}}. Saving starts a new draft.",
+      "noProfile": "This brand has no profile yet.",
+      "unsaved": "Unsaved changes",
+      "saveDraft": "Save draft",
+      "approve": "Approve profile",
+      "discard": "Discard draft",
+      "saved": "Draft saved.",
+      "approvedToast": "Profile approved. AI and content features now use this version.",
+      "discarded": "Draft discarded.",
+      "saveFirst": "Save your changes before approving.",
+      "confirmFactsFirst": "Confirm or remove {{count}} unconfirmed fact(s) first.",
+      "unconfirmedNotice": "{{count}} fact(s) came from an outside source and need confirming before this profile can be approved. Tick \"Confirmed\" only after checking each one.",
+      "conflict": "Someone else changed this draft since you opened it. Reload the page to see their changes, then redo yours.",
+      "fixErrors": "Some fields need attention. Check the highlighted fields.",
+      "readOnly": "You can view this profile but not edit it.",
+      "archivedReadOnly": "This brand is archived. Restore it to edit the profile.",
+      "onePerLine": "One per line.",
+      "remove": "Remove {{item}}",
+      "sections": {
+        "positioning": "Positioning and goals",
+        "voice": "Voice and tone",
+        "audiences": "Audiences",
+        "pillars": "Content pillars",
+        "products": "Products, services and claims",
+        "rules": "Guardrails",
+        "competitors": "Competitors and references"
+      },
+      "positioning": "Positioning",
+      "positioningHint": "What the brand offers, for whom, and why it's different.",
+      "mission": "Mission",
+      "goals": "Goals",
+      "audienceSummary": "Audience summary",
+      "tone": "Tone of voice",
+      "toneHint": "Words that describe how the brand sounds, one per line (e.g. warm, direct).",
+      "guidelines": "Writing guidelines",
+      "preferredTerms": "Preferred terms",
+      "avoidedTerms": "Terms to avoid",
+      "examplePhrases": "Example phrases",
+      "name": "Name",
+      "descriptionLabel": "Description",
+      "url": "Link",
+      "notes": "Notes",
+      "needs": "Needs and interests",
+      "audienceN": "Audience {{n}}",
+      "addAudience": "Add audience",
+      "pillarN": "Pillar {{n}}",
+      "addPillar": "Add content pillar",
+      "pillarEnabled": "Use this pillar when planning content",
+      "productsHint": "Claims are statements content may make about a product. Only confirmed claims can be used.",
+      "productN": "Product {{n}}",
+      "addProduct": "Add product or service",
+      "claims": "Claims",
+      "claimN": "Claim {{n}}",
+      "claimText": "Claim",
+      "claimSource": "Where it came from",
+      "sourceUrl": "Source link",
+      "evidence": "Evidence",
+      "evidenceHint": "How you know it's true, e.g. a certificate number.",
+      "confirmed": "Confirmed",
+      "addClaim": "Add claim",
+      "source": {
+        "manual": "Entered by a person",
+        "website": "Brand website",
+        "document": "A document",
+        "ai": "AI suggestion"
+      },
+      "rulesHint": "Things content must never say or must always include.",
+      "ruleN": "Guardrail {{n}}",
+      "addRule": "Add guardrail",
+      "ruleTypeLabel": "Type",
+      "ruleText": "Rule",
+      "severityLabel": "If broken",
+      "ruleType": {
+        "prohibited_claim": "Prohibited claim",
+        "prohibited_topic": "Prohibited topic",
+        "required_disclosure": "Required disclosure",
+        "legal_language": "Legal wording",
+        "other": "Other"
+      },
+      "severity": {
+        "block": "Block the content",
+        "warn": "Warn the reviewer"
+      },
+      "competitorN": "Competitor {{n}}",
+      "addCompetitor": "Add competitor"
+    }
+  },
+  "media": {
+    "description": "Private images for this workspace. Files are only reachable through short-lived signed links.",
+    "descriptionBrand": "Images for {{brand}}. Choose \"All brands\" in the top bar to see everything.",
+    "usage": "{{used}} of {{quota}} used",
+    "processing": "Checking file…",
+    "emptyTitle": "No media yet",
+    "emptyBody": "Upload images to use in brand profiles and, later, in content.",
+    "emptyBodyReadOnly": "Images uploaded by your team will appear here.",
+    "upload": {
+      "button": "Upload images",
+      "drop": "Drop images here to upload",
+      "limits": "JPEG, PNG, WebP or GIF, up to 20 MB each.",
+      "queue": "Uploads",
+      "clear": "Clear finished",
+      "sent": "Uploaded, checking file",
+      "progress": "Upload progress for {{name}}",
+      "badType": "Not an allowed file type",
+      "failed": "Upload failed"
+    },
+    "reasons": {
+      "upload_missing": "The upload didn't finish",
+      "file_too_large": "File too large",
+      "file_type_not_allowed": "Not an allowed image type",
+      "unreadable_image": "Couldn't read this image",
+      "image_too_large": "Image dimensions too large",
+      "processing_error": "Couldn't process this file"
+    },
+    "rights": {
+      "owned": "We own it",
+      "licensed": "Licensed",
+      "unknown": "Unknown, check before use"
+    },
+    "detail": {
+      "type": "Type",
+      "size": "Size",
+      "dimensions": "Dimensions",
+      "altText": "Alt text",
+      "altTextHint": "Describe the image for people who can't see it.",
+      "rights": "Usage rights",
+      "brand": "Brand",
+      "noBrand": "No brand",
+      "delete": "Delete image",
+      "deleteConfirm": "Delete this image? It is removed from the library and its files are deleted. Brands using it as a logo lose their logo."
+    },
+    "picker": {
+      "empty": "No ready images",
+      "emptyBody": "Upload images in the Content Library first."
     }
   }
 }

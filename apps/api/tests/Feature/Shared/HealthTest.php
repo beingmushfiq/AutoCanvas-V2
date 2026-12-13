@@ -15,7 +15,7 @@ it('reports liveness without checking dependencies', function (): void {
 it('reports ready when the database and cache are available', function (): void {
     $this->getJson('/api/v1/health/ready')
         ->assertOk()
-        ->assertExactJson(['status' => 'ok', 'checks' => ['database' => 'ok', 'cache' => 'ok']])
+        ->assertExactJson(['status' => 'ok', 'checks' => ['database' => 'ok', 'cache' => 'ok', 'storage' => 'ok']])
         ->assertHeader('Cache-Control', 'no-store, private');
 });
 
@@ -24,7 +24,7 @@ it('returns 503 without leaking error details when the database is unavailable',
 
     $response = $this->getJson('/api/v1/health/ready')
         ->assertStatus(503)
-        ->assertExactJson(['status' => 'unavailable', 'checks' => ['database' => 'unavailable', 'cache' => 'ok']]);
+        ->assertExactJson(['status' => 'unavailable', 'checks' => ['database' => 'unavailable', 'cache' => 'ok', 'storage' => 'ok']]);
 
     expect($response->getContent())->not->toContain('secret-host');
 });
@@ -36,4 +36,10 @@ it('returns 503 when the cache is unavailable', function (): void {
         ->assertStatus(503)
         ->assertJsonPath('checks.cache', 'unavailable')
         ->assertJsonPath('checks.database', 'ok');
+});
+
+it('returns 503 when media storage is unavailable', function (): void {
+    $this->storage->available = false;
+
+    $this->getJson('/api/v1/health/ready')->assertStatus(503)->assertJsonPath('checks.storage', 'unavailable');
 });

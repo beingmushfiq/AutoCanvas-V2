@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Tenancy\Domain;
 
+use App\Modules\Brands\Domain\Brand;
+use App\Modules\Media\Domain\MediaAsset;
 use Database\Factories\WorkspaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -61,6 +63,18 @@ class Workspace extends Model
     public function memberships(): HasMany
     {
         return $this->hasMany(WorkspaceMembership::class);
+    }
+
+    /** @return HasMany<Brand, $this> */
+    public function brands(): HasMany
+    {
+        return $this->hasMany(Brand::class);
+    }
+
+    /** @return HasMany<MediaAsset, $this> */
+    public function media(): HasMany
+    {
+        return $this->hasMany(MediaAsset::class);
     }
 
     /** @return HasMany<Invitation, $this> */

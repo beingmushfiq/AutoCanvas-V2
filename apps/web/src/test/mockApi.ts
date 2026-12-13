@@ -4,6 +4,9 @@ import { jsonResponse } from './render.tsx'
 
 type User = components['schemas']['CurrentUserResponse']['data']
 type Workspace = components['schemas']['Workspace']
+type Brand = components['schemas']['Brand']
+type ProfileVersion = components['schemas']['BrandProfileVersion']
+type MediaAsset = components['schemas']['MediaAsset']
 
 /** Fictional fixtures for tests only; never shown as live data. */
 export const fixtures = {
@@ -51,6 +54,62 @@ export const fixtures = {
         mfa_satisfied: mfaSatisfied,
       },
       ...rest,
+    }
+  },
+  profileVersion(overrides: Partial<ProfileVersion> = {}): ProfileVersion {
+    return {
+      id: 'pv-1',
+      version: 1,
+      status: 'draft',
+      revision: 1,
+      profile: {},
+      change_summary: null,
+      created_by: 'Test Person',
+      created_at: '2026-12-13T09:00:00Z',
+      approved_by: null,
+      approved_at: null,
+      unconfirmed_facts: 0,
+      ...overrides,
+    }
+  },
+  brand(overrides: Partial<Brand> = {}): Brand {
+    return {
+      id: 'b-1',
+      name: 'Northwind Coffee',
+      slug: 'northwind-coffee',
+      description: null,
+      website_url: null,
+      category: 'Coffee',
+      primary_locale: 'en',
+      timezone: 'UTC',
+      status: 'active',
+      logo: null,
+      approved_profile: null,
+      draft_profile: fixtures.profileVersion(),
+      created_at: '2026-12-13T09:00:00Z',
+      ...overrides,
+    }
+  },
+  media(overrides: Partial<MediaAsset> = {}): MediaAsset {
+    return {
+      id: 'm-1',
+      brand_id: null,
+      filename: 'photo.png',
+      mime_type: 'image/png',
+      size_bytes: 2048,
+      width: 64,
+      height: 48,
+      alt_text: null,
+      rights_status: 'owned',
+      status: 'ready',
+      failure_reason: null,
+      urls: {
+        original: 'https://storage.test/o',
+        thumbnail: 'https://storage.test/t',
+        expires_at: '2026-12-13T10:00:00Z',
+      },
+      created_at: '2026-12-13T09:00:00Z',
+      ...overrides,
     }
   },
 }
@@ -119,7 +178,10 @@ export function mockApi(
         meta: { next_cursor: null, prev_cursor: null, per_page: 20, unread_count: 0 },
       },
     },
-    'GET /health/ready': { body: { status: 'ok', checks: { database: 'ok', cache: 'ok' } } },
+    'GET /health/ready': {
+      body: { status: 'ok', checks: { database: 'ok', cache: 'ok', storage: 'ok' } },
+    },
+    'GET /workspaces/:id/brands': { body: { data: [] } },
   }
   const table = { ...defaults, ...routes }
   const calls: MockApi['calls'] = []

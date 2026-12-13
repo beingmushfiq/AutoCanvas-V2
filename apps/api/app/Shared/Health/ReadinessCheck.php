@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Health;
 
+use App\Modules\Media\Application\MediaStorage;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Str;
@@ -20,6 +21,7 @@ final class ReadinessCheck
         private readonly DatabaseManager $db,
         private readonly CacheManager $cache,
         private readonly LoggerInterface $logger,
+        private readonly MediaStorage $storage,
     ) {}
 
     /**
@@ -39,6 +41,11 @@ final class ReadinessCheck
                 $store->forget($key);
                 if (! $ok) {
                     throw new \RuntimeException('Cache round-trip returned an unexpected value.');
+                }
+            }),
+            'storage' => $this->probe('storage', function (): void {
+                if (! $this->storage->ping()) {
+                    throw new \RuntimeException('Media storage did not respond.');
                 }
             }),
         ];

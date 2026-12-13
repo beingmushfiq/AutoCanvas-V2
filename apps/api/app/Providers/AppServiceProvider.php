@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
+use App\Modules\Media\Application\DiskMediaStorage;
+use App\Modules\Media\Application\MediaStorage;
 use App\Modules\Tenancy\Application\PermissionCatalog;
 use App\Modules\Tenancy\Domain\Workspace;
+use App\Shared\Console\SetUpLocalStorage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -19,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(MediaStorage::class, fn () => new DiskMediaStorage((string) config('media.disk')));
     }
 
     public function boot(): void
@@ -35,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
             PermissionCatalog::sync();
             $this->info('Permissions and system roles synced.');
         })->purpose('Sync the permission registry and system roles');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([SetUpLocalStorage::class]);
+        }
     }
 
     /** docs/SECURITY.md §2/§5: progressive limits on sensitive endpoints. */
@@ -46,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
         RateLimiter::for('verification', fn (Request $request) => Limit::perMinute(6)->by($byUserOrIp($request)));
         RateLimiter::for('invitation-lookup', fn (Request $request) => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('media-uploads', fn (Request $request) => Limit::perMinute(60)->by($byUserOrIp($request)));
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(30)->by($byUserOrIp($request)));
     }
 }

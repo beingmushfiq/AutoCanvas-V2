@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.3.0-draft
+  version: 1.4.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -20,6 +20,8 @@ tags:
   - name: Identity
   - name: Workspaces
   - name: Brands
+  - name: Media
+    description: Private media library with presigned uploads.
   - name: Integrations
   - name: Feed
   - name: Content
@@ -52,7 +54,7 @@ paths:
       tags: [Health]
       summary: Readiness probe
       description: >-
-        Checks required dependencies (database, cache) with short timeouts. Returns 503 when any
+        Checks required dependencies (database, cache, media storage) with short timeouts. Returns 503 when any
         required dependency is unavailable. Reports only check names and states; never hostnames,
         versions or error text.
       operationId: getHealthReady
@@ -770,41 +772,320 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/brands:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
+      - {$ref: "#/components/parameters/WorkspaceId"}
     get:
       tags: [Brands]
       summary: List brands in a workspace
+      description: Requires brand.view. Archived brands are included only when status=archived is requested.
       operationId: listBrands
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [active, archived]}}
       responses:
-        '200':
+        "200":
           description: Brand list
           content:
             application/json:
               schema:
                 type: object
+                required: [data]
                 properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/Brand'}
+                  data: {type: array, items: {$ref: "#/components/schemas/Brand"}}
+        "404": {$ref: "#/components/responses/NotFound"}
     post:
       tags: [Brands]
       summary: Create a brand
+      description: Requires brand.manage. Creates the brand with an empty draft profile.
       operationId: createBrand
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/BrandCreate'}
+            schema: {$ref: "#/components/schemas/BrandCreate"}
       responses:
-        '201':
+        "201":
           description: Brand created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BrandResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/brands/{brandId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/BrandId"}
+    get:
+      tags: [Brands]
+      summary: Get a brand
+      description: Requires brand.view. Includes the approved profile and the current draft, if any.
+      operationId: getBrand
+      responses:
+        "200":
+          description: Brand
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BrandResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [Brands]
+      summary: Update brand details or archive it
+      description: Requires brand.manage. Details are not versioned; the profile is (see /profile/draft).
+      operationId: updateBrand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BrandUpdate"}
+      responses:
+        "200":
+          description: Updated brand
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BrandResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/brands/{brandId}/profile/draft:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/BrandId"}
+    put:
+      tags: [Brands]
+      summary: Save the draft profile
+      description: >-
+        Requires brand.manage. Replaces the draft document, creating a draft from the approved
+        profile if none exists. Send the draft's revision as `revision` (0 when no draft exists);
+        a stale revision returns 409 so concurrent edits are never silently overwritten.
+      operationId: saveBrandProfileDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision, profile]
+              properties:
+                revision: {type: integer, minimum: 0}
+                change_summary: {type: string, maxLength: 500}
+                profile: {$ref: "#/components/schemas/BrandProfileData"}
+      responses:
+        "200":
+          description: Draft saved
           content:
             application/json:
               schema:
                 type: object
+                required: [data]
                 properties:
-                  data: {$ref: '#/components/schemas/Brand'}
-        '422': {$ref: '#/components/responses/ValidationError'}
+                  data: {$ref: "#/components/schemas/BrandProfileVersion"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+    delete:
+      tags: [Brands]
+      summary: Discard the draft profile
+      description: Requires brand.manage. The approved profile is unchanged.
+      operationId: discardBrandProfileDraft
+      responses:
+        "204": {description: Draft discarded}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/brands/{brandId}/profile/draft/approve:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/BrandId"}
+    post:
+      tags: [Brands]
+      summary: Approve the draft profile
+      description: >-
+        Requires brand.manage. The draft becomes the approved, immutable profile version used by
+        AI and content features; the previous version is kept as history. Refused with
+        brand.unconfirmed_facts while any fact taken from an external source is unconfirmed.
+      operationId: approveBrandProfileDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision]
+              properties:
+                revision: {type: integer, minimum: 1}
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/BrandProfileVersion"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/brands/{brandId}/profile/versions:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/BrandId"}
+    get:
+      tags: [Brands]
+      summary: List profile versions
+      description: Requires brand.view. Newest first; includes the draft.
+      operationId: listBrandProfileVersions
+      responses:
+        "200":
+          description: Versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/BrandProfileVersion"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/media/uploads:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Media]
+      summary: Start a media upload
+      description: >-
+        Requires content.create. Checks the declared type, size and workspace storage quota, then
+        returns a short-lived presigned URL. The client uploads the file directly to storage, then
+        calls /complete. Files are private; nothing is public until signed for an authorized user.
+      operationId: createMediaUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [filename, content_type, size_bytes]
+              properties:
+                filename: {type: string, maxLength: 255}
+                content_type: {type: string, enum: [image/jpeg, image/png, image/webp, image/gif]}
+                size_bytes: {type: integer, minimum: 1}
+                brand_id: {$ref: "#/components/schemas/Id"}
+      responses:
+        "201":
+          description: Upload ready
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, upload]
+                properties:
+                  data: {$ref: "#/components/schemas/MediaAsset"}
+                  upload:
+                    type: object
+                    required: [method, url, headers, expires_at]
+                    properties:
+                      method: {type: string, enum: [PUT]}
+                      url: {type: string}
+                      headers: {type: object, additionalProperties: {type: string}}
+                      expires_at: {type: string, format: date-time}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/media/{assetId}/complete:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/AssetId"}
+    post:
+      tags: [Media]
+      summary: Finish an upload
+      description: Requires content.create. Queues inspection (real file type, size, dimensions) and thumbnail creation. Poll the asset until status is ready, rejected or failed.
+      operationId: completeMediaUpload
+      responses:
+        "202":
+          description: Processing
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MediaAssetResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/media:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Media]
+      summary: List media
+      description: Requires brand.view. Newest first, cursor paginated.
+      operationId: listMedia
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: status, in: query, schema: {type: string, enum: [pending, processing, ready, rejected, failed]}}
+      responses:
+        "200":
+          description: Media
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/MediaAsset"}}
+                  meta:
+                    allOf:
+                      - {$ref: "#/components/schemas/CursorMeta"}
+                      - type: object
+                        required: [usage_bytes, quota_bytes]
+                        properties:
+                          usage_bytes: {type: integer}
+                          quota_bytes: {type: integer}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/media/{assetId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/AssetId"}
+    get:
+      tags: [Media]
+      summary: Get a media asset
+      description: Requires brand.view. Signed URLs in the response expire after 10 minutes.
+      operationId: getMedia
+      responses:
+        "200":
+          description: Asset
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MediaAssetResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [Media]
+      summary: Update alt text, rights or brand
+      description: Requires content.edit.
+      operationId: updateMedia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                alt_text: {type: [string, "null"], maxLength: 1000}
+                rights_status: {type: string, enum: [owned, licensed, unknown]}
+                brand_id: {oneOf: [{$ref: "#/components/schemas/Id"}, {type: "null"}]}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MediaAssetResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+    delete:
+      tags: [Media]
+      summary: Delete a media asset
+      description: Requires content.delete. Removes it from the library immediately; stored files are deleted in the background.
+      operationId: deleteMedia
+      responses:
+        "204": {description: Deleted}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/integrations/providers:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -1378,6 +1659,16 @@ components:
       in: path
       required: true
       schema: {$ref: '#/components/schemas/Id'}
+    BrandId:
+      name: brandId
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
+    AssetId:
+      name: assetId
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -1446,7 +1737,7 @@ components:
           type: object
           description: One entry per required dependency.
           additionalProperties: {type: string, enum: [ok, unavailable]}
-          example: {database: ok, cache: ok}
+          example: {database: ok, cache: ok, storage: ok}
     ErrorResponse:
       type: object
       required: [error]
@@ -1662,16 +1953,37 @@ components:
         request_id: {type: [string, "null"]}
         metadata: {type: object, additionalProperties: true}
         occurred_at: {type: string, format: date-time}
+    BrandResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/Brand"}
     Brand:
       type: object
-      required: [id, name, status]
+      required: [id, name, slug, description, website_url, category, primary_locale, timezone, status, logo, approved_profile, draft_profile, created_at]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
+        id: {$ref: "#/components/schemas/Id"}
         name: {type: string}
-        description: {type: string}
-        website_url: {type: string, format: uri}
+        slug: {type: string}
+        description: {type: [string, "null"]}
+        website_url: {type: [string, "null"]}
+        category: {type: [string, "null"]}
         primary_locale: {type: string}
-        status: {type: string, enum: [draft, active, archived]}
+        timezone: {type: string}
+        status: {type: string, enum: [active, archived]}
+        logo:
+          oneOf:
+            - {$ref: "#/components/schemas/MediaAsset"}
+            - {type: "null"}
+        approved_profile:
+          oneOf:
+            - {$ref: "#/components/schemas/BrandProfileVersion"}
+            - {type: "null"}
+        draft_profile:
+          oneOf:
+            - {$ref: "#/components/schemas/BrandProfileVersion"}
+            - {type: "null"}
+        created_at: {type: string, format: date-time}
     BrandCreate:
       type: object
       required: [name]
@@ -1679,8 +1991,150 @@ components:
         name: {type: string, minLength: 2, maxLength: 120}
         description: {type: string, maxLength: 5000}
         website_url: {type: string, format: uri}
+        category: {type: string, maxLength: 120}
         primary_locale: {type: string}
         timezone: {type: string}
+    BrandUpdate:
+      type: object
+      properties:
+        name: {type: string, minLength: 2, maxLength: 120}
+        description: {type: [string, "null"], maxLength: 5000}
+        website_url: {type: [string, "null"], format: uri}
+        category: {type: [string, "null"], maxLength: 120}
+        primary_locale: {type: string}
+        timezone: {type: string}
+        status: {type: string, enum: [active, archived]}
+        logo_asset_id: {oneOf: [{$ref: "#/components/schemas/Id"}, {type: "null"}]}
+    BrandProfileVersion:
+      type: object
+      required: [id, version, status, revision, profile, change_summary, created_by, created_at, approved_by, approved_at, unconfirmed_facts]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        version: {type: integer, description: Sequential per brand, starting at 1.}
+        status: {type: string, enum: [draft, approved, superseded]}
+        revision: {type: integer, description: Increments on every draft save; used for conflict detection.}
+        profile: {$ref: "#/components/schemas/BrandProfileData"}
+        change_summary: {type: [string, "null"]}
+        created_by: {type: [string, "null"]}
+        created_at: {type: string, format: date-time}
+        approved_by: {type: [string, "null"]}
+        approved_at: {type: [string, "null"], format: date-time}
+        unconfirmed_facts: {type: integer, description: Facts from external sources still awaiting confirmation.}
+    FactSource:
+      type: object
+      description: Where a fact came from. Facts not entered by a person stay unconfirmed until reviewed.
+      required: [source, confirmed]
+      properties:
+        source: {type: string, enum: [manual, website, document, ai]}
+        source_url: {type: [string, "null"], maxLength: 2048}
+        confirmed: {type: boolean}
+    BrandProfileData:
+      type: object
+      description: The versioned brand profile document. AI and content features read an approved version.
+      properties:
+        positioning: {type: string, maxLength: 2000}
+        mission: {type: string, maxLength: 2000}
+        goals: {type: array, maxItems: 20, items: {type: string, maxLength: 300}}
+        audience_summary: {type: string, maxLength: 2000}
+        voice:
+          type: object
+          properties:
+            tone: {type: array, maxItems: 20, items: {type: string, maxLength: 60}}
+            guidelines: {type: string, maxLength: 4000}
+            preferred_terms: {type: array, maxItems: 100, items: {type: string, maxLength: 100}}
+            avoided_terms: {type: array, maxItems: 100, items: {type: string, maxLength: 100}}
+            example_phrases: {type: array, maxItems: 20, items: {type: string, maxLength: 500}}
+        audiences:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string, maxLength: 120}
+              description: {type: string, maxLength: 1000}
+              needs: {type: array, maxItems: 20, items: {type: string, maxLength: 200}}
+        content_pillars:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string, maxLength: 120}
+              description: {type: string, maxLength: 1000}
+              enabled: {type: boolean}
+        products:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string, maxLength: 200}
+              description: {type: string, maxLength: 2000}
+              url: {type: [string, "null"], maxLength: 2048}
+              claims:
+                type: array
+                maxItems: 50
+                items:
+                  allOf:
+                    - {$ref: "#/components/schemas/FactSource"}
+                    - type: object
+                      required: [text]
+                      properties:
+                        text: {type: string, maxLength: 500}
+                        evidence: {type: [string, "null"], maxLength: 1000}
+        rules:
+          type: array
+          maxItems: 100
+          description: Guardrails such as prohibited claims or topics.
+          items:
+            type: object
+            required: [type, text, severity]
+            properties:
+              type: {type: string, enum: [prohibited_claim, prohibited_topic, required_disclosure, legal_language, other]}
+              text: {type: string, maxLength: 1000}
+              severity: {type: string, enum: [block, warn]}
+        competitors:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string, maxLength: 200}
+              url: {type: [string, "null"], maxLength: 2048}
+              notes: {type: string, maxLength: 1000}
+    MediaAssetResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/MediaAsset"}
+    MediaAsset:
+      type: object
+      required: [id, brand_id, filename, mime_type, size_bytes, width, height, alt_text, rights_status, status, failure_reason, urls, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        brand_id: {type: [string, "null"]}
+        filename: {type: string, description: Display name only; never used as a storage path.}
+        mime_type: {type: [string, "null"], description: Detected from file content once processed.}
+        size_bytes: {type: integer}
+        width: {type: [integer, "null"]}
+        height: {type: [integer, "null"]}
+        alt_text: {type: [string, "null"]}
+        rights_status: {type: string, enum: [owned, licensed, unknown]}
+        status: {type: string, enum: [pending, processing, ready, rejected, failed]}
+        failure_reason: {type: [string, "null"]}
+        urls:
+          type: object
+          description: Short-lived signed URLs; null until the asset is ready.
+          required: [original, thumbnail, expires_at]
+          properties:
+            original: {type: [string, "null"]}
+            thumbnail: {type: [string, "null"]}
+            expires_at: {type: [string, "null"], format: date-time}
+        created_at: {type: string, format: date-time}
     ProviderCatalogItem:
       type: object
       required: [key, name, connection_status, capabilities]

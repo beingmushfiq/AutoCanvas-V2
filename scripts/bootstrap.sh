@@ -19,7 +19,7 @@ node_major=$(node -p 'process.versions.node.split(".")[0]')
 
 docker info >/dev/null 2>&1 || { echo "Docker is installed but not running. Start it and re-run." >&2; exit 1; }
 
-echo "== Starting MySQL, Redis and Mailpit"
+echo "== Starting MySQL, Redis, Mailpit and SeaweedFS"
 docker compose -f infrastructure/docker-compose.dev.yml up -d --wait
 
 echo "== Installing API dependencies"
@@ -28,6 +28,7 @@ echo "== Installing API dependencies"
   composer install --no-interaction
   if [ ! -f .env ]; then cp .env.example .env && php artisan key:generate --ansi; fi
   php artisan migrate --ansi
+  php artisan autocanvas:storage-setup
 )
 
 echo "== Installing web dependencies and generating API client"

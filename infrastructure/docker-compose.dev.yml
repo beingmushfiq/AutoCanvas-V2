@@ -44,6 +44,20 @@ services:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
 
+  # S3-compatible object storage for media (private bucket, presigned URLs). MinIO no longer
+  # publishes images; SeaweedFS is maintained and supports the S3 features we use.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    container_name: autocanvas-seaweedfs
+    restart: unless-stopped
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json", "-master.volumeSizeLimitMB=512"]
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - autocanvas_s3_data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
 volumes:
   autocanvas_mysql_data:
   autocanvas_redis_data:
+  autocanvas_s3_data:

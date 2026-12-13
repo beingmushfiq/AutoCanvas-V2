@@ -1,8 +1,9 @@
-import { ChevronDown, Menu as MenuIcon, Plus, Search } from 'lucide-react'
+import { Menu as MenuIcon, Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button.tsx'
 import { IconButton } from '../../components/ui/IconButton.tsx'
 import { AccountMenu } from '../../features/account/AccountMenu.tsx'
+import { BrandSelector } from '../../features/brands/BrandSelector.tsx'
 import { NotificationsMenu } from '../../features/notifications/NotificationsMenu.tsx'
 import { WorkspaceSwitcher } from '../../features/workspaces/WorkspaceSwitcher.tsx'
 import { ThemeToggle } from '../theme/ThemeToggle.tsx'
@@ -35,15 +36,9 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
         <span aria-hidden className="hidden text-fg-muted sm:inline">
           /
         </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          unavailableReason={t('topBar.brandsLater')}
-          className="hidden sm:inline-flex"
-        >
-          {t('topBar.allBrands')}
-          <ChevronDown aria-hidden className="size-4 text-fg-muted" />
-        </Button>
+        <div className="hidden sm:block">
+          <BrandSelector />
+        </div>
       </div>
 
       <div className="flex flex-1 justify-center px-2">

@@ -40,7 +40,7 @@ $dockerExit = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 if ($dockerExit -ne 0) { throw 'Docker is installed but not running. Start Docker Desktop, wait until it says "Engine running", then re-run.' }
 
-Write-Host '== Starting MySQL, Redis and Mailpit'
+Write-Host '== Starting MySQL, Redis, Mailpit and SeaweedFS'
 Invoke-Native 'docker compose up' { docker compose -f infrastructure/docker-compose.dev.yml up -d --wait }
 
 Write-Host '== Installing API dependencies'
@@ -52,6 +52,7 @@ try {
         Invoke-Native 'key generation' { php artisan key:generate --ansi }
     }
     Invoke-Native 'database migration' { php artisan migrate --ansi --force }
+    Invoke-Native 'media storage setup' { php artisan autocanvas:storage-setup }
 }
 finally {
     Pop-Location
@@ -65,5 +66,6 @@ Write-Host ''
 Write-Host 'Bootstrap complete.'
 Write-Host '  API:     cd apps/api; php artisan serve      -> http://localhost:8000'
 Write-Host '  Web:     pnpm --filter @autocanvas/web dev   -> http://localhost:5173'
+Write-Host '  Jobs:    cd apps/api; php artisan queue:work --queue=default,media'
 Write-Host '  Mailpit: http://localhost:8025'
 Write-Host '  Checks:  pnpm check; cd apps/api; composer check'

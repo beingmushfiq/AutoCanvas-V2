@@ -5,8 +5,11 @@ import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.tsx'
 import { SignInPage } from '../features/auth/SignInPage.tsx'
 import { SignUpPage } from '../features/auth/SignUpPage.tsx'
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage.tsx'
+import { BrandDetailPage } from '../features/brands/BrandDetailPage.tsx'
+import { BrandsPage } from '../features/brands/BrandsPage.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
+import { MediaLibraryPage } from '../features/media/MediaLibraryPage.tsx'
 import { ModulePlaceholderPage } from '../features/placeholder/ModulePlaceholderPage.tsx'
 import { SettingsPage } from '../features/settings/SettingsPage.tsx'
 import { TeamPage } from '../features/team/TeamPage.tsx'
@@ -43,6 +46,9 @@ export const routes: RouteObject[] = [
           { index: true, element: <Navigate to={DEFAULT_LANDING_PATH} replace /> },
           { path: 'home', element: <HomePage /> },
           { path: 'team', element: <TeamPage /> },
+          { path: 'brands', element: <BrandsPage /> },
+          { path: 'brands/:brandId', element: <BrandDetailPage /> },
+          { path: 'library', element: <MediaLibraryPage /> },
           { path: 'settings', element: <SettingsPage /> },
           ...allModules
             .filter((module) => module.plannedStage !== null)

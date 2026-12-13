@@ -41,7 +41,7 @@ Each stage ends with a demo-able, tested, mergeable result. Stages follow the pa
 
 **Exit = Phase 0 exit:** protected routes, tenant isolation suite green, staging deploy.
 
-### Stage 3 — Brands & media (E04)
+### Stage 3 — Brands & media (E04) — ✅ done 13 Dec 2026
 - Brand CRUD, versioned profiles (identity, voice, audience, pillars, products, verified/prohibited claims, rules, competitors).
 - Private media library: S3-compatible storage (MinIO locally), upload validation (magic bytes, size, type), opaque keys, signed URLs, renditions via a queued job.
 - Approval flow for extracted facts (pending/approved).
