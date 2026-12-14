@@ -1,40 +1,91 @@
-# AutoCanvas — Development Handoff Pack
+# AutoCanvas
 
-**Product:** AutoCanvas — Social Media Operating System  
-**Pack version:** 1.1  
-**Prepared:** 12 December 2026  
-**Product baseline:** `reference/AutoCanvas_Master_PRD_v1.1.docx`
+**AutoCanvas is a social media operating system:** one workspace to discover content, manage brands, create and approve posts, and publish them reliably across connected social accounts.
 
-AutoCanvas is a global, multi-tenant brand growth and social operating platform for cross-platform social discovery, brand management, AI-assisted content production, publishing, community management, analytics, Google Business Profile and review management, WhatsApp automation, website development, UGC creation and policy-aware social automation.
+This repository contains the code (`apps/`, `packages/`) and the full product and engineering specification (`docs/`, `contracts/`, `Design.md`).
 
-This repository holds the AutoCanvas code (`apps/`, `packages/`) together with its specification pack (`docs/`, `contracts/`, `Design.md`). Delivery follows [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md); resolve explicitly marked implementation-time decisions before production release.
+> **Continuing on another machine?** Read [`docs/HANDOFF.md`](docs/HANDOFF.md) first. It explains the current state, how to set up a new Windows machine, and exactly what to do next.
 
-## Local development
+## Status
 
-**Prerequisites:** PHP 8.5, Composer 2, Node 24 LTS (`.nvmrc`), pnpm 12, Docker Desktop.
+Development follows the 12-stage plan in [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
 
-```bash
-# Windows
-powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
-# macOS / Linux / WSL
-./scripts/bootstrap.sh
+| Stage | Scope | Status |
+|---|---|---|
+| 0 | Repository, toolchain, CI | ✅ Done |
+| 1 | API and web foundations, app shell | ✅ Done |
+| 2 | Identity, workspaces, roles, tenant isolation | ✅ Done |
+| 3 | Brands (versioned profiles) and media library | ✅ Done |
+| 4 | Connector framework, simulated "Test Network" | ✅ Done |
+| 5 | Content, approvals, scheduling, reliable publishing | ✅ Done |
+| 6 | Feed and discovery | 🚧 In progress (see [`docs/HANDOFF.md`](docs/HANDOFF.md)) |
+| 7–11 | AI studio, inbox, analytics, automation, growth services | Not started |
+
+Real social networks are not connected yet. All connected-account features use the **AutoCanvas Test Network**, a simulated provider that is clearly labelled and disabled in production.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| API | Laravel 13 on PHP 8.5, Sanctum (cookie auth), Fortify (2FA), Pest, PHPStan level 8, Pint |
+| Web | React 19, Vite 8, TypeScript, Tailwind v4, Radix, TanStack Query, React Router, react-i18next |
+| Contract | OpenAPI 3.1 (`contracts/openapi.yaml`), typed client in `packages/api-client` |
+| Data | MySQL 8.4, Redis 7.4, SeaweedFS (S3-compatible) for media |
+| Tooling | Node 24 LTS, pnpm 12, Docker Desktop, GitHub Actions |
+
+## Repository layout
+
+```
+apps/api            Laravel API, organised by module (app/Modules/<Module>)
+apps/web            React app, organised by feature (src/features/<feature>)
+packages/api-client Generated TypeScript client for the API contract
+contracts/          OpenAPI contract (source of truth for the API)
+docs/               Specifications, decisions (DECISIONS.md), plan, handoff
+infrastructure/     Docker Compose for local services
+scripts/            Bootstrap scripts for Windows and macOS/Linux
 ```
 
-The bootstrap starts MySQL, Redis, Mailpit and SeaweedFS (S3-compatible media storage), installs dependencies, creates `apps/api/.env`, runs migrations, creates the local media bucket and generates the API client.
+## Quick start (Windows)
 
-| Task | Command |
+Prerequisites: PHP 8.5, Composer 2, Node 24 LTS, pnpm 12 (`corepack enable pnpm`), Docker Desktop (running), Git.
+
+```powershell
+git clone https://github.com/beingmushfiq/AutoCanvas-V2.git D:\autocanvas
+cd D:\autocanvas
+powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
+```
+
+The bootstrap starts MySQL, Redis, Mailpit and SeaweedFS in Docker, installs dependencies, creates `apps/api/.env`, runs migrations, creates the media bucket and generates the API client. On macOS/Linux use `./scripts/bootstrap.sh`.
+
+Then run these, each in its own terminal:
+
+| What | Command | URL |
+|---|---|---|
+| API | `cd apps/api; php artisan serve` | http://localhost:8000 |
+| Web app | `pnpm --filter @autocanvas/web dev` | http://localhost:5173 |
+| Queue worker | `cd apps/api; php artisan queue:work --queue=default,media,publishing,feeds` | — |
+| Scheduler | `cd apps/api; php artisan schedule:work` | — |
+| Email (Mailpit) | runs in Docker | http://localhost:8025 |
+
+Optional demo data: `cd apps/api; php artisan db:seed`. The fictional, local-only demo accounts are listed in `apps/api/database/seeders/DatabaseSeeder.php`.
+
+## Checks
+
+Run all of these before committing:
+
+| Check | Command |
 |---|---|
-| Run API | `cd apps/api && php artisan serve` (http://localhost:8000) |
-| Run web | `pnpm --filter @autocanvas/web dev` (http://localhost:5173) |
-| All JS/contract checks | `pnpm check` |
-| All PHP checks | `cd apps/api && composer check` (Pint, PHPStan level 8, Pest) |
-| Regenerate API client after editing `contracts/openapi.yaml` | `pnpm openapi:generate` |
-| Format | `pnpm format` / `cd apps/api && composer format` |
-| Run background jobs (email, media, publishing) | `cd apps/api && php artisan queue:work --queue=default,media,publishing` and `php artisan schedule:work` (scheduled posts, token refresh) |
-| Read local email | Mailpit at http://localhost:8025 |
-| Load demo accounts | `cd apps/api && php artisan db:seed` (accounts and password are listed in `database/seeders/DatabaseSeeder.php`; local only) |
+| JS, contract and web tests | `pnpm check` (format, lint, typecheck, build, tests, OpenAPI lint) |
+| PHP | `cd apps/api; composer check` (Pint, PHPStan, Pest on SQLite) |
+| PHP on MySQL (as CI does) | `cd apps/api; $env:DB_CONNECTION='mysql'; $env:DB_DATABASE='autocanvas_test'; php artisan test` |
+| Regenerate the API client after changing the contract | `pnpm openapi:generate` |
 
-Locally, PHP tests run on in-memory SQLite for speed; CI runs them against MySQL 8.4 and Redis 7.4.
+## How we work
+
+- **Contract first:** change `contracts/openapi.yaml`, regenerate the client, then implement. CI fails if the generated client is out of date.
+- **Every workspace endpoint is tenant-isolated** and added to `apps/api/tests/Feature/Tenancy/CrossTenantIsolationTest.php`.
+- **Decisions** go in [`docs/DECISIONS.md`](docs/DECISIONS.md); finished stages are marked in [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
+- **No false affordances:** the UI never offers a third-party action the backend can't perform for that account; capability checks are enforced server-side.
 
 ## Read these first
 
