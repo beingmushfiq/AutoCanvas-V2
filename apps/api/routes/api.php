@@ -6,6 +6,9 @@ use App\Modules\Audit\Http\Controllers\AuditEventController;
 use App\Modules\Brands\Http\Controllers\BrandController;
 use App\Modules\Content\Http\Controllers\CalendarController;
 use App\Modules\Content\Http\Controllers\ContentController;
+use App\Modules\Feed\Http\Controllers\DiscoverController;
+use App\Modules\Feed\Http\Controllers\FeedController;
+use App\Modules\Feed\Http\Controllers\FeedSourceController;
 use App\Modules\Identity\Http\Controllers\CurrentUserController;
 use App\Modules\Identity\Http\Controllers\EmailVerificationController;
 use App\Modules\Identity\Http\Controllers\NotificationController;
@@ -83,6 +86,28 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+
+            // Feed: sources, ranked feed, saves, feedback and discovery.
+            Route::get('feed', [FeedController::class, 'index'])->middleware('permission:brand.view')->name('feed.index');
+            Route::get('feed/preferences', [FeedController::class, 'preferences'])->middleware('permission:brand.view')->name('feed.preferences');
+            Route::put('feed/preferences', [FeedController::class, 'updatePreferences'])->middleware('permission:brand.view')->name('feed.preferences.update');
+            Route::post('feed/preferences/reset', [FeedController::class, 'resetPreferences'])->middleware('permission:brand.view')->name('feed.preferences.reset');
+            Route::get('feed/views', [FeedController::class, 'views'])->middleware('permission:brand.view')->name('feed.views');
+            Route::post('feed/views', [FeedController::class, 'storeView'])->middleware('permission:brand.view')->name('feed.views.store');
+            Route::delete('feed/views/{feedView}', [FeedController::class, 'destroyView'])->whereUuid('feedView')->middleware('permission:brand.view')->name('feed.views.destroy');
+            Route::prefix('feed/{feedItem}')->whereUuid('feedItem')->group(function (): void {
+                Route::get('explanation', [FeedController::class, 'explanation'])->middleware('permission:brand.view')->name('feed.explanation');
+                Route::post('save', [FeedController::class, 'save'])->middleware('permission:content.create')->name('feed.save');
+                Route::delete('save', [FeedController::class, 'unsave'])->middleware('permission:content.create')->name('feed.unsave');
+                Route::post('feedback', [FeedController::class, 'feedback'])->middleware('permission:brand.view')->name('feed.feedback');
+                Route::delete('feedback/{type}', [FeedController::class, 'removeFeedback'])->middleware('permission:brand.view')->name('feed.feedback.remove');
+            });
+            Route::get('feed-sources', [FeedSourceController::class, 'index'])->middleware('permission:brand.view')->name('feed-sources.index');
+            Route::post('feed-sources', [FeedSourceController::class, 'store'])->middleware(['permission:brand.manage', 'throttle:feed-sources'])->name('feed-sources.store');
+            Route::patch('feed-sources/{feedSource}', [FeedSourceController::class, 'update'])->whereUuid('feedSource')->middleware('permission:brand.manage')->name('feed-sources.update');
+            Route::delete('feed-sources/{feedSource}', [FeedSourceController::class, 'destroy'])->whereUuid('feedSource')->middleware('permission:brand.manage')->name('feed-sources.destroy');
+            Route::post('feed-sources/{feedSource}/refresh', [FeedSourceController::class, 'refresh'])->whereUuid('feedSource')->middleware('permission:brand.manage')->name('feed-sources.refresh');
+            Route::get('discover/topics', [DiscoverController::class, 'topics'])->middleware('permission:brand.view')->name('discover.topics');
 
             // Content: immutable versions, review, approval and publishing.
             Route::get('overview', [CalendarController::class, 'overview'])->middleware('permission:workspace.view')->name('overview');

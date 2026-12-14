@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
+use App\Modules\Feed\Fetching\DnsHostResolver;
+use App\Modules\Feed\Fetching\HostResolver;
 use App\Modules\Media\Application\DiskMediaStorage;
 use App\Modules\Media\Application\MediaStorage;
 use App\Modules\SocialConnections\Application\LocalSecretVault;
@@ -26,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(HostResolver::class, DnsHostResolver::class);
         $this->app->singleton(MediaStorage::class, fn () => new DiskMediaStorage((string) config('media.disk')));
 
         $this->app->singleton(SecretVault::class, fn () => new LocalSecretVault(
@@ -76,6 +79,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('oauth-start', fn (Request $request) => Limit::perMinute(10)->by($byUserOrIp($request)));
         RateLimiter::for('oauth-callback', fn (Request $request) => Limit::perMinute(20)->by($byUserOrIp($request)));
         RateLimiter::for('media-uploads', fn (Request $request) => Limit::perMinute(60)->by($byUserOrIp($request)));
+        RateLimiter::for('feed-sources', fn (Request $request) => Limit::perMinute(10)->by($byUserOrIp($request)));
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(30)->by($byUserOrIp($request)));
     }
 }

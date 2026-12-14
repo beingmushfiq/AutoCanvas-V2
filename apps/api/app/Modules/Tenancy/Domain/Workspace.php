@@ -6,6 +6,9 @@ namespace App\Modules\Tenancy\Domain;
 
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\Content\Domain\ContentItem;
+use App\Modules\Feed\Domain\FeedItem;
+use App\Modules\Feed\Domain\FeedSavedView;
+use App\Modules\Feed\Domain\FeedSource;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
@@ -98,6 +101,24 @@ class Workspace extends Model
     public function contents(): HasMany
     {
         return $this->hasMany(ContentItem::class);
+    }
+
+    /** @return HasMany<FeedSource, $this> */
+    public function feedSources(): HasMany
+    {
+        return $this->hasMany(FeedSource::class);
+    }
+
+    /** @return HasMany<FeedItem, $this> */
+    public function feedItems(): HasMany
+    {
+        return $this->hasMany(FeedItem::class);
+    }
+
+    /** @return HasMany<FeedSavedView, $this> */
+    public function feedViews(): HasMany
+    {
+        return $this->hasMany(FeedSavedView::class);
     }
 
     /** @return HasMany<Invitation, $this> */

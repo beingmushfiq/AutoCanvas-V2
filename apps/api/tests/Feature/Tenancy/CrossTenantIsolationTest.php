@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Feed\Domain\FeedItem;
+use App\Modules\Feed\Domain\FeedSavedView;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Publishing\Domain\PublishingDestination;
 use App\Modules\SocialConnections\Domain\SocialAccount;
@@ -10,6 +12,7 @@ use App\Modules\Tenancy\Application\InvitationService;
 use App\Modules\Tenancy\Application\WorkspaceAccess;
 use App\Modules\Tenancy\Application\WorkspaceContext;
 use App\Modules\Tenancy\Domain\Invitation;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
@@ -41,6 +44,11 @@ beforeEach(function (): void {
         'workspace_id' => $this->beta->id, 'content_item_id' => $this->betaContent, 'content_version_id' => $betaContent['current_version']['id'],
         'social_account_id' => $this->betaAccount, 'status' => 'failed', 'scheduled_at' => now(), 'timezone' => 'UTC', 'idempotency_key' => (string) Str::uuid7(),
     ])->id;
+    fakeDns();
+    Http::fake(['*' => Http::response('', 404)]);
+    $this->betaSource = seedFeed($this->beta)->id;
+    $this->betaItem = FeedItem::query()->where('feed_source_id', $this->betaSource)->firstOrFail()->id;
+    $this->betaView = FeedSavedView::query()->create(['workspace_id' => $this->beta->id, 'user_id' => $this->bob->id, 'name' => 'Beta view', 'filters' => []])->id;
 });
 
 dataset('workspace endpoints', [
@@ -70,6 +78,24 @@ dataset('workspace endpoints', [
     'complete media upload' => ['POST', '/workspaces/{w}/media/{a}/complete'],
     'list providers' => ['GET', '/workspaces/{w}/integrations/providers'],
     'overview' => ['GET', '/workspaces/{w}/overview'],
+    'feed' => ['GET', '/workspaces/{w}/feed'],
+    'feed preferences' => ['GET', '/workspaces/{w}/feed/preferences'],
+    'update feed preferences' => ['PUT', '/workspaces/{w}/feed/preferences'],
+    'reset feed preferences' => ['POST', '/workspaces/{w}/feed/preferences/reset'],
+    'list feed views' => ['GET', '/workspaces/{w}/feed/views'],
+    'create feed view' => ['POST', '/workspaces/{w}/feed/views'],
+    'delete feed view' => ['DELETE', '/workspaces/{w}/feed/views/{v}'],
+    'explain feed item' => ['GET', '/workspaces/{w}/feed/{f}/explanation'],
+    'save feed item' => ['POST', '/workspaces/{w}/feed/{f}/save'],
+    'unsave feed item' => ['DELETE', '/workspaces/{w}/feed/{f}/save'],
+    'feed feedback' => ['POST', '/workspaces/{w}/feed/{f}/feedback'],
+    'remove feed feedback' => ['DELETE', '/workspaces/{w}/feed/{f}/feedback/hide'],
+    'list feed sources' => ['GET', '/workspaces/{w}/feed-sources'],
+    'add feed source' => ['POST', '/workspaces/{w}/feed-sources'],
+    'update feed source' => ['PATCH', '/workspaces/{w}/feed-sources/{r}'],
+    'delete feed source' => ['DELETE', '/workspaces/{w}/feed-sources/{r}'],
+    'refresh feed source' => ['POST', '/workspaces/{w}/feed-sources/{r}/refresh'],
+    'discover topics' => ['GET', '/workspaces/{w}/discover/topics'],
     'calendar' => ['GET', '/workspaces/{w}/calendar?from=2026-01-01T00:00:00Z&to=2026-01-10T00:00:00Z'],
     'list content' => ['GET', '/workspaces/{w}/content'],
     'create content' => ['POST', '/workspaces/{w}/content'],
@@ -91,18 +117,18 @@ dataset('workspace endpoints', [
     'assign social account' => ['PATCH', '/workspaces/{w}/social-accounts/{s}'],
 ]);
 
-$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10, 'brand_id' => null, 'version_id' => '01900000-0000-7000-8000-000000000000', 'base_version_id' => '01900000-0000-7000-8000-000000000000', 'comment' => 'x', 'publish_now' => true];
+$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10, 'brand_id' => null, 'version_id' => '01900000-0000-7000-8000-000000000000', 'base_version_id' => '01900000-0000-7000-8000-000000000000', 'comment' => 'x', 'publish_now' => true, 'type' => 'hide', 'url' => 'https://news.example.org/feed', 'topics' => [], 'filters' => ['mode' => 'saved']];
 
 it('lets the workspace owner reach the same endpoint (positive control)', function (string $method, string $path) use ($body): void {
     // Guards against the isolation tests passing vacuously because the route itself 404s.
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView]);
 
     $status = $this->actingAs($this->bob)->json($method, $url, $body)->status();
     expect($status)->not->toBe(404)->and($status)->toBeLessThan(500);
 })->with('workspace endpoints');
 
 it('hides another tenant\'s workspace as not found', function (string $method, string $path) use ($body): void {
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)
         ->assertNotFound()
@@ -110,12 +136,12 @@ it('hides another tenant\'s workspace as not found', function (string $method, s
 })->with('workspace endpoints');
 
 it('does not resolve another tenant\'s child IDs under one\'s own workspace', function (string $method, string $path) use ($body): void {
-    if (! preg_match('/\{[mibacsnd]\}/', $path)) {
+    if (! preg_match('/\{[mibacsndfrv]\}/', $path)) {
         expect(true)->toBeTrue(); // only child-resource routes apply
 
         return;
     }
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)->assertNotFound();
 })->with('workspace endpoints');

@@ -6,11 +6,11 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–5 are done, committed and pushed.** Latest Stage commit: `a7c234c` (Stage 5: content approvals, scheduling and reliable publishing). Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile.
-- **Stage 6 (feed and discovery) is in progress.** See section 5 for what's built and what's left.
-- The full plan is in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-072).
+- **Stages 0–6 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; see section 5.
+- **Next: Stage 7** (AI gateway and studio, plus the billing ledger core) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-080).
 
-> **Before leaving the old machine:** Stage 6 work-in-progress exists only on the old machine until it is committed and pushed. Push it to a branch (for example `stage-6-wip`) or finish Stage 6 first, otherwise the new machine starts from Stage 5. Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally).
+> Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
 ## 2. Set up the new Windows machine
 
@@ -40,8 +40,6 @@ git config user.name "Mushfiqur Rahman Aayan"
 git config user.email "beingmushfiq@gmail.com"
 powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 ```
-
-If Stage 6 was pushed to a branch, check it out before bootstrapping: `git checkout stage-6-wip`.
 
 The bootstrap is safe to re-run. It starts Docker services (MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS), runs `composer install`, creates `apps/api/.env` from `.env.example` with a new `APP_KEY`, migrates the database, creates the media bucket, runs `pnpm install` and generates the API client.
 
@@ -102,31 +100,16 @@ Both should pass on a clean checkout of `main`.
 - Module layout: API code in `apps/api/app/Modules/<Module>/{Domain,Application,Http,Jobs}`; web code in `apps/web/src/features/<feature>`. All user-facing strings go through i18n (`apps/web/src/i18n/locales/en.json`).
 - Every workspace-scoped route needs a `permission:<key>` middleware and an entry in `CrossTenantIsolationTest.php`.
 
-## 5. Stage 6 — feed and discovery: progress
+## 5. Stage 6 — feed and discovery (done)
 
-Scope: normalized feed items with provenance, ingestion jobs, checkpoints, dedupe, filters, saved items, ranking v1 with transparent features, "Why am I seeing this?", SSRF-safe URL fetcher; the feed becomes the default landing page.
-
-**Built (backend, on the old machine, uncommitted when this was written):**
-
-- Migration `2026_12_14_090000_create_feed_tables` (feed_sources, feed_items, feed_saves, feed_feedback, feed_preferences, feed_saved_views).
-- Module `apps/api/app/Modules/Feed`:
-  - `Fetching/SafeFetcher` + `IpPolicy` + `HostResolver`: http(s) on ports 80/443 only, every resolved IP must be public, connection pinned to the checked IP, redirects re-checked (max 3), 2 MB and content-type limits.
-  - `Application/FeedParser` (RSS 2.0 and Atom, DTDs rejected, plain text only, feed autodiscovery from HTML), `FeedIngestor` (dedupe by normalized URL), `SourceSyncer` (ETag/Last-Modified, backoff, `failing` after 5 errors), `FeedSourceService`, `FeedRanker` (v1: freshness 0.35, brand terms 0.25, followed topics 0.2, source affinity 0.2), `FeedService`.
-  - Controllers for the feed, sources and Discover topics; `SyncFeedSource` job on the `feeds` queue; `feeds:sync-due` (every 5 minutes) and `feeds:prune` (daily, 90-day retention).
-- Test Network gained a `feed.read` scope, the `feed.read_connected` capability and simulated account posts.
-- API tests: `tests/Feature/Feed/*` (SSRF, sources, ranking, feedback, saves, views, Discover) and isolation entries. All API tests passed (382) and PHPStan was clean.
-
-**Left to do:**
-
-1. Contract: replace the draft feed paths/schemas in `contracts/openapi.yaml` with the implemented endpoints (`/feed`, `/feed/{feedItemId}/explanation|save|feedback`, `/feed/preferences`, `/feed/views`, `/feed-sources`, `/discover/topics`), then `pnpm openapi:generate`.
-2. Web: Social Hub at `/social-hub` (tabs For You, Connected, Following, Saved; feed cards with provenance, simulated labels, Save, Open original, Hide/Not relevant/More like this, "Why am I seeing this?", Create from this), source manager (add feed URL, status/freshness, pause/remove/refresh), filters and saved views, feed preferences with reset; Discover at `/discover` (topic summary labelled as a sample, search). Mark both modules built in `apps/web/src/app/navigation.ts`.
-3. Web tests, i18n strings.
-4. Add the `feeds` queue to `scripts/bootstrap.ps1` and README (README already lists it).
-5. Decisions D-073 onward: RSS/Atom as the first real public source; items stored per workspace; SSRF policy; ranking v1 weights and no cross-network engagement comparison; saves are team-level, feedback personal and resettable; 90-day retention; sources managed with `brand.manage`.
-6. Run every check, try it in the browser, mark Stage 6 done in `DEVELOPMENT_PLAN.md`, commit.
-
+- **Social Hub** (`/social-hub`, the default landing page): tabs For You (ranked), Connected, Following, Saved; search and filters; feed cards with source, "Simulated" labels, metrics with their source, Open original, Save (team), Create from this (opens the composer with attribution), Hide / Not relevant / More like this (personal), and "Why am I seeing this?".
+- **Sources** dialog: follow an RSS/Atom feed by URL (or a site that links to one), see freshness and plain-language errors, check now, pause, stop following. Connected accounts become sources automatically when the network grants `feed.read_connected`; accounts connected before Stage 6 must be reconnected in Settings → Connections to get the new `feed.read` permission.
+- **Personalize** dialog: followed topics and "Reset personalization".
+- **Discover** (`/discover`): topics seen in collected posts, labelled as a sample.
+- API module `apps/api/app/Modules/Feed`: `SafeFetcher` (SSRF-safe; uses Guzzle's cURL handler so the connection is pinned to the checked IP; don't add the `stream` option, which switches handlers), `FeedParser`, `FeedIngestor`, `SourceSyncer`, `FeedRanker` (v1), `FeedService`; job `SyncFeedSource` on the `feeds` queue; commands `feeds:sync-due` (every 5 minutes) and `feeds:prune` (daily).
+- Decisions D-073 to D-080. Public discovery providers (broad search across networks) are not connected; that needs a licensed or approved provider.
 ## 6. Continuing with Claude Code
 
 `CLAUDE.md` at the repo root holds the project rules. On the new machine, open Claude Code in `D:\autocanvas` and start with:
 
-> Read `docs/HANDOFF.md`, `docs/DEVELOPMENT_PLAN.md` and the latest entries in `docs/DECISIONS.md`. Check `git log` and `git status` to confirm where Stage 6 stands, then continue Stage 6 from the "Left to do" list. Run all checks and ask before committing or pushing.
+> Read `docs/HANDOFF.md`, `docs/DEVELOPMENT_PLAN.md` and the latest entries in `docs/DECISIONS.md`. Check `git log` and `git status`, then start the next stage in the plan. Run all checks and ask before committing or pushing.

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, BellOff } from 'lucide-react'
 import { Popover } from 'radix-ui'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { components } from '@autocanvas/api-client'
 import { EmptyState } from '../../components/states/EmptyState.tsx'
@@ -12,7 +13,7 @@ import { cn } from '../../lib/cn.ts'
 type AppNotification = components['schemas']['Notification']
 const queryKey = ['notifications'] as const
 
-function describe(n: AppNotification, t: ReturnType<typeof useTranslation>['t']): string {
+function describe(n: AppNotification, t: TFunction): string {
   const d = n.data as Record<string, string>
   switch (n.type) {
     case 'workspace.invited':

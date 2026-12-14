@@ -61,8 +61,8 @@ export const navGroups: NavGroup[] = [
     id: 'discover',
     modules: [
       { id: 'home', path: '/home', icon: House, plannedStage: null },
-      { id: 'socialHub', path: '/social-hub', icon: Newspaper, plannedStage: 6 },
-      { id: 'discover', path: '/discover', icon: Compass, plannedStage: 6 },
+      { id: 'socialHub', path: '/social-hub', icon: Newspaper, plannedStage: null },
+      { id: 'discover', path: '/discover', icon: Compass, plannedStage: null },
     ],
   },
   {

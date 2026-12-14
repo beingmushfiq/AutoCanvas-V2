@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, CircleAlert, ImagePlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { NotFoundPage } from '../../app/pages/NotFoundPage.tsx'
 import { ErrorState } from '../../components/states/ErrorState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
@@ -83,23 +83,39 @@ function ExistingContent({ contentId }: { contentId: string }) {
   return <Composer key={query.data.current_version.id} item={query.data} />
 }
 
+/** Passed in router state by "Create from this" in the Social Hub. */
+interface Inspiration {
+  title: string
+  url: string | null
+  source: string
+}
+
+function inspirationFrom(state: unknown): Inspiration | null {
+  const value = (state as { inspiration?: Inspiration } | null)?.inspiration
+  return value && typeof value.title === 'string' && typeof value.source === 'string' ? value : null
+}
+
 function Composer({ item }: { item: ContentItem | null }) {
   const { t } = useTranslation()
+  const location = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { active, can } = useWorkspace()
   const { brands, active: activeBrand } = useActiveBrand()
-  const [draft, setDraft] = useState<Draft>(() =>
-    item
-      ? fromItem(item)
-      : {
-          brandId: activeBrand?.id ?? brands[0]?.id ?? '',
-          title: '',
-          text: '',
-          media: [],
-          destinations: {},
-        },
-  )
+  const [draft, setDraft] = useState<Draft>(() => {
+    if (item) return fromItem(item)
+    // Keep attribution to where the idea came from.
+    const idea = inspirationFrom(location.state)
+    return {
+      brandId: activeBrand?.id ?? brands[0]?.id ?? '',
+      title: idea ? t('content.ideaTitle', { title: idea.title }).slice(0, 200) : '',
+      text: idea
+        ? `\n\n${t('content.inspiredBy', { source: idea.source, url: idea.url ?? '' }).trim()}`
+        : '',
+      media: [],
+      destinations: {},
+    }
+  })
   const [dirty, setDirty] = useState(false)
   const [picking, setPicking] = useState(false)
   const accounts = useBrandAccounts(active.id, draft.brandId || null)

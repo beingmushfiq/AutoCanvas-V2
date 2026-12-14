@@ -896,6 +896,155 @@
       "viewPost": "View post",
       "check": "Check status",
       "retry": "Retry"
+    },
+    "ideaTitle": "Idea: {{title}}",
+    "inspiredBy": "Inspired by {{source}}: {{url}}"
+  },
+  "feed": {
+    "description": "Posts from your connected accounts and the feeds your workspace follows.",
+    "descriptionBrand": "Posts relevant to {{brand}} from your connected accounts and followed feeds.",
+    "modes": {
+      "for_you": "For You",
+      "connected": "Connected",
+      "following": "Following",
+      "saved": "Saved"
+    },
+    "kind": {
+      "rss": "Followed feed",
+      "connected": "Connected account"
+    },
+    "simulated": "Simulated",
+    "untitled": "Untitled post",
+    "topics": "Topics",
+    "metricsNote": "as reported by the source, {{time}}",
+    "openOriginal": "Open original",
+    "save": "Save",
+    "saved": "Saved",
+    "createFrom": "Create from this",
+    "why": "Why am I seeing this?",
+    "moreActions": "More actions for {{title}}",
+    "feedback": {
+      "more_like_this": "More like this",
+      "not_relevant": "Not relevant",
+      "hide": "Hide this post"
+    },
+    "feedbackDone": {
+      "more_like_this": "You’ll see more from this source.",
+      "not_relevant": "Got it. Posts like this will rank lower.",
+      "hide": "Post hidden. Reset personalization to bring it back."
+    },
+    "actionFailed": "That didn’t work. Try again.",
+    "loadMore": "Load more",
+    "coverage_one": "Collecting from {{count}} source ({{connected}} connected, {{followed}} followed).",
+    "coverage_other": "Collecting from {{count}} sources ({{connected}} connected, {{followed}} followed).",
+    "failing_one": "{{count}} source isn’t updating.",
+    "failing_other": "{{count}} sources aren’t updating.",
+    "search": "Search posts",
+    "since": "Published",
+    "anyTime": "Any time",
+    "lastDay": "Last 24 hours",
+    "lastWeek": "Last 7 days",
+    "lastMonth": "Last 30 days",
+    "format": "Format",
+    "anyFormat": "Any format",
+    "formats": {
+      "post": "Social posts",
+      "article": "Articles"
+    },
+    "empty": {
+      "noSourcesTitle": "Your feed has no sources yet",
+      "noSourcesBody": "Follow a news site or blog by its RSS feed, or connect a social account. Nothing here is made up: the feed only shows what your sources publish.",
+      "connect": "Connect an account",
+      "search": "Nothing matches “{{q}}”.",
+      "for_youTitle": "Nothing new right now",
+      "for_youBody": "New posts appear as your sources publish them.",
+      "connectedTitle": "No posts from connected accounts",
+      "connectedBody": "Connected accounts whose network shares posts with apps appear here. Check Sources for any that need permission.",
+      "followingTitle": "No posts from followed feeds",
+      "followingBody": "Follow a news site or blog to see its posts here.",
+      "savedTitle": "Nothing saved yet",
+      "savedBody": "Save posts to keep them for your team."
+    },
+    "explain": {
+      "insufficient": "There isn’t much evidence about your interests yet, so this mostly reflects how recent the post is and where it comes from.",
+      "inputs": "What ranking {{version}} considered",
+      "feature": {
+        "freshness": "How recent",
+        "brand": "Brand relevance",
+        "topics": "Your topics",
+        "affinity": "Source feedback"
+      },
+      "valueOf": "{{value}} percent",
+      "weights": "Weights: {{weights}}. Engagement numbers aren’t used, because networks count them differently.",
+      "affinityUp": "Positive",
+      "affinityDown": "Negative",
+      "affinityNone": "None yet"
+    },
+    "freshness": {
+      "pending": "Checking",
+      "fresh": "Up to date",
+      "recent": "Updated today",
+      "stale": "Not updated for a day",
+      "failing": "Not updating",
+      "paused": "Paused"
+    },
+    "sources": {
+      "button": "Sources",
+      "title": "Feed sources",
+      "description": "Where the Social Hub gets posts. Connected accounts are added automatically when their network allows reading posts.",
+      "url": "Feed or website address",
+      "urlHint": "An RSS or Atom feed, or a website that links to one.",
+      "urlRequired": "Enter an address first",
+      "brand": "Relevant to",
+      "allBrands": "All brands",
+      "follow": "Follow",
+      "followFeed": "Follow a feed",
+      "noPermission": "Ask someone who manages brands to add or change sources.",
+      "empty": "No sources yet.",
+      "connected": "Connected account",
+      "items_one": "{{count}} post collected",
+      "items_other": "{{count}} posts collected",
+      "lastSuccess": "last updated {{time}}",
+      "refresh": "Check now",
+      "pause": "Pause",
+      "resume": "Resume",
+      "remove": "Stop following",
+      "removeConfirm": "Stop following",
+      "confirmRemove_one": "Stop following {{title}}? Its {{count}} post will be removed, including saved ones.",
+      "confirmRemove_other": "Stop following {{title}}? Its {{count}} posts will be removed, including saved ones.",
+      "review": "Review sources"
+    },
+    "prefs": {
+      "button": "Personalize",
+      "title": "Personalize your feed",
+      "description": "These settings are yours and only affect your For You ranking in this workspace.",
+      "topics": "Topics you follow",
+      "noTopics": "You don’t follow any topics yet.",
+      "removeTopic": "Stop following #{{topic}}",
+      "addTopic": "Add a topic",
+      "add": "Add",
+      "topicLimit": "You can follow up to 8 topics",
+      "topicRequired": "Type at least 2 characters",
+      "learned": "What the feed learned from you",
+      "learnedBody_one": "You’ve given feedback on {{count}} post.",
+      "learnedBody_other": "You’ve given feedback on {{count}} posts.",
+      "reset": "Reset personalization",
+      "confirmReset": "Forget your feedback and topics? Hidden posts will come back."
     }
+  },
+  "discover": {
+    "description": "Topics and posts found by your workspace’s sources.",
+    "search": "Search collected posts",
+    "searchHint": "Opens the results in the Social Hub.",
+    "coverageNote": "Discover only covers what your connected accounts and followed feeds collected. Broad public search across networks needs data providers that aren’t connected yet.",
+    "topics": "Topics in your sources",
+    "period": "Period",
+    "sample": "Based on {{items}} posts from {{sources}} in the last {{days}} days — a sample, not everything published.",
+    "emptyTitle": "No topics yet",
+    "emptyBody": "Topics appear once your sources collect posts with categories or hashtags.",
+    "posts_one": "{{count}} post",
+    "posts_other": "{{count}} posts",
+    "sources_one": "{{count}} source",
+    "sources_other": "{{count}} sources"
   }
 }

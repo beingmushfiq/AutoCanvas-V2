@@ -1165,11 +1165,93 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Get personalized unified feed */
+        /**
+         * Unified feed
+         * @description Requires brand.view. for_you is ranked (ranking v1, transparent features); other modes are newest first. Items you hid or marked not relevant are left out except in saved. Every item carries its source and the basis on which it was collected.
+         */
         get: operations["getUnifiedFeed"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Your feed personalization */
+        get: operations["getFeedPreferences"];
+        /** Set the topics you follow */
+        put: operations["updateFeedPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed/preferences/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Forget your feedback and topics in this workspace */
+        post: operations["resetFeedPreferences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Your saved filter sets */
+        get: operations["listFeedViews"];
+        put?: never;
+        /** Save the current filters */
+        post: operations["createFeedView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed/views/{feedViewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedViewId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete one of your saved views */
+        delete: operations["deleteFeedView"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1181,12 +1263,169 @@ export interface paths {
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                feedItemId: components["schemas"]["Id"];
+                feedItemId: components["parameters"]["FeedItemId"];
             };
             cookie?: never;
         };
-        /** Explain why a feed item is recommended */
+        /**
+         * Why am I seeing this?
+         * @description Plain-language reasons built only from recorded evidence, plus the ranking features and weights.
+         */
         get: operations["explainFeedItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed/{feedItemId}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedItemId: components["parameters"]["FeedItemId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save for the team
+         * @description Requires content.create.
+         */
+        post: operations["saveFeedItem"];
+        /** Remove from saved */
+        delete: operations["unsaveFeedItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed/{feedItemId}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedItemId: components["parameters"]["FeedItemId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide, not relevant, or more like this (personal) */
+        post: operations["giveFeedFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed/{feedItemId}/feedback/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedItemId: components["parameters"]["FeedItemId"];
+                type: components["schemas"]["FeedFeedbackType"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Undo feedback */
+        delete: operations["removeFeedFeedback"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Sources the feed collects from
+         * @description Requires brand.view. Connected accounts whose network shares posts are added automatically.
+         */
+        get: operations["listFeedSources"];
+        put?: never;
+        /**
+         * Follow an RSS or Atom feed
+         * @description Requires brand.manage. A website address works when its page links to a feed. The address is fetched once through the SSRF-safe fetcher; private and internal addresses are refused.
+         */
+        post: operations["addFeedSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed-sources/{feedSourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedSourceId: components["parameters"]["FeedSourceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop following a feed (removes its items) */
+        delete: operations["deleteFeedSource"];
+        options?: never;
+        head?: never;
+        /** Pause, resume or change a source's brand */
+        patch: operations["updateFeedSource"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/feed-sources/{feedSourceId}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedSourceId: components["parameters"]["FeedSourceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a source now */
+        post: operations["refreshFeedSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/discover/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Topics seen in collected items
+         * @description A sample of what this workspace's sources collected, never a census of a network.
+         */
+        get: operations["getDiscoverTopics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2134,45 +2373,146 @@ export interface components {
             status: "active" | "disconnected";
             capabilities: components["schemas"]["Capability"][];
         };
+        /** @enum {string} */
+        FeedFeedbackType: "hide" | "not_relevant" | "more_like_this";
+        FeedFilters: {
+            /** @enum {string} */
+            mode?: "for_you" | "connected" | "following" | "saved";
+            q?: string | null;
+            source_id?: components["schemas"]["Id"];
+            brand_id?: components["schemas"]["Id"];
+            /** @enum {string} */
+            format?: "post" | "article" | "image" | "video";
+            language?: string;
+            /** @enum {integer} */
+            since_days?: 1 | 7 | 30;
+        };
+        FeedMetric: {
+            key: string;
+            value: number;
+            /** Format: date-time */
+            captured_at: string;
+            /** @description What the number means and who reported it. */
+            definition: string;
+        };
         FeedItem: {
             id: components["schemas"]["Id"];
-            provider: string;
+            source: {
+                id: components["schemas"]["Id"];
+                /** @enum {string} */
+                kind: "connected_account" | "rss";
+                title: string;
+                provider: string;
+                freshness: components["schemas"]["FeedFreshness"];
+            };
             /** @enum {string} */
             source_type: "connected_account" | "followed_source" | "public_discovery" | "imported_link" | "licensed_source";
-            creator_name?: string;
-            text_excerpt?: string;
-            /** Format: uri */
-            canonical_url: string;
+            authorization_basis: string;
+            is_simulated: boolean;
+            author_name: string | null;
+            title: string | null;
+            /** @description Plain text; never HTML. */
+            text_excerpt: string | null;
+            canonical_url: string | null;
+            /** @enum {string} */
+            content_format: "post" | "article" | "image" | "video";
+            language: string | null;
+            topics: string[];
+            metrics: components["schemas"]["FeedMetric"][];
+            fields_collected: string[];
             /** Format: date-time */
-            published_at?: string;
+            published_at: string | null;
             /** Format: date-time */
             collected_at: string;
-            language?: string;
-            available_actions?: string[];
-            metrics?: {
-                key?: string;
-                value?: number;
-                /** Format: date-time */
-                captured_at?: string;
-                definition?: string;
-            }[];
+            saved: boolean;
+            my_feedback: components["schemas"]["FeedFeedbackType"][];
+            available_actions: ("open_original" | "feedback" | "save" | "create_from")[];
+            rank: null | {
+                score: number;
+                features: {
+                    [key: string]: number;
+                };
+            };
         };
+        /** @enum {string} */
+        FeedFreshness: "pending" | "fresh" | "recent" | "stale" | "failing" | "paused";
         FeedResponse: {
-            data?: components["schemas"]["FeedItem"][];
-            meta?: {
-                next_cursor?: string;
-                has_more?: boolean;
-                source_coverage?: string;
+            data: components["schemas"]["FeedItem"][];
+            meta: {
+                next_cursor: string | null;
+                has_more: boolean;
+                ranking_version: string | null;
+                coverage: {
+                    sources: number;
+                    connected: number;
+                    followed: number;
+                    /** @description Sources that are failing or haven't succeeded for a day. */
+                    failing: number;
+                };
             };
         };
         FeedExplanationResponse: {
-            data?: {
-                explanation?: string;
-                evidence?: string[];
-                /** Format: date-time */
-                generated_at?: string;
-                /** @enum {string} */
-                availability?: "available" | "insufficient_evidence";
+            data: {
+                feed_item_id: components["schemas"]["Id"];
+                ranking_version: string;
+                reasons: string[];
+                /** @description False when the ranking mostly reflects recency and source. */
+                sufficient_evidence: boolean;
+                features: {
+                    /** @enum {string} */
+                    key: "freshness" | "brand" | "topics" | "affinity";
+                    value: number;
+                    weight: number;
+                }[];
+                score: number;
+            };
+        };
+        FeedSource: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            kind: "connected_account" | "rss";
+            title: string;
+            url: string | null;
+            site_url: string | null;
+            brand_id: string | null;
+            social_account_id: string | null;
+            provider: string;
+            /** @enum {string} */
+            status: "active" | "paused" | "failing";
+            freshness: components["schemas"]["FeedFreshness"];
+            /** Format: date-time */
+            last_success_at: string | null;
+            /** Format: date-time */
+            next_fetch_at: string | null;
+            last_error: string | null;
+            items_collected: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        FeedPreferencesResponse: {
+            data: {
+                topics: string[];
+                feedback_count: number;
+            };
+        };
+        FeedView: {
+            id: components["schemas"]["Id"];
+            name: string;
+            filters: components["schemas"]["FeedFilters"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        DiscoverTopicsResponse: {
+            data: {
+                topic: string;
+                items: number;
+                sources: number;
+            }[];
+            meta: {
+                days: number;
+                items_examined: number;
+                sources: number;
+                truncated: boolean;
             };
         };
         /** @enum {string} */
@@ -2614,6 +2954,8 @@ export interface components {
     };
     parameters: {
         WorkspaceId: components["schemas"]["Id"];
+        FeedItemId: components["schemas"]["Id"];
+        FeedSourceId: components["schemas"]["Id"];
         ContentId: components["schemas"]["Id"];
         BrandId: components["schemas"]["Id"];
         AssetId: components["schemas"]["Id"];
@@ -4323,14 +4665,15 @@ export interface operations {
     getUnifiedFeed: {
         parameters: {
             query?: {
+                mode?: "for_you" | "connected" | "following" | "saved";
+                q?: string;
+                source_id?: components["schemas"]["Id"];
+                brand_id?: components["schemas"]["Id"];
+                format?: "post" | "article" | "image" | "video";
+                language?: string;
+                since_days?: 1 | 7 | 30;
                 cursor?: string;
                 limit?: number;
-                /** @description Comma-separated platform keys */
-                platforms?: string;
-                brand_id?: components["schemas"]["Id"];
-                query?: string;
-                content_type?: string;
-                language?: string;
             };
             header?: never;
             path: {
@@ -4340,7 +4683,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Feed page with source provenance */
+            /** @description Feed page */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4349,6 +4692,159 @@ export interface operations {
                     "application/json": components["schemas"]["FeedResponse"];
                 };
             };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getFeedPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preferences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedPreferencesResponse"];
+                };
+            };
+        };
+    };
+    updateFeedPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    topics: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Preferences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedPreferencesResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    resetFeedPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preferences after reset */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedPreferencesResponse"];
+                };
+            };
+        };
+    };
+    listFeedViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Views */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FeedView"][];
+                    };
+                };
+            };
+        };
+    };
+    createFeedView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    filters: components["schemas"]["FeedFilters"];
+                };
+            };
+        };
+        responses: {
+            /** @description View saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FeedView"];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteFeedView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedViewId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     explainFeedItem: {
@@ -4357,13 +4853,13 @@ export interface operations {
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                feedItemId: components["schemas"]["Id"];
+                feedItemId: components["parameters"]["FeedItemId"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Evidence-based recommendation explanation */
+            /** @description Explanation */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4373,6 +4869,268 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    saveFeedItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedItemId: components["parameters"]["FeedItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    unsaveFeedItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedItemId: components["parameters"]["FeedItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    giveFeedFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedItemId: components["parameters"]["FeedItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    type: components["schemas"]["FeedFeedbackType"];
+                };
+            };
+        };
+        responses: {
+            /** @description Recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    removeFeedFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedItemId: components["parameters"]["FeedItemId"];
+                type: components["schemas"]["FeedFeedbackType"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listFeedSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sources */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FeedSource"][];
+                    };
+                };
+            };
+        };
+    };
+    addFeedSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    url: string;
+                    brand_id?: components["schemas"]["Id"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Following */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FeedSource"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteFeedSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedSourceId: components["parameters"]["FeedSourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    updateFeedSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedSourceId: components["parameters"]["FeedSourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "active" | "paused";
+                    brand_id?: components["schemas"]["Id"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FeedSource"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    refreshFeedSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                feedSourceId: components["parameters"]["FeedSourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Queued */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getDiscoverTopics: {
+        parameters: {
+            query?: {
+                days?: 7 | 30;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Topics */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoverTopicsResponse"];
+                };
+            };
         };
     };
     getOverview: {

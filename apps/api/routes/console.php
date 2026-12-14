@@ -2,11 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Modules\Feed\Application\FeedSourceService;
+use App\Modules\Feed\Domain\FeedItem;
+use App\Modules\Feed\Domain\FeedSave;
+use App\Modules\Feed\Domain\FeedSource;
+use App\Modules\Feed\Jobs\SyncFeedSource;
 use App\Modules\Publishing\Domain\PublishingDestination;
 use App\Modules\Publishing\Jobs\PublishDestination;
 use App\Modules\Publishing\Jobs\ReconcileDestination;
+use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
 use App\Modules\SocialConnections\Jobs\RefreshConnectionToken;
+use App\Modules\Tenancy\Domain\Workspace;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -44,3 +51,25 @@ Artisan::command('publishing:dispatch-due', function (): void {
 })->purpose('Queue due publishing and status checks');
 
 Schedule::command('publishing:dispatch-due')->everyMinute()->withoutOverlapping();
+
+// Feed: make sure connected accounts have sources, then fetch whatever is due.
+Artisan::command('feeds:sync-due', function (FeedSourceService $sources): void {
+    SocialAccount::query()->where('status', 'active')->distinct()->pluck('workspace_id')
+        ->each(fn (string $id) => $sources->ensureConnectedSources(Workspace::query()->findOrFail($id)));
+    $S = FeedSource::class;
+    $due = $S::query()->where('status', '!=', $S::PAUSED)
+        ->where(fn ($q) => $q->whereNull('next_fetch_at')->orWhere('next_fetch_at', '<=', now()))
+        ->orderBy('next_fetch_at')->limit(200)->pluck('id');
+    $due->each(fn (string $id) => SyncFeedSource::dispatch($id));
+    $this->info("Queued {$due->count()} feed source(s).");
+})->purpose('Queue feed sources that are due for fetching');
+
+// Feed items are kept 90 days unless someone saved them.
+Artisan::command('feeds:prune', function (): void {
+    $deleted = FeedItem::query()->where('collected_at', '<', now()->subDays(90))
+        ->whereNotIn('id', FeedSave::query()->select('feed_item_id'))->delete();
+    $this->info("Removed {$deleted} old feed item(s).");
+})->purpose('Remove unsaved feed items older than 90 days');
+
+Schedule::command('feeds:sync-due')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('feeds:prune')->daily();

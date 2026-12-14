@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\SocialConnections\Connectors;
 
+use App\Modules\Feed\Application\FeedEntry;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -24,7 +26,7 @@ use Illuminate\Support\Str;
  *   [tn:ratelimit]  the first attempt is rate limited, the retry succeeds
  *   [tn:reject]     the network rejects the post permanently
  */
-final class TestNetworkConnector implements ProviderConnector, PublishingConnector
+final class TestNetworkConnector implements FeedReadingConnector, ProviderConnector, PublishingConnector
 {
     public const KEY = 'test_network';
 
@@ -33,6 +35,7 @@ final class TestNetworkConnector implements ProviderConnector, PublishingConnect
     /** @var array<string, list<string>> capability => scopes it needs */
     private const NEEDS = [
         'account.read_profile' => ['profile.read'],
+        'feed.read_connected' => ['feed.read'],
         'content.publish.text' => ['posts.write'],
         'content.publish.image' => ['posts.write'],
         'content.publish.carousel' => ['posts.write'],
@@ -69,6 +72,7 @@ final class TestNetworkConnector implements ProviderConnector, PublishingConnect
     {
         return [
             ['scope' => 'profile.read', 'reason' => 'Show the connected account\'s name and picture.'],
+            ['scope' => 'feed.read', 'reason' => 'Show the account\'s recent posts in the Social Hub.'],
             ['scope' => 'posts.write', 'reason' => 'Publish the content you approve.'],
             ['scope' => 'comments.manage', 'reason' => 'Read and reply to comments in the Inbox.'],
             ['scope' => 'insights.read', 'reason' => 'Show performance in Analytics.'],
@@ -211,6 +215,48 @@ final class TestNetworkConnector implements ProviderConnector, PublishingConnect
     private function postKey(string $idempotencyKey): string
     {
         return 'test-network:post:'.$idempotencyKey;
+    }
+
+    /** Simulated sample posts used by fetchFeed: one every 3 hours per account. */
+    private const SAMPLE_POSTS = [
+        ['Behind the counter this morning: dialling in a new single-origin espresso.', ['coffee', 'behindthescenes']],
+        ['Three ways to keep cold brew fresh at home. Thread below.', ['coldbrew', 'tips']],
+        ['We asked customers what they want next: oat milk wins again.', ['community', 'poll']],
+        ['Weekend hours are changing from next month. Plan your visit!', ['announcement']],
+        ['Meet Ana, our head roaster, and the story behind our house blend.', ['team', 'coffee']],
+        ['Latte art challenge results are in. Which one is your favourite?', ['latteart', 'community']],
+        ['Sustainability update: all takeaway cups are now compostable.', ['sustainability']],
+        ['New pastry pairing for the autumn menu: cardamom bun with flat white.', ['menu', 'coffee']],
+    ];
+
+    public function fetchFeed(string $accessToken, string $providerAccountId, ?string $cursor): array
+    {
+        $now = CarbonImmutable::now();
+        $latestSlot = intdiv($now->getTimestamp(), 3 * 3600);
+        $firstSlot = max($latestSlot - 23, $cursor !== null ? ((int) $cursor) + 1 : 0); // at most ~3 days back
+        $entries = [];
+        for ($slot = $firstSlot; $slot <= $latestSlot; $slot++) {
+            [$text, $tags] = self::SAMPLE_POSTS[crc32($providerAccountId.':'.$slot) % count(self::SAMPLE_POSTS)];
+            $seed = crc32($slot.$providerAccountId);
+            $entries[] = new FeedEntry(
+                externalId: "{$providerAccountId}:{$slot}",
+                url: rtrim($this->webUrl, '/')."/dev/test-network/posts/{$providerAccountId}-{$slot}",
+                title: null,
+                text: $text.' #'.implode(' #', $tags),
+                author: null,
+                publishedAt: Carbon::createFromTimestamp($slot * 3 * 3600, 'UTC'),
+                topics: $tags,
+                format: 'post',
+                language: 'en',
+                metrics: [
+                    ['key' => 'likes', 'value' => $seed % 400, 'captured_at' => $now->toIso8601String(), 'definition' => 'Likes reported by the Test Network (simulated)'],
+                    ['key' => 'comments', 'value' => $seed % 37, 'captured_at' => $now->toIso8601String(), 'definition' => 'Comments reported by the Test Network (simulated)'],
+                ],
+                fieldsCollected: ['text', 'link', 'date', 'hashtags', 'likes', 'comments'],
+            );
+        }
+
+        return ['entries' => $entries, 'cursor' => (string) $latestSlot];
     }
 
     private function tokens(string $scenario): TokenSet

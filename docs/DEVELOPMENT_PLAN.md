@@ -59,7 +59,7 @@ Each stage ends with a demo-able, tested, mergeable result. Stages follow the pa
 
 **Exit = Phase 1 exit:** workspace → brand → connect test account → draft → variant → approve → schedule → publish (sandbox) → reconcile.
 
-### Stage 6 — Feed & discovery (E07)
+### Stage 6 — Feed & discovery (E07) — ✅ done 14 Dec 2026 (RSS/Atom feeds and connected test-network accounts; public discovery providers pending)
 Normalized feed items with provenance, ingestion jobs, cursors, dedupe, filters, saved items, ranking v1 (transparent features), "Why am I seeing this?", SSRF-safe URL fetcher. The feed becomes the default landing page.
 
 ### Stage 7 — AI gateway & studio (E08) + billing ledger core (E12-01/02)

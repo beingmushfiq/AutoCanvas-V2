@@ -13,6 +13,8 @@ import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPa
 import { CalendarPage } from '../features/calendar/CalendarPage.tsx'
 import { ComposerPage } from '../features/content/ComposerPage.tsx'
 import { LibraryPage } from '../features/content/LibraryPage.tsx'
+import { DiscoverPage } from '../features/feed/DiscoverPage.tsx'
+import { SocialHubPage } from '../features/feed/SocialHubPage.tsx'
 import { ModulePlaceholderPage } from '../features/placeholder/ModulePlaceholderPage.tsx'
 import { SettingsPage } from '../features/settings/SettingsPage.tsx'
 import { TeamPage } from '../features/team/TeamPage.tsx'
@@ -61,6 +63,8 @@ export const routes: RouteObject[] = [
           { path: 'content/new', element: <ComposerPage /> },
           { path: 'content/:contentId', element: <ComposerPage /> },
           { path: 'calendar', element: <CalendarPage /> },
+          { path: 'social-hub', element: <SocialHubPage /> },
+          { path: 'discover', element: <DiscoverPage /> },
           { path: 'settings', element: <SettingsPage /> },
           ...allModules
             .filter((module) => module.plannedStage !== null)

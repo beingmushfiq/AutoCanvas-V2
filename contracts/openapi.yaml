@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.6.0-draft
+  version: 1.7.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -1266,58 +1266,316 @@ paths:
         "422": {$ref: "#/components/responses/ValidationError"}
   /workspaces/{workspaceId}/feed:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
+      - {$ref: "#/components/parameters/WorkspaceId"}
     get:
       tags: [Feed]
-      summary: Get personalized unified feed
+      summary: Unified feed
+      description: >-
+        Requires brand.view. for_you is ranked (ranking v1, transparent features); other modes are newest
+        first. Items you hid or marked not relevant are left out except in saved. Every item carries its
+        source and the basis on which it was collected.
       operationId: getUnifiedFeed
       parameters:
-        - name: cursor
-          in: query
-          schema: {type: string}
-        - name: limit
-          in: query
-          schema: {type: integer, minimum: 1, maximum: 100, default: 30}
-        - name: platforms
-          in: query
-          description: Comma-separated platform keys
-          schema: {type: string}
-        - name: brand_id
-          in: query
-          schema: {$ref: '#/components/schemas/Id'}
-        - name: query
-          in: query
-          schema: {type: string, maxLength: 200}
-        - name: content_type
-          in: query
-          schema: {type: string}
-        - name: language
-          in: query
-          schema: {type: string}
+        - {name: mode, in: query, schema: {type: string, enum: [for_you, connected, following, saved], default: for_you}}
+        - {name: q, in: query, schema: {type: string, maxLength: 200}}
+        - {name: source_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: format, in: query, schema: {type: string, enum: [post, article, image, video]}}
+        - {name: language, in: query, schema: {type: string}}
+        - {name: since_days, in: query, schema: {type: integer, enum: [1, 7, 30]}}
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
       responses:
-        '200':
-          description: Feed page with source provenance
+        "200":
+          description: Feed page
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/FeedResponse'}
-  /workspaces/{workspaceId}/feed/{feedItemId}/explanation:
+              schema: {$ref: "#/components/schemas/FeedResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/feed/preferences:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: feedItemId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
+      - {$ref: "#/components/parameters/WorkspaceId"}
     get:
       tags: [Feed]
-      summary: Explain why a feed item is recommended
-      operationId: explainFeedItem
+      summary: Your feed personalization
+      operationId: getFeedPreferences
       responses:
-        '200':
-          description: Evidence-based recommendation explanation
+        "200":
+          description: Preferences
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/FeedExplanationResponse'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: {$ref: "#/components/schemas/FeedPreferencesResponse"}
+    put:
+      tags: [Feed]
+      summary: Set the topics you follow
+      operationId: updateFeedPreferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [topics]
+              properties:
+                topics: {type: array, maxItems: 8, items: {type: string, minLength: 2, maxLength: 40}}
+      responses:
+        "200":
+          description: Preferences
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FeedPreferencesResponse"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/feed/preferences/reset:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Feed]
+      summary: Forget your feedback and topics in this workspace
+      operationId: resetFeedPreferences
+      responses:
+        "200":
+          description: Preferences after reset
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FeedPreferencesResponse"}
+  /workspaces/{workspaceId}/feed/views:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Feed]
+      summary: Your saved filter sets
+      operationId: listFeedViews
+      responses:
+        "200":
+          description: Views
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/FeedView"}}
+    post:
+      tags: [Feed]
+      summary: Save the current filters
+      operationId: createFeedView
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, filters]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 100}
+                filters: {$ref: "#/components/schemas/FeedFilters"}
+      responses:
+        "201":
+          description: View saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/FeedView"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/feed/views/{feedViewId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: feedViewId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [Feed]
+      summary: Delete one of your saved views
+      operationId: deleteFeedView
+      responses:
+        "204": {description: Deleted}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/feed/{feedItemId}/explanation:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/FeedItemId"}
+    get:
+      tags: [Feed]
+      summary: Why am I seeing this?
+      description: Plain-language reasons built only from recorded evidence, plus the ranking features and weights.
+      operationId: explainFeedItem
+      responses:
+        "200":
+          description: Explanation
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FeedExplanationResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/feed/{feedItemId}/save:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/FeedItemId"}
+    post:
+      tags: [Feed]
+      summary: Save for the team
+      description: Requires content.create.
+      operationId: saveFeedItem
+      responses:
+        "204": {description: Saved}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [Feed]
+      summary: Remove from saved
+      operationId: unsaveFeedItem
+      responses:
+        "204": {description: Removed}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/feed/{feedItemId}/feedback:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/FeedItemId"}
+    post:
+      tags: [Feed]
+      summary: Hide, not relevant, or more like this (personal)
+      operationId: giveFeedFeedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: {$ref: "#/components/schemas/FeedFeedbackType"}
+      responses:
+        "204": {description: Recorded}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/feed/{feedItemId}/feedback/{type}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/FeedItemId"}
+      - {name: type, in: path, required: true, schema: {$ref: "#/components/schemas/FeedFeedbackType"}}
+    delete:
+      tags: [Feed]
+      summary: Undo feedback
+      operationId: removeFeedFeedback
+      responses:
+        "204": {description: Removed}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/feed-sources:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Feed]
+      summary: Sources the feed collects from
+      description: Requires brand.view. Connected accounts whose network shares posts are added automatically.
+      operationId: listFeedSources
+      responses:
+        "200":
+          description: Sources
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/FeedSource"}}
+    post:
+      tags: [Feed]
+      summary: Follow an RSS or Atom feed
+      description: >-
+        Requires brand.manage. A website address works when its page links to a feed. The address is
+        fetched once through the SSRF-safe fetcher; private and internal addresses are refused.
+      operationId: addFeedSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: {type: string, maxLength: 2048}
+                brand_id: {oneOf: [{$ref: "#/components/schemas/Id"}, {type: "null"}]}
+      responses:
+        "201":
+          description: Following
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/FeedSource"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /workspaces/{workspaceId}/feed-sources/{feedSourceId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/FeedSourceId"}
+    patch:
+      tags: [Feed]
+      summary: Pause, resume or change a source's brand
+      operationId: updateFeedSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: {type: string, enum: [active, paused]}
+                brand_id: {oneOf: [{$ref: "#/components/schemas/Id"}, {type: "null"}]}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/FeedSource"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+    delete:
+      tags: [Feed]
+      summary: Stop following a feed (removes its items)
+      operationId: deleteFeedSource
+      responses:
+        "204": {description: Removed}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/feed-sources/{feedSourceId}/refresh:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/FeedSourceId"}
+    post:
+      tags: [Feed]
+      summary: Check a source now
+      operationId: refreshFeedSource
+      responses:
+        "202": {description: Queued}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /workspaces/{workspaceId}/discover/topics:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Feed]
+      summary: Topics seen in collected items
+      description: A sample of what this workspace's sources collected, never a census of a network.
+      operationId: getDiscoverTopics
+      parameters:
+        - {name: days, in: query, schema: {type: integer, enum: [7, 30], default: 7}}
+      responses:
+        "200":
+          description: Topics
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DiscoverTopicsResponse"}
   /workspaces/{workspaceId}/overview:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -1916,6 +2174,16 @@ components:
       in: path
       required: true
       schema: {$ref: '#/components/schemas/Id'}
+    FeedItemId:
+      name: feedItemId
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
+    FeedSourceId:
+      name: feedSourceId
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
     ContentId:
       name: contentId
       in: path
@@ -2462,53 +2730,169 @@ components:
         brand_id: {type: [string, "null"]}
         status: {type: string, enum: [active, disconnected]}
         capabilities: {type: array, items: {$ref: "#/components/schemas/Capability"}}
+    FeedFeedbackType:
+      type: string
+      enum: [hide, not_relevant, more_like_this]
+    FeedFilters:
+      type: object
+      properties:
+        mode: {type: string, enum: [for_you, connected, following, saved]}
+        q: {type: [string, "null"], maxLength: 200}
+        source_id: {$ref: "#/components/schemas/Id"}
+        brand_id: {$ref: "#/components/schemas/Id"}
+        format: {type: string, enum: [post, article, image, video]}
+        language: {type: string}
+        since_days: {type: integer, enum: [1, 7, 30]}
+    FeedMetric:
+      type: object
+      required: [key, value, captured_at, definition]
+      properties:
+        key: {type: string}
+        value: {type: number}
+        captured_at: {type: string, format: date-time}
+        definition: {type: string, description: What the number means and who reported it.}
     FeedItem:
       type: object
-      required: [id, provider, source_type, collected_at, canonical_url]
+      required: [id, source, source_type, authorization_basis, is_simulated, author_name, title, text_excerpt, canonical_url, content_format, language, topics, metrics, fields_collected, published_at, collected_at, saved, my_feedback, available_actions, rank]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
-        provider: {type: string}
+        id: {$ref: "#/components/schemas/Id"}
+        source:
+          type: object
+          required: [id, kind, title, provider, freshness]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            kind: {type: string, enum: [connected_account, rss]}
+            title: {type: string}
+            provider: {type: string}
+            freshness: {$ref: "#/components/schemas/FeedFreshness"}
         source_type: {type: string, enum: [connected_account, followed_source, public_discovery, imported_link, licensed_source]}
-        creator_name: {type: string}
-        text_excerpt: {type: string}
-        canonical_url: {type: string, format: uri}
-        published_at: {type: string, format: date-time}
+        authorization_basis: {type: string}
+        is_simulated: {type: boolean}
+        author_name: {type: [string, "null"]}
+        title: {type: [string, "null"]}
+        text_excerpt: {type: [string, "null"], description: Plain text; never HTML.}
+        canonical_url: {type: [string, "null"]}
+        content_format: {type: string, enum: [post, article, image, video]}
+        language: {type: [string, "null"]}
+        topics: {type: array, items: {type: string}}
+        metrics: {type: array, items: {$ref: "#/components/schemas/FeedMetric"}}
+        fields_collected: {type: array, items: {type: string}}
+        published_at: {type: [string, "null"], format: date-time}
         collected_at: {type: string, format: date-time}
-        language: {type: string}
-        available_actions: {type: array, items: {type: string}}
-        metrics:
+        saved: {type: boolean}
+        my_feedback: {type: array, items: {$ref: "#/components/schemas/FeedFeedbackType"}}
+        available_actions: {type: array, items: {type: string, enum: [open_original, feedback, save, create_from]}}
+        rank:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [score, features]
+              properties:
+                score: {type: number}
+                features: {type: object, additionalProperties: {type: number}}
+    FeedFreshness:
+      type: string
+      enum: [pending, fresh, recent, stale, failing, paused]
+    FeedResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/FeedItem"}}
+        meta:
+          type: object
+          required: [next_cursor, has_more, ranking_version, coverage]
+          properties:
+            next_cursor: {type: [string, "null"]}
+            has_more: {type: boolean}
+            ranking_version: {type: [string, "null"]}
+            coverage:
+              type: object
+              required: [sources, connected, followed, failing]
+              properties:
+                sources: {type: integer}
+                connected: {type: integer}
+                followed: {type: integer}
+                failing: {type: integer, description: Sources that are failing or haven't succeeded for a day.}
+    FeedExplanationResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [feed_item_id, ranking_version, reasons, sufficient_evidence, features, score]
+          properties:
+            feed_item_id: {$ref: "#/components/schemas/Id"}
+            ranking_version: {type: string}
+            reasons: {type: array, items: {type: string}}
+            sufficient_evidence: {type: boolean, description: False when the ranking mostly reflects recency and source.}
+            features:
+              type: array
+              items:
+                type: object
+                required: [key, value, weight]
+                properties:
+                  key: {type: string, enum: [freshness, brand, topics, affinity]}
+                  value: {type: number}
+                  weight: {type: number}
+            score: {type: number}
+    FeedSource:
+      type: object
+      required: [id, kind, title, url, site_url, brand_id, social_account_id, provider, status, freshness, last_success_at, next_fetch_at, last_error, items_collected, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        kind: {type: string, enum: [connected_account, rss]}
+        title: {type: string}
+        url: {type: [string, "null"]}
+        site_url: {type: [string, "null"]}
+        brand_id: {type: [string, "null"]}
+        social_account_id: {type: [string, "null"]}
+        provider: {type: string}
+        status: {type: string, enum: [active, paused, failing]}
+        freshness: {$ref: "#/components/schemas/FeedFreshness"}
+        last_success_at: {type: [string, "null"], format: date-time}
+        next_fetch_at: {type: [string, "null"], format: date-time}
+        last_error: {type: [string, "null"]}
+        items_collected: {type: integer}
+        created_at: {type: string, format: date-time}
+    FeedPreferencesResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [topics, feedback_count]
+          properties:
+            topics: {type: array, items: {type: string}}
+            feedback_count: {type: integer}
+    FeedView:
+      type: object
+      required: [id, name, filters, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        filters: {$ref: "#/components/schemas/FeedFilters"}
+        created_at: {type: string, format: date-time}
+    DiscoverTopicsResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
           type: array
           items:
             type: object
+            required: [topic, items, sources]
             properties:
-              key: {type: string}
-              value: {type: number}
-              captured_at: {type: string, format: date-time}
-              definition: {type: string}
-    FeedResponse:
-      type: object
-      properties:
-        data:
-          type: array
-          items: {$ref: '#/components/schemas/FeedItem'}
+              topic: {type: string}
+              items: {type: integer}
+              sources: {type: integer}
         meta:
           type: object
+          required: [days, items_examined, sources, truncated]
           properties:
-            next_cursor: {type: string}
-            has_more: {type: boolean}
-            source_coverage: {type: string}
-    FeedExplanationResponse:
-      type: object
-      properties:
-        data:
-          type: object
-          properties:
-            explanation: {type: string}
-            evidence:
-              type: array
-              items: {type: string}
-            generated_at: {type: string, format: date-time}
-            availability: {type: string, enum: [available, insufficient_evidence]}
+            days: {type: integer}
+            items_examined: {type: integer}
+            sources: {type: integer}
+            truncated: {type: boolean}
     ContentStatus:
       type: string
       enum: [draft, in_review, changes_requested, approved, scheduled, publishing, published, partially_published, failed, cancelled]

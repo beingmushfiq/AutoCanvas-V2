@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Modules\Feed\Application\FeedEntry;
+use App\Modules\Feed\Application\FeedIngestor;
+use App\Modules\Feed\Domain\FeedSource;
+use App\Modules\Feed\Fetching\HostResolver;
 use App\Modules\Identity\Domain\User;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Media\Jobs\ProcessMediaAsset;
@@ -158,4 +162,65 @@ function jpegWithExif(): string
     $segment = "\xFF\xE1".pack('n', strlen($exif) + 2).$exif;
 
     return substr($jpeg, 0, 2).$segment.substr($jpeg, 2);
+}
+
+/** Resolves hostnames from a map instead of DNS; unknown hosts get a public documentation-free address. */
+final class FakeHostResolver implements HostResolver
+{
+    /** @param array<string, list<string>> $map */
+    public function __construct(public array $map = []) {}
+
+    public function resolve(string $host): array
+    {
+        return $this->map[$host] ?? ['93.184.215.14'];
+    }
+}
+
+/** @param array<string, list<string>> $map */
+function fakeDns(array $map = []): FakeHostResolver
+{
+    $resolver = new FakeHostResolver($map);
+    app()->instance(HostResolver::class, $resolver);
+
+    return $resolver;
+}
+
+/** @param list<array{title: string, link: string, description?: string, category?: string, date?: string}> $items */
+function rssFeed(string $title = 'Coffee Trade News', array $items = []): string
+{
+    $items = $items ?: [
+        ['title' => 'Cold brew sales keep climbing', 'link' => 'https://news.example.org/cold-brew', 'description' => '<p>Cold brew is <b>booming</b>.</p><script>alert(1)</script>', 'category' => 'Coffee', 'date' => now()->subHours(2)->toRfc2822String()],
+        ['title' => 'Packaging trends for 2027', 'link' => 'https://news.example.org/packaging', 'description' => 'Compostable cups go mainstream.', 'category' => 'Packaging', 'date' => now()->subDays(3)->toRfc2822String()],
+    ];
+    $xml = '';
+    foreach ($items as $i) {
+        $xml .= '<item><title>'.htmlspecialchars($i['title']).'</title><link>'.htmlspecialchars($i['link']).'</link>'
+            .'<description>'.htmlspecialchars($i['description'] ?? '').'</description>'
+            .(isset($i['category']) ? '<category>'.htmlspecialchars($i['category']).'</category>' : '')
+            .'<pubDate>'.($i['date'] ?? now()->toRfc2822String()).'</pubDate></item>';
+    }
+
+    return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>'.htmlspecialchars($title).'</title><link>https://news.example.org/</link><language>en-us</language>'.$xml.'</channel></rss>';
+}
+
+/** A followed feed with stored items, without network access. */
+function seedFeed($workspace, array $items = [], ?string $brandId = null): FeedSource
+{
+    $source = FeedSource::query()->create([
+        'workspace_id' => $workspace->id, 'kind' => 'rss', 'brand_id' => $brandId,
+        'url' => 'https://news.example.org/feed-'.Str::random(6), 'url_hash' => hash('sha256', Str::random()),
+        'title' => 'Seeded feed', 'last_fetched_at' => now(), 'last_success_at' => now(), 'next_fetch_at' => now()->addHour(),
+    ]);
+    $entries = [];
+    foreach ($items ?: [['title' => 'Seeded item', 'text' => 'Something happened.']] as $n => $i) {
+        $entries[] = new FeedEntry(
+            externalId: 'seed-'.$n.'-'.Str::random(4),
+            url: $i['url'] ?? 'https://news.example.org/'.Str::random(8),
+            title: $i['title'], text: $i['text'] ?? null, author: null,
+            publishedAt: $i['at'] ?? now()->subHours($n + 1), topics: $i['topics'] ?? [],
+        );
+    }
+    app(FeedIngestor::class)->store($source, $entries);
+
+    return $source;
 }

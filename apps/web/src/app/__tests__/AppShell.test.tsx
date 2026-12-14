@@ -11,12 +11,11 @@ beforeEach(() => {
 })
 
 describe('app shell', () => {
-  it('lands on the Social Hub feed by default (D-011) and is honest that it is not built', async () => {
+  it('lands on the Social Hub feed by default (D-011)', async () => {
     const { router } = renderApp('/')
     expect(await screen.findByRole('heading', { level: 1, name: 'Social Hub' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/social-hub')
-    expect(screen.getByText(/Social Hub is not built yet/)).toBeInTheDocument()
-    expect(screen.getByText(/Planned for Stage 6/)).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'For You' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('lists all 18 modules in grouped navigation', async () => {
