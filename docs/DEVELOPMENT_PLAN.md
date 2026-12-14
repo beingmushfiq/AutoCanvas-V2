@@ -1,72 +1,157 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1. This plan orders the work; the pack documents remain the specification.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 14 Dec 2026 after Stage 6. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
-## 0. What the pack gives us, and what's missing
+## Status at a glance
+
+| Stage | Scope | Status | Commit | Decisions |
+|---|---|---|---|---|
+| 0 | Repository & toolchain (E00) | ✅ Done 12 Dec 2026 | `970d6ef`, `88437a3` | D-022 – D-030 |
+| 1 | API & web foundations (E01, E03) | ✅ Done 12 Dec 2026 | `6c0cb81` | D-031 – D-037 |
+| 2 | Identity & tenancy (E02) | ✅ Done 12 Dec 2026 | `78ddb70` | D-038 – D-048 |
+| 3 | Brands & media (E04) | ✅ Done 13 Dec 2026 | `0af45f3` | D-049 – D-056 |
+| 4 | Connector framework & first connector (E05) | ✅ Done 13 Dec 2026 (test network) | `801804c` | D-057 – D-063 |
+| 5 | Content & publishing (E06) | ✅ Done 14 Dec 2026 | `a7c234c` | D-064 – D-072 |
+| 6 | Feed & discovery (E07) | ✅ Done 14 Dec 2026 | `286c376` | D-073 – D-080 |
+| 7 | AI gateway & studio (E08) + billing ledger core (E12-01/02) | ⏭ Next | — | — |
+| 8 | Inbox, collaboration, analytics (E09, E10) | Planned | — | — |
+| 9 | Automation & autonomy (E11, E17) | Planned | — | — |
+| 10 | Commercial platform (E12) | Planned | — | — |
+| 11 | Growth services (E13–E16, E18) | Planned | — | — |
+
+**Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stage 6 started Phase 2.
+
+**Codebase today:** 9 API modules (Identity, Tenancy, Audit, Brands, Media, SocialConnections, Content, Publishing, Feed), 9 migrations, 15 web feature areas, OpenAPI contract `1.7.0-draft`. Checks: 383 API tests (Pest, run on SQLite and MySQL), 99 web tests (Vitest + Testing Library + axe), Larastan level 8, oxlint, Prettier, Spectral.
+
+## 0. What the pack gave us, and how the gaps were closed
 
 **Gives:** product scope (18 modules), architecture (Laravel 13 modular monolith + React 19/Vite 8 SPA), data model, OpenAPI 3.1 draft, security/testing/deployment rules, backlog epics E00–E18, roadmap phases 0–7.
 
-**Gaps to close before or during Phase 0:**
-- OpenAPI has no auth (register/login/logout/verify/reset/MFA), health, invitations, memberships or roles endpoints. These must be added before they're implemented (contract-first rule).
-- No CI provider, hosting region, or secret manager chosen (X-006).
-- No first social connector chosen (X-003).
-- This machine: PHP 8.5.13 and Composer 2.11 present; **Docker and pnpm missing**; Node is 26 (the pack's baseline is 24 LTS).
+| Gap at kickoff | How it was closed |
+|---|---|
+| OpenAPI had no auth, health, invitations, memberships or roles endpoints | Added contract-first in Stages 1–2; the contract has grown with every stage since |
+| No CI provider chosen | GitHub Actions (D-029) |
+| No hosting region or secret manager (X-006) | **Still open.** Local secrets use `LocalSecretVault` (AES-256-GCM); production needs a KMS driver (D-060) |
+| No first social connector (X-003) | **Still open.** The simulated AutoCanvas Test Network stands in (D-058); a real network is chosen once an app review is under way |
+| Docker and pnpm missing; Node 26 installed | Docker Desktop installed; pnpm 12.29 via corepack; Node 24 LTS pinned (`.nvmrc`, `engines`) |
 
 ## 1. Delivery stages
 
-Each stage ends with a demo-able, tested, mergeable result. Stages follow the pack's roadmap. External approvals (Meta, Google, TikTok, WhatsApp) start in week 1 and run in parallel. They never block foundation work.
+Each stage ends with a demo-able, tested, mergeable result, checked end to end in the browser. Stages follow the pack's roadmap. External approvals (Meta, Google, TikTok, WhatsApp) run in parallel and never block foundation work.
 
 ### Stage 0 — Repository & toolchain (E00) — ✅ done 12 Dec 2026
-- Monorepo: `apps/api`, `apps/web`, `packages/api-client`, `contracts`, `docs` (this pack moves here), `infrastructure`, `scripts`.
-- Pin PHP 8.5 / Node LTS / MySQL 8.4 / Redis 7.4; lockfiles committed.
-- Tooling: Pint + Larastan (PHP), ESLint + Prettier + `tsc` (web), Spectral (OpenAPI lint).
-- CI pipeline: lint → static analysis → tests → OpenAPI lint → client generation drift check → secret/dependency scan.
-- `scripts/bootstrap` that works on a clean machine.
 
-**Exit:** clone → bootstrap → all checks green on a PR.
+**Planned:** monorepo; pinned toolchain and lockfiles; lint/format/static analysis; CI; clean-machine bootstrap.
+
+**Delivered:**
+- Monorepo: `apps/api` (Laravel), `apps/web` (React), `packages/api-client`, `contracts`, `docs`, `infrastructure`, `scripts`, `reference/pack-v1.1`.
+- Toolchain: PHP ~8.5, Laravel 13, Node 24 LTS, pnpm 12.29, MySQL 8.4, Redis 7.4 (D-023).
+- Quality: Pint + Larastan level 8 + Pest (D-024); oxlint + Prettier + `tsc` (D-025, D-026); Spectral for the contract.
+- `openapi-typescript` + `openapi-fetch` client; the generated file is committed and CI fails on drift (D-027).
+- GitHub Actions: API tests on MySQL/Redis services, web checks, contract lint, client drift, gitleaks secret scan (D-029). Dependabot, PR and issue templates.
+- `scripts/bootstrap.ps1` / `bootstrap.sh`: checks tools, starts Docker services, installs, creates `.env`, migrates, sets up storage, generates the client. Works on Windows PowerShell 5.1.
+
+**Deviations:** oxlint instead of ESLint (D-025); dependency install scripts denied by default (D-030).
 
 ### Stage 1 — API & web foundations (E01, E03) — ✅ done 12 Dec 2026
-- Laravel `/api/v1` group, `health/live` and `health/ready`, standard error envelope, request-ID/correlation middleware, structured JSON logs.
-- OpenAPI → TypeScript generation (`openapi-typescript` + `openapi-fetch`) into `packages/api-client`.
-- React app shell: router (TanStack Router or React Router), TanStack Query, Tailwind with tokens from `Design.md`, light/dark/system theme toggle, 248/72 px sidebar with the 18 grouped modules (unbuilt ones shown as "coming soon", with no false affordances), top bar with workspace/brand switchers, error boundary, and loading/empty/error/forbidden/offline states.
-- Design-system primitives on Radix (or React Aria): button, field, select, dialog, drawer, toast, tabs, menu, command palette shell; axe tests.
+
+**Planned:** `/api/v1`, health, error envelope, request IDs, logs; generated client; app shell with tokens, theme, navigation and states; design-system primitives with axe tests.
+
+**Delivered:**
+- API: `/api/v1`, `health/live` and `health/ready` (database, cache, later storage), one error envelope `{error:{code,message,details,request_id}}` for every failure (D-034), `X-Request-Id` on every response and in log context (D-033).
+- Web: React 19 + Vite 8 + TypeScript 7, React Router 8 data router, TanStack Query, react-i18next with type-checked keys (D-031), Tailwind v4 with `Design.md` tokens, light/dark/system theme applied before paint (D-037).
+- App shell: 248/72 px sidebar with the 18 modules in 5 groups, top bar (workspace and brand switchers, search, Create, notifications, theme, account), command palette, skip link, offline banner, error boundary.
+- Primitives: Button (with explained "unavailable" state), IconButton, TextField, TextArea, Select, NativeSelect, Dialog/drawer, Tabs, Menu, Card, StatusBadge, Skeleton, Toast, Tooltip, Notice, FormAlert; loading/empty/error/forbidden states. Every screen is tested with axe.
+- Unbuilt modules show an honest "not built yet — planned for Stage N" page, with no fake controls (D-036).
+
+**Gaps carried forward:** no external exception reporter (e.g. Sentry) yet; Playwright end-to-end tests not set up (browser checks are manual per stage).
 
 ### Stage 2 — Identity & tenancy (E02) — ✅ done 12 Dec 2026
-- Sanctum SPA cookie auth, registration, email verification (Mailpit), password reset, session list/revoke, rate limits, no account enumeration.
-- MFA (TOTP + recovery codes); required for owners/admins.
-- Personal workspace on signup; organizations, invitations (hashed tokens), memberships, roles/permissions using the pack's permission keys.
-- Tenancy layer: `workspace_id` on every tenant row; workspace resolved from membership; policies deny by default; 404 for cross-tenant records.
-- Audit log (append-only) and notifications foundation.
-- **Cross-tenant negative test suite**, run in CI for every resource from now on.
 
-**Exit = Phase 0 exit:** protected routes, tenant isolation suite green, staging deploy.
+**Planned:** Sanctum SPA auth, verification, reset, sessions; MFA; personal workspaces, organizations, invitations, roles; tenancy layer; audit log; cross-tenant suite.
+
+**Delivered:**
+- Sanctum SPA cookie auth with Laravel Fortify headless under `/api/v1/auth` (D-038): sign-up, sign-in, email verification (Mailpit locally), password reset and change, password confirmation, session list and sign-out of other sessions (D-045).
+- No account enumeration (D-039); email links keep secrets in the URL fragment (D-040); passwords 12–128 characters (D-047); rate limits on every sensitive endpoint.
+- TOTP two-factor with recovery codes; required for organization owners/admins, or for everyone when a workspace requires it (D-043).
+- Personal workspace on sign-up; organizations; invitations with hashed tokens; memberships; 5 system roles over 17 permission keys (D-042); verified email required to create organizations or invite (D-044).
+- Tenancy: `ResolveWorkspace` middleware, `permission:<key>` on every route, scoped child bindings; non-members get 404 (D-041).
+- Append-only audit log with HMAC'd IPs and secret redaction (D-046); notifications foundation.
+- **Cross-tenant isolation suite** with a positive control, extended for every workspace endpoint in every later stage.
+- Web: auth pages, team and invitations, settings (profile, security, workspace, audit log), forms with React Hook Form + Zod (D-048).
+
+**Exit = Phase 0 exit:** protected routes and tenant isolation suite green. *A staging deploy is not done yet (hosting is undecided, X-006).*
 
 ### Stage 3 — Brands & media (E04) — ✅ done 13 Dec 2026
-- Brand CRUD, versioned profiles (identity, voice, audience, pillars, products, verified/prohibited claims, rules, competitors).
-- Private media library: S3-compatible storage (MinIO locally), upload validation (magic bytes, size, type), opaque keys, signed URLs, renditions via a queued job.
-- Approval flow for extracted facts (pending/approved).
 
-### Stage 4 — Connector framework & first connector (E05) — ✅ done 13 Dec 2026 (test network; first real connector pending app review)
-- `ProviderConnector` interface, provider catalogue, OAuth start/callback with single-use state and PKCE, envelope-encrypted tokens, refresh locks, revocation.
-- Per-account capability registry; backend re-checks capability before acting; UI renders from capability data.
-- **Fixture connector** with success, denied, rate-limited, revoked, malformed and partial scenarios, plus a contract test harness.
-- First real connector, chosen by app-review readiness (see questions).
+**Planned:** brand CRUD and versioned profiles; private media library with validation, signed URLs and renditions; approval of extracted facts.
 
-### Stage 5 — Content & publishing (E06): first end-to-end slice — ✅ done 14 Dec 2026 (sandbox publishing to the test network)
-- Content items → immutable versions → destination variants → approvals bound to a version, with material-change invalidation.
-- Calendar (month/week/list), timezone-aware scheduling, publish drawer with destination summary.
-- Transactional outbox, idempotency keys, publish locks, per-destination state machine, reconciliation, unknown-outcome handling (never retry blindly).
+**Delivered:**
+- Brands with name, description, website, category, primary locale, time zone and logo.
+- Versioned brand profiles as immutable JSON documents (D-052): positioning, mission, goals, audiences, voice (tone, guidelines, preferred/avoided terms, example phrases), content pillars, products with claims, rules (including prohibited claims), competitors. One draft per brand with revision-based conflict detection (409).
+- Claim provenance: facts from outside sources block approval until confirmed (D-053).
+- Private media library on S3-compatible storage (SeaweedFS locally, D-049): presigned direct uploads (D-050), a queued job that checks the real bytes (type sniffing, dimensions, 40 MP cap) and makes WebP thumbnails, opaque tenant-prefixed keys and 10-minute signed URLs (D-051), usage quota, alt text and rights status.
+- Web: brands list and detail, profile editor, version history, brand selector, media library with drag-and-drop upload and detail drawer.
 
-**Exit = Phase 1 exit:** workspace → brand → connect test account → draft → variant → approve → schedule → publish (sandbox) → reconcile.
+**Deviations:** SeaweedFS instead of MinIO, whose image is no longer published (D-049). Brand colours and fonts (E04-02) are not modelled yet.
 
-### Stage 6 — Feed & discovery (E07) — ✅ done 14 Dec 2026 (RSS/Atom feeds and connected test-network accounts; public discovery providers pending)
-Normalized feed items with provenance, ingestion jobs, cursors, dedupe, filters, saved items, ranking v1 (transparent features), "Why am I seeing this?", SSRF-safe URL fetcher. The feed becomes the default landing page.
+**Known gaps:** library originals keep EXIF data (stripped on publishing since Stage 5); stale pending uploads aren't cleaned up (D-056).
 
-### Stage 7 — AI gateway & studio (E08) + billing ledger core (E12-01/02)
-`AiProvider` contract, text adapters (OpenAI, Anthropic, Gemini), BYOK (encrypted, test/rotate/delete), price metadata with verified timestamps, reservation → run → reconcile → append-only ledger, brand-context assembler, versioned prompts, prompt-injection evaluations. The usage ledger is built here because no AI job may run without a billing route.
+### Stage 4 — Connector framework & first connector (E05) — ✅ done 13 Dec 2026 (test network)
+
+**Planned:** connector interface and catalogue; OAuth with state and PKCE; encrypted tokens, refresh locks, revocation; capability registry; fixture connector and contract harness; first real connector.
+
+**Delivered:**
+- `ProviderConnector` interface and `ConnectorRegistry`; the provider catalogue is code (D-057). Real networks are listed honestly as needing app review.
+- **AutoCanvas Test Network**: a simulated provider with a real OAuth shape and scenarios full, limited, personal and expiring. It is always labelled as simulated and disabled in production (D-058).
+- OAuth with single-use hashed state and PKCE S256, bound to the user, workspace, provider and brand (D-059).
+- Tokens encrypted by `SecretVault` (AES-256-GCM locally; KMS needed in production) (D-060); refreshed ahead of expiry under a cache lock, scheduled every 10 minutes; refusal marks the connection "needs reconnecting" and notifies the person who connected it (D-062).
+- Per-account capability registry with plain-language reasons and a 24-hour expiry; `CapabilityGuard::ensure()` is the server-side check before any external action (D-061).
+- Web: Settings → Connections with the provider catalogue, consent explanation, accounts, capability lists and reconnect flow.
+
+**Still open:** the first real connector (X-003), pending app review.
+
+### Stage 5 — Content & publishing (E06) — ✅ done 14 Dec 2026
+
+**Planned:** content items, immutable versions, destination variants, approvals bound to a version; calendar and time-zone-aware scheduling; outbox, idempotency, locks, state machine, reconciliation, unknown-outcome handling.
+
+**Delivered:**
+- Content items with immutable versions and conflict-safe saves; per-account text overrides; validation per account (length, media count, capability, brand match, reconnect needed, image rights) (D-064, D-070).
+- Review: submit (notifies approvers), approve the exact version, request changes with a comment; any edit ends approval and cancels schedules; optional self-approval per workspace (D-065).
+- Publishing: each version × account is an outbox row and state machine, claimed atomically (D-066). One idempotency key per destination for its whole life; unknown outcomes are checked with the network before any retry (D-067). Approval, capability and rules are re-checked just before sending (D-068). Real networks stay behind `FEATURE_SOCIAL_PUBLISHING`.
+- Images re-encoded before publishing, dropping EXIF/GPS (D-069).
+- Test network markers `[tn:timeout]`, `[tn:processing]`, `[tn:ratelimit]`, `[tn:reject]` exercise every failure path (D-071).
+- Web: composer with per-account previews and issues, review and publishing panels, schedule in any time zone with a UTC preview, publish-now confirmation, live destination statuses with Check status and Retry; Content Library (Posts and Media tabs); Calendar (month, week, list); Home attention queue with real counts.
+- Operations: `publishing` queue and the scheduler (`publishing:dispatch-due` every minute) (D-072).
+
+**Exit = Phase 1 exit ✅:** workspace → brand → connect test account → draft → approve → schedule → publish (test network) → reconcile, verified in the browser.
+
+**Not yet:** reviewer assignment to specific people and comment threads (Stage 8); provider webhooks (needs a real connector).
+
+### Stage 6 — Feed & discovery (E07) — ✅ done 14 Dec 2026
+
+**Planned:** normalized feed items with provenance, ingestion jobs, cursors, dedupe, filters, saved items, ranking v1 with transparent features, "Why am I seeing this?", SSRF-safe URL fetcher; the feed becomes the default landing page.
+
+**Delivered:**
+- Sources: follow RSS/Atom feeds by URL (or a site that links to one), and connected accounts that grant `feed.read_connected` (D-073). Feed items are stored per workspace with full provenance (D-074).
+- `SafeFetcher`: public addresses only, connection pinned to the checked IP, redirects re-checked, port/size/time/type limits (D-075). Feed parsing rejects DTDs; text is stored and shown as plain text only.
+- Ingestion: every 30 minutes with conditional requests and cursors, dedupe by normalized URL, backoff and "Not updating" states with reasons (D-078); 90-day retention unless saved (D-079).
+- Ranking v1: freshness, brand relevance, followed topics and source feedback with published weights; no cross-network engagement comparison; "Why am I seeing this?" built only from that evidence (D-076).
+- Team saves; personal hide / not relevant / more like this, followed topics, saved views and reset (D-077).
+- Web: Social Hub (default landing; For You, Connected, Following, Saved; search and filters), Sources and Personalize dialogs, Discover (topics labelled as a sample), "Create from this" with attribution (D-080).
+
+**Still open:** permitted public discovery adapters across networks (needs a licensed or approved provider); remote images in feed cards (would need an image proxy); saved views have an API but no picker in the UI yet.
+
+### Stage 7 — AI gateway & studio (E08) + billing ledger core (E12-01/02) — ⏭ next
+
+`AiProvider` contract, text adapters (OpenAI, Anthropic, Gemini), BYOK (encrypted, test/rotate/delete), price metadata with verified timestamps, reservation → run → reconcile → append-only ledger, brand-context assembler (from the approved profile version), versioned prompts, prompt-injection evaluations. The usage ledger is built here because no AI job may run without a billing route.
+
+**Builds on:** `SecretVault` for BYOK keys; approved brand profile versions for grounding; feed items and "Create from this" as research input; the composer as the place AI drafts land (as normal versions that still need approval).
+
+**Decisions needed before starting:** which providers to enable locally (API keys for development), whether managed AI is offered from day one or BYOK only, and plan/credit defaults for the ledger.
 
 ### Stage 8 — Inbox, collaboration, analytics (E09, E10)
-Comments, mentions, tasks, notification preferences; inbox schema and capability map; metric dictionary with source and freshness; dashboards that distinguish "unavailable", "zero" and "not comparable"; exports.
+Comments, mentions, tasks, notification preferences, reviewer assignment; inbox schema and capability map; metric dictionary with source and freshness; dashboards that distinguish "unavailable", "zero" and "not comparable"; exports.
 
 ### Stage 9 — Automation & autonomy (E11, then E17)
 Workflow JSON schema, run/step state machine with leases, policy evaluator for Assistant/Copilot/Autopilot, hard stops, caps, quiet hours, dry run, kill switch. Then social automation recipes on the same engine.
@@ -82,28 +167,41 @@ Plans/entitlements service, payment adapter, verified webhooks, subscription lif
 - Cross-service orchestration last.
 
 ## 2. Cross-cutting rules applied at every stage
-- Contract first: update `openapi.yaml`, regenerate the client, then implement.
-- Every endpoint: policy test + cross-tenant negative test.
+- Contract first: update `contracts/openapi.yaml`, regenerate the client, then implement.
+- Every workspace endpoint: `permission:<key>` middleware, policy tests, and an entry in the cross-tenant isolation suite (with its positive control).
 - Every external side effect: idempotency key, audit event, capability + permission re-check in the worker, reconciliation.
-- Every screen: loading/empty/error/forbidden/stale states, keyboard and axe checks.
-- Fixtures always labelled; never shown as live data.
-- Decisions recorded in `docs/DECISIONS.md` in the same PR.
+- Every fetched or connected item is untrusted data: plain text only, never instructions.
+- Every screen: loading/empty/error/forbidden/stale states, keyboard and axe checks, all strings through i18n.
+- Fixtures and simulations always labelled; never shown as live data.
+- Before a stage is done: `pnpm check`, `composer check`, API tests on MySQL, and a check in the browser.
+- Decisions recorded in `docs/DECISIONS.md`; the stage marked here; `docs/HANDOFF.md` kept current.
 
-## 3. Parallel non-code workstreams (owner = you/business)
-Meta app (FB/IG/Threads/WhatsApp) registration and review · LinkedIn/TikTok/YouTube/X developer access · Google GBP API access + written policy guidance · hosting/region/data residency · payment provider per market · legal (terms, privacy, DPA, creator agreements).
+## 3. Running AutoCanvas locally
 
-## 4. Kickoff decisions (confirmed 12 Dec 2026)
+Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily). Full setup in [`HANDOFF.md`](HANDOFF.md).
+
+## 4. Parallel non-code workstreams (owner = you/business)
+
+| Workstream | Blocks | Status |
+|---|---|---|
+| Meta app (FB/IG/Threads/WhatsApp) registration and review | First real connector, WhatsApp | Not started |
+| LinkedIn / TikTok / YouTube / X developer access | Further connectors | Not started |
+| Google GBP API access + written policy guidance (X-010) | Stage 11 GBP & Reviews | Not started |
+| Hosting, region, data residency, secret manager (X-006) | Staging deploy, production KMS | Open |
+| Payment provider per market | Stage 10 | Open |
+| Legal: terms, privacy, DPA, creator agreements | Launch, UGC | Open |
+| Licensed or approved public-discovery data provider | Broad Discover search | Open |
+
+## 5. Kickoff decisions (confirmed 12 Dec 2026)
+
 | Topic | Decision |
 |---|---|
 | Approach | Production foundation first, in roadmap order (no throwaway prototype) |
-| Repository | New monorepo at `D:\autocanvas`; this pack is copied into its `docs/`, `contracts/`, `infrastructure/` |
-| Local environment | Docker Desktop + the pack's compose file (MySQL 8.4, Redis 7.4, Mailpit), plus MinIO for storage; pnpm |
-| Node | Pin Node 24 LTS (`.nvmrc`, `engines`, CI) |
-| First connector | Fixture adapter only; the real network is chosen once an app review is under way |
-| Git/CI | GitHub (private repo) + GitHub Actions |
-| Languages | English at first, all strings through i18n from day one; Bangla added before launch |
+| Repository | Monorepo at `D:\autocanvas`, on GitHub (`beingmushfiq/AutoCanvas-V2`); the pack is copied into `docs/`, `contracts/`, `infrastructure/`, `reference/` |
+| Local environment | Docker Desktop + compose (MySQL 8.4, Redis 7.4, Mailpit) plus SeaweedFS for storage; pnpm |
+| Node | Node 24 LTS pinned (`.nvmrc`, `engines`, CI) |
+| First connector | Simulated test network only; the real network is chosen once an app review is under way |
+| Git/CI | GitHub + GitHub Actions; commits to `main` with owner approval; Conventional Commits, no AI attribution lines |
+| Languages | English first, every string through i18n; Bangla added before launch |
 
-Default technical choices (changeable): React Router, Radix primitives + Tailwind, `openapi-typescript`/`openapi-fetch`, Pest for PHP tests, Vitest + Playwright for web.
-
-## 5. Proposed first sprint
-E00-01…04, E01-01…05, E02-01…06, E03-01…03, as recommended by the pack.
+Technical choices made: React Router 8, Radix primitives + Tailwind v4, `openapi-typescript`/`openapi-fetch`, Pest, Vitest + Testing Library + axe. Playwright end-to-end tests are still to be added.

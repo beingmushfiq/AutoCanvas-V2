@@ -1,89 +1,108 @@
-# Initial Implementation Backlog
+# Implementation Backlog
 
-This is the first engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
+This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
+
+## Progress (updated 14 Dec 2026, after Stage 6)
+
+`[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
+
+| Epic | Stage | Done | Partly done | Open |
+|---|---|---|---|---|
+| E00 Repository and developer experience | 0 | 6 | 0 | 0 |
+| E01 API and frontend foundations | 1 | 6 | 1 | 0 |
+| E02 Identity, organization and tenancy | 2 | 8 | 0 | 0 |
+| E03 Design system and UX foundation | 1 | 5 | 1 | 0 |
+| E04 Brand and asset foundation | 3 | 4 | 2 | 0 |
+| E05 Social connection framework | 4 | 5 | 1 | 1 |
+| E06 Content and publishing | 5 | 6 | 2 | 0 |
+| E07 Unified feed and discovery | 6 | 5 | 2 | 0 |
+| E08 AI provider gateway and studio | 7 (next) | 0 | 0 | 9 |
+| E09 – E18 | 8 – 11 | 0 | 0 | all |
+
+**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers.
 
 ## Epic E00 — Repository and developer experience
 
-- [ ] E00-01 Create monorepo with `apps/api`, `apps/web`, `packages/api-client`, `contracts`, `docs`, `infrastructure`, `scripts`.
-- [ ] E00-02 Add editorconfig, gitignore, formatting and lint commands.
-- [ ] E00-03 Add CI for PHP, TypeScript, tests, OpenAPI lint and secret/dependency scans.
-- [ ] E00-04 Add Docker Compose local dependencies and seed scripts.
-- [ ] E00-05 Add contribution guide, PR template and issue templates.
-- [ ] E00-06 Document clean-machine bootstrap and supported toolchain.
+- [x] E00-01 Create monorepo with `apps/api`, `apps/web`, `packages/api-client`, `contracts`, `docs`, `infrastructure`, `scripts`. — *Done: Stage 0 (D-022).*
+- [x] E00-02 Add editorconfig, gitignore, formatting and lint commands. — *Done: `.editorconfig`, Pint, oxlint, Prettier.*
+- [x] E00-03 Add CI for PHP, TypeScript, tests, OpenAPI lint and secret/dependency scans. — *Done: GitHub Actions: tests on MySQL/Redis, contract lint, client drift, gitleaks (D-029).*
+- [x] E00-04 Add Docker Compose local dependencies and seed scripts. — *Done: compose with MySQL, Redis, Mailpit, SeaweedFS; demo seeder.*
+- [x] E00-05 Add contribution guide, PR template and issue templates. — *Done: CONTRIBUTING.md, PR and issue templates.*
+- [x] E00-06 Document clean-machine bootstrap and supported toolchain. — *Done: `scripts/bootstrap.*`, README, HANDOFF.md.*
 
 **Acceptance:** a new developer can clone, configure, boot dependencies, scaffold apps, run tests and submit a passing PR without undocumented steps.
 
 ## Epic E01 — API and frontend foundations
 
-- [ ] E01-01 Scaffold Laravel 13 API with `/api/v1` route group.
-- [ ] E01-02 Scaffold React + Vite + TypeScript app.
-- [ ] E01-03 Implement health live/ready endpoints.
-- [ ] E01-04 Add OpenAPI validation and generated client workflow.
-- [ ] E01-05 Add standardized API envelope, validation and error mapping.
-- [ ] E01-06 Add structured logging, correlation IDs and exception reporting.
-- [ ] E01-07 Add responsive app shell, router, route guards and global error boundary.
+- [x] E01-01 Scaffold Laravel 13 API with `/api/v1` route group. — *Done: Stage 1.*
+- [x] E01-02 Scaffold React + Vite + TypeScript app. — *Done: React 19, Vite 8, TypeScript 7.*
+- [x] E01-03 Implement health live/ready endpoints. — *Done: database, cache, storage checks.*
+- [x] E01-04 Add OpenAPI validation and generated client workflow. — *Done: Spectral + `openapi-typescript`; drift check in CI.*
+- [x] E01-05 Add standardized API envelope, validation and error mapping. — *Done: one envelope for every failure (D-034).*
+- [ ] E01-06 Add structured logging, correlation IDs and exception reporting. — *Partly done: structured logs and request IDs done (D-033); no external exception reporter yet.*
+- [x] E01-07 Add responsive app shell, router, route guards and global error boundary. — *Done: React Router data router, auth/workspace guards, error boundary.*
 
 ## Epic E02 — Identity, organization and tenancy
 
-- [ ] E02-01 Authentication, email verification, password reset and session management.
-- [ ] E02-02 MFA enrollment/recovery and privileged-role enforcement.
-- [ ] E02-03 Personal workspace creation.
-- [ ] E02-04 Organizations, invitations and memberships.
-- [ ] E02-05 Roles, permissions and policy middleware.
-- [ ] E02-06 Tenant-scoped repositories/query scopes and resource policies.
-- [ ] E02-07 Audit log for membership, role and security events.
-- [ ] E02-08 Cross-tenant negative test suite.
+- [x] E02-01 Authentication, email verification, password reset and session management. — *Done: Sanctum + Fortify, no enumeration, session list (D-038 – D-040, D-045).*
+- [x] E02-02 MFA enrollment/recovery and privileged-role enforcement. — *Done: TOTP + recovery codes, required for org owners/admins (D-043).*
+- [x] E02-03 Personal workspace creation. — *Done: Stage 2.*
+- [x] E02-04 Organizations, invitations and memberships. — *Done: hashed invitation tokens; verified email required (D-044).*
+- [x] E02-05 Roles, permissions and policy middleware. — *Done: 5 roles × 17 permissions (D-042).*
+- [x] E02-06 Tenant-scoped repositories/query scopes and resource policies. — *Done: membership-resolved workspace, scoped bindings, 404 for non-members (D-041).*
+- [x] E02-07 Audit log for membership, role and security events. — *Done: append-only, HMAC IPs (D-046).*
+- [x] E02-08 Cross-tenant negative test suite. — *Done: `CrossTenantIsolationTest`, extended every stage.*
 
 **Acceptance:** no resource can be accessed solely by guessing/changing an ID; policy tests cover every resource type.
 
 ## Epic E03 — Design system and UX foundation
 
-- [ ] E03-01 Implement design tokens, typography, spacing, elevations and semantic colors from `Design.md`.
-- [ ] E03-02 Implement light/dark/system theme and accessible rounded toggle.
-- [ ] E03-03 Build navigation, buttons, fields, select, menus, tabs, cards and data display.
-- [ ] E03-04 Build dialog, drawer, toast, tooltip, command palette and global search shell.
-- [ ] E03-05 Establish loading, skeleton, empty, error, forbidden and offline states.
-- [ ] E03-06 Add keyboard and screen-reader tests to shared primitives.
+- [x] E03-01 Implement design tokens, typography, spacing, elevations and semantic colors from `Design.md`. — *Done: Tailwind v4 tokens from Design.md.*
+- [x] E03-02 Implement light/dark/system theme and accessible rounded toggle. — *Done: applied before paint (D-037).*
+- [x] E03-03 Build navigation, buttons, fields, select, menus, tabs, cards and data display. — *Done: Stage 1 primitives.*
+- [x] E03-04 Build dialog, drawer, toast, tooltip, command palette and global search shell. — *Done: command palette and search shell.*
+- [x] E03-05 Establish loading, skeleton, empty, error, forbidden and offline states. — *Done: Stage 1.*
+- [ ] E03-06 Add keyboard and screen-reader tests to shared primitives. — *Partly done: axe checks on every screen; dedicated screen-reader tests and Playwright not set up.*
 
 ## Epic E04 — Brand and asset foundation
 
-- [ ] E04-01 Brand CRUD, localization and timezone.
-- [ ] E04-02 Brand identity: colors, logo, fonts and voice.
-- [ ] E04-03 Audience/persona, goals, industry, location and content pillars.
-- [ ] E04-04 Products/services, verified claims and prohibited claims.
-- [ ] E04-05 Private media library, upload validation, metadata and signed delivery.
-- [ ] E04-06 Brand profile versioning and approval of extracted facts.
+- [x] E04-01 Brand CRUD, localization and timezone. — *Done: locale and time zone per brand.*
+- [ ] E04-02 Brand identity: colors, logo, fonts and voice. — *Partly done: logo and voice done; colours and fonts not modelled yet.*
+- [ ] E04-03 Audience/persona, goals, industry, location and content pillars. — *Partly done: audiences, goals, category and pillars done; location not modelled.*
+- [x] E04-04 Products/services, verified claims and prohibited claims. — *Done: products, claims with provenance, rules (D-053).*
+- [x] E04-05 Private media library, upload validation, metadata and signed delivery. — *Done: presigned uploads, byte checks, signed URLs (D-050, D-051); EXIF kept in library originals (D-056).*
+- [x] E04-06 Brand profile versioning and approval of extracted facts. — *Done: immutable versions; unconfirmed facts block approval (D-052, D-053).*
 
 ## Epic E05 — Social connection framework
 
-- [ ] E05-01 Connector interface and provider/account models.
-- [ ] E05-02 OAuth start/callback/disconnect with state and PKCE where supported.
-- [ ] E05-03 Token encryption, refresh locks, expiry and revocation handling.
-- [ ] E05-04 Per-account capability registry and UI/API enforcement.
-- [ ] E05-05 Connector fixture suite and contract harness.
-- [ ] E05-06 Select first real connector based on app-review readiness.
-- [ ] E05-07 Add network integration status and reauthorization UX.
+- [x] E05-01 Connector interface and provider/account models. — *Done: `ProviderConnector`, `ConnectorRegistry` (D-057).*
+- [x] E05-02 OAuth start/callback/disconnect with state and PKCE where supported. — *Done: single-use hashed state + PKCE S256 (D-059).*
+- [x] E05-03 Token encryption, refresh locks, expiry and revocation handling. — *Done: SecretVault AES-256-GCM, refresh under lock (D-060, D-062); production KMS pending.*
+- [x] E05-04 Per-account capability registry and UI/API enforcement. — *Done: `CapabilityGuard` before every external action (D-061).*
+- [ ] E05-05 Connector fixture suite and contract harness. — *Partly done: Test Network scenarios and failure markers; no generic contract harness for future connectors yet.*
+- [ ] E05-06 Select first real connector based on app-review readiness. — *Open: waiting on app review (X-003).*
+- [x] E05-07 Add network integration status and reauthorization UX. — *Done: Settings → Connections, reconnect flow.*
 
 ## Epic E06 — Content and publishing
 
-- [ ] E06-01 Content model, drafts, status transitions and version history.
-- [ ] E06-02 Platform destination variants and preview validation.
-- [ ] E06-03 Media attachment and transformation pipeline.
-- [ ] E06-04 Content calendar with timezone-aware scheduling.
-- [ ] E06-05 Approval assignments, comments and material-change invalidation.
-- [ ] E06-06 Scheduled job/outbox and idempotency keys.
-- [ ] E06-07 Publish worker, callback/webhook handling and reconciliation.
-- [ ] E06-08 Failure states, retries, manual retry and duplicate prevention.
+- [x] E06-01 Content model, drafts, status transitions and version history. — *Done: immutable versions with conflict detection (D-064).*
+- [x] E06-02 Platform destination variants and preview validation. — *Done: per-account text, previews and validation (D-070).*
+- [x] E06-03 Media attachment and transformation pipeline. — *Done: re-encoded `publish` rendition strips EXIF (D-069).*
+- [x] E06-04 Content calendar with timezone-aware scheduling. — *Done: month/week/list; IANA time zones.*
+- [ ] E06-05 Approval assignments, comments and material-change invalidation. — *Partly done: approval bound to a version, request-changes comments, edits invalidate (D-065); reviewer assignment and threads in Stage 8.*
+- [x] E06-06 Scheduled job/outbox and idempotency keys. — *Done: destinations table as outbox, stable idempotency keys (D-066, D-067).*
+- [ ] E06-07 Publish worker, callback/webhook handling and reconciliation. — *Partly done: publish worker and reconciliation done; provider webhooks wait for a real connector.*
+- [x] E06-08 Failure states, retries, manual retry and duplicate prevention. — *Done: backoff, manual retry, check-before-retry for unknown outcomes (D-067).*
 
 ## Epic E07 — Unified feed and discovery
 
-- [ ] E07-01 Normalized feed item schema and source provenance.
-- [ ] E07-02 Feed ingestion jobs, cursor checkpoints and deduplication.
-- [ ] E07-03 Feed filters and saved collections.
-- [ ] E07-04 Ranking signals, personalization settings and reset controls.
-- [ ] E07-05 Source/creator/topic search and permitted public discovery adapters.
-- [ ] E07-06 “Why am I seeing this?” explanation endpoint and UX.
-- [ ] E07-07 Source freshness and unsupported-source UX.
+- [x] E07-01 Normalized feed item schema and source provenance. — *Done: provenance and authorization basis on every item (D-073, D-074).*
+- [x] E07-02 Feed ingestion jobs, cursor checkpoints and deduplication. — *Done: conditional requests, cursors, URL dedupe, backoff (D-078).*
+- [ ] E07-03 Feed filters and saved collections. — *Partly done: filters, team saves and saved-views API done; saved-view picker not in the UI yet.*
+- [x] E07-04 Ranking signals, personalization settings and reset controls. — *Done: ranking v1, followed topics, feedback, reset (D-076, D-077).*
+- [ ] E07-05 Source/creator/topic search and permitted public discovery adapters. — *Partly done: search across collected posts and Discover topics; public discovery adapters need a licensed/approved provider.*
+- [x] E07-06 “Why am I seeing this?” explanation endpoint and UX. — *Done: explanation endpoint and dialog (D-076).*
+- [x] E07-07 Source freshness and unsupported-source UX. — *Done: freshness states and plain-language errors.*
 
 ## Epic E08 — AI provider gateway and studio
 
