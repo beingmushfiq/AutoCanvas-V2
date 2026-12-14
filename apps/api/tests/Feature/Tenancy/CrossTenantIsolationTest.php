@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Modules\Ai\Domain\AiProviderKey;
 use App\Modules\Audit\Application\AuditLog;
 use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSavedView;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Publishing\Domain\PublishingDestination;
+use App\Modules\SocialConnections\Application\SecretVault;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\Tenancy\Application\InvitationService;
 use App\Modules\Tenancy\Application\WorkspaceAccess;
@@ -48,6 +50,10 @@ beforeEach(function (): void {
     Http::fake(['*' => Http::response('', 404)]);
     $this->betaSource = seedFeed($this->beta)->id;
     $this->betaItem = FeedItem::query()->where('feed_source_id', $this->betaSource)->firstOrFail()->id;
+    enableOpenAiForTests();
+    $betaBrandWithProfile = approvedBrand($this->actingAs($this->bob), $this->beta, 'Beta AI Brand');
+    $this->betaGeneration = $this->postJson("/api/v1/workspaces/{$this->beta->id}/ai/generations", ['task_type' => 'copy', 'brand_id' => $betaBrandWithProfile, 'instructions' => 'Hello there', 'provider' => 'simulated', 'billing_mode' => 'auto'])->assertStatus(202)->json('data.id');
+    AiProviderKey::query()->create(['workspace_id' => $this->beta->id, 'provider_key' => 'openai', 'encrypted_key' => app(SecretVault::class)->encrypt('sk-beta-secret-1'), 'key_version' => 'v1', 'key_hint' => '…et-1']);
     $this->betaView = FeedSavedView::query()->create(['workspace_id' => $this->beta->id, 'user_id' => $this->bob->id, 'name' => 'Beta view', 'filters' => []])->id;
 });
 
@@ -78,6 +84,14 @@ dataset('workspace endpoints', [
     'complete media upload' => ['POST', '/workspaces/{w}/media/{a}/complete'],
     'list providers' => ['GET', '/workspaces/{w}/integrations/providers'],
     'overview' => ['GET', '/workspaces/{w}/overview'],
+    'ai providers' => ['GET', '/workspaces/{w}/ai/providers'],
+    'list ai generations' => ['GET', '/workspaces/{w}/ai/generations'],
+    'create ai generation' => ['POST', '/workspaces/{w}/ai/generations'],
+    'show ai generation' => ['GET', '/workspaces/{w}/ai/generations/{g}'],
+    'ai credits' => ['GET', '/workspaces/{w}/ai/credits'],
+    'save ai key' => ['PUT', '/workspaces/{w}/ai/keys/openai'],
+    'test ai key' => ['POST', '/workspaces/{w}/ai/keys/openai/test'],
+    'delete ai key' => ['DELETE', '/workspaces/{w}/ai/keys/openai'],
     'feed' => ['GET', '/workspaces/{w}/feed'],
     'feed preferences' => ['GET', '/workspaces/{w}/feed/preferences'],
     'update feed preferences' => ['PUT', '/workspaces/{w}/feed/preferences'],
@@ -117,18 +131,18 @@ dataset('workspace endpoints', [
     'assign social account' => ['PATCH', '/workspaces/{w}/social-accounts/{s}'],
 ]);
 
-$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10, 'brand_id' => null, 'version_id' => '01900000-0000-7000-8000-000000000000', 'base_version_id' => '01900000-0000-7000-8000-000000000000', 'comment' => 'x', 'publish_now' => true, 'type' => 'hide', 'url' => 'https://news.example.org/feed', 'topics' => [], 'filters' => ['mode' => 'saved']];
+$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10, 'brand_id' => null, 'version_id' => '01900000-0000-7000-8000-000000000000', 'base_version_id' => '01900000-0000-7000-8000-000000000000', 'comment' => 'x', 'publish_now' => true, 'type' => 'hide', 'url' => 'https://news.example.org/feed', 'topics' => [], 'filters' => ['mode' => 'saved'], 'api_key' => 'sk-attacker-12345678'];
 
 it('lets the workspace owner reach the same endpoint (positive control)', function (string $method, string $path) use ($body): void {
     // Guards against the isolation tests passing vacuously because the route itself 404s.
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration]);
 
     $status = $this->actingAs($this->bob)->json($method, $url, $body)->status();
     expect($status)->not->toBe(404)->and($status)->toBeLessThan(500);
 })->with('workspace endpoints');
 
 it('hides another tenant\'s workspace as not found', function (string $method, string $path) use ($body): void {
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)
         ->assertNotFound()
@@ -136,12 +150,12 @@ it('hides another tenant\'s workspace as not found', function (string $method, s
 })->with('workspace endpoints');
 
 it('does not resolve another tenant\'s child IDs under one\'s own workspace', function (string $method, string $path) use ($body): void {
-    if (! preg_match('/\{[mibacsndfrv]\}/', $path)) {
+    if (! preg_match('/\{[mibacsndfrvg]\}/', $path)) {
         expect(true)->toBeTrue(); // only child-resource routes apply
 
         return;
     }
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)->assertNotFound();
 })->with('workspace endpoints');

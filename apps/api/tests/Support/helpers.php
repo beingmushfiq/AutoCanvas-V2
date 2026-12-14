@@ -224,3 +224,34 @@ function seedFeed($workspace, array $items = [], ?string $brandId = null): FeedS
 
     return $source;
 }
+
+/**
+ * A brand with an approved profile (voice, a confirmed claim, an avoided term, a prohibited claim).
+ *
+ * @return string brand id
+ */
+function approvedBrand($test, $ws, string $name = 'Northwind Coffee'): string
+{
+    $brand = createBrand($test, $ws, $name)['id'];
+    $url = "/api/v1/workspaces/{$ws->id}/brands/{$brand}/profile/draft";
+    $test->putJson($url, ['revision' => 1, 'profile' => [
+        'positioning' => 'Small-batch coffee for busy mornings',
+        'voice' => ['tone' => ['warm', 'direct'], 'avoided_terms' => ['cheap']],
+        'content_pillars' => [['name' => 'Cold brew']],
+        'products' => [['name' => 'Oat latte', 'claims' => [['text' => 'Made with oat milk', 'source' => 'manual']]]],
+        'rules' => [['type' => 'prohibited_claim', 'text' => 'Never claim health benefits', 'severity' => 'block']],
+    ]])->assertSuccessful();
+    $test->postJson("{$url}/approve", ['revision' => 2])->assertOk();
+
+    return $brand;
+}
+
+/** Enables the OpenAI adapter with a test model and price, for BYOK tests over faked HTTP. */
+function enableOpenAiForTests(): void
+{
+    config([
+        'ai.providers.openai.model' => 'test-model',
+        'ai.providers.openai.price' => ['input_usd_per_mtok' => 2.0, 'output_usd_per_mtok' => 8.0, 'source' => 'test', 'verified_at' => now()->toDateString()],
+        'ai.providers.openai.managed_key' => null,
+    ]);
+}

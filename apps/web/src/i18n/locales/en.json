@@ -377,7 +377,8 @@
       "security": "Security",
       "workspace": "Workspace",
       "audit": "Audit log",
-      "connections": "Connections"
+      "connections": "Connections",
+      "ai": "AI"
     },
     "profile": {
       "title": "Profile",
@@ -1046,5 +1047,105 @@
     "posts_other": "{{count}} posts",
     "sources_one": "{{count}} source",
     "sources_other": "{{count}} sources"
+  },
+  "ai": {
+    "description": "Draft posts and ideas grounded in your approved brand profile. Every draft is a starting point that still goes through review.",
+    "balance_one": "{{count}} of {{allowance}} credit left this month",
+    "balance_other": "{{count}} of {{allowance}} credits left this month",
+    "brief": "Brief",
+    "taskLabel": "What to write",
+    "task": {
+      "copy": "Post copy",
+      "ideas": "Post ideas",
+      "rewrite": "Rewrite a draft"
+    },
+    "instructions": "Instructions",
+    "instructionsHint": "What the post is about, who it’s for, and anything to include or avoid.",
+    "draft": "Draft to rewrite",
+    "variants": "Options",
+    "sources": "Use saved posts as sources (up to 5)",
+    "noSaved": "Save posts in the Social Hub to use them as sources.",
+    "fitFor": "Fit the text for",
+    "provider": "AI provider",
+    "simulatedOption": "{{name}} (simulated, for testing)",
+    "payWith": "Pay with",
+    "mode": {
+      "auto": "Automatic",
+      "managed": "AutoCanvas credits",
+      "byok": "Our own key"
+    },
+    "route": {
+      "managed_one": "Uses AutoCanvas credits: up to {{count}} credit is held, and only actual usage is charged.",
+      "managed_other": "Uses AutoCanvas credits: up to {{count}} credits are held, and only actual usage is charged.",
+      "byok": "Uses your workspace’s own key: the provider bills you directly, no credits are charged.",
+      "noKey": "Add your own key for this provider in Settings → AI first."
+    },
+    "price": "Provider price: ${{input}} input / ${{output}} output per million tokens (checked {{date}}).",
+    "generate": "Generate",
+    "needInstructions": "Write a few words of instructions first",
+    "needDraft": "Paste the draft to rewrite",
+    "noPermission": "Your role can’t create content",
+    "emptyTitle": "Nothing generated yet",
+    "emptyBody": "Fill in the brief to get drafts in your brand’s voice.",
+    "history": "Recent",
+    "status": {
+      "queued": "Queued",
+      "running": "Writing",
+      "completed": "Ready",
+      "failed": "Failed"
+    },
+    "option": "Option {{number}}",
+    "useInPost": "Use in new post",
+    "copy": "Copy",
+    "copied": "Copied to the clipboard.",
+    "draftTitle": "AI draft: {{instructions}}",
+    "reviewNote": "AI can be wrong. Check facts, links and claims before posting; drafts still need approval.",
+    "meta": {
+      "model": "Model",
+      "grounding": "Based on",
+      "profileVersion": "brand profile version {{version}}",
+      "sources_one": "{{count}} source",
+      "sources_other": "{{count}} sources",
+      "billing": "Billing",
+      "byok": "Your own key (billed by the provider)",
+      "charged_one": "{{count}} credit charged",
+      "charged_other": "{{count}} credits charged",
+      "reserved_one": "{{count}} credit held",
+      "reserved_other": "{{count}} credits held"
+    },
+    "keyStatus": {
+      "untested": "Key {{hint}} not tested",
+      "valid": "Key {{hint}} works",
+      "invalid": "Key {{hint}} rejected"
+    },
+    "ledger": {
+      "grant": "Monthly allowance",
+      "expiry": "Unused credits expired",
+      "reservation": "Held for a generation",
+      "release": "Hold released",
+      "charge": "Charged",
+      "usage": "Own-key usage (not charged)"
+    },
+    "settings": {
+      "credits": "AI credits",
+      "creditsNote": "One credit is worth ${{value}}. Trial credits reset on {{date}}; unused credits don’t carry over.",
+      "ledger": "Credit history",
+      "when": "When",
+      "entry": "Entry",
+      "creditsCol": "Credits",
+      "balanceCol": "Balance",
+      "tokens": "{{input}} in / {{output}} out tokens",
+      "keys": "Your own provider keys",
+      "keysNote": "With your own key, the provider bills your account directly and AutoCanvas charges no credits. Keys are encrypted and never shown again after saving.",
+      "noKey": "No key",
+      "noModel": "No model is configured for this provider on this server yet.",
+      "keyLabel": "{{name}} API key",
+      "keyRequired": "Paste a key first",
+      "save": "Save and test",
+      "replace": "Replace key",
+      "test": "Test",
+      "delete": "Delete key",
+      "confirmDelete": "Delete the {{name}} key? Generations using it will stop working."
+    }
   }
 }

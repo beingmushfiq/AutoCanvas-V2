@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 14 Dec 2026 after Stage 6. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 14 Dec 2026 after Stage 7. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -13,15 +13,15 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 14 Dec 2026 after 
 | 4 | Connector framework & first connector (E05) | ✅ Done 13 Dec 2026 (test network) | `801804c` | D-057 – D-063 |
 | 5 | Content & publishing (E06) | ✅ Done 14 Dec 2026 | `a7c234c` | D-064 – D-072 |
 | 6 | Feed & discovery (E07) | ✅ Done 14 Dec 2026 | `286c376` | D-073 – D-080 |
-| 7 | AI gateway & studio (E08) + billing ledger core (E12-01/02) | ⏭ Next | — | — |
-| 8 | Inbox, collaboration, analytics (E09, E10) | Planned | — | — |
+| 7 | AI gateway & studio (E08) + billing ledger core (E12-01/02) | ✅ Done 14 Dec 2026 | see `git log` | D-081 – D-092 |
+| 8 | Inbox, collaboration, analytics (E09, E10) | ⏭ Next | — | — |
 | 9 | Automation & autonomy (E11, E17) | Planned | — | — |
 | 10 | Commercial platform (E12) | Planned | — | — |
 | 11 | Growth services (E13–E16, E18) | Planned | — | — |
 
-**Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stage 6 started Phase 2.
+**Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
 
-**Codebase today:** 9 API modules (Identity, Tenancy, Audit, Brands, Media, SocialConnections, Content, Publishing, Feed), 9 migrations, 15 web feature areas, OpenAPI contract `1.7.0-draft`. Checks: 383 API tests (Pest, run on SQLite and MySQL), 99 web tests (Vitest + Testing Library + axe), Larastan level 8, oxlint, Prettier, Spectral.
+**Codebase today:** 11 API modules (Identity, Tenancy, Audit, Brands, Media, SocialConnections, Content, Publishing, Feed, Ai, Billing), 10 migrations, 16 web feature areas, OpenAPI contract `1.8.0-draft`. Checks: 421 API tests (Pest, run on SQLite and MySQL), 104 web tests (Vitest + Testing Library + axe), Larastan level 8, oxlint, Prettier, Spectral.
 
 ## 0. What the pack gave us, and how the gaps were closed
 
@@ -142,15 +142,24 @@ Each stage ends with a demo-able, tested, mergeable result, checked end to end i
 
 **Still open:** permitted public discovery adapters across networks (needs a licensed or approved provider); remote images in feed cards (would need an image proxy); saved views have an API but no picker in the UI yet.
 
-### Stage 7 — AI gateway & studio (E08) + billing ledger core (E12-01/02) — ⏭ next
+### Stage 7 — AI gateway & studio (E08) + billing ledger core (E12-01/02) — ✅ done 14 Dec 2026
 
-`AiProvider` contract, text adapters (OpenAI, Anthropic, Gemini), BYOK (encrypted, test/rotate/delete), price metadata with verified timestamps, reservation → run → reconcile → append-only ledger, brand-context assembler (from the approved profile version), versioned prompts, prompt-injection evaluations. The usage ledger is built here because no AI job may run without a billing route.
+**Planned:** `AiProvider` contract, text adapters (OpenAI, Anthropic, Gemini), BYOK, price metadata with verified timestamps, reservation → run → reconcile → append-only ledger, brand-context assembler, versioned prompts, prompt-injection evaluations.
 
-**Builds on:** `SecretVault` for BYOK keys; approved brand profile versions for grounding; feed items and "Create from this" as research input; the composer as the place AI drafts land (as normal versions that still need approval).
+**Owner decisions (14 Dec 2026):** all three providers plus a simulated one; both managed credits and bring-your-own-key; a small free monthly allowance.
 
-**Decisions needed before starting:** which providers to enable locally (API keys for development), whether managed AI is offered from day one or BYOK only, and plan/credit defaults for the ledger.
+**Delivered:**
+- `AiTextProvider` contract; adapters for a labelled simulated provider, Anthropic (official PHP SDK, `claude-opus-5-5`), OpenAI and Gemini (HTTPS) (D-081). Model catalog and prices are configuration with a source and verification date; managed use is refused with a reason when a model, key or current price is missing (D-082).
+- Billing routes managed / byok / auto, never switched silently and recorded on every job (D-083). Credits at USD 0.001 each, 2,500 trial credits per workspace per month (D-084).
+- Append-only credit ledger with idempotency keys and workspace locks; reserve the maximum before a run, charge actual usage after, release on failure; stuck runs recovered (D-085, D-086).
+- Grounding from the approved brand profile only, versioned prompt templates for post copy, ideas and rewrites, source feed items with provenance (D-087); prompt-injection defences with tests (D-088); output checks for length, avoided terms, unverified links and truncation (D-089).
+- Bring-your-own-key: encrypted, tested on save, hint-only display, rotate/delete with audit, auto-invalidated when rejected (D-090).
+- Web: AI Studio (brief, saved posts as sources, accounts to fit, provider and payment choice with price and reservation shown; results with grounding, billing and checks; "Use in new post" opens the composer); Settings → AI (credit balance and ledger, workspace keys).
+- Operations: `ai` queue; `ai:recover-stuck` every 5 minutes.
 
-### Stage 8 — Inbox, collaboration, analytics (E09, E10)
+**Still open (D-091):** research and strategy tasks; image, video and voice adapters; formal evaluation sets and moderation; low-balance notifications; password re-confirmation before saving a key. Live calls to Anthropic, OpenAI and Gemini are untested here until keys are configured.
+
+### Stage 8 — Inbox, collaboration, analytics (E09, E10) — ⏭ next
 Comments, mentions, tasks, notification preferences, reviewer assignment; inbox schema and capability map; metric dictionary with source and freshness; dashboards that distinguish "unavailable", "zero" and "not comparable"; exports.
 
 ### Stage 9 — Automation & autonomy (E11, then E17)
@@ -178,7 +187,7 @@ Plans/entitlements service, payment adapter, verified webhooks, subscription lif
 
 ## 3. Running AutoCanvas locally
 
-Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily). Full setup in [`HANDOFF.md`](HANDOFF.md).
+Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
 
 ## 4. Parallel non-code workstreams (owner = you/business)
 

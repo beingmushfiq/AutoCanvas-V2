@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Ai\Application\ProviderCatalog;
+use App\Modules\Ai\Providers\AnthropicProvider;
+use App\Modules\Ai\Providers\GeminiProvider;
+use App\Modules\Ai\Providers\OpenAiProvider;
+use App\Modules\Ai\Providers\SimulatedProvider;
 use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
 use App\Modules\Feed\Fetching\DnsHostResolver;
 use App\Modules\Feed\Fetching\HostResolver;
@@ -29,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HostResolver::class, DnsHostResolver::class);
+        $this->app->singleton(ProviderCatalog::class, fn ($app) => new ProviderCatalog([
+            'simulated' => new SimulatedProvider,
+            'anthropic' => new AnthropicProvider,
+            'openai' => new OpenAiProvider,
+            'gemini' => new GeminiProvider,
+        ], $app->make(SecretVault::class)));
         $this->app->singleton(MediaStorage::class, fn () => new DiskMediaStorage((string) config('media.disk')));
 
         $this->app->singleton(SecretVault::class, fn () => new LocalSecretVault(
@@ -80,6 +91,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('oauth-callback', fn (Request $request) => Limit::perMinute(20)->by($byUserOrIp($request)));
         RateLimiter::for('media-uploads', fn (Request $request) => Limit::perMinute(60)->by($byUserOrIp($request)));
         RateLimiter::for('feed-sources', fn (Request $request) => Limit::perMinute(10)->by($byUserOrIp($request)));
+        RateLimiter::for('ai-generations', fn (Request $request) => Limit::perMinute(20)->by($byUserOrIp($request)));
+        RateLimiter::for('ai-keys', fn (Request $request) => Limit::perMinute(10)->by($byUserOrIp($request)));
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(30)->by($byUserOrIp($request)));
     }
 }

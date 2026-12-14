@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Ai\Domain\AiGenerationJob;
+use App\Modules\Billing\Application\CreditLedger;
 use App\Modules\Feed\Application\FeedSourceService;
 use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSave;
@@ -73,3 +75,17 @@ Artisan::command('feeds:prune', function (): void {
 
 Schedule::command('feeds:sync-due')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('feeds:prune')->daily();
+
+// AI: a generation whose worker died is failed and its credits released (nothing was charged).
+Artisan::command('ai:recover-stuck', function (CreditLedger $ledger): void {
+    $J = AiGenerationJob::class;
+    $stuck = $J::query()->where('status', $J::RUNNING)->where('started_at', '<', now()->subMinutes(15))->get();
+    foreach ($stuck as $job) {
+        $ws = Workspace::query()->findOrFail($job->workspace_id);
+        $ledger->settle($ws, $job->id, $job->reserved_credits, 0, ['ai_generation_job_id' => $job->id, 'note' => 'Released: generation timed out']);
+        $job->forceFill(['status' => $J::FAILED, 'error_code' => 'ai.timed_out', 'error_message' => 'The generation took too long and was stopped. No credits were charged.', 'completed_at' => now()])->save();
+    }
+    $this->info("Recovered {$stuck->count()} generation(s).");
+})->purpose('Fail AI generations stuck in running and release their credits');
+
+Schedule::command('ai:recover-stuck')->everyFiveMinutes()->withoutOverlapping();

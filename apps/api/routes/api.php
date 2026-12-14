@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Ai\Http\Controllers\AiController;
 use App\Modules\Audit\Http\Controllers\AuditEventController;
 use App\Modules\Brands\Http\Controllers\BrandController;
 use App\Modules\Content\Http\Controllers\CalendarController;
@@ -86,6 +87,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+
+            // AI studio: providers, generations, credits and bring-your-own keys.
+            Route::get('ai/providers', [AiController::class, 'providers'])->middleware('permission:content.create')->name('ai.providers');
+            Route::get('ai/generations', [AiController::class, 'index'])->middleware('permission:content.create')->name('ai.generations.index');
+            Route::post('ai/generations', [AiController::class, 'store'])->middleware(['permission:content.create', 'throttle:ai-generations'])->name('ai.generations.store');
+            Route::get('ai/generations/{aiGeneration}', [AiController::class, 'show'])->whereUuid('aiGeneration')->middleware('permission:content.create')->name('ai.generations.show');
+            Route::get('ai/credits', [AiController::class, 'credits'])->middleware('permission:workspace.view')->name('ai.credits');
+            Route::put('ai/keys/{provider}', [AiController::class, 'saveKey'])->where('provider', '[a-z_]{2,40}')->middleware(['permission:connection.manage', 'throttle:ai-keys'])->name('ai.keys.save');
+            Route::post('ai/keys/{provider}/test', [AiController::class, 'testKey'])->where('provider', '[a-z_]{2,40}')->middleware(['permission:connection.manage', 'throttle:ai-keys'])->name('ai.keys.test');
+            Route::delete('ai/keys/{provider}', [AiController::class, 'deleteKey'])->where('provider', '[a-z_]{2,40}')->middleware('permission:connection.manage')->name('ai.keys.delete');
 
             // Feed: sources, ranked feed, saves, feedback and discovery.
             Route::get('feed', [FeedController::class, 'index'])->middleware('permission:brand.view')->name('feed.index');

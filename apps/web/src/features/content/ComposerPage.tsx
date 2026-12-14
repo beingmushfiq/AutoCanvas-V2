@@ -95,6 +95,18 @@ function inspirationFrom(state: unknown): Inspiration | null {
   return value && typeof value.title === 'string' && typeof value.source === 'string' ? value : null
 }
 
+/** Passed in router state by "Use in new post" in AI Studio. */
+interface AiDraft {
+  text: string
+  brandId: string
+  title: string
+}
+
+function aiDraftFrom(state: unknown): AiDraft | null {
+  const value = (state as { aiDraft?: AiDraft } | null)?.aiDraft
+  return value && typeof value.text === 'string' && typeof value.brandId === 'string' ? value : null
+}
+
 function Composer({ item }: { item: ContentItem | null }) {
   const { t } = useTranslation()
   const location = useLocation()
@@ -104,6 +116,17 @@ function Composer({ item }: { item: ContentItem | null }) {
   const { brands, active: activeBrand } = useActiveBrand()
   const [draft, setDraft] = useState<Draft>(() => {
     if (item) return fromItem(item)
+    const ai = aiDraftFrom(location.state)
+    if (ai && brands.some((b) => b.id === ai.brandId)) {
+      // An AI draft is a starting point: it still goes through review like any other draft.
+      return {
+        brandId: ai.brandId,
+        title: ai.title.slice(0, 200),
+        text: ai.text,
+        media: [],
+        destinations: {},
+      }
+    }
     // Keep attribution to where the idea came from.
     const idea = inspirationFrom(location.state)
     return {

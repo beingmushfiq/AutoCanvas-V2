@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 14 Dec 2026, after Stage 6)
+## Progress (updated 14 Dec 2026, after Stage 7)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -16,10 +16,11 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E05 Social connection framework | 4 | 5 | 1 | 1 |
 | E06 Content and publishing | 5 | 6 | 2 | 0 |
 | E07 Unified feed and discovery | 6 | 5 | 2 | 0 |
-| E08 AI provider gateway and studio | 7 (next) | 0 | 0 | 9 |
-| E09 – E18 | 8 – 11 | 0 | 0 | all |
+| E08 AI provider gateway and studio | 7 | 5 | 3 | 1 |
+| E12 Billing (ledger part) | 7 | 0 | 1 | 5 |
+| E09 – E11, E13 – E18 | 8 – 11 | 0 | 0 | all |
 
-**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers.
+**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts.
 
 ## Epic E00 — Repository and developer experience
 
@@ -106,15 +107,15 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 
 ## Epic E08 — AI provider gateway and studio
 
-- [ ] E08-01 AI provider/task capability contracts.
-- [ ] E08-02 OpenAI, Anthropic and Gemini text adapters.
-- [ ] E08-03 BYOK secret CRUD/test/rotate/delete.
-- [ ] E08-04 Managed billing estimates, reservations and ledger reconciliation.
-- [ ] E08-05 Brand context assembler and prompt/template versioning.
-- [ ] E08-06 Research/idea/strategy/copy/translation generation.
-- [ ] E08-07 Platform adaptation and structured content validation.
-- [ ] E08-08 Image/video/voice adapter contracts and asynchronous job lifecycle.
-- [ ] E08-09 Evaluation and moderation suite.
+- [x] E08-01 AI provider/task capability contracts. — *Done: `AiTextProvider` contract and provider catalog (D-081).*
+- [x] E08-02 OpenAI, Anthropic and Gemini text adapters. — *Done: Anthropic via official SDK; OpenAI and Gemini over HTTPS; untested live until keys are set (D-081).*
+- [x] E08-03 BYOK secret CRUD/test/rotate/delete. — *Done: encrypted, tested on save, rotate/delete, audited (D-090).*
+- [x] E08-04 Managed billing estimates, reservations and ledger reconciliation. — *Done: reserve → run → settle on an append-only ledger (D-085, D-086).*
+- [x] E08-05 Brand context assembler and prompt/template versioning. — *Done: approved-profile grounding and versioned templates (D-087).*
+- [ ] E08-06 Research/idea/strategy/copy/translation generation. — *Partly done: ideas, copy and rewrite done; research, strategy and translation not yet.*
+- [ ] E08-07 Platform adaptation and structured content validation. — *Partly done: destination length fitting and output checks done (D-089); per-network variants not yet.*
+- [ ] E08-08 Image/video/voice adapter contracts and asynchronous job lifecycle. — *Open: not started (D-091).*
+- [ ] E08-09 Evaluation and moderation suite. — *Partly done: prompt-injection and grounding tests; no evaluation sets or moderation yet (D-091).*
 
 ## Epic E09 — Collaboration and inbox
 
@@ -146,7 +147,7 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 ## Epic E12 — Billing, agencies and SaaS operations
 
 - [ ] E12-01 Plan and entitlement service.
-- [ ] E12-02 Usage ledger and credit reservation.
+- [ ] E12-02 Usage ledger and credit reservation. — *Partly done: usage ledger and credit reservations done (D-085); purchased credits and plans in Stage 10.*
 - [ ] E12-03 Payment adapter and verified webhook processing.
 - [ ] E12-04 Subscription lifecycle, invoices, tax and cancellation.
 - [ ] E12-05 Agency/client hierarchy and limits.

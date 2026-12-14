@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tenancy\Domain;
 
+use App\Modules\Ai\Domain\AiGenerationJob;
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\Content\Domain\ContentItem;
 use App\Modules\Feed\Domain\FeedItem;
@@ -119,6 +120,12 @@ class Workspace extends Model
     public function feedViews(): HasMany
     {
         return $this->hasMany(FeedSavedView::class);
+    }
+
+    /** @return HasMany<AiGenerationJob, $this> */
+    public function aiGenerations(): HasMany
+    {
+        return $this->hasMany(AiGenerationJob::class);
     }
 
     /** @return HasMany<Invitation, $this> */

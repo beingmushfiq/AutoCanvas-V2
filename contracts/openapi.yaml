@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.7.0-draft
+  version: 1.8.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -24,6 +24,7 @@ tags:
     description: Private media library with presigned uploads.
   - name: Integrations
   - name: Feed
+  - name: AI
   - name: Content
   - name: Publishing
   - name: Automation
@@ -1690,36 +1691,156 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
         "409": {$ref: "#/components/responses/Conflict"}
         "422": {$ref: "#/components/responses/ValidationError"}
-  /workspaces/{workspaceId}/content/{contentId}/generate:
+  /workspaces/{workspaceId}/ai/providers:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: contentId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
-    post:
-      tags: [Content]
-      summary: Request AI generation for content
-      operationId: requestContentGeneration
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/GenerationRequest'}
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [AI]
+      summary: AI providers, prices and billing routes
+      description: Requires content.create. Prices carry their source and verification date; reasons explain any route that isn't available.
+      operationId: listAiProviders
       responses:
-        '202':
-          description: Generation job accepted
+        "200":
+          description: Providers
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiProvidersResponse"}
+  /workspaces/{workspaceId}/ai/generations:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [AI]
+      summary: Recent generations
+      description: Requires content.create. The 30 most recent, newest first.
+      operationId: listAiGenerations
+      parameters:
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Generations
           content:
             application/json:
               schema:
                 type: object
+                required: [data]
                 properties:
-                  data: {$ref: '#/components/schemas/AsyncJob'}
-        '402':
-          description: Usage entitlement or credit limit blocks generation
-        '422': {$ref: '#/components/responses/ValidationError'}
+                  data: {type: array, items: {$ref: "#/components/schemas/AiGeneration"}}
+    post:
+      tags: [AI]
+      summary: Request a generation
+      description: >-
+        Requires content.create. Grounded in the brand's approved profile only. Managed (credit) runs
+        reserve credits first and are charged actual usage; bring-your-own-key runs are metered, not
+        charged. `auto` uses the workspace's own key when it has a usable one, otherwise credits; an
+        explicit choice is never switched. Repeating a request with the same Idempotency-Key returns the
+        first job.
+      operationId: createAiGeneration
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AiGenerationRequest"}
+      responses:
+        "202":
+          description: Accepted; poll the generation for its outputs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/AiGeneration"}
+        "402":
+          description: Not enough credits this month (`billing.insufficient_credits`)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ErrorResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /workspaces/{workspaceId}/ai/generations/{aiGenerationId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: aiGenerationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [AI]
+      summary: One generation with its outputs
+      operationId: getAiGeneration
+      responses:
+        "200":
+          description: Generation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/AiGeneration"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/ai/credits:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [AI]
+      summary: Credit balance and ledger
+      description: Requires workspace.view. Ledger entries are included only for people who manage the workspace or billing.
+      operationId: getAiCredits
+      responses:
+        "200":
+          description: Credits
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiCreditsResponse"}
+  /workspaces/{workspaceId}/ai/keys/{provider}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: provider, in: path, required: true, schema: {type: string}}
+    put:
+      tags: [AI]
+      summary: Add or rotate the workspace's own key for a provider
+      description: Requires connection.manage. The key is encrypted, tested at once and never returned.
+      operationId: saveAiProviderKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [api_key]
+              properties:
+                api_key: {type: string, minLength: 10, maxLength: 500, writeOnly: true}
+      responses:
+        "200":
+          description: Providers after the change
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiProvidersResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+    delete:
+      tags: [AI]
+      summary: Delete the workspace's key for a provider
+      operationId: deleteAiProviderKey
+      responses:
+        "204": {description: Deleted}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/ai/keys/{provider}/test:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: provider, in: path, required: true, schema: {type: string}}
+    post:
+      tags: [AI]
+      summary: Test the workspace's key for a provider
+      operationId: testAiProviderKey
+      responses:
+        "200":
+          description: Providers with the test result
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiProvidersResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/content/{contentId}/submit-review:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -3092,24 +3213,169 @@ components:
         unresolved_destinations: {type: integer}
         connections_needing_reauthorization: {type: integer}
         upcoming: {type: array, maxItems: 5, items: {$ref: "#/components/schemas/CalendarEntry"}}
-    GenerationRequest:
+    AiGenerationRequest:
       type: object
-      required: [task_type, instructions]
+      required: [task_type, brand_id, instructions, provider, billing_mode]
       properties:
-        task_type: {type: string, enum: [idea, strategy, copy, image, poster, carousel, video_script, video, voice, research, rewrite]}
-        instructions: {type: string, maxLength: 12000}
-        provider_preference: {type: string}
-        model_preference: {type: string}
-        billing_mode: {type: string, enum: [managed, byok, auto]}
-        brand_profile_version: {type: integer}
-        destination_account_ids: {type: array, items: {$ref: '#/components/schemas/Id'}}
-    AsyncJob:
+        task_type: {type: string, enum: [copy, ideas, rewrite]}
+        brand_id: {$ref: "#/components/schemas/Id"}
+        instructions: {type: string, minLength: 3, maxLength: 4000}
+        draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite.}
+        variants: {type: integer, minimum: 1, maximum: 5, default: 3}
+        provider: {type: string}
+        billing_mode: {type: string, enum: [auto, managed, byok]}
+        source_feed_item_ids: {type: array, maxItems: 5, items: {$ref: "#/components/schemas/Id"}}
+        destination_account_ids: {type: array, maxItems: 10, items: {$ref: "#/components/schemas/Id"}}
+    AiIssue:
       type: object
+      required: [code, message]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
-        status: {type: string, enum: [queued, running, completed, failed, cancelled]}
-        estimated_usage: {type: object, additionalProperties: true}
-        status_url: {type: string, format: uri-reference}
+        code: {type: string, enum: [too_long, avoided_term, unverified_link, truncated]}
+        message: {type: string}
+    AiGeneration:
+      type: object
+      required: [id, task_type, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt_template, instructions, max_length, sources, reserved_credits, charged_credits, usage, error, outputs, requested_by, created_at, completed_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        task_type: {type: string, enum: [copy, ideas, rewrite]}
+        status: {type: string, enum: [queued, running, completed, failed]}
+        brand:
+          type: object
+          required: [id, name, profile_version]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            profile_version: {type: [integer, "null"], description: The approved brand profile version that grounded this run.}
+        provider: {type: string}
+        provider_name: {type: string}
+        is_simulated: {type: boolean}
+        model: {type: string}
+        billing_route: {type: string, enum: [managed, byok]}
+        prompt_template: {type: string}
+        instructions: {type: string}
+        max_length: {type: [integer, "null"]}
+        sources:
+          type: array
+          items:
+            type: object
+            required: [id, title, url]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              title: {type: [string, "null"]}
+              url: {type: [string, "null"]}
+        reserved_credits: {type: integer}
+        charged_credits: {type: integer}
+        usage:
+          oneOf:
+            - type: "null"
+            - type: object
+              properties:
+                input_tokens: {type: integer}
+                output_tokens: {type: integer}
+                model: {type: string}
+                cost_usd_micros: {type: integer}
+        error:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [code, message]
+              properties:
+                code: {type: string}
+                message: {type: string}
+        outputs:
+          type: array
+          items:
+            type: object
+            required: [id, text, issues]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              text: {type: string}
+              issues: {type: array, items: {$ref: "#/components/schemas/AiIssue"}}
+        requested_by: {type: [string, "null"]}
+        created_at: {type: string, format: date-time}
+        completed_at: {type: [string, "null"], format: date-time}
+    AiProvider:
+      type: object
+      required: [key, name, is_simulated, model, price, max_credits_per_run, managed, byok]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        is_simulated: {type: boolean}
+        model: {type: [string, "null"]}
+        price:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [input_usd_per_mtok, output_usd_per_mtok, source, verified_at]
+              properties:
+                input_usd_per_mtok: {type: number}
+                output_usd_per_mtok: {type: number}
+                source: {type: string}
+                verified_at: {type: string}
+        max_credits_per_run: {type: [integer, "null"], description: Credits reserved for a typical run; actual usage is charged.}
+        managed:
+          type: object
+          required: [available, reason]
+          properties:
+            available: {type: boolean}
+            reason: {type: [string, "null"]}
+        byok:
+          type: object
+          required: [supported, key]
+          properties:
+            supported: {type: boolean}
+            key:
+              oneOf:
+                - type: "null"
+                - type: object
+                  required: [hint, status, last_tested_at, last_error]
+                  properties:
+                    hint: {type: string}
+                    status: {type: string, enum: [untested, valid, invalid]}
+                    last_tested_at: {type: [string, "null"], format: date-time}
+                    last_error: {type: [string, "null"]}
+    AiProvidersResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/AiProvider"}}
+    AiCreditsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [balance, monthly_allowance, credit_usd, period, resets_at, entries]
+          properties:
+            balance: {type: integer}
+            monthly_allowance: {type: integer}
+            credit_usd: {type: number, description: Value of one credit in US dollars.}
+            period: {type: string}
+            resets_at: {type: string, format: date-time}
+            entries:
+              oneOf:
+                - type: "null"
+                - type: array
+                  items:
+                    type: object
+                    required: [id, type, credits, balance_after, generation_id, provider, model, billing_route, quantity, amount_usd_micros, note, created_at]
+                    properties:
+                      id: {$ref: "#/components/schemas/Id"}
+                      type: {type: string, enum: [grant, expiry, reservation, release, charge, usage]}
+                      credits: {type: integer}
+                      balance_after: {type: integer}
+                      generation_id: {type: [string, "null"]}
+                      provider: {type: [string, "null"]}
+                      model: {type: [string, "null"]}
+                      billing_route: {type: [string, "null"]}
+                      quantity:
+                        oneOf:
+                          - type: "null"
+                          - type: object
+                            additionalProperties: {type: integer}
+                      amount_usd_micros: {type: [integer, "null"]}
+                      note: {type: [string, "null"]}
+                      created_at: {type: string, format: date-time}
     AutomationWorkflow:
       type: object
       properties:

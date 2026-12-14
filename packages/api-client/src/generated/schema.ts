@@ -1532,20 +1532,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/content/{contentId}/generate": {
+    "/workspaces/{workspaceId}/ai/providers": {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * AI providers, prices and billing routes
+         * @description Requires content.create. Prices carry their source and verification date; reasons explain any route that isn't available.
+         */
+        get: operations["listAiProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Recent generations
+         * @description Requires content.create. The 30 most recent, newest first.
+         */
+        get: operations["listAiGenerations"];
+        put?: never;
+        /**
+         * Request a generation
+         * @description Requires content.create. Grounded in the brand's approved profile only. Managed (credit) runs reserve credits first and are charged actual usage; bring-your-own-key runs are metered, not charged. `auto` uses the workspace's own key when it has a usable one, otherwise credits; an explicit choice is never switched. Repeating a request with the same Idempotency-Key returns the first job.
+         */
+        post: operations["createAiGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/generations/{aiGenerationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                aiGenerationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** One generation with its outputs */
+        get: operations["getAiGeneration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Credit balance and ledger
+         * @description Requires workspace.view. Ledger entries are included only for people who manage the workspace or billing.
+         */
+        get: operations["getAiCredits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/keys/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                provider: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add or rotate the workspace's own key for a provider
+         * @description Requires connection.manage. The key is encrypted, tested at once and never returned.
+         */
+        put: operations["saveAiProviderKey"];
+        post?: never;
+        /** Delete the workspace's key for a provider */
+        delete: operations["deleteAiProviderKey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/keys/{provider}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                provider: string;
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Request AI generation for content */
-        post: operations["requestContentGeneration"];
+        /** Test the workspace's key for a provider */
+        post: operations["testAiProviderKey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2687,26 +2801,135 @@ export interface components {
             connections_needing_reauthorization: number;
             upcoming: components["schemas"]["CalendarEntry"][];
         };
-        GenerationRequest: {
+        AiGenerationRequest: {
             /** @enum {string} */
-            task_type: "idea" | "strategy" | "copy" | "image" | "poster" | "carousel" | "video_script" | "video" | "voice" | "research" | "rewrite";
+            task_type: "copy" | "ideas" | "rewrite";
+            brand_id: components["schemas"]["Id"];
             instructions: string;
-            provider_preference?: string;
-            model_preference?: string;
+            /** @description Required for rewrite. */
+            draft?: string | null;
+            /** @default 3 */
+            variants: number;
+            provider: string;
             /** @enum {string} */
-            billing_mode?: "managed" | "byok" | "auto";
-            brand_profile_version?: number;
+            billing_mode: "auto" | "managed" | "byok";
+            source_feed_item_ids?: components["schemas"]["Id"][];
             destination_account_ids?: components["schemas"]["Id"][];
         };
-        AsyncJob: {
-            id?: components["schemas"]["Id"];
+        AiIssue: {
             /** @enum {string} */
-            status?: "queued" | "running" | "completed" | "failed" | "cancelled";
-            estimated_usage?: {
-                [key: string]: unknown;
+            code: "too_long" | "avoided_term" | "unverified_link" | "truncated";
+            message: string;
+        };
+        AiGeneration: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            task_type: "copy" | "ideas" | "rewrite";
+            /** @enum {string} */
+            status: "queued" | "running" | "completed" | "failed";
+            brand: {
+                id: components["schemas"]["Id"];
+                name: string;
+                /** @description The approved brand profile version that grounded this run. */
+                profile_version: number | null;
             };
-            /** Format: uri-reference */
-            status_url?: string;
+            provider: string;
+            provider_name: string;
+            is_simulated: boolean;
+            model: string;
+            /** @enum {string} */
+            billing_route: "managed" | "byok";
+            prompt_template: string;
+            instructions: string;
+            max_length: number | null;
+            sources: {
+                id: components["schemas"]["Id"];
+                title: string | null;
+                url: string | null;
+            }[];
+            reserved_credits: number;
+            charged_credits: number;
+            usage: null | {
+                input_tokens?: number;
+                output_tokens?: number;
+                model?: string;
+                cost_usd_micros?: number;
+            };
+            error: null | {
+                code: string;
+                message: string;
+            };
+            outputs: {
+                id: components["schemas"]["Id"];
+                text: string;
+                issues: components["schemas"]["AiIssue"][];
+            }[];
+            requested_by: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            completed_at: string | null;
+        };
+        AiProvider: {
+            key: string;
+            name: string;
+            is_simulated: boolean;
+            model: string | null;
+            price: null | {
+                input_usd_per_mtok: number;
+                output_usd_per_mtok: number;
+                source: string;
+                verified_at: string;
+            };
+            /** @description Credits reserved for a typical run; actual usage is charged. */
+            max_credits_per_run: number | null;
+            managed: {
+                available: boolean;
+                reason: string | null;
+            };
+            byok: {
+                supported: boolean;
+                key: null | {
+                    hint: string;
+                    /** @enum {string} */
+                    status: "untested" | "valid" | "invalid";
+                    /** Format: date-time */
+                    last_tested_at: string | null;
+                    last_error: string | null;
+                };
+            };
+        };
+        AiProvidersResponse: {
+            data: components["schemas"]["AiProvider"][];
+        };
+        AiCreditsResponse: {
+            data: {
+                balance: number;
+                monthly_allowance: number;
+                /** @description Value of one credit in US dollars. */
+                credit_usd: number;
+                period: string;
+                /** Format: date-time */
+                resets_at: string;
+                entries: null | {
+                    id: components["schemas"]["Id"];
+                    /** @enum {string} */
+                    type: "grant" | "expiry" | "reservation" | "release" | "charge" | "usage";
+                    credits: number;
+                    balance_after: number;
+                    generation_id: string | null;
+                    provider: string | null;
+                    model: string | null;
+                    billing_route: string | null;
+                    quantity: null | {
+                        [key: string]: number;
+                    };
+                    amount_usd_micros: number | null;
+                    note: string | null;
+                    /** Format: date-time */
+                    created_at: string;
+                }[];
+            };
         };
         AutomationWorkflow: {
             id?: components["schemas"]["Id"];
@@ -5295,7 +5518,55 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
-    requestContentGeneration: {
+    listAiProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Providers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProvidersResponse"];
+                };
+            };
+        };
+    };
+    listAiGenerations: {
+        parameters: {
+            query?: {
+                brand_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Generations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AiGeneration"][];
+                    };
+                };
+            };
+        };
+    };
+    createAiGeneration: {
         parameters: {
             query?: never;
             header: {
@@ -5303,35 +5574,163 @@ export interface operations {
             };
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GenerationRequest"];
+                "application/json": components["schemas"]["AiGenerationRequest"];
             };
         };
         responses: {
-            /** @description Generation job accepted */
+            /** @description Accepted; poll the generation for its outputs */
             202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["AsyncJob"];
+                        data: components["schemas"]["AiGeneration"];
                     };
                 };
             };
-            /** @description Usage entitlement or credit limit blocks generation */
+            /** @description Not enough credits this month (`billing.insufficient_credits`) */
             402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAiGeneration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                aiGenerationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Generation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AiGeneration"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAiCredits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Credits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiCreditsResponse"];
+                };
+            };
+        };
+    };
+    saveAiProviderKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    api_key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Providers after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProvidersResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteAiProviderKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            422: components["responses"]["ValidationError"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    testAiProviderKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Providers with the test result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProvidersResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     submitContentForReview: {

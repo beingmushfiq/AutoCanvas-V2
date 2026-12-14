@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { PageHeader } from '../../app/pages/PageHeader.tsx'
+import { AiSettings } from '../ai/AiSettings.tsx'
 import { Tabs } from '../../components/ui/Tabs.tsx'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
@@ -25,6 +26,7 @@ export function SettingsPage() {
       label: t('settings.tabs.connections'),
       content: <ConnectionsSettings />,
     },
+    { value: 'ai', label: t('settings.tabs.ai'), content: <AiSettings /> },
     ...(can('audit.view')
       ? [{ value: 'audit', label: t('settings.tabs.audit'), content: <AuditLogSettings /> }]
       : []),

@@ -6,9 +6,9 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–6 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; see section 5.
-- **Next: Stage 7** (AI gateway and studio, plus the billing ledger core) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
-- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-080).
+- **Stages 0–7 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; see section 5.
+- **Next: Stage 8** (inbox, collaboration, analytics) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-092).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
@@ -62,7 +62,7 @@ cd D:\autocanvas\apps\api; php artisan serve
 cd D:\autocanvas; pnpm --filter @autocanvas/web dev
 ```
 ```powershell
-cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds
+cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds,ai
 ```
 ```powershell
 cd D:\autocanvas\apps\api; php artisan schedule:work
@@ -108,6 +108,13 @@ Both should pass on a clean checkout of `main`.
 - **Discover** (`/discover`): topics seen in collected posts, labelled as a sample.
 - API module `apps/api/app/Modules/Feed`: `SafeFetcher` (SSRF-safe; uses Guzzle's cURL handler so the connection is pinned to the checked IP; don't add the `stream` option, which switches handlers), `FeedParser`, `FeedIngestor`, `SourceSyncer`, `FeedRanker` (v1), `FeedService`; job `SyncFeedSource` on the `feeds` queue; commands `feeds:sync-due` (every 5 minutes) and `feeds:prune` (daily).
 - Decisions D-073 to D-080. Public discovery providers (broad search across networks) are not connected; that needs a licensed or approved provider.
+## 5b. Stage 7 — AI studio (done)
+
+- **AI Studio** (`/ai-studio`): brief, saved posts as sources, provider and payment choice; results show grounding (brand profile version, sources), billing and checks; "Use in new post" opens the composer.
+- **Settings → AI**: credit balance and ledger; the workspace's own provider keys.
+- Real AI needs keys in `apps/api/.env`: `ANTHROPIC_API_KEY` for credits on Claude, or `AI_OPENAI_MODEL` / `AI_GEMINI_MODEL` plus prices and keys for the others (see `.env.example`). Without keys, use the **Simulated AI** provider, or add your own key in Settings → AI.
+- API modules `Ai` (providers, prompts, generation job on the `ai` queue) and `Billing` (append-only credit ledger). Decisions D-081 to D-092.
+
 ## 6. Continuing with Claude Code
 
 `CLAUDE.md` at the repo root holds the project rules. On the new machine, open Claude Code in `D:\autocanvas` and start with:
