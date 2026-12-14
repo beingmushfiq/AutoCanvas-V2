@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { expectNoA11yViolations } from '../../test/axe.ts'
-import { mockApi } from '../../test/mockApi.ts'
+import { fixtures, mockApi } from '../../test/mockApi.ts'
 import { renderApp } from '../../test/render.tsx'
 import { setMedia } from '../../test/setup.ts'
 import { allModules } from '../navigation.ts'
@@ -59,13 +59,31 @@ describe('app shell', () => {
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
-  it('explains why controls for unbuilt modules are unavailable instead of faking them', async () => {
+  it('explains why Create is unavailable instead of faking it', async () => {
+    mockApi({
+      'GET /workspaces': {
+        body: {
+          data: [
+            fixtures.workspace({
+              roles: ['viewer'],
+              permissions: ['workspace.view', 'brand.view'],
+            }),
+          ],
+        },
+      },
+    })
     const { user } = renderApp('/home')
     const create = await screen.findByRole('button', { name: 'Create' })
     expect(create).toHaveAttribute('aria-disabled', 'true')
-    expect(create).toHaveAccessibleDescription('Creating content arrives in Stage 5.')
+    expect(create).toHaveAccessibleDescription('Your role can’t create content in this workspace.')
     await user.click(create) // no navigation or side effect
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome, Test' })).toBeInTheDocument()
+  })
+
+  it('opens the composer from Create', async () => {
+    const { user, router } = renderApp('/home')
+    await user.click(await screen.findByRole('link', { name: 'Create' }))
+    expect(router.state.location.pathname).toBe('/content/new')
   })
 
   it('has a skip link and a focusable main landmark', async () => {

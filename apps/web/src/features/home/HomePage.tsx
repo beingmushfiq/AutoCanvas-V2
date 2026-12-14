@@ -1,13 +1,13 @@
-import { BellRing, CalendarPlus, Link2, PenSquare, Palette } from 'lucide-react'
+import { CalendarPlus, Link2, PenSquare, Palette } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { EmptyState } from '../../components/states/EmptyState.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { PageHeader } from '../../app/pages/PageHeader.tsx'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useSignedInUser } from '../auth/session.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
+import { AttentionQueue } from './AttentionQueue.tsx'
 import { SystemStatusCard } from './SystemStatusCard.tsx'
 
 /** Home / Command Center (Design.md §4.1). Shows no fabricated metrics. */
@@ -18,7 +18,7 @@ export function HomePage() {
   useDocumentTitle(t('home.title'))
 
   const actions = [
-    { key: 'create', icon: PenSquare, stage: 5 },
+    { key: 'create', icon: PenSquare, to: '/content/new', permission: 'content.create' },
     {
       key: 'connect',
       icon: Link2,
@@ -26,11 +26,10 @@ export function HomePage() {
       permission: 'connection.manage',
     },
     { key: 'addBrand', icon: Palette, to: '/brands?create=1', permission: 'brand.manage' },
-    { key: 'campaign', icon: CalendarPlus, stage: 5 },
+    { key: 'campaign', icon: CalendarPlus, to: '/calendar', permission: 'brand.view' },
   ] as const satisfies readonly {
     key: string
     icon: unknown
-    stage?: number
     to?: string
     permission?: string
   }[]
@@ -63,13 +62,7 @@ export function HomePage() {
                     key={action.key}
                     className="justify-start"
                     icon={<Icon aria-hidden className="size-4" />}
-                    unavailableReason={
-                      'stage' in action
-                        ? t('home.actionUnavailable', {
-                            stage: t('placeholder.stage', { number: action.stage }),
-                          })
-                        : t('home.needsPermission')
-                    }
+                    unavailableReason={t('home.needsPermission')}
                   >
                     {label}
                   </Button>
@@ -77,14 +70,7 @@ export function HomePage() {
               })}
             </div>
           </Card>
-          <Card title={t('home.attention')}>
-            <EmptyState
-              headingLevel={3}
-              icon={BellRing}
-              title={t('home.attentionEmptyTitle')}
-              body={t('home.attentionEmptyBody')}
-            />
-          </Card>
+          <AttentionQueue />
         </div>
         <SystemStatusCard />
       </div>

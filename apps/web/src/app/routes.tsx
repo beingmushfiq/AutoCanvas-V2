@@ -10,7 +10,9 @@ import { BrandDetailPage } from '../features/brands/BrandDetailPage.tsx'
 import { BrandsPage } from '../features/brands/BrandsPage.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
-import { MediaLibraryPage } from '../features/media/MediaLibraryPage.tsx'
+import { CalendarPage } from '../features/calendar/CalendarPage.tsx'
+import { ComposerPage } from '../features/content/ComposerPage.tsx'
+import { LibraryPage } from '../features/content/LibraryPage.tsx'
 import { ModulePlaceholderPage } from '../features/placeholder/ModulePlaceholderPage.tsx'
 import { SettingsPage } from '../features/settings/SettingsPage.tsx'
 import { TeamPage } from '../features/team/TeamPage.tsx'
@@ -55,7 +57,10 @@ export const routes: RouteObject[] = [
           { path: 'team', element: <TeamPage /> },
           { path: 'brands', element: <BrandsPage /> },
           { path: 'brands/:brandId', element: <BrandDetailPage /> },
-          { path: 'library', element: <MediaLibraryPage /> },
+          { path: 'library', element: <LibraryPage /> },
+          { path: 'content/new', element: <ComposerPage /> },
+          { path: 'content/:contentId', element: <ComposerPage /> },
+          { path: 'calendar', element: <CalendarPage /> },
           { path: 'settings', element: <SettingsPage /> },
           ...allModules
             .filter((module) => module.plannedStage !== null)

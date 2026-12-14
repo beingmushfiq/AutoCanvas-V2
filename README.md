@@ -30,7 +30,7 @@ The bootstrap starts MySQL, Redis, Mailpit and SeaweedFS (S3-compatible media st
 | All PHP checks | `cd apps/api && composer check` (Pint, PHPStan level 8, Pest) |
 | Regenerate API client after editing `contracts/openapi.yaml` | `pnpm openapi:generate` |
 | Format | `pnpm format` / `cd apps/api && composer format` |
-| Run background jobs (email, media processing) | `cd apps/api && php artisan queue:work --queue=default,media` |
+| Run background jobs (email, media, publishing) | `cd apps/api && php artisan queue:work --queue=default,media,publishing` and `php artisan schedule:work` (scheduled posts, token refresh) |
 | Read local email | Mailpit at http://localhost:8025 |
 | Load demo accounts | `cd apps/api && php artisan db:seed` (accounts and password are listed in `database/seeders/DatabaseSeeder.php`; local only) |
 

@@ -35,6 +35,7 @@ final class WorkspaceResource extends JsonResource
             'locale' => $workspace->locale,
             'currency' => $workspace->currency,
             'mfa_required' => $workspace->mfa_required,
+            'allow_self_approval' => $workspace->allow_self_approval,
             'organization' => $workspace->organization
                 ? ['id' => $workspace->organization->id, 'name' => $workspace->organization->name]
                 : null,

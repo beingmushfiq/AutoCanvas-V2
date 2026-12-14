@@ -25,6 +25,7 @@ final class WorkspaceProvisioner
             $workspace = Workspace::query()->create([
                 'owner_user_id' => $user->id,
                 'type' => WorkspaceType::Personal,
+                'allow_self_approval' => true, // a person working alone approves their own posts
                 'name' => Str::limit($user->name, 80, '').' (personal)',
                 'slug' => self::slug('personal'),
                 'timezone' => $user->timezone,

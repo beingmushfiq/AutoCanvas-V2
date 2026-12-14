@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Modules\Audit\Http\Controllers\AuditEventController;
 use App\Modules\Brands\Http\Controllers\BrandController;
+use App\Modules\Content\Http\Controllers\CalendarController;
+use App\Modules\Content\Http\Controllers\ContentController;
 use App\Modules\Identity\Http\Controllers\CurrentUserController;
 use App\Modules\Identity\Http\Controllers\EmailVerificationController;
 use App\Modules\Identity\Http\Controllers\NotificationController;
@@ -81,6 +83,24 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+
+            // Content: immutable versions, review, approval and publishing.
+            Route::get('overview', [CalendarController::class, 'overview'])->middleware('permission:workspace.view')->name('overview');
+            Route::get('calendar', [CalendarController::class, 'calendar'])->middleware('permission:brand.view')->name('calendar');
+            Route::get('content', [ContentController::class, 'index'])->middleware('permission:brand.view')->name('content.index');
+            Route::post('content', [ContentController::class, 'store'])->middleware('permission:content.create')->name('content.store');
+            Route::prefix('content/{content}')->whereUuid('content')->group(function (): void {
+                Route::get('/', [ContentController::class, 'show'])->middleware('permission:brand.view')->name('content.show');
+                Route::delete('/', [ContentController::class, 'destroy'])->middleware('permission:content.delete')->name('content.destroy');
+                Route::post('versions', [ContentController::class, 'saveVersion'])->middleware('permission:content.edit')->name('content.versions');
+                Route::post('submit-review', [ContentController::class, 'submit'])->middleware('permission:content.edit')->name('content.submit');
+                Route::post('approve', [ContentController::class, 'approve'])->middleware('permission:content.approve')->name('content.approve');
+                Route::post('request-changes', [ContentController::class, 'requestChanges'])->middleware('permission:content.approve')->name('content.request-changes');
+                Route::post('schedule', [ContentController::class, 'schedule'])->middleware('permission:content.publish')->name('content.schedule');
+                Route::post('cancel-schedule', [ContentController::class, 'cancelSchedule'])->middleware('permission:content.publish')->name('content.cancel-schedule');
+                Route::post('destinations/{destination}/retry', [ContentController::class, 'retry'])->whereUuid('destination')->middleware('permission:content.publish')->name('content.destinations.retry');
+                Route::post('destinations/{destination}/check', [ContentController::class, 'check'])->whereUuid('destination')->middleware('permission:content.publish')->name('content.destinations.check');
+            });
 
             // Social connections: OAuth authorization, accounts and capabilities.
             Route::get('integrations/providers', [ConnectionController::class, 'providers'])->middleware('permission:workspace.view')->name('integrations.providers');

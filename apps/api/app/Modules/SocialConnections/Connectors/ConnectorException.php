@@ -14,6 +14,10 @@ final class ConnectorException extends RuntimeException
         string $message,
         public readonly bool $retryable = false,
         public readonly bool $needsReauthorization = false,
+        // The request may or may not have taken effect (e.g. timeout after sending). Callers must
+        // reconcile with the provider before any retry.
+        public readonly bool $unknownOutcome = false,
+        public readonly ?int $retryAfterSeconds = null,
     ) {
         parent::__construct($message);
     }

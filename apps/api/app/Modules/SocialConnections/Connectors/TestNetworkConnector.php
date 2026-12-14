@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\SocialConnections\Connectors;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -15,8 +16,15 @@ use Illuminate\Support\Str;
  *
  * Scenarios: full | limited (no publishing scope) | personal (account type can't publish) |
  * expiring (token expires at once and refresh fails, forcing reauthorization).
+ *
+ * Publishing stores posts in the cache keyed by idempotency key (provider-side deduplication).
+ * Markers in the post text simulate provider behaviour on demand:
+ *   [tn:timeout]    the post is created but the response is lost (unknown outcome)
+ *   [tn:processing] accepted, goes live on the next status check
+ *   [tn:ratelimit]  the first attempt is rate limited, the retry succeeds
+ *   [tn:reject]     the network rejects the post permanently
  */
-final class TestNetworkConnector implements ProviderConnector
+final class TestNetworkConnector implements ProviderConnector, PublishingConnector
 {
     public const KEY = 'test_network';
 
@@ -138,6 +146,71 @@ final class TestNetworkConnector implements ProviderConnector
         }
 
         return $results;
+    }
+
+    public function publishingLimits(): array
+    {
+        return ['max_text_length' => 500, 'max_media' => 4, 'media_types' => ['image/jpeg', 'image/png', 'image/webp', 'image/gif']];
+    }
+
+    public function publish(string $accessToken, PublishRequest $request): PublishResult
+    {
+        $key = $this->postKey($request->idempotencyKey);
+        $existing = Cache::get($key);
+        if (is_array($existing)) {
+            return $this->resultFrom($existing); // same request again: the same post, never a second one
+        }
+        if (str_contains($request->text, '[tn:reject]')) {
+            throw new ConnectorException('rejected', 'The network rejected this post (simulated).');
+        }
+        if (str_contains($request->text, '[tn:ratelimit]') && Cache::add($key.':limited', true, 3600)) {
+            throw new ConnectorException('rate_limited', 'Too many posts right now (simulated).', retryable: true, retryAfterSeconds: 30);
+        }
+
+        $id = 'tn-post-'.Str::lower(Str::random(12));
+        $post = [
+            'id' => $id,
+            'status' => str_contains($request->text, '[tn:processing]') ? PublishResult::PROCESSING : PublishResult::PUBLISHED,
+            'url' => rtrim($this->webUrl, '/').'/dev/test-network/posts/'.$id,
+            'account' => $request->providerAccountId,
+            'text' => $request->text,
+            'media' => count($request->media),
+        ];
+        Cache::forever($key, $post);
+
+        if (str_contains($request->text, '[tn:timeout]') && Cache::add($key.':timed-out', true, 3600)) {
+            throw new ConnectorException('timeout', 'No response from the network (simulated).', unknownOutcome: true);
+        }
+
+        return $this->resultFrom($post);
+    }
+
+    public function reconcile(string $accessToken, string $providerAccountId, string $idempotencyKey): ?PublishResult
+    {
+        $post = Cache::get($this->postKey($idempotencyKey));
+        if (! is_array($post) || $post['account'] !== $providerAccountId) {
+            return null;
+        }
+        if ($post['status'] === PublishResult::PROCESSING) {
+            // Simulated processing finishes by the time anyone checks.
+            $post['status'] = PublishResult::PUBLISHED;
+            Cache::forever($this->postKey($idempotencyKey), $post);
+
+            return new PublishResult(PublishResult::PROCESSING, (string) $post['id'], (string) $post['url']);
+        }
+
+        return $this->resultFrom($post);
+    }
+
+    /** @param array<string, mixed> $post */
+    private function resultFrom(array $post): PublishResult
+    {
+        return new PublishResult((string) $post['status'], (string) $post['id'], (string) $post['url']);
+    }
+
+    private function postKey(string $idempotencyKey): string
+    {
+        return 'test-network:post:'.$idempotencyKey;
     }
 
     private function tokens(string $scenario): TokenSet

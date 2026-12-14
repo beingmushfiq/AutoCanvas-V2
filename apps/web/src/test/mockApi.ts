@@ -46,6 +46,7 @@ export const fixtures = {
       locale: 'en',
       currency: 'USD',
       mfa_required: false,
+      allow_self_approval: true,
       organization: null,
       membership: {
         id: '01900000-0000-7000-8000-0000000000b1',
@@ -182,6 +183,17 @@ export function mockApi(
       body: { status: 'ok', checks: { database: 'ok', cache: 'ok', storage: 'ok' } },
     },
     'GET /workspaces/:id/brands': { body: { data: [] } },
+    'GET /workspaces/:id/overview': {
+      body: {
+        data: {
+          awaiting_approval: 0,
+          failed_destinations: 0,
+          unresolved_destinations: 0,
+          connections_needing_reauthorization: 0,
+          upcoming: [],
+        },
+      },
+    },
   }
   const table = { ...defaults, ...routes }
   const calls: MockApi['calls'] = []

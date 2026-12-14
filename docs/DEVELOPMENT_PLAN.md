@@ -52,7 +52,7 @@ Each stage ends with a demo-able, tested, mergeable result. Stages follow the pa
 - **Fixture connector** with success, denied, rate-limited, revoked, malformed and partial scenarios, plus a contract test harness.
 - First real connector, chosen by app-review readiness (see questions).
 
-### Stage 5 — Content & publishing (E06): first end-to-end slice
+### Stage 5 — Content & publishing (E06): first end-to-end slice — ✅ done 14 Dec 2026 (sandbox publishing to the test network)
 - Content items → immutable versions → destination variants → approvals bound to a version, with material-change invalidation.
 - Calendar (month/week/list), timezone-aware scheduling, publish drawer with destination summary.
 - Transactional outbox, idempotency keys, publish locks, per-destination state machine, reconciliation, unknown-outcome handling (never retry blindly).

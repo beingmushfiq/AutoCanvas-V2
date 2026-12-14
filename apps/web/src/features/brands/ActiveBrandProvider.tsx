@@ -28,7 +28,12 @@ export function ActiveBrandProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => {
     const list = brands.data ?? []
-    return { brands: list, active: list.find((b) => b.id === stored) ?? null, setActive }
+    return {
+      brands: list,
+      active: list.find((b) => b.id === stored) ?? null,
+      setActive,
+      loaded: brands.data !== undefined,
+    }
   }, [brands.data, stored, setActive])
 
   return <ActiveBrandContext.Provider value={value}>{children}</ActiveBrandContext.Provider>

@@ -6,6 +6,8 @@ export interface ActiveBrandValue {
   /** null = "All brands". */
   active: Brand | null
   setActive: (brandId: string | null) => void
+  /** False until the brand list has loaded once. */
+  loaded: boolean
 }
 
 export const ActiveBrandContext = createContext<ActiveBrandValue | null>(null)

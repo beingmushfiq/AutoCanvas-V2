@@ -24,6 +24,14 @@ function describe(n: AppNotification, t: ReturnType<typeof useTranslation>['t'])
       })
     case 'workspace.invitation_accepted':
       return t('notifications.accepted', { member: d.member_name, workspace: d.workspace_name })
+    case 'content.review_requested':
+      return t('notifications.reviewRequested', { actor: d.actor_name, title: d.title })
+    case 'content.approved':
+      return t('notifications.contentApproved', { actor: d.actor_name, title: d.title })
+    case 'content.changes_requested':
+      return t('notifications.changesRequested', { actor: d.actor_name, title: d.title })
+    case 'publishing.failed':
+      return t('notifications.publishingFailed', { title: d.title })
     default:
       return t('notifications.generic')
   }

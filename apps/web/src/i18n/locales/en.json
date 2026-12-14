@@ -101,7 +101,7 @@
     "create": "Create",
     "notifications": "Notifications",
     "account": "Account",
-    "createLater": "Creating content arrives in Stage 5."
+    "createNoPermission": "Your role can’t create content in this workspace."
   },
   "theme": {
     "label": "Theme",
@@ -139,9 +139,21 @@
     "actionUnavailable": "Arrives in {{stage}}.",
     "attention": "Needs attention",
     "attentionEmptyTitle": "Nothing needs your attention",
-    "attentionEmptyBody": "Failed posts, pending approvals and expiring connections will appear here once you have workspaces and content.",
+    "attentionEmptyBody": "Failed posts, posts waiting for approval and connections that need reconnecting will appear here.",
     "welcomeName": "Welcome, {{name}}",
-    "needsPermission": "You don't have permission to do this in this workspace."
+    "needsPermission": "You don't have permission to do this in this workspace.",
+    "attentionError": "Couldn’t load what needs attention. Try again shortly.",
+    "upcoming": "Coming up",
+    "queue": {
+      "failed_one": "{{count}} post failed to publish",
+      "failed_other": "{{count}} posts failed to publish",
+      "unresolved_one": "{{count}} post has an unconfirmed outcome — check it",
+      "unresolved_other": "{{count}} posts have unconfirmed outcomes — check them",
+      "review_one": "{{count}} post is waiting for approval",
+      "review_other": "{{count}} posts are waiting for approval",
+      "reauth_one": "{{count}} connection needs reconnecting",
+      "reauth_other": "{{count}} connections need reconnecting"
+    }
   },
   "status": {
     "title": "System status",
@@ -293,11 +305,15 @@
     "markAllRead": "Mark all read",
     "unread": "Unread",
     "emptyTitle": "No notifications",
-    "emptyBody": "Invitations and team updates will appear here.",
+    "emptyBody": "Reviews, publishing problems and team updates will appear here.",
     "invited": "{{inviter}} invited you to {{workspace}}. Check your email for the link.",
     "accepted": "{{member}} joined {{workspace}}.",
     "generic": "You have a new notification.",
-    "needsReauth": "{{connection}} in {{workspace}} needs to be reconnected."
+    "needsReauth": "{{connection}} in {{workspace}} needs to be reconnected.",
+    "reviewRequested": "{{actor}} asked you to review “{{title}}”.",
+    "contentApproved": "{{actor}} approved “{{title}}”.",
+    "changesRequested": "{{actor}} requested changes to “{{title}}”.",
+    "publishingFailed": "Publishing “{{title}}” failed. Open it to see why and retry."
   },
   "account": {
     "signOut": "Sign out",
@@ -406,7 +422,9 @@
       "currencyHint": "Three-letter code used for budgets and billing, such as USD or BDT.",
       "requireMfa": "Require two-factor authentication for everyone",
       "requireMfaHint": "Members without it can still view, but can't make changes until they turn it on.",
-      "requireMfaSelfFirst": "Turn on two-factor for your own account first (Security tab)."
+      "requireMfaSelfFirst": "Turn on two-factor for your own account first (Security tab).",
+      "selfApproval": "Let authors approve their own content",
+      "selfApprovalHint": "Off by default for teams: someone other than the author must approve before publishing."
     },
     "audit": {
       "title": "Audit log",
@@ -752,6 +770,132 @@
           "body": "Access expires almost at once and can't be renewed, so the connection needs reconnecting."
         }
       }
+    }
+  },
+  "calendar": {
+    "description": "Scheduled and published posts across your connected accounts.",
+    "previous": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "views": "Calendar view",
+    "view": {
+      "month": "Month",
+      "week": "Week",
+      "list": "List"
+    },
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "emptyTitle": "Nothing scheduled in this period",
+    "emptyBody": "Approved posts you schedule will appear here.",
+    "zoneNote": "Times are shown in your time zone ({{zone}})."
+  },
+  "content": {
+    "create": "Create post",
+    "newTitle": "New post",
+    "posts": "Posts",
+    "media": "Media",
+    "libraryDescription": "Posts and the images you use in them.",
+    "emptyTitle": "No posts yet",
+    "emptyBody": "Write a post, choose the accounts it goes to, get it approved and schedule it.",
+    "noText": "No text yet",
+    "nextAt": "Next: {{time}}",
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts",
+    "brand": "Brand",
+    "chooseBrand": "Choose a brand",
+    "chooseBrandFirst": "Choose a brand to see its connected accounts.",
+    "titleLabel": "Internal title",
+    "titleHint": "Only your team sees this.",
+    "text": "Post text",
+    "characters_one": "{{count}} character",
+    "characters_other": "{{count}} characters",
+    "images": "Images",
+    "addImage": "Add image",
+    "removeImage": "Remove {{name}}",
+    "sections": {
+      "post": "Post",
+      "destinations": "Where it goes"
+    },
+    "noAccounts": "{{brand}} has no connected accounts yet.",
+    "connectAccount": "Connect an account",
+    "override": "Text for {{name}} (optional)",
+    "overrideHint": "Leave empty to use the main post text.",
+    "preview": "Preview",
+    "emptyPreview": "Nothing to post yet.",
+    "previewImages_one": "+ {{count}} image",
+    "previewImages_other": "+ {{count}} images",
+    "checksAfterSave": "Checks for each account update when you save.",
+    "saveDraft": "Save draft",
+    "saveVersion": "Save new version",
+    "noChanges": "No changes to save",
+    "needBrand": "Create a brand first; posts belong to a brand.",
+    "conflict": "Someone saved a newer version while you were editing. Reload to see it; your changes here are not saved.",
+    "editReopens": "Saving changes creates a new version. It will need approval again and any schedule will be cancelled.",
+    "newHelp": "Save a draft to check it against each account’s rules, send it for review and schedule it.",
+    "workflow": "Review and publishing",
+    "history": "Versions",
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "changes_requested": "Changes requested",
+      "approved": "Approved",
+      "scheduled": "Scheduled",
+      "publishing": "Publishing",
+      "published": "Published",
+      "partially_published": "Partly published",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "destinationStatus": {
+      "scheduled": "Scheduled",
+      "publishing": "Publishing",
+      "provider_processing": "Processing on network",
+      "published": "Published",
+      "failed": "Failed",
+      "unknown_outcome": "Outcome unknown",
+      "needs_reauthorization": "Needs reconnecting",
+      "cancelled": "Cancelled"
+    },
+    "approvalStatus": {
+      "pending": "Review requested for version {{version}}",
+      "approved": "Version {{version}} approved",
+      "changes_requested": "Changes requested on version {{version}}",
+      "invalidated": "Approval of version {{version}} ended by a later edit"
+    },
+    "review": {
+      "title": "Review",
+      "submit": "Send for review",
+      "approve": "Approve version {{version}}",
+      "requestChanges": "Request changes",
+      "comment": "Comment",
+      "commentRequired": "Add a comment explaining what to change",
+      "waiting": "Version {{version}} is waiting for approval.",
+      "saveFirst": "Save your changes first",
+      "fixFirst": "Fix the problems shown for each account first",
+      "noPermission": "Your role can’t send content for review",
+      "cannotApprove": "You can’t approve this: your role doesn’t allow it, or you wrote this version and the workspace requires another approver"
+    },
+    "publish": {
+      "title": "Publishing",
+      "when": "Publish at",
+      "utcPreview": "That is {{utc}} UTC.",
+      "schedule": "Schedule",
+      "reschedule": "Reschedule",
+      "now": "Publish now…",
+      "cancel": "Cancel schedule",
+      "approveFirst": "Approve the current version before scheduling it.",
+      "noPermission": "Your role can’t schedule or publish content.",
+      "confirmTitle_one": "Publish to {{count}} account now?",
+      "confirmTitle_other": "Publish to {{count}} accounts now?",
+      "confirmBody": "The post goes out immediately and can’t be unpublished from AutoCanvas.",
+      "confirm_one": "Publish to {{count}} account",
+      "confirm_other": "Publish to {{count}} accounts",
+      "scheduledFor": "Scheduled for {{time}} ({{zone}})",
+      "publishedAt": "Published {{time}} ({{zone}})",
+      "olderVersion": "version {{version}}",
+      "viewPost": "View post",
+      "check": "Check status",
+      "retry": "Retry"
     }
   }
 }

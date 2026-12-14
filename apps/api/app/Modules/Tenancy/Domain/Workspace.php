@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tenancy\Domain;
 
 use App\Modules\Brands\Domain\Brand;
+use App\Modules\Content\Domain\ContentItem;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
@@ -30,9 +31,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $locale
  * @property string $currency
  * @property bool $mfa_required
+ * @property bool $allow_self_approval
  * @property-read Organization|null $organization
  */
-#[Fillable(['organization_id', 'owner_user_id', 'type', 'name', 'slug', 'timezone', 'locale', 'currency', 'mfa_required'])]
+#[Fillable(['organization_id', 'owner_user_id', 'type', 'name', 'slug', 'timezone', 'locale', 'currency', 'mfa_required', 'allow_self_approval'])]
 #[UseFactory(WorkspaceFactory::class)]
 class Workspace extends Model
 {
@@ -40,13 +42,14 @@ class Workspace extends Model
     use HasFactory, HasUuids;
 
     /** Mirrors the column defaults so they are present before a refresh. */
-    protected $attributes = ['timezone' => 'UTC', 'locale' => 'en', 'currency' => 'USD', 'mfa_required' => false, 'status' => 'active'];
+    protected $attributes = ['timezone' => 'UTC', 'locale' => 'en', 'currency' => 'USD', 'mfa_required' => false, 'allow_self_approval' => false, 'status' => 'active'];
 
     protected function casts(): array
     {
         return [
             'type' => WorkspaceType::class,
             'mfa_required' => 'boolean',
+            'allow_self_approval' => 'boolean',
         ];
     }
 
@@ -89,6 +92,12 @@ class Workspace extends Model
     public function socialAccounts(): HasMany
     {
         return $this->hasMany(SocialAccount::class);
+    }
+
+    /** @return HasMany<ContentItem, $this> */
+    public function contents(): HasMany
+    {
+        return $this->hasMany(ContentItem::class);
     }
 
     /** @return HasMany<Invitation, $this> */

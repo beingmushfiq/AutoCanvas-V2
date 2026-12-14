@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.5.0-draft
+  version: 1.6.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -1318,83 +1318,120 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/FeedExplanationResponse'}
         '404': {$ref: '#/components/responses/NotFound'}
-  /workspaces/{workspaceId}/content:
+  /workspaces/{workspaceId}/overview:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
+      - {$ref: "#/components/parameters/WorkspaceId"}
     get:
       tags: [Content]
-      summary: List content items
+      summary: What needs attention now
+      description: Requires workspace.view. Counts for Home (approvals waiting, failed or unresolved publishing, connections needing reconnection) and the next scheduled posts. Only real data; nothing is estimated.
+      operationId: getOverview
+      responses:
+        "200":
+          description: Overview
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/Overview"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/content:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Content]
+      summary: List content
+      description: Requires brand.view. Newest first, cursor paginated.
       operationId: listContent
       parameters:
-        - name: status
-          in: query
-          schema: {type: string}
-        - name: brand_id
-          in: query
-          schema: {$ref: '#/components/schemas/Id'}
-        - name: cursor
-          in: query
-          schema: {type: string}
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: status, in: query, schema: {$ref: "#/components/schemas/ContentStatus"}}
       responses:
-        '200':
-          description: Content list
+        "200":
+          description: Content
           content:
             application/json:
               schema:
                 type: object
+                required: [data, meta]
                 properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/ContentItem'}
+                  data: {type: array, items: {$ref: "#/components/schemas/ContentSummary"}}
+                  meta: {$ref: "#/components/schemas/CursorMeta"}
+        "404": {$ref: "#/components/responses/NotFound"}
     post:
       tags: [Content]
-      summary: Create a content item or draft
+      summary: Create a draft
+      description: Requires content.create. Creates the item and its first immutable version.
       operationId: createContent
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ContentCreate'}
+            schema: {$ref: "#/components/schemas/ContentCreate"}
       responses:
-        '201':
-          description: Content created
+        "201":
+          description: Created
           content:
             application/json:
-              schema:
-                type: object
-                properties:
-                  data: {$ref: '#/components/schemas/ContentItem'}
-        '422': {$ref: '#/components/responses/ValidationError'}
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/content/{contentId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+    get:
+      tags: [Content]
+      summary: Get content
+      description: Requires brand.view. The current version with per-destination validation, approval history and publishing state.
+      operationId: getContent
+      responses:
+        "200":
+          description: Content
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [Content]
+      summary: Delete content
+      description: Requires content.delete. Not allowed while any destination is publishing. Posts already live on a network stay there.
+      operationId: deleteContent
+      responses:
+        "204": {description: Deleted}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
   /workspaces/{workspaceId}/content/{contentId}/versions:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: contentId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
     post:
       tags: [Content]
-      summary: Create an immutable content version
+      summary: Save a new version
+      description: >-
+        Requires content.edit. Versions are immutable; every save creates one. `base_version_id`
+        must be the current version (409 otherwise). Any edit is material: it invalidates approval
+        and cancels scheduled publishing that has not started.
       operationId: createContentVersion
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ContentVersionCreate'}
+            schema: {$ref: "#/components/schemas/ContentVersionCreate"}
       responses:
-        '201':
-          description: Version created
+        "201":
+          description: Version saved
           content:
             application/json:
-              schema:
-                type: object
-                properties:
-                  data: {$ref: '#/components/schemas/ContentVersion'}
-        '409': {$ref: '#/components/responses/Conflict'}
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
   /workspaces/{workspaceId}/content/{contentId}/generate:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -1427,67 +1464,182 @@ paths:
         '422': {$ref: '#/components/responses/ValidationError'}
   /workspaces/{workspaceId}/content/{contentId}/submit-review:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: contentId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
     post:
       tags: [Content]
-      summary: Submit current version for review
+      summary: Submit for review
+      description: Requires content.edit. Blocked while any destination has validation errors. Members who can approve are notified.
       operationId: submitContentForReview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/VersionAction"}
       responses:
-        '202': {description: Review task created}
-        '409': {$ref: '#/components/responses/Conflict'}
+        "200":
+          description: In review
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
   /workspaces/{workspaceId}/content/{contentId}/approve:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: contentId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
     post:
       tags: [Content]
-      summary: Approve the referenced current content version
+      summary: Approve a version
+      description: >-
+        Requires content.approve. Approval binds to the exact version given. Approving your own
+        content is refused unless the workspace allows self-approval.
       operationId: approveContent
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                version_id: {$ref: '#/components/schemas/Id'}
-                comment: {type: string, maxLength: 2000}
-      responses:
-        '200': {description: Version approved}
-        '409': {$ref: '#/components/responses/Conflict'}
-  /workspaces/{workspaceId}/publishing/destinations:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-    post:
-      tags: [Publishing]
-      summary: Create destination-specific schedule or immediate publish request
-      operationId: createPublishingDestinations
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/PublishingRequest'}
+            schema: {$ref: "#/components/schemas/VersionAction"}
       responses:
-        '202':
-          description: Publishing destinations accepted for validation/queueing
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/content/{contentId}/request-changes:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+    post:
+      tags: [Content]
+      summary: Request changes
+      description: Requires content.approve. A comment is required.
+      operationId: requestContentChanges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RequestChanges"}
+      responses:
+        "200":
+          description: Changes requested
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/content/{contentId}/schedule:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+    post:
+      tags: [Publishing]
+      summary: Schedule or publish now
+      description: >-
+        Requires content.publish. Only the approved current version can be scheduled. Creates one
+        destination per target account, each with its own status. Either give a local time and
+        IANA time zone, or `publish_now: true` (an explicit confirmation).
+      operationId: scheduleContent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ScheduleRequest"}
+      responses:
+        "200":
+          description: Scheduled
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/content/{contentId}/cancel-schedule:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+    post:
+      tags: [Publishing]
+      summary: Cancel scheduled publishing
+      description: Requires content.publish. Cancels destinations that have not started publishing.
+      operationId: cancelContentSchedule
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/content/{contentId}/destinations/{destinationId}/retry:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+      - {name: destinationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Publishing]
+      summary: Retry a failed destination
+      description: Requires content.publish. Only failed destinations can be retried; an unknown outcome must be checked first so nothing is published twice.
+      operationId: retryDestination
+      responses:
+        "200":
+          description: Queued again
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/content/{contentId}/destinations/{destinationId}/check:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+      - {name: destinationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Publishing]
+      summary: Check status with the network
+      description: Requires content.publish. Asks the network whether the post exists (reconciliation) and updates the destination.
+      operationId: checkDestination
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentResponse"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/calendar:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Publishing]
+      summary: Publishing calendar
+      description: Requires brand.view. Destinations scheduled or published within the range (at most 62 days).
+      operationId: getCalendar
+      parameters:
+        - {name: from, in: query, required: true, schema: {type: string, format: date-time}}
+        - {name: to, in: query, required: true, schema: {type: string, format: date-time}}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Calendar entries
           content:
             application/json:
               schema:
                 type: object
+                required: [data]
                 properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/PublishingDestination'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '422': {$ref: '#/components/responses/ValidationError'}
+                  data: {type: array, items: {$ref: "#/components/schemas/CalendarEntry"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
   /workspaces/{workspaceId}/automation/workflows:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -1764,6 +1916,11 @@ components:
       in: path
       required: true
       schema: {$ref: '#/components/schemas/Id'}
+    ContentId:
+      name: contentId
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
     BrandId:
       name: brandId
       in: path
@@ -1929,7 +2086,7 @@ components:
         data: {$ref: "#/components/schemas/Workspace"}
     Workspace:
       type: object
-      required: [id, name, slug, type, timezone, locale, currency, mfa_required, organization, membership]
+      required: [id, name, slug, type, timezone, locale, currency, mfa_required, allow_self_approval, organization, membership]
       properties:
         id: {$ref: "#/components/schemas/Id"}
         name: {type: string}
@@ -1939,6 +2096,7 @@ components:
         locale: {type: string}
         currency: {type: string, minLength: 3, maxLength: 3}
         mfa_required: {type: boolean, description: Every member must use two-factor authentication.}
+        allow_self_approval: {type: boolean, description: Whether authors may approve their own content. On for personal workspaces, off by default for organizations.}
         organization:
           type: [object, "null"]
           required: [id, name]
@@ -1973,6 +2131,7 @@ components:
         locale: {type: string}
         currency: {type: string, minLength: 3, maxLength: 3}
         mfa_required: {type: boolean}
+        allow_self_approval: {type: boolean}
     Member:
       type: object
       required: [id, user, role_keys, status, joined_at, is_current_user]
@@ -2350,41 +2509,205 @@ components:
               items: {type: string}
             generated_at: {type: string, format: date-time}
             availability: {type: string, enum: [available, insufficient_evidence]}
-    ContentItem:
+    ContentStatus:
+      type: string
+      enum: [draft, in_review, changes_requested, approved, scheduled, publishing, published, partially_published, failed, cancelled]
+    DestinationStatus:
+      type: string
+      description: >-
+        scheduled -> publishing -> published. provider_processing: the network accepted the post and
+        is still processing it. unknown_outcome: the result is unclear and must be checked with the
+        network before any retry.
+      enum: [scheduled, publishing, provider_processing, published, failed, unknown_outcome, needs_reauthorization, cancelled]
+    ContentDestinationInput:
       type: object
-      required: [id, brand_id, content_type, status]
+      required: [social_account_id]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
-        brand_id: {$ref: '#/components/schemas/Id'}
-        title: {type: string}
-        content_type: {type: string}
-        status: {type: string}
-        current_version_id: {$ref: '#/components/schemas/Id'}
+        social_account_id: {$ref: "#/components/schemas/Id"}
+        text_override: {type: [string, "null"], maxLength: 5000, description: Replaces the main text for this account only.}
     ContentCreate:
       type: object
-      required: [brand_id, content_type]
+      required: [brand_id, title]
       properties:
-        brand_id: {$ref: '#/components/schemas/Id'}
-        campaign_id: {$ref: '#/components/schemas/Id'}
-        title: {type: string}
-        content_type: {type: string, enum: [text, image, carousel, video, story, reel, short, article, poll, ad_creative, other]}
-        objective: {type: string}
-        brief: {type: object, additionalProperties: true}
-        source_feed_item_ids: {type: array, items: {$ref: '#/components/schemas/Id'}}
+        brand_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string, minLength: 1, maxLength: 200, description: Internal name, not published.}
+        text: {type: string, maxLength: 5000}
+        media_asset_ids: {type: array, maxItems: 10, items: {$ref: "#/components/schemas/Id"}}
+        destinations: {type: array, maxItems: 20, items: {$ref: "#/components/schemas/ContentDestinationInput"}}
     ContentVersionCreate:
       type: object
-      required: [body, expected_current_version]
+      required: [base_version_id]
       properties:
-        body: {type: object, additionalProperties: true}
-        expected_current_version: {type: integer, minimum: 1}
-        change_summary: {type: string, maxLength: 1000}
+        base_version_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string, minLength: 1, maxLength: 200}
+        text: {type: string, maxLength: 5000}
+        media_asset_ids: {type: array, maxItems: 10, items: {$ref: "#/components/schemas/Id"}}
+        destinations: {type: array, maxItems: 20, items: {$ref: "#/components/schemas/ContentDestinationInput"}}
+        change_summary: {type: string, maxLength: 500}
+    VersionAction:
+      type: object
+      required: [version_id]
+      properties:
+        version_id: {$ref: "#/components/schemas/Id"}
+        comment: {type: string, maxLength: 2000}
+    RequestChanges:
+      type: object
+      required: [version_id, comment]
+      properties:
+        version_id: {$ref: "#/components/schemas/Id"}
+        comment: {type: string, minLength: 1, maxLength: 2000}
+    ScheduleRequest:
+      type: object
+      required: [version_id]
+      properties:
+        version_id: {$ref: "#/components/schemas/Id"}
+        publish_now: {type: boolean, description: Must be true to publish immediately (explicit confirmation).}
+        scheduled_local: {type: string, description: "Local date and time, e.g. 2026-12-20T09:30"}
+        timezone: {type: string, description: IANA time zone for scheduled_local, e.g. Asia/Dhaka}
+    ValidationIssue:
+      type: object
+      required: [code, severity, message]
+      properties:
+        code: {type: string}
+        severity: {type: string, enum: [error, warning]}
+        message: {type: string}
     ContentVersion:
       type: object
+      required: [id, version_number, text, media, destinations, change_summary, brand_profile_version, created_by, created_at]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
+        id: {$ref: "#/components/schemas/Id"}
         version_number: {type: integer}
-        status: {type: string}
+        text: {type: string}
+        media:
+          type: array
+          items:
+            type: object
+            required: [id, filename, thumbnail_url, rights_status, status]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              filename: {type: string}
+              thumbnail_url: {type: [string, "null"]}
+              rights_status: {type: string}
+              status: {type: string}
+        destinations:
+          type: array
+          items:
+            type: object
+            required: [social_account_id, account_name, provider, text_override, issues]
+            properties:
+              social_account_id: {$ref: "#/components/schemas/Id"}
+              account_name: {type: string}
+              provider: {type: string}
+              text_override: {type: [string, "null"]}
+              issues: {type: array, items: {$ref: "#/components/schemas/ValidationIssue"}}
+        change_summary: {type: [string, "null"]}
+        brand_profile_version: {type: [integer, "null"], description: The approved brand profile version in force when this version was saved.}
+        created_by: {type: [string, "null"]}
         created_at: {type: string, format: date-time}
+    ContentApproval:
+      type: object
+      required: [id, version_number, status, requested_by, reviewer, comment, created_at, decided_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        version_number: {type: integer}
+        status: {type: string, enum: [pending, approved, changes_requested, invalidated]}
+        requested_by: {type: [string, "null"]}
+        reviewer: {type: [string, "null"]}
+        comment: {type: [string, "null"]}
+        created_at: {type: string, format: date-time}
+        decided_at: {type: [string, "null"], format: date-time}
+    PublishingDestination:
+      type: object
+      required: [id, version_number, social_account_id, account_name, provider, status, scheduled_at, timezone, published_at, provider_url, attempts, last_error, can_retry, can_check]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        version_number: {type: integer}
+        social_account_id: {$ref: "#/components/schemas/Id"}
+        account_name: {type: string}
+        provider: {type: string}
+        status: {$ref: "#/components/schemas/DestinationStatus"}
+        scheduled_at: {type: string, format: date-time}
+        timezone: {type: string}
+        published_at: {type: [string, "null"], format: date-time}
+        provider_url: {type: [string, "null"]}
+        attempts: {type: integer}
+        last_error: {type: [string, "null"]}
+        can_retry: {type: boolean}
+        can_check: {type: boolean}
+    ContentSummary:
+      type: object
+      required: [id, brand_id, title, status, current_version_number, text_preview, destination_count, next_scheduled_at, updated_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        brand_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        status: {$ref: "#/components/schemas/ContentStatus"}
+        current_version_number: {type: integer}
+        text_preview: {type: string}
+        destination_count: {type: integer}
+        next_scheduled_at: {type: [string, "null"], format: date-time}
+        updated_at: {type: string, format: date-time}
+    ContentResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/ContentItem"}
+    ContentItem:
+      type: object
+      required: [id, brand_id, title, status, current_version, versions, approvals, destinations, permissions, created_at, updated_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        brand_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        status: {$ref: "#/components/schemas/ContentStatus"}
+        current_version: {$ref: "#/components/schemas/ContentVersion"}
+        versions:
+          type: array
+          items:
+            type: object
+            required: [id, version_number, created_by, created_at, change_summary]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              version_number: {type: integer}
+              created_by: {type: [string, "null"]}
+              created_at: {type: string, format: date-time}
+              change_summary: {type: [string, "null"]}
+        approvals: {type: array, items: {$ref: "#/components/schemas/ContentApproval"}}
+        destinations: {type: array, items: {$ref: "#/components/schemas/PublishingDestination"}}
+        permissions:
+          type: object
+          description: What the caller may do now, for showing honest controls.
+          required: [edit, submit, approve, schedule, delete]
+          properties:
+            edit: {type: boolean}
+            submit: {type: boolean}
+            approve: {type: boolean}
+            schedule: {type: boolean}
+            delete: {type: boolean}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    CalendarEntry:
+      type: object
+      required: [destination_id, content_id, title, brand_id, account_name, provider, status, scheduled_at, published_at]
+      properties:
+        destination_id: {$ref: "#/components/schemas/Id"}
+        content_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        brand_id: {$ref: "#/components/schemas/Id"}
+        account_name: {type: string}
+        provider: {type: string}
+        status: {$ref: "#/components/schemas/DestinationStatus"}
+        scheduled_at: {type: string, format: date-time}
+        published_at: {type: [string, "null"], format: date-time}
+    Overview:
+      type: object
+      required: [awaiting_approval, failed_destinations, unresolved_destinations, connections_needing_reauthorization, upcoming]
+      properties:
+        awaiting_approval: {type: integer}
+        failed_destinations: {type: integer}
+        unresolved_destinations: {type: integer}
+        connections_needing_reauthorization: {type: integer}
+        upcoming: {type: array, maxItems: 5, items: {$ref: "#/components/schemas/CalendarEntry"}}
     GenerationRequest:
       type: object
       required: [task_type, instructions]
@@ -2403,31 +2726,6 @@ components:
         status: {type: string, enum: [queued, running, completed, failed, cancelled]}
         estimated_usage: {type: object, additionalProperties: true}
         status_url: {type: string, format: uri-reference}
-    PublishingRequest:
-      type: object
-      required: [content_version_id, destinations, mode]
-      properties:
-        content_version_id: {$ref: '#/components/schemas/Id'}
-        destinations:
-          type: array
-          minItems: 1
-          items:
-            type: object
-            required: [social_account_id]
-            properties:
-              social_account_id: {$ref: '#/components/schemas/Id'}
-              scheduled_at: {type: string, format: date-time}
-              timezone: {type: string}
-        mode: {type: string, enum: [schedule, publish_now]}
-        confirm_publish_now: {type: boolean}
-    PublishingDestination:
-      type: object
-      properties:
-        id: {$ref: '#/components/schemas/Id'}
-        social_account_id: {$ref: '#/components/schemas/Id'}
-        status: {type: string, enum: [validating, pending_approval, scheduled, publishing, published, failed, needs_reauthorization, cancelled]}
-        scheduled_at: {type: string, format: date-time}
-        error_code: {type: string}
     AutomationWorkflow:
       type: object
       properties:

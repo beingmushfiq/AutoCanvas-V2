@@ -18,6 +18,7 @@ final class WorkspaceUpdateRequest extends FormRequest
             'locale' => ['sometimes', ...Rules::locale()],
             'currency' => ['sometimes', ...Rules::currency()],
             'mfa_required' => ['sometimes', 'boolean'],
+            'allow_self_approval' => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -170,12 +170,11 @@ describe('brands', () => {
         },
       },
     })
-    const { user } = renderApp('/library')
+    const { user } = renderApp('/library?tab=media')
 
     await user.click(await screen.findByRole('button', { name: 'Brand: All brands' }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Lotus Tea' }))
     expect(await screen.findByRole('button', { name: 'Brand: Lotus Tea' })).toBeInTheDocument()
-    expect(screen.getByText(/Images for Lotus Tea/)).toBeInTheDocument()
     expect(window.localStorage.getItem(`autocanvas.brand.${ws}`)).toBe('b-2')
   })
 
@@ -227,7 +226,7 @@ describe('media library', () => {
       },
     })
     const { uploadFile } = await import('../../lib/uploadFile.ts')
-    renderApp('/library')
+    renderApp('/library?tab=media')
 
     const input = await screen.findByLabelText('Upload images', { selector: 'input' })
     fireEvent.change(input, {
@@ -251,7 +250,7 @@ describe('media library', () => {
 
   it('refuses disallowed file types without contacting the API', async () => {
     const api = mockApi({ 'GET /workspaces/:id/media': emptyList })
-    renderApp('/library')
+    renderApp('/library?tab=media')
 
     const input = await screen.findByLabelText('Upload images', { selector: 'input' })
     fireEvent.change(input, {
@@ -277,7 +276,7 @@ describe('media library', () => {
         },
       },
     })
-    renderApp('/library')
+    renderApp('/library?tab=media')
     expect(await screen.findByText('Not an allowed image type')).toBeInTheDocument()
   })
 
@@ -288,7 +287,7 @@ describe('media library', () => {
       'PATCH /workspaces/:id/media/:m': { body: { data: { ...asset, alt_text: 'Roasted beans' } } },
       'DELETE /workspaces/:id/media/:m': { status: 204 },
     })
-    const { user } = renderApp('/library')
+    const { user } = renderApp('/library?tab=media')
 
     await user.click(await screen.findByRole('button', { name: /photo.png/ }))
     const drawer = await screen.findByRole('dialog', { name: 'photo.png' })

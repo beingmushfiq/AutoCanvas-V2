@@ -19,6 +19,7 @@ import { TimezoneField } from './TimezoneField.tsx'
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
   timezone: z.string().min(1),
+  allow_self_approval: z.boolean(),
   currency: z
     .string()
     .trim()
@@ -39,6 +40,7 @@ export function WorkspaceSettings() {
     values: {
       name: active.name,
       timezone: active.timezone,
+      allow_self_approval: active.allow_self_approval,
       currency: active.currency,
       mfa_required: active.mfa_required,
     },
@@ -57,7 +59,15 @@ export function WorkspaceSettings() {
       await queryClient.invalidateQueries({ queryKey: workspacesQueryKey })
       notify({ title: t('settings.saved'), tone: 'success' })
     } catch (error) {
-      if (!applyFieldErrors(error, form.setError, ['name', 'timezone', 'currency', 'mfa_required']))
+      if (
+        !applyFieldErrors(error, form.setError, [
+          'name',
+          'timezone',
+          'currency',
+          'mfa_required',
+          'allow_self_approval',
+        ])
+      )
         setFailure(error)
     }
   })
@@ -86,6 +96,22 @@ export function WorkspaceSettings() {
             }
             {...form.register('currency')}
           />
+          {active.type === 'organization' && (
+            <label className="flex items-start gap-2.5 text-sm text-fg">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-(--accent)"
+                disabled={!editable}
+                {...form.register('allow_self_approval')}
+              />
+              <span>
+                <span className="font-medium">{t('settings.workspace.selfApproval')}</span>
+                <span className="block text-fg-muted">
+                  {t('settings.workspace.selfApprovalHint')}
+                </span>
+              </span>
+            </label>
+          )}
           {active.type === 'organization' && (
             <div className="flex flex-col gap-1.5">
               <label className="flex items-start gap-2.5 text-sm text-fg">

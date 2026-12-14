@@ -1195,6 +1195,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * What needs attention now
+         * @description Requires workspace.view. Counts for Home (approvals waiting, failed or unresolved publishing, connections needing reconnection) and the next scheduled posts. Only real data; nothing is estimated.
+         */
+        get: operations["getOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/content": {
         parameters: {
             query?: never;
@@ -1204,12 +1226,45 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List content items */
+        /**
+         * List content
+         * @description Requires brand.view. Newest first, cursor paginated.
+         */
         get: operations["listContent"];
         put?: never;
-        /** Create a content item or draft */
+        /**
+         * Create a draft
+         * @description Requires content.create. Creates the item and its first immutable version.
+         */
         post: operations["createContent"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/content/{contentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get content
+         * @description Requires brand.view. The current version with per-destination validation, approval history and publishing state.
+         */
+        get: operations["getContent"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete content
+         * @description Requires content.delete. Not allowed while any destination is publishing. Posts already live on a network stay there.
+         */
+        delete: operations["deleteContent"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1221,13 +1276,16 @@ export interface paths {
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
+                contentId: components["parameters"]["ContentId"];
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Create an immutable content version */
+        /**
+         * Save a new version
+         * @description Requires content.edit. Versions are immutable; every save creates one. `base_version_id` must be the current version (409 otherwise). Any edit is material: it invalidates approval and cancels scheduled publishing that has not started.
+         */
         post: operations["createContentVersion"];
         delete?: never;
         options?: never;
@@ -1261,13 +1319,16 @@ export interface paths {
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
+                contentId: components["parameters"]["ContentId"];
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Submit current version for review */
+        /**
+         * Submit for review
+         * @description Requires content.edit. Blocked while any destination has validation errors. Members who can approve are notified.
+         */
         post: operations["submitContentForReview"];
         delete?: never;
         options?: never;
@@ -1281,13 +1342,16 @@ export interface paths {
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
+                contentId: components["parameters"]["ContentId"];
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Approve the referenced current content version */
+        /**
+         * Approve a version
+         * @description Requires content.approve. Approval binds to the exact version given. Approving your own content is refused unless the workspace allows self-approval.
+         */
         post: operations["approveContent"];
         delete?: never;
         options?: never;
@@ -1295,7 +1359,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/publishing/destinations": {
+    "/workspaces/{workspaceId}/content/{contentId}/request-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request changes
+         * @description Requires content.approve. A comment is required.
+         */
+        post: operations["requestContentChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/content/{contentId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Schedule or publish now
+         * @description Requires content.publish. Only the approved current version can be scheduled. Creates one destination per target account, each with its own status. Either give a local time and IANA time zone, or `publish_now: true` (an explicit confirmation).
+         */
+        post: operations["scheduleContent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/content/{contentId}/cancel-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel scheduled publishing
+         * @description Requires content.publish. Cancels destinations that have not started publishing.
+         */
+        post: operations["cancelContentSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/content/{contentId}/destinations/{destinationId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+                destinationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry a failed destination
+         * @description Requires content.publish. Only failed destinations can be retried; an unknown outcome must be checked first so nothing is published twice.
+         */
+        post: operations["retryDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/content/{contentId}/destinations/{destinationId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+                destinationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check status with the network
+         * @description Requires content.publish. Asks the network whether the post exists (reconciliation) and updates the destination.
+         */
+        post: operations["checkDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/calendar": {
         parameters: {
             query?: never;
             header?: never;
@@ -1304,10 +1485,13 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Publishing calendar
+         * @description Requires brand.view. Destinations scheduled or published within the range (at most 62 days).
+         */
+        get: operations["getCalendar"];
         put?: never;
-        /** Create destination-specific schedule or immediate publish request */
-        post: operations["createPublishingDestinations"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1632,6 +1816,8 @@ export interface components {
             currency: string;
             /** @description Every member must use two-factor authentication. */
             mfa_required: boolean;
+            /** @description Whether authors may approve their own content. On for personal workspaces */
+            allow_self_approval: boolean;
             organization: {
                 id: components["schemas"]["Id"];
                 name: string;
@@ -1659,6 +1845,7 @@ export interface components {
             locale?: string;
             currency?: string;
             mfa_required?: boolean;
+            allow_self_approval?: boolean;
         };
         Member: {
             id: components["schemas"]["Id"];
@@ -1988,39 +2175,177 @@ export interface components {
                 availability?: "available" | "insufficient_evidence";
             };
         };
-        ContentItem: {
-            id: components["schemas"]["Id"];
-            brand_id: components["schemas"]["Id"];
-            title?: string;
-            content_type: string;
-            status: string;
-            current_version_id?: components["schemas"]["Id"];
+        /** @enum {string} */
+        ContentStatus: "draft" | "in_review" | "changes_requested" | "approved" | "scheduled" | "publishing" | "published" | "partially_published" | "failed" | "cancelled";
+        /**
+         * @description scheduled -> publishing -> published. provider_processing: the network accepted the post and is still processing it. unknown_outcome: the result is unclear and must be checked with the network before any retry.
+         * @enum {string}
+         */
+        DestinationStatus: "scheduled" | "publishing" | "provider_processing" | "published" | "failed" | "unknown_outcome" | "needs_reauthorization" | "cancelled";
+        ContentDestinationInput: {
+            social_account_id: components["schemas"]["Id"];
+            /** @description Replaces the main text for this account only. */
+            text_override?: string | null;
         };
         ContentCreate: {
             brand_id: components["schemas"]["Id"];
-            campaign_id?: components["schemas"]["Id"];
-            title?: string;
-            /** @enum {string} */
-            content_type: "text" | "image" | "carousel" | "video" | "story" | "reel" | "short" | "article" | "poll" | "ad_creative" | "other";
-            objective?: string;
-            brief?: {
-                [key: string]: unknown;
-            };
-            source_feed_item_ids?: components["schemas"]["Id"][];
+            /** @description Internal name */
+            title: string;
+            text?: string;
+            media_asset_ids?: components["schemas"]["Id"][];
+            destinations?: components["schemas"]["ContentDestinationInput"][];
         };
         ContentVersionCreate: {
-            body: {
-                [key: string]: unknown;
-            };
-            expected_current_version: number;
+            base_version_id: components["schemas"]["Id"];
+            title?: string;
+            text?: string;
+            media_asset_ids?: components["schemas"]["Id"][];
+            destinations?: components["schemas"]["ContentDestinationInput"][];
             change_summary?: string;
         };
+        VersionAction: {
+            version_id: components["schemas"]["Id"];
+            comment?: string;
+        };
+        RequestChanges: {
+            version_id: components["schemas"]["Id"];
+            comment: string;
+        };
+        ScheduleRequest: {
+            version_id: components["schemas"]["Id"];
+            /** @description Must be true to publish immediately (explicit confirmation). */
+            publish_now?: boolean;
+            /** @description Local date and time, e.g. 2026-12-20T09:30 */
+            scheduled_local?: string;
+            /** @description IANA time zone for scheduled_local */
+            timezone?: string;
+        };
+        ValidationIssue: {
+            code: string;
+            /** @enum {string} */
+            severity: "error" | "warning";
+            message: string;
+        };
         ContentVersion: {
-            id?: components["schemas"]["Id"];
-            version_number?: number;
-            status?: string;
+            id: components["schemas"]["Id"];
+            version_number: number;
+            text: string;
+            media: {
+                id: components["schemas"]["Id"];
+                filename: string;
+                thumbnail_url: string | null;
+                rights_status: string;
+                status: string;
+            }[];
+            destinations: {
+                social_account_id: components["schemas"]["Id"];
+                account_name: string;
+                provider: string;
+                text_override: string | null;
+                issues: components["schemas"]["ValidationIssue"][];
+            }[];
+            change_summary: string | null;
+            /** @description The approved brand profile version in force when this version was saved. */
+            brand_profile_version: number | null;
+            created_by: string | null;
             /** Format: date-time */
-            created_at?: string;
+            created_at: string;
+        };
+        ContentApproval: {
+            id: components["schemas"]["Id"];
+            version_number: number;
+            /** @enum {string} */
+            status: "pending" | "approved" | "changes_requested" | "invalidated";
+            requested_by: string | null;
+            reviewer: string | null;
+            comment: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+        };
+        PublishingDestination: {
+            id: components["schemas"]["Id"];
+            version_number: number;
+            social_account_id: components["schemas"]["Id"];
+            account_name: string;
+            provider: string;
+            status: components["schemas"]["DestinationStatus"];
+            /** Format: date-time */
+            scheduled_at: string;
+            timezone: string;
+            /** Format: date-time */
+            published_at: string | null;
+            provider_url: string | null;
+            attempts: number;
+            last_error: string | null;
+            can_retry: boolean;
+            can_check: boolean;
+        };
+        ContentSummary: {
+            id: components["schemas"]["Id"];
+            brand_id: components["schemas"]["Id"];
+            title: string;
+            status: components["schemas"]["ContentStatus"];
+            current_version_number: number;
+            text_preview: string;
+            destination_count: number;
+            /** Format: date-time */
+            next_scheduled_at: string | null;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ContentResponse: {
+            data: components["schemas"]["ContentItem"];
+        };
+        ContentItem: {
+            id: components["schemas"]["Id"];
+            brand_id: components["schemas"]["Id"];
+            title: string;
+            status: components["schemas"]["ContentStatus"];
+            current_version: components["schemas"]["ContentVersion"];
+            versions: {
+                id: components["schemas"]["Id"];
+                version_number: number;
+                created_by: string | null;
+                /** Format: date-time */
+                created_at: string;
+                change_summary: string | null;
+            }[];
+            approvals: components["schemas"]["ContentApproval"][];
+            destinations: components["schemas"]["PublishingDestination"][];
+            /** @description What the caller may do now, for showing honest controls. */
+            permissions: {
+                edit: boolean;
+                submit: boolean;
+                approve: boolean;
+                schedule: boolean;
+                delete: boolean;
+            };
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CalendarEntry: {
+            destination_id: components["schemas"]["Id"];
+            content_id: components["schemas"]["Id"];
+            title: string;
+            brand_id: components["schemas"]["Id"];
+            account_name: string;
+            provider: string;
+            status: components["schemas"]["DestinationStatus"];
+            /** Format: date-time */
+            scheduled_at: string;
+            /** Format: date-time */
+            published_at: string | null;
+        };
+        Overview: {
+            awaiting_approval: number;
+            failed_destinations: number;
+            unresolved_destinations: number;
+            connections_needing_reauthorization: number;
+            upcoming: components["schemas"]["CalendarEntry"][];
         };
         GenerationRequest: {
             /** @enum {string} */
@@ -2042,27 +2367,6 @@ export interface components {
             };
             /** Format: uri-reference */
             status_url?: string;
-        };
-        PublishingRequest: {
-            content_version_id: components["schemas"]["Id"];
-            destinations: {
-                social_account_id: components["schemas"]["Id"];
-                /** Format: date-time */
-                scheduled_at?: string;
-                timezone?: string;
-            }[];
-            /** @enum {string} */
-            mode: "schedule" | "publish_now";
-            confirm_publish_now?: boolean;
-        };
-        PublishingDestination: {
-            id?: components["schemas"]["Id"];
-            social_account_id?: components["schemas"]["Id"];
-            /** @enum {string} */
-            status?: "validating" | "pending_approval" | "scheduled" | "publishing" | "published" | "failed" | "needs_reauthorization" | "cancelled";
-            /** Format: date-time */
-            scheduled_at?: string;
-            error_code?: string;
         };
         AutomationWorkflow: {
             id?: components["schemas"]["Id"];
@@ -2310,6 +2614,7 @@ export interface components {
     };
     parameters: {
         WorkspaceId: components["schemas"]["Id"];
+        ContentId: components["schemas"]["Id"];
         BrandId: components["schemas"]["Id"];
         AssetId: components["schemas"]["Id"];
         IdempotencyKey: string;
@@ -4070,12 +4375,37 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Overview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Overview"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     listContent: {
         parameters: {
             query?: {
-                status?: string;
-                brand_id?: components["schemas"]["Id"];
                 cursor?: string;
+                brand_id?: components["schemas"]["Id"];
+                status?: components["schemas"]["ContentStatus"];
             };
             header?: never;
             path: {
@@ -4085,25 +4415,25 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Content list */
+            /** @description Content */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["ContentItem"][];
+                        data: components["schemas"]["ContentSummary"][];
+                        meta: components["schemas"]["CursorMeta"];
                     };
                 };
             };
+            404: components["responses"]["NotFound"];
         };
     };
     createContent: {
         parameters: {
             query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
-            };
+            header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
             };
@@ -4115,29 +4445,74 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Content created */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data?: components["schemas"]["ContentItem"];
-                    };
+                    "application/json": components["schemas"]["ContentResponse"];
                 };
             };
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    getContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     createContentVersion: {
         parameters: {
             query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
-            };
+            header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
+                contentId: components["parameters"]["ContentId"];
             };
             cookie?: never;
         };
@@ -4147,18 +4522,19 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version created */
+            /** @description Version saved */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data?: components["schemas"]["ContentVersion"];
-                    };
+                    "application/json": components["schemas"]["ContentResponse"];
                 };
             };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
         };
     };
     requestContentGeneration: {
@@ -4206,20 +4582,29 @@ export interface operations {
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
+                contentId: components["parameters"]["ContentId"];
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionAction"];
+            };
+        };
         responses: {
-            /** @description Review task created */
-            202: {
+            /** @description In review */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
             };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
         };
     };
     approveContent: {
@@ -4228,58 +4613,197 @@ export interface operations {
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                contentId: components["schemas"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    version_id?: components["schemas"]["Id"];
-                    comment?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Version approved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            409: components["responses"]["Conflict"];
-        };
-    };
-    createPublishingDestinations: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
-            };
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PublishingRequest"];
+                "application/json": components["schemas"]["VersionAction"];
             };
         };
         responses: {
-            /** @description Publishing destinations accepted for validation/queueing */
-            202: {
+            /** @description Approved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    requestContentChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestChanges"];
+            };
+        };
+        responses: {
+            /** @description Changes requested */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    scheduleContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description Scheduled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    cancelContentSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    retryDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+                destinationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Queued again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    checkDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+                destinationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentResponse"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCalendar: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                brand_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Calendar entries */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["PublishingDestination"][];
+                        data: components["schemas"]["CalendarEntry"][];
                     };
                 };
             };
-            409: components["responses"]["Conflict"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
         };
     };

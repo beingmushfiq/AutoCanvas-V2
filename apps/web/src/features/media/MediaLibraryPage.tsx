@@ -16,9 +16,10 @@ import { MediaDetailDrawer } from './MediaDetailDrawer.tsx'
 import { ALLOWED_TYPES, formatBytes, useMediaList, type MediaAsset } from './mediaApi.ts'
 import { useUploads } from './useUploads.ts'
 
-export function MediaLibraryPage() {
+/** Media tab of the Content Library. */
+export function MediaLibraryPage({ embedded = false }: { embedded?: boolean }) {
   const { t, i18n } = useTranslation()
-  useDocumentTitle(t('nav.modules.library.label'))
+  useDocumentTitle(embedded ? null : t('nav.modules.library.label'))
   const { active, can } = useWorkspace()
   const { active: brand } = useActiveBrand()
   const media = useMediaList(active.id, brand?.id ?? null)
@@ -40,11 +41,15 @@ export function MediaLibraryPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className={embedded ? undefined : 'mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8'}>
       <PageHeader
-        title={t('nav.modules.library.label')}
+        title={embedded ? '' : t('nav.modules.library.label')}
         description={
-          brand ? t('media.descriptionBrand', { brand: brand.name }) : t('media.description')
+          embedded
+            ? undefined
+            : brand
+              ? t('media.descriptionBrand', { brand: brand.name })
+              : t('media.description')
         }
         actions={
           canUpload ? (
