@@ -65,16 +65,18 @@ it('lists system roles with their permissions', function (): void {
 
     $this->actingAs($owner)->getJson("/api/v1/workspaces/{$workspace->id}/roles")
         ->assertOk()
-        ->assertJsonCount(5, 'data')
+        ->assertJsonCount(6, 'data')
         ->assertJsonPath('data.0.key', 'owner')
         ->assertJsonPath('data.4.key', 'viewer')
-        ->assertJsonPath('data.4.permissions', ['analytics.view', 'brand.view', 'workspace.view']);
+        ->assertJsonPath('data.4.permissions', ['analytics.view', 'brand.view', 'workspace.view'])
+        ->assertJsonPath('data.5.key', 'creator')
+        ->assertJsonPath('data.5.permissions', ['ugc.submit']);
 });
 
 it('keeps the permission catalog in sync idempotently', function (): void {
     PermissionCatalog::sync();
     PermissionCatalog::sync();
 
-    expect(Role::query()->whereNull('workspace_id')->count())->toBe(5)
+    expect(Role::query()->whereNull('workspace_id')->count())->toBe(6)
         ->and(Permission::query()->count())->toBe(count(PermissionCatalog::PERMISSIONS));
 });

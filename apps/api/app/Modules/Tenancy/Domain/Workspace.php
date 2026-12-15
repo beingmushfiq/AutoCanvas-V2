@@ -111,7 +111,8 @@ class Workspace extends Model
     /** @return HasMany<MediaAsset, $this> */
     public function media(): HasMany
     {
-        return $this->hasMany(MediaAsset::class);
+        // The content library. Creator submissions and rights evidence (other origins) are reached through UGC.
+        return $this->hasMany(MediaAsset::class)->where('origin', 'library');
     }
 
     /** @return HasMany<SocialConnection, $this> */

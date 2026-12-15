@@ -124,8 +124,8 @@ final class Entitlements
         $ws = $workspace->id;
 
         return match ($key) {
-            'seats' => WorkspaceMembership::query()->where('workspace_id', $ws)->where('status', MembershipStatus::Active)->count()
-                + Invitation::query()->where('workspace_id', $ws)->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now())->count(),
+            'seats' => WorkspaceMembership::query()->where('workspace_id', $ws)->where('status', MembershipStatus::Active)->whereDoesntHave('roles', fn ($q) => $q->where('key', 'creator'))->count()
+                + Invitation::query()->where('workspace_id', $ws)->whereNull('accepted_at')->whereNull('revoked_at')->where('expires_at', '>', now())->whereDoesntHave('role', fn ($q) => $q->where('key', 'creator'))->count(),
             'brands' => Brand::query()->where('workspace_id', $ws)->where('status', 'active')->count(),
             'social_accounts' => SocialAccount::query()->where('workspace_id', $ws)->where('status', 'active')->count(),
             'posts_per_month' => PublishingDestination::query()->where('workspace_id', $ws)->where('status', '!=', PublishingDestination::CANCELLED)

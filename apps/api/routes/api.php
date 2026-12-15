@@ -28,6 +28,7 @@ use App\Modules\Tenancy\Http\Controllers\InvitationController;
 use App\Modules\Tenancy\Http\Controllers\MemberController;
 use App\Modules\Tenancy\Http\Controllers\RoleController;
 use App\Modules\Tenancy\Http\Controllers\WorkspaceController;
+use App\Modules\Ugc\Http\Controllers\UgcController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -100,6 +101,48 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // UGC (feature flag "ugc"): the brand side needs ugc.manage; invited creators have ugc.submit.
+            Route::prefix('ugc')->middleware('feature:ugc')->group(function (): void {
+                $id = '[0-9a-fA-F-]{36}';
+                Route::get('catalog', [UgcController::class, 'catalog'])->middleware('permission:ugc.manage|ugc.submit')->name('ugc.catalog');
+                Route::middleware('permission:ugc.manage')->group(function () use ($id): void {
+                    Route::get('creators', [UgcController::class, 'creators'])->name('ugc.creators.index');
+                    Route::post('creators', [UgcController::class, 'storeCreator'])->name('ugc.creators.store');
+                    Route::patch('creators/{creator}', [UgcController::class, 'updateCreator'])->where('creator', $id)->name('ugc.creators.update');
+                    Route::get('campaigns', [UgcController::class, 'campaigns'])->name('ugc.campaigns.index');
+                    Route::post('campaigns', [UgcController::class, 'storeCampaign'])->name('ugc.campaigns.store');
+                    Route::get('campaigns/{campaign}', [UgcController::class, 'showCampaign'])->where('campaign', $id)->name('ugc.campaigns.show');
+                    Route::patch('campaigns/{campaign}', [UgcController::class, 'updateCampaign'])->where('campaign', $id)->name('ugc.campaigns.update');
+                    Route::post('campaigns/{campaign}/open', [UgcController::class, 'openCampaign'])->where('campaign', $id)->name('ugc.campaigns.open');
+                    Route::post('campaigns/{campaign}/close', [UgcController::class, 'closeCampaign'])->where('campaign', $id)->name('ugc.campaigns.close');
+                    Route::post('campaigns/{campaign}/participants', [UgcController::class, 'invite'])->where('campaign', $id)->name('ugc.participants.store');
+                    Route::patch('participants/{participant}', [UgcController::class, 'updateParticipant'])->where('participant', $id)->name('ugc.participants.update');
+                    Route::post('campaigns/{campaign}/licences', [UgcController::class, 'proposeRights'])->where('campaign', $id)->name('ugc.licences.store');
+                    Route::post('licences/{grant}/revoke', [UgcController::class, 'revokeRights'])->where('grant', $id)->name('ugc.licences.revoke');
+                    Route::post('campaigns/{campaign}/releases', [UgcController::class, 'addRelease'])->where('campaign', $id)->name('ugc.releases.store');
+                    Route::post('campaigns/{campaign}/milestones', [UgcController::class, 'addMilestone'])->where('campaign', $id)->name('ugc.milestones.store');
+                    Route::patch('milestones/{milestone}', [UgcController::class, 'updateMilestone'])->where('milestone', $id)->name('ugc.milestones.update');
+                    Route::post('deliverables/{deliverable}/{decision}', [UgcController::class, 'decide'])->where('deliverable', $id)->whereIn('decision', ['approve', 'request-changes', 'reject', 'add-to-library'])->name('ugc.deliverables.decide');
+                    Route::post('evidence/uploads', [UgcController::class, 'startUpload'])->middleware('throttle:media-uploads')->name('ugc.evidence.uploads');
+                });
+                Route::middleware('permission:ugc.manage|ugc.submit')->group(function () use ($id): void {
+                    Route::get('campaigns/{campaign}/deliverables', [UgcController::class, 'deliverables'])->where('campaign', $id)->name('ugc.deliverables.index');
+                    Route::get('deliverables/{deliverable}', [UgcController::class, 'showDeliverable'])->where('deliverable', $id)->name('ugc.deliverables.show');
+                    Route::post('deliverables/{deliverable}/comments', [UgcController::class, 'comment'])->where('deliverable', $id)->name('ugc.deliverables.comment');
+                    Route::get('files/{file}', [UgcController::class, 'showFile'])->where('file', $id)->name('ugc.files.show');
+                    Route::post('files/{file}/complete', [UgcController::class, 'completeUpload'])->where('file', $id)->name('ugc.files.complete');
+                });
+                Route::middleware('permission:ugc.submit')->group(function () use ($id): void {
+                    Route::get('my/campaigns', [UgcController::class, 'myCampaigns'])->name('ugc.my.index');
+                    Route::get('my/campaigns/{campaign}', [UgcController::class, 'myCampaign'])->where('campaign', $id)->name('ugc.my.show');
+                    Route::post('my/campaigns/{campaign}/respond', [UgcController::class, 'respond'])->where('campaign', $id)->name('ugc.my.respond');
+                    Route::post('my/campaigns/{campaign}/uploads', [UgcController::class, 'startUpload'])->where('campaign', $id)->middleware('throttle:media-uploads')->name('ugc.my.uploads');
+                    Route::post('my/campaigns/{campaign}/deliverables', [UgcController::class, 'submit'])->where('campaign', $id)->name('ugc.my.submit');
+                    Route::post('deliverables/{deliverable}/revisions', [UgcController::class, 'revise'])->where('deliverable', $id)->name('ugc.deliverables.revise');
+                    Route::post('licences/{grant}/accept', [UgcController::class, 'acceptRights'])->where('grant', $id)->name('ugc.licences.accept');
+                });
+            });
+
             // Billing: plan, limits and credits for everyone; money matters for billing managers.
             Route::get('billing', [BillingController::class, 'overview'])->middleware('permission:workspace.view')->name('billing.overview');
             Route::get('billing/plans', [BillingController::class, 'plans'])->middleware('permission:workspace.view')->name('billing.plans');

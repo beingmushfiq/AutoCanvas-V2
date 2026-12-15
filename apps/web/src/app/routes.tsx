@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from 'react-router'
+import { type RouteObject } from 'react-router'
 import { TestNetworkConsentPage } from '../features/connections/TestNetworkConsentPage.tsx'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.tsx'
 import { RequireAuth } from '../features/auth/RequireAuth.tsx'
@@ -10,6 +10,10 @@ import { BrandDetailPage } from '../features/brands/BrandDetailPage.tsx'
 import { BrandsPage } from '../features/brands/BrandsPage.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
+import { CampaignPage } from '../features/ugc/CampaignPage.tsx'
+import { DeliverablePage } from '../features/ugc/DeliverablePage.tsx'
+import { UgcStudioPage } from '../features/ugc/UgcStudioPage.tsx'
+import { LandingRedirect } from './pages/LandingRedirect.tsx'
 import { AgencyPage } from '../features/agency/AgencyPage.tsx'
 import { BillingPage } from '../features/billing/BillingPage.tsx'
 import { SimulatedCheckoutPage } from '../features/billing/SimulatedCheckoutPage.tsx'
@@ -26,7 +30,7 @@ import { SocialHubPage } from '../features/feed/SocialHubPage.tsx'
 import { ModulePlaceholderPage } from '../features/placeholder/ModulePlaceholderPage.tsx'
 import { SettingsPage } from '../features/settings/SettingsPage.tsx'
 import { TeamPage } from '../features/team/TeamPage.tsx'
-import { allModules, DEFAULT_LANDING_PATH } from './navigation.ts'
+import { allModules } from './navigation.ts'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { RouteErrorPage } from './pages/RouteErrorPage.tsx'
 import { AppShell } from './shell/AppShell.tsx'
@@ -62,7 +66,7 @@ export const routes: RouteObject[] = [
       {
         errorElement: <RouteErrorPage />,
         children: [
-          { index: true, element: <Navigate to={DEFAULT_LANDING_PATH} replace /> },
+          { index: true, element: <LandingRedirect /> },
           { path: 'home', element: <HomePage /> },
           { path: 'team', element: <TeamPage /> },
           { path: 'brands', element: <BrandsPage /> },
@@ -80,6 +84,9 @@ export const routes: RouteObject[] = [
           { path: 'billing', element: <BillingPage /> },
           { path: 'billing/checkout/:sessionId', element: <SimulatedCheckoutPage /> },
           { path: 'clients', element: <AgencyPage /> },
+          { path: 'ugc-studio', element: <UgcStudioPage /> },
+          { path: 'ugc-studio/campaigns/:campaignId', element: <CampaignPage /> },
+          { path: 'ugc-studio/deliverables/:deliverableId', element: <DeliverablePage /> },
           { path: 'automation/new', element: <WorkflowEditorPage /> },
           { path: 'automation/:workflowId', element: <WorkflowEditorPage /> },
           { path: 'settings', element: <SettingsPage /> },

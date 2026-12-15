@@ -27,6 +27,7 @@ use App\Modules\SocialConnections\Domain\SocialConnection;
 use App\Modules\SocialConnections\Jobs\RecheckConnection;
 use App\Modules\SocialConnections\Jobs\RefreshConnectionToken;
 use App\Modules\Tenancy\Domain\Workspace;
+use App\Modules\Ugc\Application\RightsService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -161,3 +162,10 @@ Artisan::command('billing:tick', function (BillingService $billing): void {
 })->purpose('Advance subscription states that depend on time');
 
 Schedule::command('billing:tick')->hourly()->withoutOverlapping();
+
+// UGC: warn the brand team before creator licences end.
+Artisan::command('ugc:rights-check', function (RightsService $rights): void {
+    $this->info($rights->warnExpiring().' licence(s) ending soon.');
+})->purpose('Warn about UGC licences ending soon');
+
+Schedule::command('ugc:rights-check')->dailyAt('07:00')->withoutOverlapping();

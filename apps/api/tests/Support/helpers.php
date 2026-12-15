@@ -360,3 +360,65 @@ final class FakeTxtResolver implements TxtResolver
         return $this->records[$name] ?? [];
     }
 }
+
+/** A complete UGC brief for a brand. */
+function ugcBrief(string $brandId, array $overrides = []): array
+{
+    return array_replace_recursive([
+        'brand_id' => $brandId, 'name' => 'Cold brew summer', 'objective' => 'Show how easy cold brew is at home',
+        'audience' => 'Busy coffee lovers, 25–40', 'product' => 'Cold brew concentrate', 'key_messages' => ['Ready in seconds'],
+        'platforms' => ['test_network'], 'deliverables' => [['kind' => 'photo', 'quantity' => 2]], 'budget' => 150000, 'currency' => 'USD',
+        'deadline' => now()->addMonth()->toDateString(),
+        'rights' => ['channels' => ['test_network', 'instagram'], 'territories' => ['worldwide'], 'term_days' => 365, 'paid_usage' => false, 'edits_allowed' => true],
+    ], $overrides);
+}
+
+/**
+ * An owner with an open UGC campaign, a creator in the directory, and that creator signed in as a
+ * workspace member with the Creator role.
+ *
+ * @return array{owner: User, ws: Workspace, brand: string, campaign: string, creator: string, creatorUser: User, base: string}
+ */
+function ugcSetup($test): array
+{
+    [$owner, $ws] = orgOwner(name: 'Northwind');
+    $base = "/api/v1/workspaces/{$ws->id}/ugc";
+    $test->actingAs($owner);
+    $brand = createBrand($test, $ws)['id'];
+    $creator = $test->postJson("{$base}/creators", ['name' => 'Maya Lens', 'email' => 'maya@example.com', 'handle' => '@mayalens', 'country' => 'us', 'languages' => ['en'], 'niches' => ['coffee']])->assertCreated()->json('data.id');
+    $campaign = $test->postJson("{$base}/campaigns", ugcBrief($brand))->assertCreated()->json('data.id');
+    $test->postJson("{$base}/campaigns/{$campaign}/open")->assertOk();
+    $creatorUser = addMember($ws, ['creator'], user: User::factory()->create(['email' => 'maya@example.com', 'name' => 'Maya Lens']));
+
+    return ['owner' => $owner, 'ws' => $ws, 'brand' => $brand, 'campaign' => $campaign, 'creator' => $creator, 'creatorUser' => $creatorUser, 'base' => $base];
+}
+
+/** The creator joins the campaign (invited with a fee, then accepts). */
+function ugcJoin($test, array $s, ?int $fee = 50000): void
+{
+    $test->actingAs($s['owner'])->postJson("{$s['base']}/campaigns/{$s['campaign']}/participants", ['creator_id' => $s['creator'], 'fee' => $fee])->assertCreated();
+    $test->actingAs($s['creatorUser'])->postJson("{$s['base']}/my/campaigns/{$s['campaign']}/respond", ['accept' => true])->assertOk();
+}
+
+/** Uploads a file as the signed-in person (creator submission, or brand evidence when $campaign is null). */
+function ugcUpload($test, array $s, string $bytes, ?string $campaign = null, string $name = 'shot.png', string $type = 'image/png'): string
+{
+    $url = $campaign !== null ? "{$s['base']}/my/campaigns/{$campaign}/uploads" : "{$s['base']}/evidence/uploads";
+    $id = $test->postJson($url, ['filename' => $name, 'content_type' => $type, 'size_bytes' => strlen($bytes)])->assertCreated()->json('data.file.id');
+    $test->storage->uploadAs(MediaAsset::keyFor($s['ws']->id, $id), $bytes);
+    $test->postJson("{$s['base']}/files/{$id}/complete")->assertOk();
+
+    return $id;
+}
+
+/** The creator accepts a proposed licence. */
+function ugcLicence($test, array $s, array $overrides = []): string
+{
+    $grant = $test->actingAs($s['owner'])->postJson("{$s['base']}/campaigns/{$s['campaign']}/licences", array_merge([
+        'creator_id' => $s['creator'], 'channels' => ['test_network'], 'territories' => ['worldwide'],
+        'starts_on' => now()->toDateString(), 'ends_on' => now()->addYear()->toDateString(),
+    ], $overrides))->assertCreated()->json('data.id');
+    $test->actingAs($s['creatorUser'])->postJson("{$s['base']}/licences/{$grant}/accept")->assertOk();
+
+    return $grant;
+}

@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 15 Dec 2026, after Stage 10)
+## Progress (updated 16 Dec 2026, after Stage 11a)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -22,7 +22,8 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E10 Analytics | 8 | 4 | 1 | 1 |
 | E11 Automation and autonomy | 9 | 7 | 0 | 0 |
 | E17 Social automation recipes | 9 | 5 | 1 | 0 |
-| E13 – E16, E18 | 11 | 0 | 0 | all |
+| E16 UGC content creation | 11a | 7 | 1 | 0 |
+| E13 – E15, E18 | 11b – 11e | 0 | 0 | all |
 
 **Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations; other payment gateways, per-country tax, refunds and branded sign-in per domain.
 
@@ -203,14 +204,14 @@ Select tasks E00-01 through E00-04, E01-01 through E01-05, E02-01 through E02-06
 
 ## Epic E16 — UGC Content Creation & Creator Operations
 
-- [ ] E16-01 Creator directory and invited creator access.
-- [ ] E16-02 UGC campaign brief, budget, deliverables and milestones.
-- [ ] E16-03 Agreements, talent releases and rights-grant data model.
-- [ ] E16-04 AI brief/script/shot-list generation and claim checks.
-- [ ] E16-05 Secure deliverable uploads, review comments, revisions and approvals.
-- [ ] E16-06 Rights-aware asset library/distribution gates and expiry alerts.
-- [ ] E16-07 Payment milestone tracking; defer escrow/marketplace payouts until legal/payment gate.
-- [ ] E16-08 Synthetic content classification and required disclosure workflow.
+- [x] E16-01 Creator directory and invited creator access. — *Done: Stage 11a (D-129).*
+- [x] E16-02 UGC campaign brief, budget, deliverables and milestones. — *Done (D-130).*
+- [x] E16-03 Agreements, talent releases and rights-grant data model. — *Done (D-131).*
+- [x] E16-04 AI brief/script/shot-list generation and claim checks. — *Done (D-136).*
+- [x] E16-05 Secure deliverable uploads, review comments, revisions and approvals. — *Done (D-132, D-134).*
+- [ ] E16-06 Rights-aware asset library/distribution gates and expiry alerts. — *Partly done: library hand-off, publishing gates and expiry warnings (D-131, D-133); video in the library and usage tracking open (D-137).*
+- [x] E16-07 Payment milestone tracking; defer escrow/marketplace payouts until legal/payment gate. — *Done (D-135); payouts deferred.*
+- [x] E16-08 Synthetic content classification and required disclosure workflow. — *Done (D-132, D-133).*
 
 **Acceptance:** Distribution is blocked if rights do not cover the requested channel, territory, duration, paid usage or derivative.
 

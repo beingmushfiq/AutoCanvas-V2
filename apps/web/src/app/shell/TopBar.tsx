@@ -39,9 +39,11 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
         <span aria-hidden className="hidden text-fg-muted sm:inline">
           /
         </span>
-        <div className="hidden sm:block">
-          <BrandSelector />
-        </div>
+        {can('brand.view') && (
+          <div className="hidden sm:block">
+            <BrandSelector />
+          </div>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-1 justify-center px-2">

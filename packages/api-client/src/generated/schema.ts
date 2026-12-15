@@ -2256,6 +2256,726 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/ugc/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Channels, content classes and release types
+         * @description Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off.
+         */
+        get: operations["getUgcCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/creators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The creator directory (invited creators)
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        get: operations["listUgcCreators"];
+        put?: never;
+        /**
+         * Add a creator to the directory
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["createUgcCreator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/creators/{creatorId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                creatorId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit or archive a creator
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        patch: operations["updateUgcCreator"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Campaigns
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        get: operations["listUgcCampaigns"];
+        put?: never;
+        /**
+         * Create a draft campaign
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["createUgcCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A campaign with its creators, licences, releases and milestones
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        get: operations["getUgcCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit the brief (an open campaign must stay complete)
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        patch: operations["updateUgcCampaign"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open to creators once brief, budget, deadline and expected rights are complete
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["openUgcCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop taking submissions
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["closeUgcCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite a creator (people outside the workspace get the Creator role, which takes no team seat)
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["inviteUgcCreator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/participants/{participantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                participantId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a fee or remove a creator
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        patch: operations["updateUgcParticipant"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}/licences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose licence terms, or record an agreement signed elsewhere (with the signed file)
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["proposeUgcLicence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/licences/{licenceId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                licenceId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke a licence
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["revokeUgcLicence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/licences/{licenceId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                licenceId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The creator accepts the exact terms (a hash of them is kept)
+         * @description Requires ugc.submit. 404 while the ugc feature flag is off.
+         */
+        post: operations["acceptUgcLicence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a talent, likeness and voice, location, music or other release
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["recordUgcRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a payment milestone (paid outside AutoCanvas)
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["addUgcMilestone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/milestones/{milestoneId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                milestoneId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Mark paid (needs a reference or proof) or cancel
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        patch: operations["updateUgcMilestone"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/campaigns/{campaignId}/deliverables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Submissions (a creator sees only their own)
+         * @description Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off.
+         */
+        get: operations["listUgcDeliverables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A submission with every revision, comments and what blocks approval
+         * @description Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off.
+         */
+        get: operations["getUgcDeliverable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comment, optionally at a time in a video
+         * @description Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off.
+         */
+        post: operations["commentOnUgcDeliverable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a new version after changes were requested
+         * @description Requires ugc.submit. 404 while the ugc feature flag is off.
+         */
+        post: operations["reviseUgcDeliverable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve (needs a current accepted licence; consent for synthetic content; substantiation for testimonials)
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["approveUgcDeliverable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/request-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for changes
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["requestUgcChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a submission
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["rejectUgcDeliverable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/add-to-library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put an approved image in the content library with its licence, class and disclosure
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["addUgcToLibrary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/evidence/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a signed agreement or other proof (PDF or image), kept out of the library
+         * @description Requires ugc.manage. 404 while the ugc feature flag is off.
+         */
+        post: operations["startUgcEvidenceUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                fileId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A submission or evidence file (creators: only their own uploads)
+         * @description Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off.
+         */
+        get: operations["getUgcFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/files/{fileId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                fileId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark an upload finished so it is checked
+         * @description Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off.
+         */
+        post: operations["completeUgcUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/my/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Campaigns the signed-in creator is part of
+         * @description Requires ugc.submit. 404 while the ugc feature flag is off.
+         */
+        get: operations["listMyUgcCampaigns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One of the creator's campaigns
+         * @description Requires ugc.submit. 404 while the ugc feature flag is off.
+         */
+        get: operations["getMyUgcCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept or decline an invitation
+         * @description Requires ugc.submit. 404 while the ugc feature flag is off.
+         */
+        post: operations["answerUgcInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a submission file (image or video)
+         * @description Requires ugc.submit. 404 while the ugc feature flag is off.
+         */
+        post: operations["startUgcSubmissionUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}/deliverables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit content with an honest classification and disclosure
+         * @description Requires ugc.submit. 404 while the ugc feature flag is off.
+         */
+        post: operations["submitUgcDeliverable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/people": {
         parameters: {
             query?: never;
@@ -2975,46 +3695,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/ugc/campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        /** List UGC campaigns */
-        get: operations["listUGCCampaigns"];
-        put?: never;
-        /** Create a UGC campaign with brief and rights requirements */
-        post: operations["createUGCCampaign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-                deliverableId: components["schemas"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve UGC deliverable after rights and disclosure checks */
-        post: operations["approveUGCDeliverable"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3131,6 +3811,8 @@ export interface components {
                 key: string;
                 name: string;
             };
+            /** @description Growth services switched on by feature flag (for example ugc). */
+            features: string[];
             branding: null | components["schemas"]["WorkspaceBranding"];
             /** @description The caller's own membership. */
             membership: {
@@ -3764,7 +4446,7 @@ export interface components {
         };
         NotificationPreference: {
             /** @enum {string} */
-            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed";
+            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed" | "ugc.update" | "ugc.submission" | "ugc.rights_expiring";
             in_app: boolean;
             email: boolean;
         };
@@ -3915,7 +4597,7 @@ export interface components {
         };
         AiGenerationRequest: {
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply";
+            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script";
             brand_id: components["schemas"]["Id"];
             instructions: string;
             /** @description Required for rewrite (the draft) and reply (the comment). */
@@ -3936,7 +4618,7 @@ export interface components {
         AiGeneration: {
             id: components["schemas"]["Id"];
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply";
+            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script";
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
             brand: {
@@ -4275,6 +4957,324 @@ export interface components {
             /** @enum {string} */
             source: "self" | "agency";
         };
+        UgcFile: {
+            id: components["schemas"]["Id"];
+            filename: string;
+            /** @enum {string} */
+            status: "pending" | "processing" | "ready" | "rejected" | "failed";
+            mime_type: string | null;
+            size_bytes: number | null;
+            failure_reason: string | null;
+            /** @description Short-lived download link. */
+            url: string | null;
+            thumbnail_url: string | null;
+        };
+        UgcCreator: {
+            id: components["schemas"]["Id"];
+            name: string;
+            email: string;
+            handle: string | null;
+            country: string | null;
+            languages: string[];
+            niches: string[];
+            portfolio_url: string | null;
+            rate_note: string | null;
+            notes: string | null;
+            /** @enum {string} */
+            status: "active" | "archived";
+            /** @description The creator has an account in this workspace. */
+            joined: boolean;
+            /** Format: date-time */
+            created_at: string;
+        };
+        UgcCreatorInput: {
+            name?: string;
+            /** Format: email */
+            email?: string;
+            handle?: string | null;
+            country?: string | null;
+            languages?: string[];
+            niches?: string[];
+            portfolio_url?: string | null;
+            rate_note?: string | null;
+            notes?: string | null;
+            /** @enum {string} */
+            status?: "active" | "archived";
+        };
+        UgcRightsExpectations: {
+            channels?: string[];
+            /** @description "worldwide" or two-letter country codes. */
+            territories?: string[];
+            term_days?: number;
+            paid_usage?: boolean;
+            exclusivity_days?: number;
+            edits_allowed?: boolean;
+        };
+        UgcDeliverableSpec: {
+            /** @enum {string} */
+            kind: "video" | "photo";
+            quantity: number;
+            duration_seconds?: number | null;
+            aspect_ratio?: string | null;
+            notes?: string | null;
+        };
+        UgcCampaign: {
+            id: components["schemas"]["Id"];
+            brand: {
+                id: components["schemas"]["Id"];
+                name: string;
+            };
+            name: string;
+            /** @enum {string} */
+            status: "draft" | "open" | "closed";
+            objective: string | null;
+            audience: string | null;
+            product: string | null;
+            key_messages: string[];
+            platforms: string[];
+            deliverables: components["schemas"]["UgcDeliverableSpec"][];
+            /** @description Hooks */
+            creator_brief: string | null;
+            /** Format: date */
+            deadline: string | null;
+            rights: components["schemas"]["UgcRightsExpectations"];
+            currency: string;
+            /** Format: date-time */
+            opened_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** @description Brand team only. Minor units. */
+            budget?: number | null;
+            /** @description Brand team only. What's needed before opening. */
+            missing?: string[];
+            /** @description Brand team only. */
+            counts?: {
+                creators?: number;
+                awaiting_review?: number;
+                approved?: number;
+            };
+        };
+        UgcCampaignInput: {
+            brand_id?: components["schemas"]["Id"];
+            name?: string;
+            objective?: string | null;
+            audience?: string | null;
+            product?: string | null;
+            key_messages?: string[];
+            platforms?: string[];
+            deliverables?: components["schemas"]["UgcDeliverableSpec"][];
+            creator_brief?: string | null;
+            budget?: number | null;
+            currency?: string;
+            /** Format: date */
+            deadline?: string | null;
+            rights?: components["schemas"]["UgcRightsExpectations"];
+        };
+        UgcLicence: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            status: "proposed" | "active" | "revoked";
+            /** @description Active and within its dates today. */
+            current: boolean;
+            channels: string[];
+            territories: string[];
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            paid_usage: boolean;
+            whitelisting: boolean;
+            /** Format: date */
+            exclusive_until: string | null;
+            edits_allowed: boolean;
+            sublicensing: boolean;
+            /** Format: date-time */
+            accepted_at: string | null;
+            /** @enum {string|null} */
+            acceptance_method: "accepted_in_app" | "signed_document" | null;
+            /** @description Brand team only. */
+            evidence: null | components["schemas"]["UgcFile"];
+        };
+        UgcLicenceInput: {
+            creator_id: components["schemas"]["Id"];
+            channels: string[];
+            territories: string[];
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            paid_usage?: boolean;
+            whitelisting?: boolean;
+            /** Format: date */
+            exclusive_until?: string | null;
+            edits_allowed?: boolean;
+            sublicensing?: boolean;
+            /** @description Record an agreement signed elsewhere; needs evidence_asset_id. */
+            signed_outside?: boolean;
+            evidence_asset_id?: null | components["schemas"]["Id"];
+        };
+        UgcRelease: {
+            id: components["schemas"]["Id"];
+            creator_id: components["schemas"]["Id"];
+            /** @enum {string} */
+            kind: "talent" | "likeness_voice" | "location" | "music" | "third_party";
+            subject: string;
+            note: string | null;
+            evidence: null | components["schemas"]["UgcFile"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        UgcReleaseInput: {
+            creator_id: components["schemas"]["Id"];
+            kind: string;
+            subject: string;
+            evidence_asset_id?: null | components["schemas"]["Id"];
+            note?: string | null;
+        };
+        UgcMilestone: {
+            id: components["schemas"]["Id"];
+            creator_id: components["schemas"]["Id"];
+            label: string;
+            amount: number;
+            currency: string;
+            /** Format: date */
+            due_on: string | null;
+            /** @enum {string} */
+            status: "planned" | "paid_external" | "cancelled";
+            /** Format: date */
+            paid_on: string | null;
+            /** @description Brand team only. */
+            payment_reference: string | null;
+            /** @description Brand team only. */
+            evidence: null | components["schemas"]["UgcFile"];
+        };
+        UgcMilestoneInput: {
+            creator_id: components["schemas"]["Id"];
+            label: string;
+            amount: number;
+            /** Format: date */
+            due_on?: string | null;
+        };
+        UgcMilestoneUpdate: {
+            /** @enum {string} */
+            status: "paid_external" | "cancelled";
+            /** Format: date */
+            paid_on?: string | null;
+            payment_reference?: string | null;
+            evidence_asset_id?: null | components["schemas"]["Id"];
+        };
+        UgcParticipant: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            status: "invited" | "accepted" | "declined" | "removed";
+            fee: number | null;
+            /** Format: date-time */
+            responded_at: string | null;
+            creator: {
+                id: components["schemas"]["Id"];
+                name: string;
+                handle: string | null;
+                /** @description Brand team only. */
+                email?: string;
+                /** @description Brand team only. */
+                joined?: boolean;
+            };
+            licences: components["schemas"]["UgcLicence"][];
+            releases: components["schemas"]["UgcRelease"][];
+            milestones: components["schemas"]["UgcMilestone"][];
+        };
+        UgcRevision: {
+            id: components["schemas"]["Id"];
+            number: number;
+            note: string | null;
+            /** Format: date-time */
+            submitted_at: string;
+            file: null | components["schemas"]["UgcFile"];
+        };
+        UgcDeliverableData: {
+            id: components["schemas"]["Id"];
+            campaign_id: components["schemas"]["Id"];
+            creator: {
+                id: components["schemas"]["Id"];
+                name: string;
+            };
+            title: string;
+            /** @enum {string} */
+            status: "submitted" | "changes_requested" | "approved" | "rejected";
+            /** @enum {string} */
+            content_class: "authentic" | "ai_assisted" | "synthetic" | "scripted";
+            disclosure: string | null;
+            is_testimonial: boolean;
+            substantiation: string | null;
+            in_library: boolean;
+            current_revision: null | components["schemas"]["UgcRevision"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+            revisions?: components["schemas"]["UgcRevision"][];
+            comments?: {
+                id: components["schemas"]["Id"];
+                revision_id: string | null;
+                author: string | null;
+                body: string;
+                at_seconds: number | null;
+                /** Format: date-time */
+                created_at: string;
+            }[];
+            approval_problems?: string[];
+        };
+        UgcInviteInput: {
+            creator_id: components["schemas"]["Id"];
+            fee?: number | null;
+        };
+        UgcParticipantInput: {
+            fee?: number | null;
+            /** @enum {string} */
+            status?: "removed";
+        };
+        UgcReasonInput: {
+            reason: string;
+        };
+        UgcMessageInput: {
+            message: string;
+        };
+        UgcCommentInput: {
+            body: string;
+            at_seconds?: number | null;
+        };
+        UgcRevisionInput: {
+            media_asset_id: components["schemas"]["Id"];
+            note?: string | null;
+        };
+        UgcUploadInput: {
+            filename: string;
+            content_type: string;
+            size_bytes: number;
+        };
+        UgcRespondInput: {
+            accept: boolean;
+        };
+        UgcSubmitInput: {
+            title: string;
+            media_asset_id: components["schemas"]["Id"];
+            /** @enum {string} */
+            content_class: "authentic" | "ai_assisted" | "synthetic" | "scripted";
+            /** @description Required for paid or AI-made content */
+            disclosure?: string | null;
+            is_testimonial?: boolean;
+            /** @description Required for testimonials. */
+            substantiation?: string | null;
+            note?: string | null;
+        };
+        UgcMyCampaignData: {
+            campaign: components["schemas"]["UgcCampaign"];
+            participation: components["schemas"]["UgcParticipant"];
+        };
+        UgcOption: {
+            key: string;
+            label: string;
+        };
         BusinessLocation: {
             id: components["schemas"]["Id"];
             /** @constant */
@@ -4385,32 +5385,6 @@ export interface components {
             /** @enum {string} */
             target: "preview" | "production";
             verified_domain_id?: components["schemas"]["Id"];
-        };
-        UGCCampaign: {
-            id: components["schemas"]["Id"];
-            brand_id: components["schemas"]["Id"];
-            title: string;
-            /** @enum {string} */
-            status: "draft" | "recruiting" | "production" | "review" | "approved" | "completed" | "cancelled";
-            rights_requirements: {
-                [key: string]: unknown;
-            };
-        };
-        UGCCampaignListResponse: {
-            data?: components["schemas"]["UGCCampaign"][];
-        };
-        UGCCampaignCreate: {
-            brand_id: components["schemas"]["Id"];
-            title: string;
-            brief: {
-                [key: string]: unknown;
-            };
-            /** @description Must specify channel */
-            rights_requirements: {
-                [key: string]: unknown;
-            };
-            budget_minor?: number;
-            currency?: string;
         };
         SocialAutomationRecipe: {
             id: components["schemas"]["Id"];
@@ -4588,6 +5562,199 @@ export interface components {
             };
             content: {
                 "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description UGC options */
+        UgcCatalog: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        channels: components["schemas"]["UgcOption"][];
+                        content_classes: components["schemas"]["UgcOption"][];
+                        release_kinds: components["schemas"]["UgcOption"][];
+                    };
+                };
+            };
+        };
+        /** @description Creators */
+        UgcCreatorList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcCreator"][];
+                };
+            };
+        };
+        /** @description Creator */
+        UgcCreator: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcCreator"];
+                };
+            };
+        };
+        /** @description Campaigns */
+        UgcCampaignList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcCampaign"][];
+                };
+            };
+        };
+        /** @description Campaign */
+        UgcCampaign: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcCampaign"];
+                };
+            };
+        };
+        /** @description Campaign with creators */
+        UgcCampaignDetail: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcCampaign"] & {
+                        participants: components["schemas"]["UgcParticipant"][];
+                    };
+                };
+            };
+        };
+        /** @description Participation */
+        UgcParticipant: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcParticipant"];
+                };
+            };
+        };
+        /** @description Licence */
+        UgcLicence: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcLicence"];
+                };
+            };
+        };
+        /** @description Release */
+        UgcRelease: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcRelease"];
+                };
+            };
+        };
+        /** @description Milestone */
+        UgcMilestone: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcMilestone"];
+                };
+            };
+        };
+        /** @description Submissions */
+        UgcDeliverableList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcDeliverableData"][];
+                };
+            };
+        };
+        /** @description Submission */
+        UgcDeliverable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcDeliverableData"];
+                };
+            };
+        };
+        /** @description File */
+        UgcFileResponse: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcFile"];
+                };
+            };
+        };
+        /** @description Upload started */
+        UgcUploadStarted: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        file: components["schemas"]["UgcFile"];
+                        upload: {
+                            method: string;
+                            url: string;
+                            headers: {
+                                [key: string]: string;
+                            };
+                            /** Format: date-time */
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+        };
+        /** @description My campaigns */
+        UgcMyCampaignList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcMyCampaignData"][];
+                };
+            };
+        };
+        /** @description My campaign */
+        UgcMyCampaign: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["UgcMyCampaignData"];
+                };
             };
         };
         /** @description Resource not found or unavailable in current tenant */
@@ -7951,6 +9118,669 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    getUgcCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcCatalog"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listUgcCreators: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcCreatorList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createUgcCreator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcCreatorInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcCreator"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    updateUgcCreator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                creatorId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcCreatorInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcCreator"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listUgcCampaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcCampaignList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createUgcCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcCampaignInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcCampaign"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getUgcCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcCampaignDetail"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateUgcCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcCampaignInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcCampaign"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    openUgcCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcCampaign"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    closeUgcCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcCampaign"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    inviteUgcCreator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcInviteInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcParticipant"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    updateUgcParticipant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                participantId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcParticipantInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcParticipant"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    proposeUgcLicence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcLicenceInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcLicence"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    revokeUgcLicence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                licenceId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcReasonInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcLicence"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    acceptUgcLicence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                licenceId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcLicence"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    recordUgcRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcReleaseInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcRelease"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    addUgcMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcMilestoneInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcMilestone"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    updateUgcMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                milestoneId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcMilestoneUpdate"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcMilestone"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listUgcDeliverables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcDeliverableList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getUgcDeliverable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    commentOnUgcDeliverable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcCommentInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    reviseUgcDeliverable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcRevisionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    approveUgcDeliverable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    requestUgcChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcMessageInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    rejectUgcDeliverable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcMessageInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    addUgcToLibrary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    startUgcEvidenceUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcUploadInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcUploadStarted"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getUgcFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                fileId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcFileResponse"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    completeUgcUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                fileId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcFileResponse"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listMyUgcCampaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcMyCampaignList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyUgcCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["UgcMyCampaign"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    answerUgcInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcRespondInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["UgcMyCampaign"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    startUgcSubmissionUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcUploadInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcUploadStarted"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    submitUgcDeliverable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UgcSubmitInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["UgcDeliverable"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     listPeople: {
         parameters: {
             query?: never;
@@ -9058,76 +10888,6 @@ export interface operations {
         responses: {
             /** @description Deployment build queued */
             202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    listUGCCampaigns: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description UGC campaigns */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UGCCampaignListResponse"];
-                };
-            };
-        };
-    };
-    createUGCCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UGCCampaignCreate"];
-            };
-        };
-        responses: {
-            /** @description UGC campaign created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            422: components["responses"]["ValidationError"];
-        };
-    };
-    approveUGCDeliverable: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-                deliverableId: components["schemas"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deliverable approved for permitted use */
-            200: {
                 headers: {
                     [name: string]: unknown;
                 };

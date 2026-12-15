@@ -53,7 +53,9 @@ final class InvitationService
             Invitation::query()->where('workspace_id', $ctx->workspace->id)->where('email', $email)
                 ->pending()->update(['revoked_at' => now()]);
             // Members and pending invitations both take a seat.
-            $this->entitlements->ensure($ctx->workspace, 'seats');
+            if ($role->key !== 'creator') { // invited creators don't take team seats
+                $this->entitlements->ensure($ctx->workspace, 'seats');
+            }
 
             $invitation = Invitation::query()->create([
                 'workspace_id' => $ctx->workspace->id,

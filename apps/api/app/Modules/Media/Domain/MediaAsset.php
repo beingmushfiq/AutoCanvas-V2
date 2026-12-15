@@ -29,6 +29,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $checksum_sha256
  * @property string|null $alt_text
  * @property string $rights_status
+ * @property string $origin library | ugc | evidence
+ * @property string|null $ugc_deliverable_id
+ * @property string|null $content_class
+ * @property string|null $disclosure
  * @property string $status
  * @property string|null $failure_reason
  * @property Carbon $created_at

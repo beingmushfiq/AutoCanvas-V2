@@ -13,4 +13,10 @@ return [
     'upload_url_ttl_minutes' => 15,
     'download_url_ttl_minutes' => 10,
     'thumbnail_max_edge' => 480,
+
+    // Files that aren't library images: creator submissions (video too) and rights evidence (PDF too).
+    'origins' => [
+        'ugc' => ['max_bytes' => (int) env('MEDIA_UGC_MAX_BYTES', 500 * 1024 * 1024), 'files' => ['video/mp4', 'video/quicktime', 'video/webm']],
+        'evidence' => ['max_bytes' => 25 * 1024 * 1024, 'files' => ['application/pdf']],
+    ],
 ];

@@ -20,7 +20,9 @@ final class RequireWorkspacePermission
             throw new LogicException('permission middleware requires the workspace middleware first.');
         }
 
-        if (! app(WorkspaceContext::class)->can($permission)) {
+        $ctx = app(WorkspaceContext::class);
+        $allowed = array_filter(explode('|', $permission), fn (string $p): bool => $ctx->can($p));
+        if ($allowed === []) {
             throw new ApiException(
                 'permission.denied',
                 'You do not have permission to perform this action.',

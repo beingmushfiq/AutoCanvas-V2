@@ -35,6 +35,8 @@ final class PermissionCatalog
         'billing.manage' => 'Manage subscription and billing',
         'team.manage' => 'Invite members and change their roles',
         'audit.view' => 'View the audit log',
+        'ugc.manage' => 'Run UGC campaigns: creators, briefs, rights, reviews and payments',
+        'ugc.submit' => 'Take part in UGC campaigns as an invited creator',
     ];
 
     public const OWNER = 'owner';
@@ -61,7 +63,7 @@ final class PermissionCatalog
                 'workspace.view', 'workspace.manage', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
                 'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
-                'automation.manage', 'team.manage', 'audit.view',
+                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage',
             ],
         ],
         'editor' => [
@@ -71,7 +73,7 @@ final class PermissionCatalog
             'permissions' => [
                 'workspace.view', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
-                'inbox.moderate', 'analytics.view', 'analytics.export',
+                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage',
             ],
         ],
         'contributor' => [
@@ -85,6 +87,12 @@ final class PermissionCatalog
             'description' => 'Read-only access.',
             'rank' => 20,
             'permissions' => ['workspace.view', 'brand.view', 'analytics.view'],
+        ],
+        'creator' => [
+            'name' => 'Creator',
+            'description' => 'An invited creator: sees only the UGC campaigns they are part of.',
+            'rank' => 10,
+            'permissions' => ['ugc.submit'],
         ],
     ];
 

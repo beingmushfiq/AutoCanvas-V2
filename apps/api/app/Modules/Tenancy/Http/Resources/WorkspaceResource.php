@@ -10,6 +10,7 @@ use App\Modules\Identity\Domain\User;
 use App\Modules\Tenancy\Application\WorkspaceAccess;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Modules\Tenancy\Domain\WorkspaceMembership;
+use App\Shared\Features\RequireFeature;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -45,6 +46,7 @@ final class WorkspaceResource extends JsonResource
             'agency' => $workspace->parent ? ['id' => $workspace->parent->id, 'name' => $workspace->parent->name] : null,
             'plan' => ['key' => $entitlements->planKey($workspace), 'name' => $entitlements->planName($workspace)],
             'branding' => app(WhiteLabelService::class)->brandingFor($workspace),
+            'features' => RequireFeature::all(),
             'membership' => [
                 'id' => $this->membership->id,
                 'role_keys' => $this->membership->roleKeys(),

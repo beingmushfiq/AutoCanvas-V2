@@ -52,6 +52,20 @@ final class ProcessMediaAsset implements ShouldBeUnique, ShouldQueue
 
             return;
         }
+        $rules = (array) config('media.origins.'.$asset->origin, []);
+        if ($size > (int) ($rules['max_bytes'] ?? config('media.max_bytes'))) {
+            $this->reject($asset, 'file_too_large', $size);
+
+            return;
+        }
+
+        // Non-image files allowed for this origin are checked by content sniffing, not processed.
+        $headMime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($storage->readHead($asset->storage_key, 8192)) ?: 'application/octet-stream';
+        if (in_array($headMime, (array) ($rules['files'] ?? []), true)) {
+            $asset->update(['status' => MediaAsset::READY, 'mime_type' => $headMime, 'size_bytes' => $size, 'failure_reason' => null]);
+
+            return;
+        }
         if ($size > (int) config('media.max_bytes')) {
             $this->reject($asset, 'file_too_large', $size);
 

@@ -37,6 +37,10 @@ final class OutputChecker
                     }
                 }
             }
+            // Testimonial-style claims are never invented (UGC_CREATION.md §4, AI_SYSTEM.md).
+            if (preg_match('/\b(I|we)\s+(lost|gained|saved|earned|made|cured|healed|doubled|tripled)\b|\b(changed my life|life[- ]changing|five stars|5 stars|best (?:\w+ ){0,2}ever|works every time|guaranteed results)\b/i', $text) === 1) {
+                $issues[] = ['code' => 'testimonial_claim', 'message' => 'Reads like a testimonial or result claim. Use it only if a real person said it and you can substantiate it.'];
+            }
             if ($truncated) {
                 $issues[] = ['code' => 'truncated', 'message' => 'The model stopped early; the text may be incomplete.'];
             }

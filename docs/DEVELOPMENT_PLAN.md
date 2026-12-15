@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after Stage 10. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 16 Dec 2026 after Stage 11a. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -17,7 +17,11 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after 
 | 8 | Inbox, collaboration, analytics (E09, E10) | ✅ Done 15 Dec 2026 | see `git log` | D-093 – D-104 |
 | 9 | Automation & autonomy (E11, E17) | ✅ Done 15 Dec 2026 | see `git log` | D-105 – D-116 |
 | 10 | Commercial platform (E12) | ✅ Done 15 Dec 2026 | see `git log` | D-117 – D-127 |
-| 11 | Growth services (E13–E16, E18) | ⏭ Next | — | — |
+| 11a | UGC (E16) | ✅ Done 16 Dec 2026 | see `git log` | D-128 – D-137 |
+| 11b | WhatsApp (E14) | ⏭ Next | — | — |
+| 11c | Website Studio (E15) | Planned | — | — |
+| 11d | GBP & Reviews (E13), fixture-only | Planned | — | — |
+| 11e | Cross-service orchestration (E18) | Planned | — | — |
 
 **Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
 
@@ -201,7 +205,13 @@ Each stage ends with a demo-able, tested, mergeable result, checked end to end i
 
 **Still open (D-127):** other gateways and local rails, per-country tax, proration previews, trials, seat add-ons, refunds, usage reconciliation report, analytics history enforcement, branded sign-in and emails.
 
-### Stage 11 — Growth services (E13–E16, E18), each behind its own feature flag — ⏭ next
+### Stage 11 — Growth services (E13–E16, E18), each behind its own feature flag — in progress
+
+Split into sub-stages in this order (D-128): 11a UGC, 11b WhatsApp, 11c Website Studio, 11d GBP & Reviews, 11e orchestration.
+
+**11a UGC — ✅ done 16 Dec 2026.** Invited creators with a Creator role (D-129); campaigns that open only with a complete brief (D-130); licences and releases as records, accepted in-app or recorded with a signed file, with expiry warnings (D-131); submissions with revisions, comments, honest classification and disclosure (D-132); approved images added to the library with their licence, enforced when publishing (D-133); video and PDF uploads outside the library (D-134); externally paid milestones with proof (D-135); AI creator briefs that never write testimonials (D-136). Web: UGC Studio (campaigns, creators, brief editor, creator panel, review studio) and a creator portal. Still open: D-137.
+
+Remaining:
 - WhatsApp (consent ledger, webhooks, templates, inbox, then campaigns/flows).
 - Website Studio (brief, sitemap, constrained block editor, CMS, preview, then isolated deploy adapter, domains, rollback).
 - UGC (invited creators, briefs, rights grants, deliverable review; payouts deferred).
@@ -220,7 +230,7 @@ Each stage ends with a demo-able, tested, mergeable result, checked end to end i
 
 ## 3. Running AutoCanvas locally
 
-Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly), automation tick (1 min), billing tick (hourly). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
+Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly), automation tick (1 min), billing tick (hourly), UGC licence check (daily). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
 
 ## 4. Parallel non-code workstreams (owner = you/business)
 

@@ -11,6 +11,8 @@ use App\Modules\SocialConnections\Connectors\ConnectorRegistry;
 use App\Modules\SocialConnections\Connectors\PublishingConnector;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
+use App\Modules\Ugc\Application\UgcRights;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Throwable;
 
@@ -20,12 +22,12 @@ use Throwable;
  */
 final class ContentValidator
 {
-    public function __construct(private readonly ConnectorRegistry $registry) {}
+    public function __construct(private readonly ConnectorRegistry $registry, private readonly UgcRights $ugcRights) {}
 
     /**
      * @return array{general: list<array{code: string, severity: string, message: string}>, destinations: array<string, list<array{code: string, severity: string, message: string}>>}
      */
-    public function validate(ContentItem $item, ContentVersion $version): array
+    public function validate(ContentItem $item, ContentVersion $version, ?CarbonInterface $at = null): array
     {
         $general = [];
         $accountIds = $version->accountIds();
@@ -40,6 +42,7 @@ final class ContentValidator
             $asset = $media->get($id);
             $general = [...$general, ...match (true) {
                 $asset === null || $asset->trashed() => [self::issue('media.missing', 'An attached image was deleted. Remove it from the post.')],
+                $asset->origin !== 'library' => [self::issue('media.not_in_library', "\"{$asset->filename}\" isn't in the content library.")],
                 $asset->status !== MediaAsset::READY => [self::issue('media.not_ready', "\"{$asset->filename}\" isn't ready to use.")],
                 $asset->rights_status === 'unknown' => [self::issue('media.rights_unknown', "Confirm usage rights for \"{$asset->filename}\" in the Content Library before publishing.")],
                 default => [],
@@ -54,6 +57,13 @@ final class ContentValidator
         $destinations = [];
         foreach ($accountIds as $accountId) {
             $destinations[$accountId] = $this->forAccount($accounts->get($accountId), $item, $version->textFor($accountId), $mediaCount);
+            // Licensed creator content: the licence must cover this channel on the publishing date.
+            $account = $accounts->get($accountId);
+            foreach ($media as $asset) {
+                if ($account !== null && ! $asset->trashed()) {
+                    $destinations[$accountId] = [...$destinations[$accountId], ...$this->ugcRights->issuesFor($asset, $account->provider_key, $version->textFor($accountId), $at ?? now())];
+                }
+            }
         }
 
         return ['general' => $general, 'destinations' => $destinations];

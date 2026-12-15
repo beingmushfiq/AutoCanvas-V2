@@ -23,6 +23,9 @@ final class NotificationPreferences
         'inbox.assigned' => [true, true],
         'automation.approval_needed' => [true, true],
         'billing.payment_failed' => [true, true],
+        'ugc.update' => [true, true],
+        'ugc.submission' => [true, false],
+        'ugc.rights_expiring' => [true, true],
     ];
 
     /** @return list<string> Laravel notification channels */

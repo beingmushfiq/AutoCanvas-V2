@@ -1,0 +1,22 @@
+import type { AppModule } from './navigation.ts'
+import type { Workspace } from '../features/workspaces/workspaceStore.ts'
+
+/**
+ * Which modules a person sees in this workspace. Invited creators (who can't view the workspace
+ * itself) see only UGC Studio and their settings; flagged services appear only when switched on.
+ */
+export function isModuleVisible(
+  module: AppModule,
+  workspace: Workspace,
+  can: (permission: string) => boolean,
+): boolean {
+  if (!can('workspace.view')) return module.id === 'ugcStudio' || module.id === 'settings'
+  if (module.id === 'ugcStudio')
+    return workspace.features.includes('ugc') && (can('ugc.manage') || can('ugc.submit'))
+  return true
+}
+
+/** Where the app opens: the feed, or UGC Studio for creators. */
+export function landingPath(can: (permission: string) => boolean, fallback: string): string {
+  return can('workspace.view') ? fallback : '/ugc-studio'
+}

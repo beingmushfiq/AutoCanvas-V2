@@ -6,9 +6,9 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–10 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; see section 5.
-- **Next: Stage 11** (growth services) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
-- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-104).
+- **Stages 0–10 and 11a are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; see section 5.
+- **Next: Stage 11b** (WhatsApp; Stage 11 is split into sub-stages, see the plan) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-137).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
@@ -137,6 +137,13 @@ Both should pass on a clean checkout of `main`.
 - For Stripe (test mode), set `BILLING_GATEWAY=stripe`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` and the `STRIPE_PRICE_*` ids in `apps/api/.env`, and point a Stripe webhook (or `stripe listen --forward-to`) at `/api/v1/billing/webhooks/stripe`.
 - **Clients** (`/clients`, Agency plan): client workspaces with limits you set, and white-label branding with DNS-verified custom domains.
 - `billing:tick` runs hourly under `schedule:work`. Modules `Billing`, `Agency`. Decisions D-117 to D-127.
+
+## 5f. Stage 11a — UGC (done)
+
+- **UGC Studio** (`/ugc-studio`, feature flag `FEATURE_UGC`): creator directory, campaign briefs (with an AI draft of the creator brief), invitations, licences and releases, payment milestones, and a review studio with versions and time-stamped comments.
+- Creators are invited into the workspace with the **Creator** role. They see only UGC Studio: their campaigns, the brief, licence terms to accept, and their own submissions.
+- Approved images can go into the content library; posts using them are blocked unless the licence covers the network and date and the disclosure is in the text.
+- `ugc:rights-check` runs daily under `schedule:work`. Module `Ugc`. Decisions D-128 to D-137.
 
 ## 6. Continuing with Claude Code
 

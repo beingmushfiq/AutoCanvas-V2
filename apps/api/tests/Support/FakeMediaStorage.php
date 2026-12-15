@@ -30,6 +30,11 @@ final class FakeMediaStorage implements MediaStorage
         return isset($this->objects[$key]) ? strlen($this->objects[$key]['bytes']) : null;
     }
 
+    public function readHead(string $key, int $bytes): string
+    {
+        return substr($this->read($key), 0, $bytes);
+    }
+
     public function read(string $key): string
     {
         return $this->objects[$key]['bytes'] ?? '';

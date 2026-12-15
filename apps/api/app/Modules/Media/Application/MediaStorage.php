@@ -19,6 +19,9 @@ interface MediaStorage
 
     public function read(string $key): string;
 
+    /** The first bytes of an object, for sniffing large files without loading them. */
+    public function readHead(string $key, int $bytes): string;
+
     public function put(string $key, string $contents, string $contentType): void;
 
     /** @param list<string> $keys */

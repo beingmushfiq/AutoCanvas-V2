@@ -5,6 +5,8 @@ import { NavLink } from 'react-router'
 import { cn } from '../../lib/cn.ts'
 import { Tooltip } from '../../components/ui/Tooltip.tsx'
 import { navGroups, type NavGroupId } from '../navigation.ts'
+import { isModuleVisible } from '../moduleVisibility.ts'
+import { useWorkspace } from '../../features/workspaces/workspaceStore.ts'
 
 interface SidebarNavProps {
   /** false = 72px icon rail with tooltips. */
@@ -15,6 +17,13 @@ interface SidebarNavProps {
 export function SidebarNav({ expanded, onNavigate }: SidebarNavProps) {
   const { t } = useTranslation()
   const [closedGroups, setClosedGroups] = useState<Set<NavGroupId>>(new Set())
+  const { active, can } = useWorkspace()
+  const groups = navGroups
+    .map((group) => ({
+      ...group,
+      modules: group.modules.filter((m) => isModuleVisible(m, active, can)),
+    }))
+    .filter((group) => group.modules.length > 0)
 
   const toggleGroup = (id: NavGroupId) =>
     setClosedGroups((current) => {
@@ -26,7 +35,7 @@ export function SidebarNav({ expanded, onNavigate }: SidebarNavProps) {
 
   return (
     <nav aria-label={t('nav.label')} className="flex flex-col gap-4 px-3 py-2">
-      {navGroups.map((group) => {
+      {groups.map((group) => {
         const open = !expanded || !closedGroups.has(group.id)
         const listId = `nav-group-${group.id}`
         return (

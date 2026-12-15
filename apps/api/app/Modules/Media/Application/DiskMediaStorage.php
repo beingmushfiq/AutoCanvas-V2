@@ -47,6 +47,18 @@ final class DiskMediaStorage implements MediaStorage
         return (string) $this->adapter()->get($key);
     }
 
+    public function readHead(string $key, int $bytes): string
+    {
+        $stream = $this->adapter()->readStream($key);
+        if (! is_resource($stream)) {
+            return '';
+        }
+        $head = (string) fread($stream, max(1, $bytes));
+        fclose($stream);
+
+        return $head;
+    }
+
     public function put(string $key, string $contents, string $contentType): void
     {
         $this->adapter()->put($key, $contents, ['ContentType' => $contentType, 'visibility' => 'private']);

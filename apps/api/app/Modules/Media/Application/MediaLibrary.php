@@ -30,9 +30,9 @@ final class MediaLibrary
      * @param  array{filename: string, content_type: string, size_bytes: int, brand_id?: string|null}  $data
      * @return array{asset: MediaAsset, upload: array{method: string, url: string, headers: array<string, string>, expires_at: string}}
      */
-    public function startUpload(WorkspaceContext $ctx, array $data): array
+    public function startUpload(WorkspaceContext $ctx, array $data, string $origin = 'library'): array
     {
-        $max = (int) config('media.max_bytes');
+        $max = (int) config("media.origins.{$origin}.max_bytes", config('media.max_bytes'));
         if ($data['size_bytes'] > $max) {
             throw new ApiException('media.too_large', 'This file is too large. The limit is '.intdiv($max, 1024 * 1024).' MB.', 422, [
                 'fields' => ['size_bytes' => ['The file is larger than the limit.']],
@@ -56,7 +56,9 @@ final class MediaLibrary
             'filename' => self::displayName($data['filename']),
             'declared_mime' => $data['content_type'],
             'size_bytes' => $data['size_bytes'],
-        ])->save();
+        ]);
+        $asset->origin = $origin;
+        $asset->save();
 
         $expires = now()->addMinutes((int) config('media.upload_url_ttl_minutes'));
         $signed = $this->storage->presignUpload($asset->storage_key, $data['content_type'], $expires);

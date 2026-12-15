@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.11.0-draft
+  version: 1.12.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -2451,6 +2451,542 @@ paths:
       responses:
         "200": {$ref: "#/components/responses/WhiteLabel"}
         "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/ugc/catalog:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [UGC]
+      summary: "Channels, content classes and release types"
+      description: "Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off."
+      operationId: getUgcCatalog
+      responses:
+        '200': {$ref: '#/components/responses/UgcCatalog'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/creators:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [UGC]
+      summary: "The creator directory (invited creators)"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: listUgcCreators
+      responses:
+        '200': {$ref: '#/components/responses/UgcCreatorList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [UGC]
+      summary: "Add a creator to the directory"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: createUgcCreator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcCreatorInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcCreator'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/creators/{creatorId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: creatorId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [UGC]
+      summary: "Edit or archive a creator"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: updateUgcCreator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcCreatorInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcCreator'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [UGC]
+      summary: "Campaigns"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: listUgcCampaigns
+      responses:
+        '200': {$ref: '#/components/responses/UgcCampaignList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [UGC]
+      summary: "Create a draft campaign"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: createUgcCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcCampaignInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcCampaign'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [UGC]
+      summary: "A campaign with its creators, licences, releases and milestones"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: getUgcCampaign
+      responses:
+        '200': {$ref: '#/components/responses/UgcCampaignDetail'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [UGC]
+      summary: "Edit the brief (an open campaign must stay complete)"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: updateUgcCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcCampaignInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcCampaign'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}/open:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Open to creators once brief, budget, deadline and expected rights are complete"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: openUgcCampaign
+      responses:
+        '200': {$ref: '#/components/responses/UgcCampaign'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}/close:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Stop taking submissions"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: closeUgcCampaign
+      responses:
+        '200': {$ref: '#/components/responses/UgcCampaign'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}/participants:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Invite a creator (people outside the workspace get the Creator role, which takes no team seat)"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: inviteUgcCreator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcInviteInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcParticipant'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/participants/{participantId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: participantId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [UGC]
+      summary: "Change a fee or remove a creator"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: updateUgcParticipant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcParticipantInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcParticipant'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}/licences:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Propose licence terms, or record an agreement signed elsewhere (with the signed file)"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: proposeUgcLicence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcLicenceInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcLicence'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/licences/{licenceId}/revoke:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: licenceId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Revoke a licence"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: revokeUgcLicence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcReasonInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcLicence'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/licences/{licenceId}/accept:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: licenceId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "The creator accepts the exact terms (a hash of them is kept)"
+      description: "Requires ugc.submit. 404 while the ugc feature flag is off."
+      operationId: acceptUgcLicence
+      responses:
+        '200': {$ref: '#/components/responses/UgcLicence'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}/releases:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Record a talent, likeness and voice, location, music or other release"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: recordUgcRelease
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcReleaseInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcRelease'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}/milestones:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Add a payment milestone (paid outside AutoCanvas)"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: addUgcMilestone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcMilestoneInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcMilestone'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/milestones/{milestoneId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: milestoneId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [UGC]
+      summary: "Mark paid (needs a reference or proof) or cancel"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: updateUgcMilestone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcMilestoneUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcMilestone'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/campaigns/{campaignId}/deliverables:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [UGC]
+      summary: "Submissions (a creator sees only their own)"
+      description: "Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off."
+      operationId: listUgcDeliverables
+      responses:
+        '200': {$ref: '#/components/responses/UgcDeliverableList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [UGC]
+      summary: "A submission with every revision, comments and what blocks approval"
+      description: "Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off."
+      operationId: getUgcDeliverable
+      responses:
+        '200': {$ref: '#/components/responses/UgcDeliverable'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/comments:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Comment, optionally at a time in a video"
+      description: "Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off."
+      operationId: commentOnUgcDeliverable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcCommentInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcDeliverable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/revisions:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Send a new version after changes were requested"
+      description: "Requires ugc.submit. 404 while the ugc feature flag is off."
+      operationId: reviseUgcDeliverable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcRevisionInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcDeliverable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/approve:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Approve (needs a current accepted licence; consent for synthetic content; substantiation for testimonials)"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: approveUgcDeliverable
+      responses:
+        '200': {$ref: '#/components/responses/UgcDeliverable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/request-changes:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Ask for changes"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: requestUgcChanges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcMessageInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcDeliverable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/reject:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Decline a submission"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: rejectUgcDeliverable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcMessageInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcDeliverable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/add-to-library:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Put an approved image in the content library with its licence, class and disclosure"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: addUgcToLibrary
+      responses:
+        '200': {$ref: '#/components/responses/UgcDeliverable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/evidence/uploads:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [UGC]
+      summary: "Upload a signed agreement or other proof (PDF or image), kept out of the library"
+      description: "Requires ugc.manage. 404 while the ugc feature flag is off."
+      operationId: startUgcEvidenceUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcUploadInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcUploadStarted'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/files/{fileId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: fileId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [UGC]
+      summary: "A submission or evidence file (creators: only their own uploads)"
+      description: "Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off."
+      operationId: getUgcFile
+      responses:
+        '200': {$ref: '#/components/responses/UgcFileResponse'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/files/{fileId}/complete:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: fileId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Mark an upload finished so it is checked"
+      description: "Requires ugc.manage or ugc.submit. 404 while the ugc feature flag is off."
+      operationId: completeUgcUpload
+      responses:
+        '200': {$ref: '#/components/responses/UgcFileResponse'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/my/campaigns:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [UGC]
+      summary: "Campaigns the signed-in creator is part of"
+      description: "Requires ugc.submit. 404 while the ugc feature flag is off."
+      operationId: listMyUgcCampaigns
+      responses:
+        '200': {$ref: '#/components/responses/UgcMyCampaignList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [UGC]
+      summary: "One of the creator's campaigns"
+      description: "Requires ugc.submit. 404 while the ugc feature flag is off."
+      operationId: getMyUgcCampaign
+      responses:
+        '200': {$ref: '#/components/responses/UgcMyCampaign'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}/respond:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Accept or decline an invitation"
+      description: "Requires ugc.submit. 404 while the ugc feature flag is off."
+      operationId: answerUgcInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcRespondInput'}
+      responses:
+        '200': {$ref: '#/components/responses/UgcMyCampaign'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}/uploads:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Upload a submission file (image or video)"
+      description: "Requires ugc.submit. 404 while the ugc feature flag is off."
+      operationId: startUgcSubmissionUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcUploadInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcUploadStarted'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/ugc/my/campaigns/{campaignId}/deliverables:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [UGC]
+      summary: "Submit content with an honest classification and disclosure"
+      description: "Requires ugc.submit. 404 while the ugc feature flag is off."
+      operationId: submitUgcDeliverable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UgcSubmitInput'}
+      responses:
+        '201': {$ref: '#/components/responses/UgcDeliverable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /workspaces/{workspaceId}/people:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -3284,46 +3820,6 @@ paths:
         '202': {description: Deployment build queued}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
-  /workspaces/{workspaceId}/ugc/campaigns:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-    get:
-      tags: [UGC]
-      summary: List UGC campaigns
-      operationId: listUGCCampaigns
-      responses:
-        '200':
-          description: UGC campaigns
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/UGCCampaignListResponse'}
-    post:
-      tags: [UGC]
-      summary: Create a UGC campaign with brief and rights requirements
-      operationId: createUGCCampaign
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/UGCCampaignCreate'}
-      responses:
-        '201': {description: UGC campaign created}
-        '422': {$ref: '#/components/responses/ValidationError'}
-  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/approve:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: deliverableId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
-    post:
-      tags: [UGC]
-      summary: Approve UGC deliverable after rights and disclosure checks
-      operationId: approveUGCDeliverable
-      responses:
-        '200': {description: Deliverable approved for permitted use}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '409': {$ref: '#/components/responses/Conflict'}
 components:
   headers:
     RequestId:
@@ -3549,6 +4045,174 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/ErrorResponse'}
+    UgcCatalog:
+      description: UGC options
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: 
+                type: object
+                required: [channels, content_classes, release_kinds]
+                properties:
+                  channels: {type: array, items: {$ref: '#/components/schemas/UgcOption'}}
+                  content_classes: {type: array, items: {$ref: '#/components/schemas/UgcOption'}}
+                  release_kinds: {type: array, items: {$ref: '#/components/schemas/UgcOption'}}
+    UgcCreatorList:
+      description: Creators
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/UgcCreator'}}
+    UgcCreator:
+      description: Creator
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcCreator'}
+    UgcCampaignList:
+      description: Campaigns
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/UgcCampaign'}}
+    UgcCampaign:
+      description: Campaign
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcCampaign'}
+    UgcCampaignDetail:
+      description: Campaign with creators
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: 
+                allOf:
+                  - {$ref: '#/components/schemas/UgcCampaign'}
+                  - type: object
+                    required: [participants]
+                    properties:
+                      participants: {type: array, items: {$ref: '#/components/schemas/UgcParticipant'}}
+    UgcParticipant:
+      description: Participation
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcParticipant'}
+    UgcLicence:
+      description: Licence
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcLicence'}
+    UgcRelease:
+      description: Release
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcRelease'}
+    UgcMilestone:
+      description: Milestone
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcMilestone'}
+    UgcDeliverableList:
+      description: Submissions
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/UgcDeliverableData'}}
+    UgcDeliverable:
+      description: Submission
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcDeliverableData'}
+    UgcFileResponse:
+      description: File
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcFile'}
+    UgcUploadStarted:
+      description: Upload started
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: 
+                type: object
+                required: [file, upload]
+                properties:
+                  file: {$ref: '#/components/schemas/UgcFile'}
+                  upload:
+                    type: object
+                    required: [method, url, headers, expires_at]
+                    properties:
+                      method: {type: string}
+                      url: {type: string}
+                      headers: {type: object, additionalProperties: {type: string}}
+                      expires_at: {type: string, format: date-time}
+    UgcMyCampaignList:
+      description: My campaigns
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/UgcMyCampaignData'}}
+    UgcMyCampaign:
+      description: My campaign
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/UgcMyCampaignData'}
     NotFound:
       description: Resource not found or unavailable in current tenant
       content:
@@ -3688,7 +4352,7 @@ components:
         data: {$ref: "#/components/schemas/Workspace"}
     Workspace:
       type: object
-      required: [id, name, slug, type, timezone, locale, currency, mfa_required, allow_self_approval, organization, agency, plan, branding, membership]
+      required: [id, name, slug, type, timezone, locale, currency, mfa_required, allow_self_approval, organization, agency, plan, branding, features, membership]
       properties:
         id: {$ref: "#/components/schemas/Id"}
         name: {type: string}
@@ -3718,6 +4382,7 @@ components:
           properties:
             key: {type: string}
             name: {type: string}
+        features: {type: array, items: {type: string}, description: Growth services switched on by feature flag (for example ugc).}
         branding:
           oneOf:
             - type: "null"
@@ -4449,7 +5114,7 @@ components:
       type: object
       required: [type, in_app, email]
       properties:
-        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed]}
+        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed, ugc.update, ugc.submission, ugc.rights_expiring]}
         in_app: {type: boolean}
         email: {type: boolean}
     NotificationPreferencesResponse:
@@ -4642,7 +5307,7 @@ components:
       type: object
       required: [task_type, brand_id, instructions, provider, billing_mode]
       properties:
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script]}
         brand_id: {$ref: "#/components/schemas/Id"}
         instructions: {type: string, minLength: 3, maxLength: 4000}
         draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite (the draft) and reply (the comment).}
@@ -4662,7 +5327,7 @@ components:
       required: [id, task_type, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt_template, instructions, max_length, sources, reserved_credits, charged_credits, usage, error, outputs, requested_by, created_at, completed_at]
       properties:
         id: {$ref: "#/components/schemas/Id"}
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script]}
         status: {type: string, enum: [queued, running, completed, failed]}
         brand:
           type: object
@@ -5069,6 +5734,334 @@ components:
         support_email: {type: [string, "null"]}
         domain: {type: [string, "null"], description: Verified custom domain only.}
         source: {type: string, enum: [self, agency]}
+    UgcFile:
+      type: object
+      required: [id, filename, status, mime_type, size_bytes, failure_reason, url, thumbnail_url]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        filename: {type: string}
+        status: {type: string, enum: [pending, processing, ready, rejected, failed]}
+        mime_type: {type: [string, "null"]}
+        size_bytes: {type: [integer, "null"]}
+        failure_reason: {type: [string, "null"]}
+        url: {type: [string, "null"], description: Short-lived download link.}
+        thumbnail_url: {type: [string, "null"]}
+    UgcCreator:
+      type: object
+      required: [id, name, email, handle, country, languages, niches, portfolio_url, rate_note, notes, status, joined, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        email: {type: string}
+        handle: {type: [string, "null"]}
+        country: {type: [string, "null"]}
+        languages: {type: array, items: {type: string}}
+        niches: {type: array, items: {type: string}}
+        portfolio_url: {type: [string, "null"]}
+        rate_note: {type: [string, "null"]}
+        notes: {type: [string, "null"]}
+        status: {type: string, enum: [active, archived]}
+        joined: {type: boolean, description: The creator has an account in this workspace.}
+        created_at: {type: string, format: date-time}
+    UgcCreatorInput:
+      type: object
+      properties:
+        name: {type: string, maxLength: 120}
+        email: {type: string, format: email}
+        handle: {type: [string, "null"]}
+        country: {type: [string, "null"], minLength: 2, maxLength: 2}
+        languages: {type: array, items: {type: string}}
+        niches: {type: array, items: {type: string}}
+        portfolio_url: {type: [string, "null"]}
+        rate_note: {type: [string, "null"]}
+        notes: {type: [string, "null"]}
+        status: {type: string, enum: [active, archived]}
+    UgcRightsExpectations:
+      type: object
+      properties:
+        channels: {type: array, items: {type: string}}
+        territories: {type: array, items: {type: string}, description: '"worldwide" or two-letter country codes.'}
+        term_days: {type: integer}
+        paid_usage: {type: boolean}
+        exclusivity_days: {type: integer}
+        edits_allowed: {type: boolean}
+    UgcDeliverableSpec:
+      type: object
+      required: [kind, quantity]
+      properties:
+        kind: {type: string, enum: [video, photo]}
+        quantity: {type: integer, minimum: 1}
+        duration_seconds: {type: [integer, "null"]}
+        aspect_ratio: {type: [string, "null"]}
+        notes: {type: [string, "null"]}
+    UgcCampaign:
+      type: object
+      required: [id, brand, name, status, objective, audience, product, key_messages, platforms, deliverables, creator_brief, deadline, rights, currency, opened_at, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        brand:
+          type: object
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+        name: {type: string}
+        status: {type: string, enum: [draft, open, closed]}
+        objective: {type: [string, "null"]}
+        audience: {type: [string, "null"]}
+        product: {type: [string, "null"]}
+        key_messages: {type: array, items: {type: string}}
+        platforms: {type: array, items: {type: string}}
+        deliverables: {type: array, items: {$ref: "#/components/schemas/UgcDeliverableSpec"}}
+        creator_brief: {type: [string, "null"], description: Hooks, script and shot list shared with creators.}
+        deadline: {type: [string, "null"], format: date}
+        rights: {$ref: "#/components/schemas/UgcRightsExpectations"}
+        currency: {type: string}
+        opened_at: {type: [string, "null"], format: date-time}
+        created_at: {type: string, format: date-time}
+        budget: {type: [integer, "null"], description: Brand team only. Minor units.}
+        missing: {type: array, items: {type: string}, description: Brand team only. What's needed before opening.}
+        counts:
+          type: object
+          description: Brand team only.
+          properties:
+            creators: {type: integer}
+            awaiting_review: {type: integer}
+            approved: {type: integer}
+    UgcCampaignInput:
+      type: object
+      properties:
+        brand_id: {$ref: "#/components/schemas/Id"}
+        name: {type: string, maxLength: 120}
+        objective: {type: [string, "null"]}
+        audience: {type: [string, "null"]}
+        product: {type: [string, "null"]}
+        key_messages: {type: array, items: {type: string}}
+        platforms: {type: array, items: {type: string}}
+        deliverables: {type: array, items: {$ref: "#/components/schemas/UgcDeliverableSpec"}}
+        creator_brief: {type: [string, "null"]}
+        budget: {type: [integer, "null"], minimum: 0}
+        currency: {type: string}
+        deadline: {type: [string, "null"], format: date}
+        rights: {$ref: "#/components/schemas/UgcRightsExpectations"}
+    UgcLicence:
+      type: object
+      required: [id, status, current, channels, territories, starts_on, ends_on, paid_usage, whitelisting, exclusive_until, edits_allowed, sublicensing, accepted_at, acceptance_method, evidence]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        status: {type: string, enum: [proposed, active, revoked]}
+        current: {type: boolean, description: Active and within its dates today.}
+        channels: {type: array, items: {type: string}}
+        territories: {type: array, items: {type: string}}
+        starts_on: {type: string, format: date}
+        ends_on: {type: string, format: date}
+        paid_usage: {type: boolean}
+        whitelisting: {type: boolean}
+        exclusive_until: {type: [string, "null"], format: date}
+        edits_allowed: {type: boolean}
+        sublicensing: {type: boolean}
+        accepted_at: {type: [string, "null"], format: date-time}
+        acceptance_method: {type: [string, "null"], enum: [accepted_in_app, signed_document, null]}
+        evidence: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/UgcFile"}], description: Brand team only.}
+    UgcLicenceInput:
+      type: object
+      required: [creator_id, channels, territories, starts_on, ends_on]
+      properties:
+        creator_id: {$ref: "#/components/schemas/Id"}
+        channels: {type: array, items: {type: string}}
+        territories: {type: array, items: {type: string}}
+        starts_on: {type: string, format: date}
+        ends_on: {type: string, format: date}
+        paid_usage: {type: boolean}
+        whitelisting: {type: boolean}
+        exclusive_until: {type: [string, "null"], format: date}
+        edits_allowed: {type: boolean}
+        sublicensing: {type: boolean}
+        signed_outside: {type: boolean, description: Record an agreement signed elsewhere; needs evidence_asset_id.}
+        evidence_asset_id: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/Id"}]}
+    UgcRelease:
+      type: object
+      required: [id, creator_id, kind, subject, note, evidence, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        creator_id: {$ref: "#/components/schemas/Id"}
+        kind: {type: string, enum: [talent, likeness_voice, location, music, third_party]}
+        subject: {type: string}
+        note: {type: [string, "null"]}
+        evidence: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/UgcFile"}]}
+        created_at: {type: string, format: date-time}
+    UgcReleaseInput:
+      type: object
+      required: [creator_id, kind, subject]
+      properties:
+        creator_id: {$ref: "#/components/schemas/Id"}
+        kind: {type: string}
+        subject: {type: string, maxLength: 160}
+        evidence_asset_id: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/Id"}]}
+        note: {type: [string, "null"]}
+    UgcMilestone:
+      type: object
+      required: [id, creator_id, label, amount, currency, due_on, status, paid_on, payment_reference, evidence]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        creator_id: {$ref: "#/components/schemas/Id"}
+        label: {type: string}
+        amount: {type: integer}
+        currency: {type: string}
+        due_on: {type: [string, "null"], format: date}
+        status: {type: string, enum: [planned, paid_external, cancelled]}
+        paid_on: {type: [string, "null"], format: date}
+        payment_reference: {type: [string, "null"], description: Brand team only.}
+        evidence: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/UgcFile"}], description: Brand team only.}
+    UgcMilestoneInput:
+      type: object
+      required: [creator_id, label, amount]
+      properties:
+        creator_id: {$ref: "#/components/schemas/Id"}
+        label: {type: string}
+        amount: {type: integer, minimum: 1}
+        due_on: {type: [string, "null"], format: date}
+    UgcMilestoneUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [paid_external, cancelled]}
+        paid_on: {type: [string, "null"], format: date}
+        payment_reference: {type: [string, "null"]}
+        evidence_asset_id: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/Id"}]}
+    UgcParticipant:
+      type: object
+      required: [id, status, fee, responded_at, creator, licences, releases, milestones]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        status: {type: string, enum: [invited, accepted, declined, removed]}
+        fee: {type: [integer, "null"]}
+        responded_at: {type: [string, "null"], format: date-time}
+        creator:
+          type: object
+          required: [id, name, handle]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            handle: {type: [string, "null"]}
+            email: {type: string, description: Brand team only.}
+            joined: {type: boolean, description: Brand team only.}
+        licences: {type: array, items: {$ref: "#/components/schemas/UgcLicence"}}
+        releases: {type: array, items: {$ref: "#/components/schemas/UgcRelease"}}
+        milestones: {type: array, items: {$ref: "#/components/schemas/UgcMilestone"}}
+    UgcRevision:
+      type: object
+      required: [id, number, note, submitted_at, file]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        number: {type: integer}
+        note: {type: [string, "null"]}
+        submitted_at: {type: string, format: date-time}
+        file: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/UgcFile"}]}
+    UgcDeliverableData:
+      type: object
+      required: [id, campaign_id, creator, title, status, content_class, disclosure, is_testimonial, substantiation, in_library, current_revision, created_at, updated_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        campaign_id: {$ref: "#/components/schemas/Id"}
+        creator:
+          type: object
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+        title: {type: string}
+        status: {type: string, enum: [submitted, changes_requested, approved, rejected]}
+        content_class: {type: string, enum: [authentic, ai_assisted, synthetic, scripted]}
+        disclosure: {type: [string, "null"]}
+        is_testimonial: {type: boolean}
+        substantiation: {type: [string, "null"]}
+        in_library: {type: boolean}
+        current_revision: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/UgcRevision"}]}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        revisions: {type: array, items: {$ref: "#/components/schemas/UgcRevision"}}
+        comments:
+          type: array
+          items:
+            type: object
+            required: [id, revision_id, author, body, at_seconds, created_at]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              revision_id: {type: [string, "null"]}
+              author: {type: [string, "null"]}
+              body: {type: string}
+              at_seconds: {type: [integer, "null"]}
+              created_at: {type: string, format: date-time}
+        approval_problems: {type: array, items: {type: string}}
+    UgcInviteInput:
+      type: object
+      required: [creator_id]
+      properties:
+        creator_id: {$ref: "#/components/schemas/Id"}
+        fee: {type: [integer, "null"], minimum: 0}
+    UgcParticipantInput:
+      type: object
+      properties:
+        fee: {type: [integer, "null"], minimum: 0}
+        status: {type: string, enum: [removed]}
+    UgcReasonInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string, minLength: 3, maxLength: 255}
+    UgcMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string, minLength: 3, maxLength: 2000}
+    UgcCommentInput:
+      type: object
+      required: [body]
+      properties:
+        body: {type: string, maxLength: 2000}
+        at_seconds: {type: [integer, "null"], minimum: 0}
+    UgcRevisionInput:
+      type: object
+      required: [media_asset_id]
+      properties:
+        media_asset_id: {$ref: "#/components/schemas/Id"}
+        note: {type: [string, "null"]}
+    UgcUploadInput:
+      type: object
+      required: [filename, content_type, size_bytes]
+      properties:
+        filename: {type: string}
+        content_type: {type: string}
+        size_bytes: {type: integer, minimum: 1}
+    UgcRespondInput:
+      type: object
+      required: [accept]
+      properties:
+        accept: {type: boolean}
+    UgcSubmitInput:
+      type: object
+      required: [title, media_asset_id, content_class]
+      properties:
+        title: {type: string, maxLength: 160}
+        media_asset_id: {$ref: "#/components/schemas/Id"}
+        content_class: {type: string, enum: [authentic, ai_assisted, synthetic, scripted]}
+        disclosure: {type: [string, "null"], description: Required for paid or AI-made content, and kept with the content downstream.}
+        is_testimonial: {type: boolean}
+        substantiation: {type: [string, "null"], description: Required for testimonials.}
+        note: {type: [string, "null"]}
+    UgcMyCampaignData:
+      type: object
+      required: [campaign, participation]
+      properties:
+        campaign: {$ref: "#/components/schemas/UgcCampaign"}
+        participation: {$ref: "#/components/schemas/UgcParticipant"}
+    UgcOption:
+      type: object
+      required: [key, label]
+      properties:
+        key: {type: string}
+        label: {type: string}
     BusinessLocation:
       type: object
       required: [id, provider, display_name, verification_status, capabilities]
@@ -5177,29 +6170,6 @@ components:
         approval_id: {$ref: '#/components/schemas/Id'}
         target: {type: string, enum: [preview, production]}
         verified_domain_id: {$ref: '#/components/schemas/Id'}
-    UGCCampaign:
-      type: object
-      required: [id, brand_id, title, status, rights_requirements]
-      properties:
-        id: {$ref: '#/components/schemas/Id'}
-        brand_id: {$ref: '#/components/schemas/Id'}
-        title: {type: string}
-        status: {type: string, enum: [draft, recruiting, production, review, approved, completed, cancelled]}
-        rights_requirements: {type: object, additionalProperties: true}
-    UGCCampaignListResponse:
-      type: object
-      properties:
-        data: {type: array, items: {$ref: '#/components/schemas/UGCCampaign'}}
-    UGCCampaignCreate:
-      type: object
-      required: [brand_id, title, brief, rights_requirements]
-      properties:
-        brand_id: {$ref: '#/components/schemas/Id'}
-        title: {type: string, minLength: 2, maxLength: 160}
-        brief: {type: object, additionalProperties: true}
-        rights_requirements: {type: object, additionalProperties: true, description: Must specify channel, territory, term, paid usage, edits and disclosure requirements}
-        budget_minor: {type: integer, minimum: 0}
-        currency: {type: string, minLength: 3, maxLength: 3}
     SocialAutomationRecipe:
       type: object
       required: [id, name, trigger, actions, restrictions]

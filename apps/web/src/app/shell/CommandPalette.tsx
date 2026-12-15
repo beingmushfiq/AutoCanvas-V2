@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { allModules } from '../navigation.ts'
+import { isModuleVisible } from '../moduleVisibility.ts'
+import { useWorkspace } from '../../features/workspaces/workspaceStore.ts'
 import { useTheme } from '../theme/useTheme.ts'
 
 interface CommandPaletteProps {
@@ -19,6 +21,7 @@ const groupClass =
 /** Global Ctrl/Cmd+K palette: jump to any module or run a command. */
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const { t } = useTranslation()
+  const { active, can } = useWorkspace()
   const navigate = useNavigate()
   const { setPreference } = useTheme()
 
@@ -55,21 +58,23 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           {t('commandPalette.empty')}
         </Command.Empty>
         <Command.Group heading={t('commandPalette.navigate')} className={groupClass}>
-          {allModules.map((module) => {
-            const label = t(`nav.modules.${module.id}.label`)
-            return (
-              <Command.Item
-                key={module.id}
-                value={label}
-                keywords={[module.id, module.path]}
-                onSelect={() => run(() => navigate(module.path))}
-                className={itemClass}
-              >
-                <module.icon aria-hidden className="size-4 text-fg-muted" />
-                {label}
-              </Command.Item>
-            )
-          })}
+          {allModules
+            .filter((m) => isModuleVisible(m, active, can))
+            .map((module) => {
+              const label = t(`nav.modules.${module.id}.label`)
+              return (
+                <Command.Item
+                  key={module.id}
+                  value={label}
+                  keywords={[module.id, module.path]}
+                  onSelect={() => run(() => navigate(module.path))}
+                  className={itemClass}
+                >
+                  <module.icon aria-hidden className="size-4 text-fg-muted" />
+                  {label}
+                </Command.Item>
+              )
+            })}
         </Command.Group>
         <Command.Group heading={t('commandPalette.commands')} className={groupClass}>
           {(

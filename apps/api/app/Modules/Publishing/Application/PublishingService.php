@@ -49,7 +49,7 @@ final class PublishingService
             if (! $this->content->isApproved($version)) {
                 throw new ApiException('content.not_approved', 'Only approved content can be scheduled.', 409);
             }
-            $result = $this->validator->validate($item, $version);
+            $result = $this->validator->validate($item, $version, $at);
             if (ContentValidator::hasErrors($result)) {
                 throw new ApiException('content.invalid', 'Fix the problems shown for each account first.', 422, $result);
             }

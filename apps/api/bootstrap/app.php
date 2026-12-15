@@ -6,6 +6,7 @@ use App\Modules\Identity\Http\Middleware\EnsureEmailIsVerified;
 use App\Modules\Identity\Http\Middleware\RequirePasswordConfirmation;
 use App\Modules\Tenancy\Http\Middleware\RequireWorkspacePermission;
 use App\Modules\Tenancy\Http\Middleware\ResolveWorkspace;
+use App\Shared\Features\RequireFeature;
 use App\Shared\Http\Errors\ApiErrorRenderer;
 use App\Shared\Http\Middleware\AssignRequestId;
 use Illuminate\Foundation\Application;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'workspace' => ResolveWorkspace::class,
             'permission' => RequireWorkspacePermission::class,
+            'feature' => RequireFeature::class,
             'verified.email' => EnsureEmailIsVerified::class,
             // Used by Fortify's two-factor routes; answers 423 in the standard error envelope.
             'password.confirm' => RequirePasswordConfirmation::class,
