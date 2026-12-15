@@ -35,6 +35,9 @@ function describe(n: AppNotification, t: TFunction): string {
       return t('notifications.mentioned', { actor: d.actor_name, title: d.title })
     case 'inbox.assigned':
       return t('notifications.inboxAssigned', { actor: d.actor_name, author: d.author_name })
+    case 'automation.approval_needed':
+    case 'automation.message':
+      return t('notifications.automationApproval', { message: d.message })
     case 'publishing.failed':
       return t('notifications.publishingFailed', { title: d.title })
     default:

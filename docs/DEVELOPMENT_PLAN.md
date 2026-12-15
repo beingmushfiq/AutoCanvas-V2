@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after Stage 8. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after Stage 9. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -15,8 +15,8 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after 
 | 6 | Feed & discovery (E07) | ✅ Done 14 Dec 2026 | `286c376` | D-073 – D-080 |
 | 7 | AI gateway & studio (E08) + billing ledger core (E12-01/02) | ✅ Done 14 Dec 2026 | see `git log` | D-081 – D-092 |
 | 8 | Inbox, collaboration, analytics (E09, E10) | ✅ Done 15 Dec 2026 | see `git log` | D-093 – D-104 |
-| 9 | Automation & autonomy (E11, E17) | ⏭ Next | — | — |
-| 10 | Commercial platform (E12) | Planned | — | — |
+| 9 | Automation & autonomy (E11, E17) | ✅ Done 15 Dec 2026 | see `git log` | D-105 – D-116 |
+| 10 | Commercial platform (E12) | ⏭ Next | — | — |
 | 11 | Growth services (E13–E16, E18) | Planned | — | — |
 
 **Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
@@ -173,10 +173,21 @@ Each stage ends with a demo-able, tested, mergeable result, checked end to end i
 
 **Still open (D-103):** AI insights on analytics, client workspaces and role templates, tasks, saved replies, private messages. Real networks' comments and analytics wait for the first real connector.
 
-### Stage 9 — Automation & autonomy (E11, then E17) — ⏭ next
-Workflow JSON schema, run/step state machine with leases, policy evaluator for Assistant/Copilot/Autopilot, hard stops, caps, quiet hours, dry run, kill switch. Then social automation recipes on the same engine.
+### Stage 9 — Automation & autonomy (E11, E17) — ✅ done 15 Dec 2026
 
-### Stage 10 — Commercial platform (E12 remainder)
+**Planned:** workflow JSON schema, run/step state machine with leases, policy evaluator for Assistant/Copilot/Autopilot, hard stops, caps, quiet hours, dry run, kill switch; then social automation recipes on the same engine.
+
+**Delivered:**
+- Workflow engine: versioned, server-validated definitions from a code catalog (D-105); triggers only from verified events, ignoring anything from before activation (D-106); idempotent runs and steps with leases on the `automation` queue (D-107).
+- Policy evaluator re-checked before every step, with each check and its reason stored (D-108); Assistant, Copilot and Autopilot with an allowlist, Autopilot only for owners and admins (D-109); caps on outside actions, AI credit caps, quiet hours, cooldowns and one reply per conversation (D-110).
+- Approvals with notifications and re-checks under the approver's permissions (D-111); dry runs that change nothing (D-112); emergency stop and per-account pause (D-113); comment and feed text handled as data, with an injection test through a full run (D-114).
+- Recipes: comment triage, FAQ replies, failed-post alert, weekly digest, keyword watch (D-115).
+- Web: Automation Center (`/automation`) with workflows, approvals, run history with every policy check, recipes, a list-based editor, the emergency stop and account pauses.
+- Operations: `automation` queue; `automation:tick` every minute.
+
+**Still open (D-116):** scheduling and repurposing recipes, webhook and mention triggers, branching and waits, a visual canvas editor, formal injection evaluation sets.
+
+### Stage 10 — Commercial platform (E12 remainder) — ⏭ next
 Plans/entitlements service, payment adapter, verified webhooks, subscription lifecycle, agency/client hierarchy, white-label.
 
 ### Stage 11 — Growth services (E13–E16, E18), each behind its own feature flag
@@ -198,7 +209,7 @@ Plans/entitlements service, payment adapter, verified webhooks, subscription lif
 
 ## 3. Running AutoCanvas locally
 
-Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
+Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly), automation tick (1 min). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
 
 ## 4. Parallel non-code workstreams (owner = you/business)
 

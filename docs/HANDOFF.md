@@ -6,8 +6,8 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–8 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; see section 5.
-- **Next: Stage 9** (automation and autonomy) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- **Stages 0–9 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; see section 5.
+- **Next: Stage 10** (commercial platform) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
 - Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-104).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
@@ -62,7 +62,7 @@ cd D:\autocanvas\apps\api; php artisan serve
 cd D:\autocanvas; pnpm --filter @autocanvas/web dev
 ```
 ```powershell
-cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds,ai,sync
+cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation
 ```
 ```powershell
 cd D:\autocanvas\apps\api; php artisan schedule:work
@@ -122,6 +122,13 @@ Both should pass on a clean checkout of `main`.
 - **Inbox** (`/inbox`): comments on connected accounts' posts (simulated by the Test Network), assignment, status, reply drafts, AI suggestions, guarded sending.
 - **Analytics** (`/analytics`): per-account metrics with source and freshness, post performance, CSV export.
 - Modules `Collaboration`, `Inbox`, `Analytics`; pulls run on the `sync` queue. Test Network accounts connected before Stage 8 already have the needed scopes. Decisions D-093 to D-104.
+
+## 5d. Stage 9 — automation and autonomy (done)
+
+- **Automation Center** (`/automation`): workflows from recipes or the editor, activation in Assistant, Copilot or Autopilot, dry runs, run history with every policy check, approvals, the emergency stop and per-account pauses.
+- Runs need the worker listening on the `automation` queue and `schedule:work` (for `automation:tick`, scheduled runs and resuming waits).
+- Autopilot needs an owner or admin, and still asks unless an action is allowlisted. Approvals notify whoever activated the workflow.
+- Module `Automation`. Decisions D-105 to D-116.
 
 ## 6. Continuing with Claude Code
 

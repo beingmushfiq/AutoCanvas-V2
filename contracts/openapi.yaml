@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.9.0-draft
+  version: 1.10.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -36,7 +36,6 @@ tags:
   - name: WhatsApp
   - name: Websites
   - name: UGC
-  - name: SocialAutomation
 paths:
   /health/live:
     get:
@@ -1725,6 +1724,280 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
         "409": {$ref: "#/components/responses/Conflict"}
         "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/automation/catalog:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Automation]
+      summary: Triggers, conditions, actions, modes and recipes
+      description: Requires brand.view. Only triggers from sources AutoCanvas verifies are offered.
+      operationId: getAutomationCatalog
+      responses:
+        "200":
+          description: Catalog
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AutomationCatalogResponse"}
+  /workspaces/{workspaceId}/automation:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Automation]
+      summary: Workflows, stop switches and approvals waiting
+      operationId: getAutomationOverview
+      responses:
+        "200": {$ref: "#/components/responses/AutomationOverview"}
+  /workspaces/{workspaceId}/automation/emergency-stop:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Automation]
+      summary: Stop or resume every automation in the workspace
+      description: Requires automation.manage. Audited.
+      operationId: setAutomationEmergencyStop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stopped]
+              properties:
+                stopped: {type: boolean}
+      responses:
+        "200": {$ref: "#/components/responses/AutomationOverview"}
+  /workspaces/{workspaceId}/automation/accounts/{socialAccountId}/pause:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: socialAccountId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Automation]
+      summary: Pause or resume automations for one account
+      operationId: setAccountAutomationPaused
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paused]
+              properties:
+                paused: {type: boolean}
+      responses:
+        "200": {$ref: "#/components/responses/AutomationOverview"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/automation/workflows:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Automation]
+      summary: Create a workflow (from a recipe or a definition)
+      description: Requires automation.manage. New workflows are drafts in Assistant mode.
+      operationId: createAutomationWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 120}
+                recipe: {type: [string, "null"]}
+                definition: {$ref: "#/components/schemas/WorkflowDefinition"}
+      responses:
+        "201": {$ref: "#/components/responses/Workflow"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/automation/workflows/{workflowId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/WorkflowId"}
+    get:
+      tags: [Automation]
+      summary: A workflow
+      operationId: getAutomationWorkflow
+      responses:
+        "200": {$ref: "#/components/responses/Workflow"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [Automation]
+      summary: Rename or change rules
+      description: A rules change is a new version; an active workflow is paused until re-activated.
+      operationId: updateAutomationWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, minLength: 1, maxLength: 120}
+                definition: {$ref: "#/components/schemas/WorkflowDefinition"}
+      responses:
+        "200": {$ref: "#/components/responses/Workflow"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+    delete:
+      tags: [Automation]
+      summary: Delete a workflow and its history
+      operationId: deleteAutomationWorkflow
+      responses:
+        "204": {description: Deleted}
+  /workspaces/{workspaceId}/automation/workflows/{workflowId}/activate:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/WorkflowId"}
+    post:
+      tags: [Automation]
+      summary: Activate in a mode
+      description: >-
+        Records who activated it and their permissions at that moment; the workflow can never do
+        more. Autopilot needs workspace.manage. Audited.
+      operationId: activateAutomationWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: {type: string, enum: [assistant, copilot, autopilot]}
+      responses:
+        "200": {$ref: "#/components/responses/Workflow"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+  /workspaces/{workspaceId}/automation/workflows/{workflowId}/pause:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/WorkflowId"}
+    post:
+      tags: [Automation]
+      summary: Pause a workflow
+      operationId: pauseAutomationWorkflow
+      responses:
+        "200": {$ref: "#/components/responses/Workflow"}
+  /workspaces/{workspaceId}/automation/workflows/{workflowId}/run:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/WorkflowId"}
+    post:
+      tags: [Automation]
+      summary: Run a manual or scheduled workflow now
+      operationId: runAutomationWorkflow
+      responses:
+        "202":
+          description: Run queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/WorkflowRunSummary"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/automation/workflows/{workflowId}/dry-run:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/WorkflowId"}
+    post:
+      tags: [Automation]
+      summary: Preview each step's policy decision without doing anything
+      description: Uses the most recent fitting event (for example the latest comment) when there is one.
+      operationId: dryRunAutomationWorkflow
+      responses:
+        "200": {$ref: "#/components/responses/WorkflowRun"}
+  /workspaces/{workspaceId}/automation/runs:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Automation]
+      summary: Recent runs
+      operationId: listAutomationRuns
+      parameters:
+        - {name: workflow_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Runs, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/WorkflowRunSummary"}}
+  /workspaces/{workspaceId}/automation/runs/{runId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: runId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Automation]
+      summary: A run with each step's decision, output and cost
+      operationId: getAutomationRun
+      responses:
+        "200": {$ref: "#/components/responses/WorkflowRun"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/automation/approvals:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Automation]
+      summary: Steps waiting for a decision that you may make
+      operationId: listAutomationApprovals
+      responses:
+        "200":
+          description: Waiting steps
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - {$ref: "#/components/schemas/WorkflowStep"}
+                        - type: object
+                          required: [run_id, workflow, event, preview]
+                          properties:
+                            run_id: {$ref: "#/components/schemas/Id"}
+                            workflow:
+                              type: object
+                              required: [id, name]
+                              properties:
+                                id: {$ref: "#/components/schemas/Id"}
+                                name: {type: string}
+                            event: {type: object, additionalProperties: {type: string}}
+                            preview:
+                              type: object
+                              properties:
+                                reply: {type: [string, "null"]}
+                                comment: {type: [string, "null"]}
+                                issues: {type: array, items: {$ref: "#/components/schemas/AiIssue"}}
+  /workspaces/{workspaceId}/automation/steps/{stepId}/approve:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: stepId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Automation]
+      summary: Approve a waiting step (re-checked with your permissions, then run)
+      operationId: approveAutomationStep
+      responses:
+        "200": {$ref: "#/components/responses/WorkflowRun"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/automation/steps/{stepId}/reject:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: stepId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Automation]
+      summary: Decline a waiting step (stops the run)
+      operationId: rejectAutomationStep
+      responses:
+        "200": {$ref: "#/components/responses/WorkflowRun"}
+        "403": {$ref: "#/components/responses/Forbidden"}
   /workspaces/{workspaceId}/people:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -2389,36 +2662,6 @@ paths:
                   data: {type: array, items: {$ref: "#/components/schemas/CalendarEntry"}}
         "404": {$ref: "#/components/responses/NotFound"}
         "422": {$ref: "#/components/responses/ValidationError"}
-  /workspaces/{workspaceId}/automation/workflows:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-    get:
-      tags: [Automation]
-      summary: List workflows
-      operationId: listAutomationWorkflows
-      responses:
-        '200':
-          description: Workflows
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/AutomationWorkflow'}
-    post:
-      tags: [Automation]
-      summary: Create workflow draft
-      operationId: createAutomationWorkflow
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/AutomationWorkflowCreate'}
-      responses:
-        '201': {description: Workflow draft created}
-        '422': {$ref: '#/components/responses/ValidationError'}
   /workspaces/{workspaceId}/business-locations:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -2628,19 +2871,6 @@ paths:
         '200': {description: Deliverable approved for permitted use}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
-  /workspaces/{workspaceId}/social-automation/recipes:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-    get:
-      tags: [SocialAutomation]
-      summary: List social automation recipes compatible with current capabilities
-      operationId: listSocialAutomationRecipes
-      responses:
-        '200':
-          description: Available recipes and restrictions
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/SocialAutomationRecipeListResponse'}
 components:
   headers:
     RequestId:
@@ -2690,6 +2920,11 @@ components:
       in: query
       description: Last day (UTC), YYYY-MM-DD. Defaults to today.
       schema: {type: string, format: date}
+    WorkflowId:
+      name: workflowId
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
     ContentId:
       name: contentId
       in: path
@@ -2730,6 +2965,40 @@ components:
             required: [data]
             properties:
               data: {$ref: '#/components/schemas/InboxConversationDetail'}
+    Workflow:
+      description: Workflow
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/Workflow'}
+    WorkflowRun:
+      description: Run with steps
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WorkflowRunDetail'}
+    AutomationOverview:
+      description: Automation overview
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [emergency_stop, paused_accounts, workflows, waiting_approvals]
+                properties:
+                  emergency_stop: {type: [string, 'null'], format: date-time}
+                  paused_accounts: {type: array, items: {$ref: '#/components/schemas/Id'}}
+                  workflows: {type: array, items: {$ref: '#/components/schemas/Workflow'}}
+                  waiting_approvals: {type: integer}
     NotFound:
       description: Resource not found or unavailable in current tenant
       content:
@@ -3613,7 +3882,7 @@ components:
       type: object
       required: [type, in_app, email]
       properties:
-        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned]}
+        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed]}
         in_app: {type: boolean}
         email: {type: boolean}
     NotificationPreferencesResponse:
@@ -3965,21 +4234,198 @@ components:
                       amount_usd_micros: {type: [integer, "null"]}
                       note: {type: [string, "null"]}
                       created_at: {type: string, format: date-time}
-    AutomationWorkflow:
+    WorkflowDefinition:
       type: object
+      required: [trigger, actions]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
+        trigger:
+          type: object
+          required: [type]
+          properties:
+            type: {type: string, enum: [manual, schedule, comment.received, post.published, post.failed, keyword.detected]}
+            config: {type: object, additionalProperties: true, description: "schedule: {time, timezone, weekdays}; keyword.detected: {keywords}"}
+        conditions:
+          type: array
+          items:
+            type: object
+            required: [type]
+            properties:
+              type: {type: string, enum: [text_contains, text_not_contains, account_in]}
+              config: {type: object, additionalProperties: true}
+        actions:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: object
+            required: [type]
+            properties:
+              type: {type: string, enum: [notify, assign_inbox, draft_reply, send_reply, draft_post, create_report]}
+              config: {type: object, additionalProperties: true}
+        guardrails:
+          type: object
+          properties:
+            daily_cap: {type: integer, minimum: 1, maximum: 500, description: Outside actions per day.}
+            weekly_cap: {type: integer, minimum: 1, maximum: 2000}
+            cooldown_minutes: {type: integer, minimum: 0, maximum: 10080}
+            max_credits_per_day: {type: integer, minimum: 0}
+            quiet_hours:
+              oneOf:
+                - type: "null"
+                - type: object
+                  required: [start, end, timezone]
+                  properties:
+                    start: {type: string}
+                    end: {type: string}
+                    timezone: {type: string}
+        scope:
+          type: object
+          properties:
+            account_ids: {type: array, items: {$ref: "#/components/schemas/Id"}, description: Accounts outside actions may use.}
+        autopilot_allowlist: {type: array, items: {type: string}, description: Outside actions Autopilot may run without approval.}
+    Workflow:
+      type: object
+      required: [id, name, recipe, status, mode, version, definition, activated_by, activated_at, next_run_at, last_run, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
         name: {type: string}
-        status: {type: string, enum: [draft, active, paused, archived]}
-        autonomy_mode: {type: string, enum: [assistant, copilot, autopilot]}
-    AutomationWorkflowCreate:
+        recipe: {type: [string, "null"]}
+        status: {type: string, enum: [draft, active, paused]}
+        mode: {type: string, enum: [assistant, copilot, autopilot]}
+        version: {type: [integer, "null"]}
+        definition: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/WorkflowDefinition"}]}
+        activated_by: {type: [string, "null"]}
+        activated_at: {type: [string, "null"], format: date-time}
+        next_run_at: {type: [string, "null"], format: date-time}
+        last_run:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, status, summary, created_at]
+              properties:
+                id: {$ref: "#/components/schemas/Id"}
+                status: {type: string}
+                summary: {type: [string, "null"]}
+                created_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+    PolicyDecision:
       type: object
-      required: [name, definition]
+      required: [outcome, reasons, checks, resume_at]
       properties:
-        name: {type: string, minLength: 2, maxLength: 120}
-        definition: {type: object, additionalProperties: true}
-        autonomy_mode: {type: string, enum: [assistant, copilot, autopilot], default: assistant}
-
+        outcome: {type: string, enum: [allow, approve, defer, block]}
+        reasons: {type: array, items: {type: string}}
+        checks:
+          type: array
+          items:
+            type: object
+            required: [key, ok, detail]
+            properties:
+              key: {type: string}
+              ok: {type: boolean}
+              detail: {type: string}
+        resume_at: {type: [string, "null"], format: date-time}
+    WorkflowStep:
+      type: object
+      required: [id, position, action, label, external, status, decision, output, error, credits, approved_by, finished_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        position: {type: integer}
+        action: {type: string}
+        label: {type: string}
+        external: {type: boolean}
+        status: {type: string, enum: [pending, running, waiting_approval, completed, skipped, blocked, failed]}
+        decision: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/PolicyDecision"}]}
+        output: {type: [object, "null"], additionalProperties: true}
+        error: {type: [string, "null"]}
+        credits: {type: integer}
+        approved_by: {type: [string, "null"]}
+        finished_at: {type: [string, "null"], format: date-time}
+    WorkflowRunSummary:
+      type: object
+      required: [id, workflow, trigger, dry_run, status, summary, event, resume_at, created_at, finished_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        workflow:
+          type: object
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+        trigger: {type: string}
+        dry_run: {type: boolean}
+        status: {type: string, enum: [queued, running, waiting, completed, blocked, failed, cancelled]}
+        summary: {type: [string, "null"]}
+        event: {type: object, additionalProperties: {type: string}, description: Sanitized event data; untrusted text.}
+        resume_at: {type: [string, "null"], format: date-time}
+        created_at: {type: string, format: date-time}
+        finished_at: {type: [string, "null"], format: date-time}
+    WorkflowRunDetail:
+      allOf:
+        - {$ref: "#/components/schemas/WorkflowRunSummary"}
+        - type: object
+          required: [version, steps]
+          properties:
+            version: {type: integer}
+            steps: {type: array, items: {$ref: "#/components/schemas/WorkflowStep"}}
+    AutomationCatalogResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [triggers, conditions, actions, modes, recipes]
+          properties:
+            triggers:
+              type: array
+              items:
+                type: object
+                required: [key, label, description, conversation]
+                properties:
+                  key: {type: string}
+                  label: {type: string}
+                  description: {type: string}
+                  conversation: {type: boolean}
+            conditions:
+              type: array
+              items:
+                type: object
+                required: [key, label]
+                properties:
+                  key: {type: string}
+                  label: {type: string}
+            actions:
+              type: array
+              items:
+                type: object
+                required: [key, label, description, external, permission, capability, conversation, ai]
+                properties:
+                  key: {type: string}
+                  label: {type: string}
+                  description: {type: string}
+                  external: {type: boolean}
+                  permission: {type: array, items: {type: string}}
+                  capability: {type: [string, "null"]}
+                  conversation: {type: boolean}
+                  ai: {type: boolean}
+            modes:
+              type: array
+              items:
+                type: object
+                required: [key, label, description]
+                properties:
+                  key: {type: string, enum: [assistant, copilot, autopilot]}
+                  label: {type: string}
+                  description: {type: string}
+            recipes:
+              type: array
+              items:
+                type: object
+                required: [key, name, description, definition]
+                properties:
+                  key: {type: string}
+                  name: {type: string}
+                  description: {type: string}
+                  definition: {$ref: "#/components/schemas/WorkflowDefinition"}
     BusinessLocation:
       type: object
       required: [id, provider, display_name, verification_status, capabilities]

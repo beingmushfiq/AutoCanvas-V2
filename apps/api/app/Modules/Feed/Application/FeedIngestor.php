@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Feed\Application;
 
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSource;
 
@@ -30,7 +31,7 @@ final class FeedIngestor
             }
             // A future publish date can't jump the queue.
             $sortAt = $entry->publishedAt !== null && $entry->publishedAt->lt($now) ? $entry->publishedAt : $now;
-            FeedItem::query()->create([
+            $item = FeedItem::query()->create([
                 'workspace_id' => $source->workspace_id,
                 'feed_source_id' => $source->id,
                 'dedupe_key' => $key,
@@ -49,6 +50,9 @@ final class FeedIngestor
                 'sort_at' => $sortAt,
             ]);
             $new++;
+            app(AutomationEvents::class)->emit('keyword.detected', $source->workspace_id, "feed:{$item->id}", [
+                'feed_item_id' => $item->id, 'brand_id' => $source->brand_id, 'title' => $item->title, 'text' => $item->text_excerpt, 'url' => $item->canonical_url,
+            ], $sortAt);
         }
         if ($new > 0) {
             $source->increment('items_collected', $new);

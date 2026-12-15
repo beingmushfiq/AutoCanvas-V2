@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Ai\Http\Controllers\AiController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Audit\Http\Controllers\AuditEventController;
+use App\Modules\Automation\Http\Controllers\AutomationController;
 use App\Modules\Brands\Http\Controllers\BrandController;
 use App\Modules\Collaboration\Http\Controllers\CollaborationController;
 use App\Modules\Content\Http\Controllers\CalendarController;
@@ -92,6 +93,27 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+
+            // Automation: workflows, runs, approvals and stop switches.
+            Route::get('automation/catalog', [AutomationController::class, 'catalog'])->middleware('permission:brand.view')->name('automation.catalog');
+            Route::get('automation', [AutomationController::class, 'overview'])->middleware('permission:brand.view')->name('automation.overview');
+            Route::get('automation/approvals', [AutomationController::class, 'approvals'])->middleware('permission:brand.view')->name('automation.approvals');
+            Route::get('automation/runs', [AutomationController::class, 'runs'])->middleware('permission:brand.view')->name('automation.runs');
+            Route::get('automation/runs/{workflowRun}', [AutomationController::class, 'showRun'])->whereUuid('workflowRun')->middleware('permission:brand.view')->name('automation.runs.show');
+            Route::post('automation/steps/{workflowStep}/approve', [AutomationController::class, 'approve'])->whereUuid('workflowStep')->middleware('permission:brand.view')->name('automation.steps.approve');
+            Route::post('automation/steps/{workflowStep}/reject', [AutomationController::class, 'reject'])->whereUuid('workflowStep')->middleware('permission:brand.view')->name('automation.steps.reject');
+            Route::post('automation/emergency-stop', [AutomationController::class, 'emergencyStop'])->middleware('permission:automation.manage')->name('automation.emergency-stop');
+            Route::post('automation/accounts/{socialAccount}/pause', [AutomationController::class, 'pauseAccount'])->whereUuid('socialAccount')->middleware('permission:automation.manage')->name('automation.accounts.pause');
+            Route::post('automation/workflows', [AutomationController::class, 'store'])->middleware('permission:automation.manage')->name('automation.workflows.store');
+            Route::prefix('automation/workflows/{workflow}')->whereUuid('workflow')->group(function (): void {
+                Route::get('/', [AutomationController::class, 'show'])->middleware('permission:brand.view')->name('automation.workflows.show');
+                Route::patch('/', [AutomationController::class, 'update'])->middleware('permission:automation.manage')->name('automation.workflows.update');
+                Route::delete('/', [AutomationController::class, 'destroy'])->middleware('permission:automation.manage')->name('automation.workflows.destroy');
+                Route::post('activate', [AutomationController::class, 'activate'])->middleware('permission:automation.manage')->name('automation.workflows.activate');
+                Route::post('pause', [AutomationController::class, 'pause'])->middleware('permission:automation.manage')->name('automation.workflows.pause');
+                Route::post('run', [AutomationController::class, 'run'])->middleware('permission:automation.manage')->name('automation.workflows.run');
+                Route::post('dry-run', [AutomationController::class, 'dryRun'])->middleware('permission:automation.manage')->name('automation.workflows.dry-run');
+            });
 
             // Collaboration: comments with mentions, people to mention or assign.
             Route::get('people', [CollaborationController::class, 'people'])->middleware('permission:brand.view')->name('people');

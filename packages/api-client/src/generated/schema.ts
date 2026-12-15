@@ -1550,6 +1550,320 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/automation/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Triggers, conditions, actions, modes and recipes
+         * @description Requires brand.view. Only triggers from sources AutoCanvas verifies are offered.
+         */
+        get: operations["getAutomationCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Workflows, stop switches and approvals waiting */
+        get: operations["getAutomationOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/emergency-stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop or resume every automation in the workspace
+         * @description Requires automation.manage. Audited.
+         */
+        post: operations["setAutomationEmergencyStop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/accounts/{socialAccountId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                socialAccountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause or resume automations for one account */
+        post: operations["setAccountAutomationPaused"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a workflow (from a recipe or a definition)
+         * @description Requires automation.manage. New workflows are drafts in Assistant mode.
+         */
+        post: operations["createAutomationWorkflow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/workflows/{workflowId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        /** A workflow */
+        get: operations["getAutomationWorkflow"];
+        put?: never;
+        post?: never;
+        /** Delete a workflow and its history */
+        delete: operations["deleteAutomationWorkflow"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename or change rules
+         * @description A rules change is a new version; an active workflow is paused until re-activated.
+         */
+        patch: operations["updateAutomationWorkflow"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/workflows/{workflowId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate in a mode
+         * @description Records who activated it and their permissions at that moment; the workflow can never do more. Autopilot needs workspace.manage. Audited.
+         */
+        post: operations["activateAutomationWorkflow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/workflows/{workflowId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause a workflow */
+        post: operations["pauseAutomationWorkflow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/workflows/{workflowId}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run a manual or scheduled workflow now */
+        post: operations["runAutomationWorkflow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/workflows/{workflowId}/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview each step's policy decision without doing anything
+         * @description Uses the most recent fitting event (for example the latest comment) when there is one.
+         */
+        post: operations["dryRunAutomationWorkflow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Recent runs */
+        get: operations["listAutomationRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                runId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** A run with each step's decision, output and cost */
+        get: operations["getAutomationRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Steps waiting for a decision that you may make */
+        get: operations["listAutomationApprovals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/steps/{stepId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                stepId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a waiting step (re-checked with your permissions, then run) */
+        post: operations["approveAutomationStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/steps/{stepId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                stepId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a waiting step (stops the run) */
+        post: operations["rejectAutomationStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/people": {
         parameters: {
             query?: never;
@@ -2131,26 +2445,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/automation/workflows": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        /** List workflows */
-        get: operations["listAutomationWorkflows"];
-        put?: never;
-        /** Create workflow draft */
-        post: operations["createAutomationWorkflow"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/workspaces/{workspaceId}/business-locations": {
         parameters: {
             query?: never;
@@ -2323,25 +2617,6 @@ export interface paths {
         put?: never;
         /** Approve UGC deliverable after rights and disclosure checks */
         post: operations["approveUGCDeliverable"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/workspaces/{workspaceId}/social-automation/recipes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        /** List social automation recipes compatible with current capabilities */
-        get: operations["listSocialAutomationRecipes"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3087,7 +3362,7 @@ export interface components {
         };
         NotificationPreference: {
             /** @enum {string} */
-            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned";
+            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed";
             in_app: boolean;
             email: boolean;
         };
@@ -3366,24 +3641,164 @@ export interface components {
                 }[];
             };
         };
-        AutomationWorkflow: {
-            id?: components["schemas"]["Id"];
-            name?: string;
-            /** @enum {string} */
-            status?: "draft" | "active" | "paused" | "archived";
-            /** @enum {string} */
-            autonomy_mode?: "assistant" | "copilot" | "autopilot";
-        };
-        AutomationWorkflowCreate: {
-            name: string;
-            definition: {
-                [key: string]: unknown;
+        WorkflowDefinition: {
+            trigger: {
+                /** @enum {string} */
+                type: "manual" | "schedule" | "comment.received" | "post.published" | "post.failed" | "keyword.detected";
+                /** @description schedule: {time, timezone, weekdays}; keyword.detected: {keywords} */
+                config?: {
+                    [key: string]: unknown;
+                };
             };
-            /**
-             * @default assistant
-             * @enum {string}
-             */
-            autonomy_mode: "assistant" | "copilot" | "autopilot";
+            conditions?: {
+                /** @enum {string} */
+                type: "text_contains" | "text_not_contains" | "account_in";
+                config?: {
+                    [key: string]: unknown;
+                };
+            }[];
+            actions: {
+                /** @enum {string} */
+                type: "notify" | "assign_inbox" | "draft_reply" | "send_reply" | "draft_post" | "create_report";
+                config?: {
+                    [key: string]: unknown;
+                };
+            }[];
+            guardrails?: {
+                /** @description Outside actions per day. */
+                daily_cap?: number;
+                weekly_cap?: number;
+                cooldown_minutes?: number;
+                max_credits_per_day?: number;
+                quiet_hours?: null | {
+                    start: string;
+                    end: string;
+                    timezone: string;
+                };
+            };
+            scope?: {
+                /** @description Accounts outside actions may use. */
+                account_ids?: components["schemas"]["Id"][];
+            };
+            /** @description Outside actions Autopilot may run without approval. */
+            autopilot_allowlist?: string[];
+        };
+        Workflow: {
+            id: components["schemas"]["Id"];
+            name: string;
+            recipe: string | null;
+            /** @enum {string} */
+            status: "draft" | "active" | "paused";
+            /** @enum {string} */
+            mode: "assistant" | "copilot" | "autopilot";
+            version: number | null;
+            definition: null | components["schemas"]["WorkflowDefinition"];
+            activated_by: string | null;
+            /** Format: date-time */
+            activated_at: string | null;
+            /** Format: date-time */
+            next_run_at: string | null;
+            last_run: null | {
+                id: components["schemas"]["Id"];
+                status: string;
+                summary: string | null;
+                /** Format: date-time */
+                created_at: string;
+            };
+            /** Format: date-time */
+            created_at: string;
+        };
+        PolicyDecision: {
+            /** @enum {string} */
+            outcome: "allow" | "approve" | "defer" | "block";
+            reasons: string[];
+            checks: {
+                key: string;
+                ok: boolean;
+                detail: string;
+            }[];
+            /** Format: date-time */
+            resume_at: string | null;
+        };
+        WorkflowStep: {
+            id: components["schemas"]["Id"];
+            position: number;
+            action: string;
+            label: string;
+            external: boolean;
+            /** @enum {string} */
+            status: "pending" | "running" | "waiting_approval" | "completed" | "skipped" | "blocked" | "failed";
+            decision: null | components["schemas"]["PolicyDecision"];
+            output: {
+                [key: string]: unknown;
+            } | null;
+            error: string | null;
+            credits: number;
+            approved_by: string | null;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        WorkflowRunSummary: {
+            id: components["schemas"]["Id"];
+            workflow: {
+                id: components["schemas"]["Id"];
+                name: string;
+            };
+            trigger: string;
+            dry_run: boolean;
+            /** @enum {string} */
+            status: "queued" | "running" | "waiting" | "completed" | "blocked" | "failed" | "cancelled";
+            summary: string | null;
+            /** @description Sanitized event data; untrusted text. */
+            event: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            resume_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        WorkflowRunDetail: components["schemas"]["WorkflowRunSummary"] & {
+            version: number;
+            steps: components["schemas"]["WorkflowStep"][];
+        };
+        AutomationCatalogResponse: {
+            data: {
+                triggers: {
+                    key: string;
+                    label: string;
+                    description: string;
+                    conversation: boolean;
+                }[];
+                conditions: {
+                    key: string;
+                    label: string;
+                }[];
+                actions: {
+                    key: string;
+                    label: string;
+                    description: string;
+                    external: boolean;
+                    permission: string[];
+                    capability: string | null;
+                    conversation: boolean;
+                    ai: boolean;
+                }[];
+                modes: {
+                    /** @enum {string} */
+                    key: "assistant" | "copilot" | "autopilot";
+                    label: string;
+                    description: string;
+                }[];
+                recipes: {
+                    key: string;
+                    name: string;
+                    description: string;
+                    definition: components["schemas"]["WorkflowDefinition"];
+                }[];
+            };
         };
         BusinessLocation: {
             id: components["schemas"]["Id"];
@@ -3564,6 +3979,45 @@ export interface components {
                 };
             };
         };
+        /** @description Workflow */
+        Workflow: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["Workflow"];
+                };
+            };
+        };
+        /** @description Run with steps */
+        WorkflowRun: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WorkflowRunDetail"];
+                };
+            };
+        };
+        /** @description Automation overview */
+        AutomationOverview: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        /** Format: date-time */
+                        emergency_stop: string | null;
+                        paused_accounts: components["schemas"]["Id"][];
+                        workflows: components["schemas"]["Workflow"][];
+                        waiting_approvals: number;
+                    };
+                };
+            };
+        };
         /** @description Resource not found or unavailable in current tenant */
         NotFound: {
             headers: {
@@ -3630,6 +4084,7 @@ export interface components {
         AnalyticsFrom: string;
         /** @description Last day (UTC), YYYY-MM-DD. Defaults to today. */
         AnalyticsTo: string;
+        WorkflowId: components["schemas"]["Id"];
         ContentId: components["schemas"]["Id"];
         BrandId: components["schemas"]["Id"];
         AssetId: components["schemas"]["Id"];
@@ -6016,6 +6471,361 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    getAutomationCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Catalog */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationCatalogResponse"];
+                };
+            };
+        };
+    };
+    getAutomationOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["AutomationOverview"];
+        };
+    };
+    setAutomationEmergencyStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    stopped: boolean;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["AutomationOverview"];
+        };
+    };
+    setAccountAutomationPaused: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                socialAccountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    paused: boolean;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["AutomationOverview"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    recipe?: string | null;
+                    definition?: components["schemas"]["WorkflowDefinition"];
+                };
+            };
+        };
+        responses: {
+            201: components["responses"]["Workflow"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Workflow"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    definition?: components["schemas"]["WorkflowDefinition"];
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Workflow"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    activateAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "assistant" | "copilot" | "autopilot";
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Workflow"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    pauseAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Workflow"];
+        };
+    };
+    runAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Run queued */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkflowRunSummary"];
+                    };
+                };
+            };
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    dryRunAutomationWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["parameters"]["WorkflowId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WorkflowRun"];
+        };
+    };
+    listAutomationRuns: {
+        parameters: {
+            query?: {
+                workflow_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Runs, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkflowRunSummary"][];
+                    };
+                };
+            };
+        };
+    };
+    getAutomationRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                runId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WorkflowRun"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAutomationApprovals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Waiting steps */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["WorkflowStep"] & {
+                            run_id: components["schemas"]["Id"];
+                            workflow: {
+                                id: components["schemas"]["Id"];
+                                name: string;
+                            };
+                            event: {
+                                [key: string]: string;
+                            };
+                            preview: {
+                                reply?: string | null;
+                                comment?: string | null;
+                                issues?: components["schemas"]["AiIssue"][];
+                            };
+                        })[];
+                    };
+                };
+            };
+        };
+    };
+    approveAutomationStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                stepId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WorkflowRun"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    rejectAutomationStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                stepId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WorkflowRun"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     listPeople: {
         parameters: {
             query?: never;
@@ -6892,55 +7702,6 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
-    listAutomationWorkflows: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Workflows */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["AutomationWorkflow"][];
-                    };
-                };
-            };
-        };
-    };
-    createAutomationWorkflow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AutomationWorkflowCreate"];
-            };
-        };
-        responses: {
-            /** @description Workflow draft created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            422: components["responses"]["ValidationError"];
-        };
-    };
     listBusinessLocations: {
         parameters: {
             query?: never;
@@ -7249,28 +8010,6 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
-        };
-    };
-    listSocialAutomationRecipes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Available recipes and restrictions */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SocialAutomationRecipeListResponse"];
-                };
-            };
         };
     };
 }

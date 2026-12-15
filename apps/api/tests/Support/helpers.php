@@ -2,13 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Feed\Application\FeedEntry;
 use App\Modules\Feed\Application\FeedIngestor;
 use App\Modules\Feed\Domain\FeedSource;
 use App\Modules\Feed\Fetching\HostResolver;
 use App\Modules\Identity\Domain\User;
+use App\Modules\Inbox\Application\InboxSyncer;
+use App\Modules\Inbox\Domain\InboxConversation;
+use App\Modules\Inbox\Domain\InboxMessage;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Media\Jobs\ProcessMediaAsset;
+use App\Modules\SocialConnections\Domain\AccountCapability;
+use App\Modules\SocialConnections\Domain\ProviderSyncState;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
 use App\Modules\Tenancy\Application\WorkspaceProvisioner;
@@ -254,4 +260,60 @@ function enableOpenAiForTests(): void
         'ai.providers.openai.price' => ['input_usd_per_mtok' => 2.0, 'output_usd_per_mtok' => 8.0, 'source' => 'test', 'verified_at' => now()->toDateString()],
         'ai.providers.openai.managed_key' => null,
     ]);
+}
+
+/**
+ * Organization with an approved brand and two test-network accounts assigned to it.
+ *
+ * @return array{owner: User, ws: Workspace, brand: string, business: string, creator: string}
+ */
+function automationSetup($test): array
+{
+    [$owner, $ws] = orgOwner();
+    $test->actingAs($owner);
+    $brand = approvedBrand($test, $ws);
+    connectTestNetwork($test, $owner, $ws, 'full', $brand);
+    $test->actingAs($owner);
+    $accounts = SocialAccount::query()->where('workspace_id', $ws->id)->pluck('id', 'display_name');
+
+    return ['owner' => $owner, 'ws' => $ws, 'brand' => $brand, 'business' => $accounts['Test Business Page'], 'creator' => $accounts['Test Creator Profile']];
+}
+
+/** Creates a workflow from a definition and activates it. Returns the workflow JSON. */
+function activeWorkflow($test, array $s, array $definition, string $mode = 'copilot'): array
+{
+    $base = "/api/v1/workspaces/{$s['ws']->id}/automation/workflows";
+    $wf = $test->postJson($base, ['name' => 'Test workflow', 'definition' => $definition])->assertCreated()->json('data');
+
+    return $test->postJson("{$base}/{$wf['id']}/activate", ['mode' => $mode])->assertOk()->json('data');
+}
+
+/** Pulls new comments for an account (as the scheduler would). */
+function pullComments(string $accountId): void
+{
+    ProviderSyncState::query()->update(['next_sync_at' => now()->subMinute()]);
+    // Stands in for the hourly permission re-check when tests move the clock forward.
+    AccountCapability::query()->update(['expires_at' => now()->addDay()]);
+    app(InboxSyncer::class)->sync(SocialAccount::query()->findOrFail($accountId));
+}
+
+/** One new comment arriving now, recorded and announced exactly as InboxSyncer does. Returns the message. */
+function arrivingComment(string $accountId, string $text, string $author = 'Visitor'): InboxMessage
+{
+    $account = SocialAccount::query()->findOrFail($accountId);
+    $external = 'test:'.Str::random(8);
+    $conversation = InboxConversation::query()->create([
+        'workspace_id' => $account->workspace_id, 'social_account_id' => $account->id, 'brand_id' => $account->brand_id,
+        'external_id' => $external, 'author_name' => $author, 'last_message_at' => now(),
+    ]);
+    $message = InboxMessage::query()->create([
+        'workspace_id' => $account->workspace_id, 'inbox_conversation_id' => $conversation->id, 'direction' => 'in',
+        'external_id' => $external, 'author_name' => $author, 'body' => $text, 'status' => 'received', 'occurred_at' => now(),
+    ]);
+    app(AutomationEvents::class)->emit('comment.received', $account->workspace_id, "comment:{$message->id}", [
+        'conversation_id' => $conversation->id, 'message_id' => $message->id, 'account_id' => $account->id,
+        'brand_id' => $conversation->brand_id, 'text' => $text, 'title' => "Comment from {$author}",
+    ], now());
+
+    return $message;
 }

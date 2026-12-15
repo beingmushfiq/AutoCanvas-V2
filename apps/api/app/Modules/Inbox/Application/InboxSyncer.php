@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Inbox\Application;
 
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Inbox\Domain\InboxConversation;
 use App\Modules\Inbox\Domain\InboxMessage;
 use App\Modules\SocialConnections\Application\AccountStreamSync;
@@ -48,7 +49,7 @@ final class InboxSyncer
                 if ($exists) {
                     continue;
                 }
-                InboxMessage::query()->create([
+                $message = InboxMessage::query()->create([
                     'workspace_id' => $account->workspace_id, 'inbox_conversation_id' => $conversation->id,
                     'direction' => $comment->fromAccount ? 'out' : 'in', 'external_id' => $comment->externalId,
                     'author_name' => mb_substr($comment->authorName, 0, 200), 'body' => mb_substr($comment->text, 0, 10000),
@@ -57,6 +58,10 @@ final class InboxSyncer
                 if (! $comment->fromAccount) {
                     // A new message reopens a finished conversation.
                     $conversation->forceFill(['unread' => true, 'status' => 'open', 'last_message_at' => max($conversation->last_message_at, $comment->createdAt)])->save();
+                    app(AutomationEvents::class)->emit('comment.received', $account->workspace_id, "comment:{$message->id}", [
+                        'conversation_id' => $conversation->id, 'message_id' => $message->id, 'account_id' => $account->id,
+                        'brand_id' => $conversation->brand_id, 'text' => $comment->text, 'title' => "Comment from {$comment->authorName}",
+                    ], $comment->createdAt);
                 }
             }
 

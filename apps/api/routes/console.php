@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 use App\Modules\Ai\Domain\AiGenerationJob;
 use App\Modules\Analytics\Application\AnalyticsSyncer;
+use App\Modules\Automation\Application\AutomationEvents;
+use App\Modules\Automation\Application\AutomationService;
+use App\Modules\Automation\Domain\Workflow;
+use App\Modules\Automation\Domain\WorkflowRun;
+use App\Modules\Automation\Jobs\ExecuteRun;
 use App\Modules\Billing\Application\CreditLedger;
 use App\Modules\Feed\Application\FeedSourceService;
 use App\Modules\Feed\Domain\FeedItem;
@@ -128,3 +133,22 @@ Artisan::command('connections:recheck-capabilities', function (): void {
 })->purpose('Re-check account permissions before they expire');
 
 Schedule::command('connections:recheck-capabilities')->hourly()->withoutOverlapping();
+
+// Automation: start scheduled workflows that are due, and resume runs that were waiting (quiet hours, cooldown).
+Artisan::command('automation:tick', function (AutomationEvents $events): void {
+    $W = Workflow::class;
+    $due = $W::query()->where('status', 'active')->whereNotNull('next_run_at')->where('next_run_at', '<=', now())->with('currentVersion')->get();
+    foreach ($due as $workflow) {
+        $config = $workflow->currentVersion?->definition['trigger']['config'] ?? null;
+        if (! is_array($config)) {
+            continue;
+        }
+        $events->start($workflow, 'schedule', 'schedule:'.$workflow->next_run_at?->toIso8601String(), ['title' => 'Scheduled run'], false);
+        $workflow->forceFill(['next_run_at' => AutomationService::nextRun($config)])->save();
+    }
+    $resumed = WorkflowRun::query()->where('status', 'waiting')->whereNotNull('resume_at')->where('resume_at', '<=', now())->pluck('id');
+    $resumed->each(fn (string $id) => ExecuteRun::dispatch($id));
+    $this->info("Started {$due->count()} scheduled run(s); resumed {$resumed->count()}.");
+})->purpose('Start due scheduled workflows and resume waiting runs');
+
+Schedule::command('automation:tick')->everyMinute()->withoutOverlapping();

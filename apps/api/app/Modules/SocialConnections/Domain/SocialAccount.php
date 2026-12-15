@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * A page/profile/channel exposed by a connection, optionally attached to a brand.
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $username
  * @property string|null $avatar_url
  * @property string $status
+ * @property Carbon|null $automation_paused_at
  * @property-read SocialConnection $connection
  * @property-read Collection<int, AccountCapability> $capabilities
  */

@@ -6,6 +6,7 @@ namespace App\Modules\Inbox\Domain;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $sent_by
  * @property string|null $error
  * @property Carbon $occurred_at
+ * @property-read InboxConversation $conversation
  */
 final class InboxMessage extends Model
 {
@@ -34,5 +36,11 @@ final class InboxMessage extends Model
     protected function casts(): array
     {
         return ['occurred_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<InboxConversation, $this> */
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(InboxConversation::class, 'inbox_conversation_id');
     }
 }

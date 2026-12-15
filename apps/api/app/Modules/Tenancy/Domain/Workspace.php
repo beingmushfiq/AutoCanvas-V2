@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Tenancy\Domain;
 
 use App\Modules\Ai\Domain\AiGenerationJob;
+use App\Modules\Automation\Domain\Workflow;
+use App\Modules\Automation\Domain\WorkflowRun;
+use App\Modules\Automation\Domain\WorkflowStep;
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\Content\Domain\ContentItem;
 use App\Modules\Feed\Domain\FeedItem;
@@ -22,6 +25,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * The tenant boundary. Every tenant-owned record carries workspace_id.
@@ -37,6 +41,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $currency
  * @property bool $mfa_required
  * @property bool $allow_self_approval
+ * @property Carbon|null $automation_paused_at
+ * @property string|null $automation_paused_by
  * @property-read Organization|null $organization
  */
 #[Fillable(['organization_id', 'owner_user_id', 'type', 'name', 'slug', 'timezone', 'locale', 'currency', 'mfa_required', 'allow_self_approval'])]
@@ -55,6 +61,7 @@ class Workspace extends Model
             'type' => WorkspaceType::class,
             'mfa_required' => 'boolean',
             'allow_self_approval' => 'boolean',
+            'automation_paused_at' => 'datetime',
         ];
     }
 
@@ -133,6 +140,24 @@ class Workspace extends Model
     public function inboxConversations(): HasMany
     {
         return $this->hasMany(InboxConversation::class);
+    }
+
+    /** @return HasMany<Workflow, $this> */
+    public function workflows(): HasMany
+    {
+        return $this->hasMany(Workflow::class);
+    }
+
+    /** @return HasMany<WorkflowRun, $this> */
+    public function workflowRuns(): HasMany
+    {
+        return $this->hasMany(WorkflowRun::class);
+    }
+
+    /** @return HasMany<WorkflowStep, $this> */
+    public function workflowSteps(): HasMany
+    {
+        return $this->hasMany(WorkflowStep::class);
     }
 
     /** @return HasMany<Invitation, $this> */

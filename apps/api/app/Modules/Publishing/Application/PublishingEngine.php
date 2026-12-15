@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Publishing\Application;
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Content\Application\ContentService;
 use App\Modules\Content\Application\ContentValidator;
 use App\Modules\Content\Notifications\ContentReviewNotification;
@@ -168,6 +169,7 @@ final class PublishingEngine
                 'account' => $destination->account->display_name, 'provider_post_id' => $result->providerPostId,
             ]);
             $this->aggregator->refresh($destination->item);
+            $this->emit('post.published', $destination);
 
             return;
         }
@@ -232,7 +234,16 @@ final class PublishingEngine
             $this->audit->record('publishing.failed', $this->workspace($destination), $destination, ['code' => $code, 'account' => $destination->account->display_name]);
             $creator = $destination->item->created_by ? User::query()->find($destination->item->created_by) : null;
             $creator?->notify(new ContentReviewNotification('publishing.failed', $destination->item, $destination->account->display_name));
+            $this->emit('post.failed', $destination);
         }
+    }
+
+    private function emit(string $type, D $destination): void
+    {
+        app(AutomationEvents::class)->emit($type, $destination->workspace_id, "{$type}:{$destination->id}", [
+            'destination_id' => $destination->id, 'content_id' => $destination->content_item_id, 'account_id' => $destination->social_account_id,
+            'brand_id' => $destination->item->brand_id, 'title' => $destination->item->title, 'url' => $destination->provider_url,
+        ]);
     }
 
     private function recordAttempt(PublishingAttempt $attempt, string $outcome, ?string $code = null, ?string $summary = null): void

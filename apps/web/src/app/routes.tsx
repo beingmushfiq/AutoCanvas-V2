@@ -10,6 +10,8 @@ import { BrandDetailPage } from '../features/brands/BrandDetailPage.tsx'
 import { BrandsPage } from '../features/brands/BrandsPage.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
+import { AutomationPage } from '../features/automation/AutomationPage.tsx'
+import { WorkflowEditorPage } from '../features/automation/WorkflowEditorPage.tsx'
 import { AnalyticsPage } from '../features/analytics/AnalyticsPage.tsx'
 import { InboxPage } from '../features/inbox/InboxPage.tsx'
 import { AiStudioPage } from '../features/ai/AiStudioPage.tsx'
@@ -71,6 +73,9 @@ export const routes: RouteObject[] = [
           { path: 'ai-studio', element: <AiStudioPage /> },
           { path: 'inbox', element: <InboxPage /> },
           { path: 'analytics', element: <AnalyticsPage /> },
+          { path: 'automation', element: <AutomationPage /> },
+          { path: 'automation/new', element: <WorkflowEditorPage /> },
+          { path: 'automation/:workflowId', element: <WorkflowEditorPage /> },
           { path: 'settings', element: <SettingsPage /> },
           ...allModules
             .filter((module) => module.plannedStage !== null)

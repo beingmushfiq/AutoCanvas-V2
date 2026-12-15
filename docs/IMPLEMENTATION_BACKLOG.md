@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 15 Dec 2026, after Stage 8)
+## Progress (updated 15 Dec 2026, after Stage 9)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -20,9 +20,11 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E12 Billing (ledger part) | 7 | 0 | 1 | 5 |
 | E09 Collaboration and inbox | 8 | 2 | 3 | 0 |
 | E10 Analytics | 8 | 4 | 1 | 1 |
-| E11, E13 – E18 | 9 – 11 | 0 | 0 | all |
+| E11 Automation and autonomy | 9 | 7 | 0 | 0 |
+| E17 Social automation recipes | 9 | 5 | 1 | 0 |
+| E13 – E16, E18 | 11 | 0 | 0 | all |
 
-**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights.
+**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations.
 
 ## Epic E00 — Repository and developer experience
 
@@ -138,13 +140,13 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 
 ## Epic E11 — Automation and autonomy
 
-- [ ] E11-01 Workflow schema, version and validation.
-- [ ] E11-02 Trigger/condition/action registry.
-- [ ] E11-03 Run/step state machine, leases and idempotency.
-- [ ] E11-04 Assistant/Copilot/Autopilot policy evaluator.
-- [ ] E11-05 Approval, budget/frequency caps, quiet hours and allowlists.
-- [ ] E11-06 Dry run, run history, audit evidence and emergency stop.
-- [ ] E11-07 Prompt injection and unsafe tool-use evaluations.
+- [x] E11-01 Workflow schema, version and validation. — *Done: Stage 9 (D-105).*
+- [x] E11-02 Trigger/condition/action registry. — *Done: code catalog (D-105, D-106).*
+- [x] E11-03 Run/step state machine, leases and idempotency. — *Done (D-107).*
+- [x] E11-04 Assistant/Copilot/Autopilot policy evaluator. — *Done (D-108, D-109).*
+- [x] E11-05 Approval, budget/frequency caps, quiet hours and allowlists. — *Done (D-110, D-111).*
+- [x] E11-06 Dry run, run history, audit evidence and emergency stop. — *Done (D-112, D-113).*
+- [x] E11-07 Prompt injection and unsafe tool-use evaluations. — *Done as tests (D-114); a formal evaluation set is still open (D-116).*
 
 ## Epic E12 — Billing, agencies and SaaS operations
 
@@ -214,12 +216,12 @@ Select tasks E00-01 through E00-04, E01-01 through E01-05, E02-01 through E02-06
 
 ## Epic E17 — Social Media Automation Recipes
 
-- [ ] E17-01 Social trigger/action catalogue on shared workflow engine.
-- [ ] E17-02 Prebuilt recipes for content scheduling, repurposing, social listening and reporting.
-- [ ] E17-03 Comment/mention triage and AI reply drafting.
-- [ ] E17-04 Capability/permission/consent check at every external action.
-- [ ] E17-05 Frequency caps, duplicate/cooldown rules, quiet hours and kill switch.
-- [ ] E17-06 Dry-run preview, run history, audit and policy-denial explanations.
+- [x] E17-01 Social trigger/action catalogue on shared workflow engine. — *Done (D-105, D-106).*
+- [ ] E17-02 Prebuilt recipes for content scheduling, repurposing, social listening and reporting. — *Partly done: triage, FAQ replies, failed-post alert, weekly digest and keyword watch (D-115); scheduling and repurposing recipes open.*
+- [x] E17-03 Comment/mention triage and AI reply drafting. — *Done for comments; mentions wait for a connector that supplies them.*
+- [x] E17-04 Capability/permission/consent check at every external action. — *Done (D-108).*
+- [x] E17-05 Frequency caps, duplicate/cooldown rules, quiet hours and kill switch. — *Done (D-110, D-113).*
+- [x] E17-06 Dry-run preview, run history, audit and policy-denial explanations. — *Done (D-108, D-112).*
 
 **Acceptance:** No unsupported, spammy or unconsented action is executed; idempotency and emergency stop tests pass.
 
