@@ -43,3 +43,10 @@
   --shadow-float: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
   color-scheme: dark;
 }
+
+/* White-label accent (Stage 10, D-125): validated for white text at 4.5:1 or more, so used in the
+   light theme only; the dark theme keeps its own light accent. */
+:root[data-brand-accent]:not([data-theme='dark']) {
+  --accent: var(--brand-accent);
+  --accent-contrast: #ffffff;
+}

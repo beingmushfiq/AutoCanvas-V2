@@ -85,7 +85,7 @@ final class AiController
 
         return new JsonResponse(['data' => [
             'balance' => $this->ledger->balance($ctx->workspace),
-            'monthly_allowance' => (int) config('billing.monthly_allowance'),
+            'monthly_allowance' => $this->ledger->monthlyAllowance($ctx->workspace),
             'credit_usd' => (int) config('billing.credit_usd_micros') / 1_000_000,
             'period' => now()->utc()->format('Y-m'),
             'resets_at' => now()->utc()->startOfMonth()->addMonth()->toIso8601String(),

@@ -1864,6 +1864,398 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/webhooks/{gateway}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gateway: "stripe" | "simulated";
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Payment gateway webhook
+         * @description No session. Each request is verified by the gateway's signature (Stripe-Signature, or the simulated gateway's own), stored once per event id, and applied idempotently. Older state changes than one already applied are ignored. Checkout outcomes are only accepted for sessions AutoCanvas started.
+         */
+        post: operations["receiveBillingWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Plan, limits with usage, credits and subscription
+         * @description Requires workspace.view. Starting or changing a subscription needs billing.manage.
+         */
+        get: operations["getBillingOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Plans and credit packs (prices are placeholders until commercial validation) */
+        get: operations["listBillingPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a hosted checkout for a plan
+         * @description Requires billing.manage. The plan applies only once the gateway confirms payment by webhook.
+         */
+        post: operations["startBillingCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/credits/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a hosted checkout for a credit pack */
+        post: operations["startCreditCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/subscription/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change plan or billing interval */
+        post: operations["changeBillingPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/subscription/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel at the end of the paid period */
+        post: operations["cancelBillingSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/subscription/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo a pending cancellation */
+        post: operations["resumeBillingSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open the gateway's customer portal (payment methods, invoices) */
+        post: operations["openBillingPortal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Invoices received from the gateway */
+        get: operations["listInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/simulated/checkout/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                sessionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The simulated gateway's checkout page data (local and tests only)
+         * @description 404 unless the simulated gateway is configured.
+         */
+        get: operations["getSimulatedCheckout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/simulated/checkout/{sessionId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                sessionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay or decline on the simulated gateway (nothing is charged)
+         * @description The simulated gateway then sends signed webhooks through the normal pipeline.
+         */
+        post: operations["completeSimulatedCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/simulated/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the current period on the simulated gateway, paid or failed (local and tests only) */
+        post: operations["renewSimulatedSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Client workspaces this agency manages
+         * @description Requires workspace.manage.
+         */
+        get: operations["listClientWorkspaces"];
+        put?: never;
+        /**
+         * Create a client workspace with explicit limits
+         * @description You become its owner. The agency pays; nothing is pooled beyond the limits set here.
+         */
+        post: operations["createClientWorkspace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/clients/{clientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                clientId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a client's limits */
+        patch: operations["updateClientLimits"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/clients/{clientId}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                clientId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand a client workspace over intact, on its own free plan */
+        post: operations["releaseClientWorkspace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/white-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** White-label branding and custom domain */
+        get: operations["getWhiteLabel"];
+        /**
+         * Set the brand name, logo, accent colour and support email
+         * @description Needs a plan with white_label. The accent colour must give white text at least 4.5:1 contrast.
+         */
+        put: operations["updateWhiteLabel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/white-label/domain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Add a custom domain to verify */
+        put: operations["setWhiteLabelDomain"];
+        post?: never;
+        /** Remove the custom domain */
+        delete: operations["removeWhiteLabelDomain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/white-label/domain/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the domain's DNS TXT record */
+        post: operations["verifyWhiteLabelDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/people": {
         parameters: {
             query?: never;
@@ -2730,6 +3122,16 @@ export interface components {
                 id: components["schemas"]["Id"];
                 name: string;
             } | null;
+            /** @description For a client workspace, the agency that manages and pays for it. */
+            agency: {
+                id: components["schemas"]["Id"];
+                name: string;
+            } | null;
+            plan: {
+                key: string;
+                name: string;
+            };
+            branding: null | components["schemas"]["WorkspaceBranding"];
             /** @description The caller's own membership. */
             membership: {
                 id: components["schemas"]["Id"];
@@ -3362,7 +3764,7 @@ export interface components {
         };
         NotificationPreference: {
             /** @enum {string} */
-            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed";
+            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed";
             in_app: boolean;
             email: boolean;
         };
@@ -3800,6 +4202,79 @@ export interface components {
                 }[];
             };
         };
+        Plan: {
+            key: string;
+            name: string;
+            description: string;
+            /** @description Prices are placeholders until commercial validation. */
+            placeholder: boolean;
+            prices: {
+                /** @description Minor currency units. */
+                month: number;
+                year: number;
+            };
+            currency: string;
+            /** @description null means unlimited. */
+            entitlements: {
+                [key: string]: number | boolean | null;
+            };
+            current: boolean;
+        };
+        Entitlement: {
+            key: string;
+            label: string;
+            limit: number | boolean | null;
+            used: number | null;
+        };
+        Invoice: {
+            id: components["schemas"]["Id"];
+            number: string | null;
+            /** @enum {string} */
+            status: "open" | "paid" | "void" | "uncollectible";
+            amount_due: number;
+            amount_paid: number;
+            currency: string;
+            description: string | null;
+            hosted_url: string | null;
+            simulated: boolean;
+            /** Format: date-time */
+            period_start: string | null;
+            /** Format: date-time */
+            period_end: string | null;
+            /** Format: date-time */
+            issued_at: string;
+            /** Format: date-time */
+            paid_at: string | null;
+        };
+        ClientLimits: {
+            seats: number;
+            brands: number;
+            social_accounts: number;
+            monthly_ai_credits: number;
+        };
+        ClientWorkspace: {
+            id: components["schemas"]["Id"];
+            name: string;
+            timezone: string;
+            /** Format: date-time */
+            created_at: string | null;
+            usage: {
+                [key: string]: {
+                    limit: number;
+                    used: number;
+                };
+            };
+        };
+        WorkspaceBranding: {
+            name: string;
+            logo_url: string | null;
+            accent_color: string | null;
+            support_email: string | null;
+            /** @description Verified custom domain only. */
+            domain: string | null;
+            /** @enum {string} */
+            source: "self" | "agency";
+        };
         BusinessLocation: {
             id: components["schemas"]["Id"];
             /** @constant */
@@ -4016,6 +4491,103 @@ export interface components {
                         waiting_approvals: number;
                     };
                 };
+            };
+        };
+        /** @description Billing overview */
+        BillingOverview: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        plan: {
+                            key: string;
+                            name: string;
+                        };
+                        managed_by: {
+                            id: components["schemas"]["Id"];
+                            name: string;
+                        } | null;
+                        subscription: {
+                            /** @enum {string} */
+                            status: "incomplete" | "trialing" | "active" | "past_due" | "grace_period" | "suspended" | "cancelled" | "expired";
+                            plan_key: string;
+                            /** @enum {string} */
+                            interval: "month" | "year";
+                            /** Format: date-time */
+                            current_period_end: string | null;
+                            cancel_at_period_end: boolean;
+                            /** Format: date-time */
+                            grace_ends_at: string | null;
+                            gateway: string;
+                        } | null;
+                        entitlements: components["schemas"]["Entitlement"][];
+                        credits: {
+                            balance: number;
+                            monthly_allowance: number;
+                            allowance_left: number;
+                            /** @description Purchased credits never expire and are used after the allowance. */
+                            purchased: number;
+                        };
+                        can_manage: boolean;
+                        gateway: {
+                            key: string;
+                            simulated: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        /** @description Where to send the person */
+        RedirectUrl: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        url: string;
+                    };
+                };
+            };
+        };
+        /** @description White-label settings */
+        WhiteLabel: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        entitled: boolean;
+                        brand_name: string | null;
+                        accent_color: string | null;
+                        support_email: string | null;
+                        logo: null | components["schemas"]["MediaAsset"];
+                        domain: {
+                            name: string;
+                            /** @enum {string} */
+                            status: "pending" | "verified" | "failed";
+                            error: string | null;
+                            record_name: string;
+                            record_value: string;
+                            /** Format: date-time */
+                            checked_at: string | null;
+                            /** Format: date-time */
+                            verified_at: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+        /** @description A plan limit would be exceeded (`plan.limit_reached`); details name the limit, its value and current use. */
+        PlanLimitReached: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
             };
         };
         /** @description Resource not found or unavailable in current tenant */
@@ -6824,6 +7396,559 @@ export interface operations {
         responses: {
             200: components["responses"]["WorkflowRun"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    receiveBillingWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gateway: "stripe" | "simulated";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Received */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        received: boolean;
+                        /** @enum {string} */
+                        outcome: "applied" | "ignored" | "stale" | "duplicate";
+                    };
+                };
+            };
+            /** @description Signature or payload could not be verified */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getBillingOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["BillingOverview"];
+        };
+    };
+    listBillingPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Plans */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            currency: string;
+                            plans: components["schemas"]["Plan"][];
+                            credit_packs: {
+                                key: string;
+                                name: string;
+                                credits: number;
+                                /** @description Minor currency units. */
+                                price: number;
+                                placeholder: boolean;
+                            }[];
+                            labels: {
+                                key: string;
+                                label: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    startBillingCheckout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    plan: string;
+                    /** @enum {string} */
+                    interval: "month" | "year";
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["RedirectUrl"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            /** @description The gateway isn't configured for this option (`billing.not_configured`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startCreditCheckout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pack: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["RedirectUrl"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    changeBillingPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    plan: string;
+                    /** @enum {string} */
+                    interval: "month" | "year";
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["BillingOverview"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    cancelBillingSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["BillingOverview"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    resumeBillingSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["BillingOverview"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    openBillingPortal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["RedirectUrl"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listInvoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Invoice"][];
+                    };
+                };
+            };
+        };
+    };
+    getSimulatedCheckout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                sessionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Checkout */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: components["schemas"]["Id"];
+                            /** @enum {string} */
+                            kind: "subscription" | "credits";
+                            /** @enum {string} */
+                            status: "open" | "completed" | "expired";
+                            description: string;
+                            amount: number;
+                            currency: string;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    completeSimulatedCheckout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                sessionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    outcome: "pay" | "decline";
+                };
+            };
+        };
+        responses: {
+            /** @description Result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            status: "open" | "completed" | "expired";
+                        };
+                    };
+                };
+            };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    renewSimulatedSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    outcome: "paid" | "failed";
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["BillingOverview"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listClientWorkspaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Clients and the agency's allowances */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            clients: components["schemas"]["ClientWorkspace"][];
+                            allowed: number;
+                            ai_credits: {
+                                limit: number;
+                                allotted: number;
+                            };
+                            /** @description The most the plan allows per client. */
+                            caps: {
+                                [key: string]: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    createClientWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    timezone?: string | null;
+                    limits: components["schemas"]["ClientLimits"];
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ClientWorkspace"];
+                    };
+                };
+            };
+            402: components["responses"]["PlanLimitReached"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    updateClientLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                clientId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    limits: components["schemas"]["ClientLimits"];
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ClientWorkspace"];
+                    };
+                };
+            };
+            402: components["responses"]["PlanLimitReached"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    releaseClientWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                clientId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Released */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: components["schemas"]["Id"];
+                            name: string;
+                            released: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getWhiteLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WhiteLabel"];
+        };
+    };
+    updateWhiteLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    brand_name?: string | null;
+                    logo_asset_id?: null | components["schemas"]["Id"];
+                    accent_color?: string | null;
+                    /** Format: email */
+                    support_email?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["WhiteLabel"];
+            402: components["responses"]["PlanLimitReached"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    setWhiteLabelDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    domain: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["WhiteLabel"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    removeWhiteLabelDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WhiteLabel"];
+        };
+    };
+    verifyWhiteLabelDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WhiteLabel"];
+            409: components["responses"]["Conflict"];
         };
     };
     listPeople: {

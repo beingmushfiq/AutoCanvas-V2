@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Agency\Application\DnsTxtResolver;
+use App\Modules\Agency\Application\TxtResolver;
 use App\Modules\Ai\Application\ProviderCatalog;
 use App\Modules\Ai\Providers\AnthropicProvider;
 use App\Modules\Ai\Providers\GeminiProvider;
@@ -34,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HostResolver::class, DnsHostResolver::class);
+        $this->app->bind(TxtResolver::class, DnsTxtResolver::class);
         $this->app->singleton(ProviderCatalog::class, fn ($app) => new ProviderCatalog([
             'simulated' => new SimulatedProvider,
             'anthropic' => new AnthropicProvider,

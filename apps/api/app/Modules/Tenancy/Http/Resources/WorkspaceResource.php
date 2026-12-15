@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Tenancy\Http\Resources;
 
+use App\Modules\Agency\Application\WhiteLabelService;
+use App\Modules\Billing\Application\Entitlements;
 use App\Modules\Identity\Domain\User;
 use App\Modules\Tenancy\Application\WorkspaceAccess;
 use App\Modules\Tenancy\Domain\Workspace;
@@ -24,7 +26,8 @@ final class WorkspaceResource extends JsonResource
     {
         /** @var Workspace $workspace */
         $workspace = $this->resource;
-        $workspace->loadMissing('organization');
+        $workspace->loadMissing(['organization', 'parent']);
+        $entitlements = app(Entitlements::class);
 
         return [
             'id' => $workspace->id,
@@ -39,6 +42,9 @@ final class WorkspaceResource extends JsonResource
             'organization' => $workspace->organization
                 ? ['id' => $workspace->organization->id, 'name' => $workspace->organization->name]
                 : null,
+            'agency' => $workspace->parent ? ['id' => $workspace->parent->id, 'name' => $workspace->parent->name] : null,
+            'plan' => ['key' => $entitlements->planKey($workspace), 'name' => $entitlements->planName($workspace)],
+            'branding' => app(WhiteLabelService::class)->brandingFor($workspace),
             'membership' => [
                 'id' => $this->membership->id,
                 'role_keys' => $this->membership->roleKeys(),

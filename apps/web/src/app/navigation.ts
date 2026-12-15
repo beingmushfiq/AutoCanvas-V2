@@ -1,8 +1,10 @@
 import {
+  Building2,
   CalendarDays,
   ChartColumn,
   Clapperboard,
   Compass,
+  CreditCard,
   Globe,
   House,
   Inbox,
@@ -38,6 +40,8 @@ export type ModuleId =
   | 'automation'
   | 'advertising'
   | 'team'
+  | 'clients'
+  | 'billing'
   | 'settings'
 
 export interface AppModule {
@@ -97,6 +101,8 @@ export const navGroups: NavGroup[] = [
     id: 'admin',
     modules: [
       { id: 'team', path: '/team', icon: Users, plannedStage: null },
+      { id: 'clients', path: '/clients', icon: Building2, plannedStage: null },
+      { id: 'billing', path: '/billing', icon: CreditCard, plannedStage: null },
       { id: 'settings', path: '/settings', icon: Settings, plannedStage: null },
     ],
   },

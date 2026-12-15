@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Brands\Application;
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Billing\Application\Entitlements;
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\Brands\Domain\BrandProfile;
 use App\Modules\Brands\Domain\BrandProfileVersion;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Tenancy\Application\WorkspaceContext;
+use App\Modules\Tenancy\Domain\Workspace;
 use App\Shared\Http\Errors\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -20,12 +22,14 @@ use Illuminate\Support\Str;
  */
 final class BrandService
 {
-    public function __construct(private readonly AuditLog $audit) {}
+    public function __construct(private readonly AuditLog $audit, private readonly Entitlements $entitlements) {}
 
     /** @param array<string, mixed> $data */
     public function create(WorkspaceContext $ctx, array $data): Brand
     {
         return DB::transaction(function () use ($ctx, $data): Brand {
+            Workspace::query()->whereKey($ctx->workspace->id)->lockForUpdate()->first();
+            $this->entitlements->ensure($ctx->workspace, 'brands');
             $brand = Brand::query()->create([
                 ...array_intersect_key($data, array_flip(['name', 'description', 'website_url', 'category', 'primary_locale', 'timezone'])),
                 'workspace_id' => $ctx->workspace->id,

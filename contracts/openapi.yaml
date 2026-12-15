@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.10.0-draft
+  version: 1.11.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -31,6 +31,10 @@ tags:
   - name: Content
   - name: Publishing
   - name: Automation
+  - name: Billing
+    description: Plans, limits, credits, subscriptions and the payment gateway.
+  - name: Agency
+    description: Client workspaces and white-label branding.
   - name: LocalPresence
   - name: Reputation
   - name: WhatsApp
@@ -1998,6 +2002,455 @@ paths:
       responses:
         "200": {$ref: "#/components/responses/WorkflowRun"}
         "403": {$ref: "#/components/responses/Forbidden"}
+  /billing/webhooks/{gateway}:
+    parameters:
+      - {name: gateway, in: path, required: true, schema: {type: string, enum: [stripe, simulated]}}
+    post:
+      tags: [Billing]
+      summary: Payment gateway webhook
+      description: >-
+        No session. Each request is verified by the gateway's signature (Stripe-Signature, or the
+        simulated gateway's own), stored once per event id, and applied idempotently. Older state
+        changes than one already applied are ignored. Checkout outcomes are only accepted for
+        sessions AutoCanvas started.
+      operationId: receiveBillingWebhook
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        "200":
+          description: Received
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received, outcome]
+                properties:
+                  received: {type: boolean}
+                  outcome: {type: string, enum: [applied, ignored, stale, duplicate]}
+        "400": {description: Signature or payload could not be verified}
+  /workspaces/{workspaceId}/billing:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Billing]
+      summary: Plan, limits with usage, credits and subscription
+      description: Requires workspace.view. Starting or changing a subscription needs billing.manage.
+      operationId: getBillingOverview
+      responses:
+        "200": {$ref: "#/components/responses/BillingOverview"}
+  /workspaces/{workspaceId}/billing/plans:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Billing]
+      summary: Plans and credit packs (prices are placeholders until commercial validation)
+      operationId: listBillingPlans
+      responses:
+        "200":
+          description: Plans
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [plans, credit_packs, labels, currency]
+                    properties:
+                      currency: {type: string}
+                      plans: {type: array, items: {$ref: "#/components/schemas/Plan"}}
+                      credit_packs:
+                        type: array
+                        items:
+                          type: object
+                          required: [key, name, credits, price, placeholder]
+                          properties:
+                            key: {type: string}
+                            name: {type: string}
+                            credits: {type: integer}
+                            price: {type: integer, description: Minor currency units.}
+                            placeholder: {type: boolean}
+                      labels:
+                        type: array
+                        items:
+                          type: object
+                          required: [key, label]
+                          properties:
+                            key: {type: string}
+                            label: {type: string}
+  /workspaces/{workspaceId}/billing/checkout:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: Start a hosted checkout for a plan
+      description: Requires billing.manage. The plan applies only once the gateway confirms payment by webhook.
+      operationId: startBillingCheckout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plan, interval]
+              properties:
+                plan: {type: string}
+                interval: {type: string, enum: [month, year]}
+      responses:
+        "200": {$ref: "#/components/responses/RedirectUrl"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "503": {description: The gateway isn't configured for this option (`billing.not_configured`)}
+  /workspaces/{workspaceId}/billing/credits/checkout:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: Start a hosted checkout for a credit pack
+      operationId: startCreditCheckout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pack]
+              properties:
+                pack: {type: string}
+      responses:
+        "200": {$ref: "#/components/responses/RedirectUrl"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/billing/subscription/change:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: Change plan or billing interval
+      operationId: changeBillingPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plan, interval]
+              properties:
+                plan: {type: string}
+                interval: {type: string, enum: [month, year]}
+      responses:
+        "200": {$ref: "#/components/responses/BillingOverview"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/billing/subscription/cancel:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: Cancel at the end of the paid period
+      operationId: cancelBillingSubscription
+      responses:
+        "200": {$ref: "#/components/responses/BillingOverview"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/billing/subscription/resume:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: Undo a pending cancellation
+      operationId: resumeBillingSubscription
+      responses:
+        "200": {$ref: "#/components/responses/BillingOverview"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/billing/portal:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: Open the gateway's customer portal (payment methods, invoices)
+      operationId: openBillingPortal
+      responses:
+        "200": {$ref: "#/components/responses/RedirectUrl"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/billing/invoices:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Billing]
+      summary: Invoices received from the gateway
+      operationId: listInvoices
+      responses:
+        "200":
+          description: Newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Invoice"}}
+  /workspaces/{workspaceId}/billing/simulated/checkout/{sessionId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: sessionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Billing]
+      summary: The simulated gateway's checkout page data (local and tests only)
+      description: 404 unless the simulated gateway is configured.
+      operationId: getSimulatedCheckout
+      responses:
+        "200":
+          description: Checkout
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, kind, status, description, amount, currency]
+                    properties:
+                      id: {$ref: "#/components/schemas/Id"}
+                      kind: {type: string, enum: [subscription, credits]}
+                      status: {type: string, enum: [open, completed, expired]}
+                      description: {type: string}
+                      amount: {type: integer}
+                      currency: {type: string}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/billing/simulated/checkout/{sessionId}/complete:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: sessionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Billing]
+      summary: Pay or decline on the simulated gateway (nothing is charged)
+      description: The simulated gateway then sends signed webhooks through the normal pipeline.
+      operationId: completeSimulatedCheckout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: {type: string, enum: [pay, decline]}
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [status]
+                    properties:
+                      status: {type: string, enum: [open, completed, expired]}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/billing/simulated/renew:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: End the current period on the simulated gateway, paid or failed (local and tests only)
+      operationId: renewSimulatedSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: {type: string, enum: [paid, failed]}
+      responses:
+        "200": {$ref: "#/components/responses/BillingOverview"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/clients:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Agency]
+      summary: Client workspaces this agency manages
+      description: Requires workspace.manage.
+      operationId: listClientWorkspaces
+      responses:
+        "200":
+          description: Clients and the agency's allowances
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [clients, allowed, ai_credits, caps]
+                    properties:
+                      clients: {type: array, items: {$ref: "#/components/schemas/ClientWorkspace"}}
+                      allowed: {type: integer}
+                      ai_credits:
+                        type: object
+                        required: [limit, allotted]
+                        properties:
+                          limit: {type: integer}
+                          allotted: {type: integer}
+                      caps: {type: object, additionalProperties: {type: integer}, description: The most the plan allows per client.}
+    post:
+      tags: [Agency]
+      summary: Create a client workspace with explicit limits
+      description: You become its owner. The agency pays; nothing is pooled beyond the limits set here.
+      operationId: createClientWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, limits]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 120}
+                timezone: {type: [string, "null"]}
+                limits: {$ref: "#/components/schemas/ClientLimits"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/ClientWorkspace"}
+        "402": {$ref: "#/components/responses/PlanLimitReached"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/clients/{clientId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: clientId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Agency]
+      summary: Change a client's limits
+      operationId: updateClientLimits
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [limits]
+              properties:
+                limits: {$ref: "#/components/schemas/ClientLimits"}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/ClientWorkspace"}
+        "402": {$ref: "#/components/responses/PlanLimitReached"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/clients/{clientId}/release:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: clientId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Agency]
+      summary: Hand a client workspace over intact, on its own free plan
+      operationId: releaseClientWorkspace
+      responses:
+        "200":
+          description: Released
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, name, released]
+                    properties:
+                      id: {$ref: "#/components/schemas/Id"}
+                      name: {type: string}
+                      released: {type: boolean}
+  /workspaces/{workspaceId}/white-label:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Agency]
+      summary: White-label branding and custom domain
+      operationId: getWhiteLabel
+      responses:
+        "200": {$ref: "#/components/responses/WhiteLabel"}
+    put:
+      tags: [Agency]
+      summary: Set the brand name, logo, accent colour and support email
+      description: Needs a plan with white_label. The accent colour must give white text at least 4.5:1 contrast.
+      operationId: updateWhiteLabel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brand_name: {type: [string, "null"], maxLength: 80}
+                logo_asset_id: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/Id"}]}
+                accent_color: {type: [string, "null"], pattern: "^#[0-9a-fA-F]{6}$"}
+                support_email: {type: [string, "null"], format: email}
+      responses:
+        "200": {$ref: "#/components/responses/WhiteLabel"}
+        "402": {$ref: "#/components/responses/PlanLimitReached"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/white-label/domain:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    put:
+      tags: [Agency]
+      summary: Add a custom domain to verify
+      operationId: setWhiteLabelDomain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [domain]
+              properties:
+                domain: {type: string, maxLength: 255}
+      responses:
+        "200": {$ref: "#/components/responses/WhiteLabel"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+    delete:
+      tags: [Agency]
+      summary: Remove the custom domain
+      operationId: removeWhiteLabelDomain
+      responses:
+        "200": {$ref: "#/components/responses/WhiteLabel"}
+  /workspaces/{workspaceId}/white-label/domain/verify:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Agency]
+      summary: Check the domain's DNS TXT record
+      operationId: verifyWhiteLabelDomain
+      responses:
+        "200": {$ref: "#/components/responses/WhiteLabel"}
+        "409": {$ref: "#/components/responses/Conflict"}
   /workspaces/{workspaceId}/people:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -2999,6 +3452,103 @@ components:
                   paused_accounts: {type: array, items: {$ref: '#/components/schemas/Id'}}
                   workflows: {type: array, items: {$ref: '#/components/schemas/Workflow'}}
                   waiting_approvals: {type: integer}
+    BillingOverview:
+      description: Billing overview
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [plan, managed_by, subscription, entitlements, credits, can_manage, gateway]
+                properties:
+                  plan:
+                    type: object
+                    required: [key, name]
+                    properties:
+                      key: {type: string}
+                      name: {type: string}
+                  managed_by:
+                    type: [object, 'null']
+                    required: [id, name]
+                    properties:
+                      id: {$ref: '#/components/schemas/Id'}
+                      name: {type: string}
+                  subscription:
+                    type: [object, 'null']
+                    required: [status, plan_key, interval, current_period_end, cancel_at_period_end, grace_ends_at, gateway]
+                    properties:
+                      status: {type: string, enum: [incomplete, trialing, active, past_due, grace_period, suspended, cancelled, expired]}
+                      plan_key: {type: string}
+                      interval: {type: string, enum: [month, year]}
+                      current_period_end: {type: [string, 'null'], format: date-time}
+                      cancel_at_period_end: {type: boolean}
+                      grace_ends_at: {type: [string, 'null'], format: date-time}
+                      gateway: {type: string}
+                  entitlements: {type: array, items: {$ref: '#/components/schemas/Entitlement'}}
+                  credits:
+                    type: object
+                    required: [balance, monthly_allowance, allowance_left, purchased]
+                    properties:
+                      balance: {type: integer}
+                      monthly_allowance: {type: integer}
+                      allowance_left: {type: integer}
+                      purchased: {type: integer, description: Purchased credits never expire and are used after the allowance.}
+                  can_manage: {type: boolean}
+                  gateway:
+                    type: object
+                    required: [key, simulated]
+                    properties:
+                      key: {type: string}
+                      simulated: {type: boolean}
+    RedirectUrl:
+      description: Where to send the person
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [url]
+                properties:
+                  url: {type: string}
+    WhiteLabel:
+      description: White-label settings
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [entitled, brand_name, accent_color, support_email, logo, domain]
+                properties:
+                  entitled: {type: boolean}
+                  brand_name: {type: [string, 'null']}
+                  accent_color: {type: [string, 'null']}
+                  support_email: {type: [string, 'null']}
+                  logo: {oneOf: [{type: 'null'}, {$ref: '#/components/schemas/MediaAsset'}]}
+                  domain:
+                    type: [object, 'null']
+                    required: [name, status, error, record_name, record_value, checked_at, verified_at]
+                    properties:
+                      name: {type: string}
+                      status: {type: string, enum: [pending, verified, failed]}
+                      error: {type: [string, 'null']}
+                      record_name: {type: string}
+                      record_value: {type: string}
+                      checked_at: {type: [string, 'null'], format: date-time}
+                      verified_at: {type: [string, 'null'], format: date-time}
+    PlanLimitReached:
+      description: A plan limit would be exceeded (`plan.limit_reached`); details name the limit, its value and current use.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
     NotFound:
       description: Resource not found or unavailable in current tenant
       content:
@@ -3138,7 +3688,7 @@ components:
         data: {$ref: "#/components/schemas/Workspace"}
     Workspace:
       type: object
-      required: [id, name, slug, type, timezone, locale, currency, mfa_required, allow_self_approval, organization, membership]
+      required: [id, name, slug, type, timezone, locale, currency, mfa_required, allow_self_approval, organization, agency, plan, branding, membership]
       properties:
         id: {$ref: "#/components/schemas/Id"}
         name: {type: string}
@@ -3155,6 +3705,23 @@ components:
           properties:
             id: {$ref: "#/components/schemas/Id"}
             name: {type: string}
+        agency:
+          type: [object, "null"]
+          description: For a client workspace, the agency that manages and pays for it.
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+        plan:
+          type: object
+          required: [key, name]
+          properties:
+            key: {type: string}
+            name: {type: string}
+        branding:
+          oneOf:
+            - type: "null"
+            - {$ref: "#/components/schemas/WorkspaceBranding"}
         membership:
           type: object
           description: The caller's own membership.
@@ -3882,7 +4449,7 @@ components:
       type: object
       required: [type, in_app, email]
       properties:
-        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed]}
+        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed]}
         in_app: {type: boolean}
         email: {type: boolean}
     NotificationPreferencesResponse:
@@ -4426,6 +4993,82 @@ components:
                   name: {type: string}
                   description: {type: string}
                   definition: {$ref: "#/components/schemas/WorkflowDefinition"}
+    Plan:
+      type: object
+      required: [key, name, description, placeholder, prices, currency, entitlements, current]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        description: {type: string}
+        placeholder: {type: boolean, description: Prices are placeholders until commercial validation.}
+        prices:
+          type: object
+          required: [month, year]
+          properties:
+            month: {type: integer, description: Minor currency units.}
+            year: {type: integer}
+        currency: {type: string}
+        entitlements: {type: object, additionalProperties: {type: [integer, boolean, "null"]}, description: "null means unlimited."}
+        current: {type: boolean}
+    Entitlement:
+      type: object
+      required: [key, label, limit, used]
+      properties:
+        key: {type: string}
+        label: {type: string}
+        limit: {type: [integer, boolean, "null"]}
+        used: {type: [integer, "null"]}
+    Invoice:
+      type: object
+      required: [id, number, status, amount_due, amount_paid, currency, description, hosted_url, simulated, period_start, period_end, issued_at, paid_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        number: {type: [string, "null"]}
+        status: {type: string, enum: [open, paid, void, uncollectible]}
+        amount_due: {type: integer}
+        amount_paid: {type: integer}
+        currency: {type: string}
+        description: {type: [string, "null"]}
+        hosted_url: {type: [string, "null"]}
+        simulated: {type: boolean}
+        period_start: {type: [string, "null"], format: date-time}
+        period_end: {type: [string, "null"], format: date-time}
+        issued_at: {type: string, format: date-time}
+        paid_at: {type: [string, "null"], format: date-time}
+    ClientLimits:
+      type: object
+      required: [seats, brands, social_accounts, monthly_ai_credits]
+      properties:
+        seats: {type: integer, minimum: 1}
+        brands: {type: integer, minimum: 0}
+        social_accounts: {type: integer, minimum: 0}
+        monthly_ai_credits: {type: integer, minimum: 0}
+    ClientWorkspace:
+      type: object
+      required: [id, name, timezone, created_at, usage]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        timezone: {type: string}
+        created_at: {type: [string, "null"], format: date-time}
+        usage:
+          type: object
+          additionalProperties:
+            type: object
+            required: [limit, used]
+            properties:
+              limit: {type: integer}
+              used: {type: integer}
+    WorkspaceBranding:
+      type: object
+      required: [name, logo_url, accent_color, support_email, domain, source]
+      properties:
+        name: {type: string}
+        logo_url: {type: [string, "null"]}
+        accent_color: {type: [string, "null"]}
+        support_email: {type: [string, "null"]}
+        domain: {type: [string, "null"], description: Verified custom domain only.}
+        source: {type: string, enum: [self, agency]}
     BusinessLocation:
       type: object
       required: [id, provider, display_name, verification_status, capabilities]

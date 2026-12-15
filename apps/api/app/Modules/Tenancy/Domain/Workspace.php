@@ -43,6 +43,9 @@ use Illuminate\Support\Carbon;
  * @property bool $allow_self_approval
  * @property Carbon|null $automation_paused_at
  * @property string|null $automation_paused_by
+ * @property string|null $parent_workspace_id
+ * @property array<string, int>|null $client_limits
+ * @property-read Workspace|null $parent
  * @property-read Organization|null $organization
  */
 #[Fillable(['organization_id', 'owner_user_id', 'type', 'name', 'slug', 'timezone', 'locale', 'currency', 'mfa_required', 'allow_self_approval'])]
@@ -62,12 +65,29 @@ class Workspace extends Model
             'mfa_required' => 'boolean',
             'allow_self_approval' => 'boolean',
             'automation_paused_at' => 'datetime',
+            'client_limits' => 'array',
         ];
     }
 
     public function isOrganization(): bool
     {
         return $this->type === WorkspaceType::Organization;
+    }
+
+    /**
+     * The agency workspace that manages and pays for this client workspace.
+     *
+     * @return BelongsTo<Workspace, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Workspace::class, 'parent_workspace_id');
+    }
+
+    /** @return HasMany<Workspace, $this> */
+    public function clients(): HasMany
+    {
+        return $this->hasMany(Workspace::class, 'parent_workspace_id');
     }
 
     /** @return BelongsTo<Organization, $this> */

@@ -48,6 +48,9 @@ export const fixtures = {
       mfa_required: false,
       allow_self_approval: true,
       organization: null,
+      agency: null,
+      plan: { key: 'free', name: 'Free' },
+      branding: null,
       membership: {
         id: '01900000-0000-7000-8000-0000000000b1',
         role_keys: roles,

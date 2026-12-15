@@ -9,6 +9,7 @@ use App\Modules\Automation\Application\AutomationService;
 use App\Modules\Automation\Domain\Workflow;
 use App\Modules\Automation\Domain\WorkflowRun;
 use App\Modules\Automation\Jobs\ExecuteRun;
+use App\Modules\Billing\Application\BillingService;
 use App\Modules\Billing\Application\CreditLedger;
 use App\Modules\Feed\Application\FeedSourceService;
 use App\Modules\Feed\Domain\FeedItem;
@@ -152,3 +153,11 @@ Artisan::command('automation:tick', function (AutomationEvents $events): void {
 })->purpose('Start due scheduled workflows and resume waiting runs');
 
 Schedule::command('automation:tick')->everyMinute()->withoutOverlapping();
+
+// Billing: suspend plans whose grace period ran out; with the simulated gateway, also renew or end
+// subscriptions at the end of their period (Stripe does that itself and tells us by webhook).
+Artisan::command('billing:tick', function (BillingService $billing): void {
+    $billing->tick();
+})->purpose('Advance subscription states that depend on time');
+
+Schedule::command('billing:tick')->hourly()->withoutOverlapping();

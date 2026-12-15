@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after Stage 9. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after Stage 10. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -16,8 +16,8 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after 
 | 7 | AI gateway & studio (E08) + billing ledger core (E12-01/02) | ✅ Done 14 Dec 2026 | see `git log` | D-081 – D-092 |
 | 8 | Inbox, collaboration, analytics (E09, E10) | ✅ Done 15 Dec 2026 | see `git log` | D-093 – D-104 |
 | 9 | Automation & autonomy (E11, E17) | ✅ Done 15 Dec 2026 | see `git log` | D-105 – D-116 |
-| 10 | Commercial platform (E12) | ⏭ Next | — | — |
-| 11 | Growth services (E13–E16, E18) | Planned | — | — |
+| 10 | Commercial platform (E12) | ✅ Done 15 Dec 2026 | see `git log` | D-117 – D-127 |
+| 11 | Growth services (E13–E16, E18) | ⏭ Next | — | — |
 
 **Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
 
@@ -187,10 +187,21 @@ Each stage ends with a demo-able, tested, mergeable result, checked end to end i
 
 **Still open (D-116):** scheduling and repurposing recipes, webhook and mention triggers, branching and waits, a visual canvas editor, formal injection evaluation sets.
 
-### Stage 10 — Commercial platform (E12 remainder) — ⏭ next
-Plans/entitlements service, payment adapter, verified webhooks, subscription lifecycle, agency/client hierarchy, white-label.
+### Stage 10 — Commercial platform (E12 remainder) — ✅ done 15 Dec 2026
 
-### Stage 11 — Growth services (E13–E16, E18), each behind its own feature flag
+**Planned:** plans/entitlements service, payment adapter, verified webhooks, subscription lifecycle, agency/client hierarchy, white-label.
+
+**Delivered:**
+- Plans as configuration with placeholder prices and a central entitlements service (D-117); limits checked where things are created, with errors that name the limit and the next step, and nothing dropped (D-118).
+- AI credits: plan allowances plus purchased packs that never expire, allowance first (D-119).
+- Payment adapter with Stripe and a simulated gateway (D-120); signed, idempotent, order-safe webhooks (D-121); our own subscription states with a grace period and suspension (D-122); invoices from the gateway (D-123).
+- Agencies: client workspaces with explicit limits, release without data loss (D-124); white-label branding and DNS-verified custom domains (D-125).
+- Web: Billing (plans, limits, credits, invoices, simulated checkout and test controls), Clients (client workspaces, white-label), branding in the app shell, and a "See plans" link on limit errors.
+- Operations: `billing:tick` hourly; Stripe settings in `.env.example`.
+
+**Still open (D-127):** other gateways and local rails, per-country tax, proration previews, trials, seat add-ons, refunds, usage reconciliation report, analytics history enforcement, branded sign-in and emails.
+
+### Stage 11 — Growth services (E13–E16, E18), each behind its own feature flag — ⏭ next
 - WhatsApp (consent ledger, webhooks, templates, inbox, then campaigns/flows).
 - Website Studio (brief, sitemap, constrained block editor, CMS, preview, then isolated deploy adapter, domains, rollback).
 - UGC (invited creators, briefs, rights grants, deliverable review; payouts deferred).
@@ -209,7 +220,7 @@ Plans/entitlements service, payment adapter, verified webhooks, subscription lif
 
 ## 3. Running AutoCanvas locally
 
-Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly), automation tick (1 min). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
+Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly), automation tick (1 min), billing tick (hourly). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
 
 ## 4. Parallel non-code workstreams (owner = you/business)
 

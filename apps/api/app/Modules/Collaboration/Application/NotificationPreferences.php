@@ -22,6 +22,7 @@ final class NotificationPreferences
         'publishing.failed' => [true, true],
         'inbox.assigned' => [true, true],
         'automation.approval_needed' => [true, true],
+        'billing.payment_failed' => [true, true],
     ];
 
     /** @return list<string> Laravel notification channels */

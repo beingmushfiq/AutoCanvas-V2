@@ -63,11 +63,11 @@ it('never charges twice for a repeated request', function (): void {
 });
 
 it('refuses work the balance can\'t cover, and releases credits when a run fails', function (): void {
-    config(['billing.monthly_allowance' => 1]);
+    config(['plans.plans.free.entitlements.monthly_ai_credits' => 1]);
     generate($this)->assertStatus(402)->assertJsonPath('error.code', 'billing.insufficient_credits');
     expect(AiGenerationJob::query()->count())->toBe(0);
 
-    config(['billing.monthly_allowance' => 2500]);
+    config(['plans.plans.free.entitlements.monthly_ai_credits' => 2500]);
     $this->travel(1)->months();
     $failed = generate($this, ['instructions' => 'Fail please [ai:fail]'])->json('data.id');
     $job = $this->getJson("{$this->base}/generations/{$failed}")->json('data');

@@ -63,6 +63,31 @@ final class WorkspaceProvisioner
         });
     }
 
+    /**
+     * A client workspace under an agency: same organization, the agency pays, the creator owns it.
+     *
+     * @param  array<string, int>  $limits
+     */
+    public function createClient(User $user, Workspace $agency, string $name, array $limits, ?string $timezone): Workspace
+    {
+        return DB::transaction(function () use ($user, $agency, $name, $limits, $timezone): Workspace {
+            $workspace = Workspace::query()->create([
+                'organization_id' => $agency->organization_id,
+                'type' => WorkspaceType::Client,
+                'name' => $name,
+                'slug' => self::slug($name),
+                'timezone' => $timezone ?? $agency->timezone,
+                'locale' => $agency->locale,
+                'currency' => $agency->currency,
+            ]);
+            $workspace->forceFill(['parent_workspace_id' => $agency->id, 'client_limits' => $limits])->save();
+            $this->addOwner($workspace, $user);
+            $this->audit->record('workspace.created', $workspace, $workspace, ['type' => 'client', 'agency' => $agency->name], $user);
+
+            return $workspace;
+        });
+    }
+
     private function addOwner(Workspace $workspace, User $user): void
     {
         $membership = WorkspaceMembership::query()->create([

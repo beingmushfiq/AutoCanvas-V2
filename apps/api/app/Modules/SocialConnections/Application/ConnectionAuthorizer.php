@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\SocialConnections\Application;
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Billing\Application\Entitlements;
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\Identity\Domain\User;
 use App\Modules\SocialConnections\Connectors\ConnectorException;
@@ -31,6 +32,7 @@ final class ConnectionAuthorizer
         private readonly SecretVault $vault,
         private readonly WorkspaceAccess $access,
         private readonly AuditLog $audit,
+        private readonly Entitlements $entitlements,
     ) {}
 
     /** @return array{authorization_url: string, expires_at: string} */
@@ -42,6 +44,8 @@ final class ConnectionAuthorizer
                 'fields' => ['brand_id' => ['Choose a brand from this workspace.']],
             ]);
         }
+
+        $this->entitlements->ensure($ctx->workspace, 'social_accounts');
 
         $state = Str::random(48);
         $verifier = Str::random(64);

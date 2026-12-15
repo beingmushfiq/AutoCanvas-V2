@@ -38,6 +38,8 @@ function describe(n: AppNotification, t: TFunction): string {
     case 'automation.approval_needed':
     case 'automation.message':
       return t('notifications.automationApproval', { message: d.message })
+    case 'billing.payment_failed':
+      return t('notifications.billingProblem', { message: d.message })
     case 'publishing.failed':
       return t('notifications.publishingFailed', { title: d.title })
     default:

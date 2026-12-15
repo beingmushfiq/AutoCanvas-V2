@@ -13,6 +13,8 @@ import { ThemePreferenceSync } from '../theme/ThemePreferenceSync.tsx'
 import { ThemeToggle } from '../theme/ThemeToggle.tsx'
 import { CommandPalette } from './CommandPalette.tsx'
 import { SidebarNav } from './SidebarNav.tsx'
+import { BrandMark } from './BrandMark.tsx'
+import { useBrandAccent } from './useBrandAccent.ts'
 import { TopBar } from './TopBar.tsx'
 
 const SIDEBAR_KEY = 'autocanvas.sidebar'
@@ -30,6 +32,7 @@ export function AppShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const expanded = isWide && !collapsed
+  useBrandAccent()
 
   const toggleCollapsed = () => {
     setCollapsed((value) => {
@@ -60,13 +63,7 @@ export function AppShell() {
               expanded ? 'px-5' : 'justify-center',
             )}
           >
-            <span
-              aria-hidden
-              className="flex size-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-contrast"
-            >
-              A
-            </span>
-            {expanded && <span className="font-semibold">{t('app.name')}</span>}
+            <BrandMark expanded={expanded} />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <SidebarNav expanded={expanded} />

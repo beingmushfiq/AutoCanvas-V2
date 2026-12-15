@@ -6,8 +6,8 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–9 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; see section 5.
-- **Next: Stage 10** (commercial platform) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- **Stages 0–10 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; see section 5.
+- **Next: Stage 11** (growth services) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
 - Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-104).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
@@ -129,6 +129,14 @@ Both should pass on a clean checkout of `main`.
 - Runs need the worker listening on the `automation` queue and `schedule:work` (for `automation:tick`, scheduled runs and resuming waits).
 - Autopilot needs an owner or admin, and still asks unless an action is allowlisted. Approvals notify whoever activated the workflow.
 - Module `Automation`. Decisions D-105 to D-116.
+
+## 5e. Stage 10 — plans, billing, agencies (done)
+
+- **Billing** (`/billing`): plan, every limit with its use, AI credits (allowance first, purchased credits never expire), plans with **placeholder prices**, invoices.
+- Locally the **simulated payment gateway** is on (`BILLING_GATEWAY=simulated`): checkout opens an in-app test page, nothing is charged, and Billing → Overview has test controls for paid and failed renewals. Its outcomes still arrive as signed webhooks.
+- For Stripe (test mode), set `BILLING_GATEWAY=stripe`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` and the `STRIPE_PRICE_*` ids in `apps/api/.env`, and point a Stripe webhook (or `stripe listen --forward-to`) at `/api/v1/billing/webhooks/stripe`.
+- **Clients** (`/clients`, Agency plan): client workspaces with limits you set, and white-label branding with DNS-verified custom domains.
+- `billing:tick` runs hourly under `schedule:work`. Modules `Billing`, `Agency`. Decisions D-117 to D-127.
 
 ## 6. Continuing with Claude Code
 

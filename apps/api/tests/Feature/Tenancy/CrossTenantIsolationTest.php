@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Ai\Domain\AiProviderKey;
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Billing\Domain\CheckoutSession;
 use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSavedView;
 use App\Modules\Inbox\Domain\InboxConversation;
@@ -61,6 +62,9 @@ beforeEach(function (): void {
     $betaDry = $this->postJson("/api/v1/workspaces/{$this->beta->id}/automation/workflows/{$this->betaWorkflow}/dry-run")->assertOk()->json('data');
     $this->betaRun = $betaDry['id'];
     $this->betaStep = $betaDry['steps'][0]['id'];
+    subscribe($this->beta, 'agency');
+    $this->betaClient = $this->postJson("/api/v1/workspaces/{$this->beta->id}/clients", ['name' => 'Beta client', 'limits' => ['seats' => 2, 'brands' => 1, 'social_accounts' => 1, 'monthly_ai_credits' => 100]])->assertCreated()->json('data.id');
+    $this->betaCheckout = CheckoutSession::query()->create(['workspace_id' => $this->beta->id, 'gateway' => 'simulated', 'gateway_session_id' => 'sim_cs_beta', 'kind' => 'credits', 'pack_key' => 'credits-10k'])->id;
     $this->betaView = FeedSavedView::query()->create(['workspace_id' => $this->beta->id, 'user_id' => $this->bob->id, 'name' => 'Beta view', 'filters' => []])->id;
 });
 
@@ -167,21 +171,42 @@ dataset('workspace endpoints', [
     'refresh connection' => ['POST', '/workspaces/{w}/connections/{c}/refresh'],
     'disconnect' => ['DELETE', '/workspaces/{w}/connections/{c}'],
     'list social accounts' => ['GET', '/workspaces/{w}/social-accounts'],
+    'billing overview' => ['GET', '/workspaces/{w}/billing'],
+    'billing plans' => ['GET', '/workspaces/{w}/billing/plans'],
+    'start checkout' => ['POST', '/workspaces/{w}/billing/checkout'],
+    'buy credits' => ['POST', '/workspaces/{w}/billing/credits/checkout'],
+    'change plan' => ['POST', '/workspaces/{w}/billing/subscription/change'],
+    'cancel subscription' => ['POST', '/workspaces/{w}/billing/subscription/cancel'],
+    'resume subscription' => ['POST', '/workspaces/{w}/billing/subscription/resume'],
+    'billing portal' => ['POST', '/workspaces/{w}/billing/portal'],
+    'invoices' => ['GET', '/workspaces/{w}/billing/invoices'],
+    'simulated checkout' => ['GET', '/workspaces/{w}/billing/simulated/checkout/{o}'],
+    'complete simulated checkout' => ['POST', '/workspaces/{w}/billing/simulated/checkout/{o}/complete'],
+    'simulated renewal' => ['POST', '/workspaces/{w}/billing/simulated/renew'],
+    'list clients' => ['GET', '/workspaces/{w}/clients'],
+    'create client' => ['POST', '/workspaces/{w}/clients'],
+    'update client limits' => ['PATCH', '/workspaces/{w}/clients/{l}'],
+    'release client' => ['POST', '/workspaces/{w}/clients/{l}/release'],
+    'white-label settings' => ['GET', '/workspaces/{w}/white-label'],
+    'update white-label' => ['PUT', '/workspaces/{w}/white-label'],
+    'set custom domain' => ['PUT', '/workspaces/{w}/white-label/domain'],
+    'verify custom domain' => ['POST', '/workspaces/{w}/white-label/domain/verify'],
+    'remove custom domain' => ['DELETE', '/workspaces/{w}/white-label/domain'],
     'assign social account' => ['PATCH', '/workspaces/{w}/social-accounts/{s}'],
 ]);
 
-$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10, 'brand_id' => null, 'version_id' => '01900000-0000-7000-8000-000000000000', 'base_version_id' => '01900000-0000-7000-8000-000000000000', 'comment' => 'x', 'publish_now' => true, 'type' => 'hide', 'url' => 'https://news.example.org/feed', 'topics' => [], 'filters' => ['mode' => 'saved'], 'api_key' => 'sk-attacker-12345678', 'resolved' => true, 'status' => 'done', 'billing_mode' => 'auto', 'provider' => 'simulated', 'stopped' => false, 'paused' => false, 'mode' => 'assistant'];
+$body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.com', 'role_key' => 'viewer', 'revision' => 1, 'profile' => [], 'filename' => 'x.png', 'content_type' => 'image/png', 'size_bytes' => 10, 'brand_id' => null, 'version_id' => '01900000-0000-7000-8000-000000000000', 'base_version_id' => '01900000-0000-7000-8000-000000000000', 'comment' => 'x', 'publish_now' => true, 'type' => 'hide', 'url' => 'https://news.example.org/feed', 'topics' => [], 'filters' => ['mode' => 'saved'], 'api_key' => 'sk-attacker-12345678', 'resolved' => true, 'status' => 'done', 'billing_mode' => 'auto', 'provider' => 'simulated', 'stopped' => false, 'paused' => false, 'mode' => 'assistant', 'plan' => 'pro', 'interval' => 'month', 'pack' => 'credits-10k', 'outcome' => 'decline', 'limits' => ['seats' => 1, 'brands' => 1, 'social_accounts' => 1, 'monthly_ai_credits' => 1], 'domain' => 'app.example.org'];
 
 it('lets the workspace owner reach the same endpoint (positive control)', function (string $method, string $path) use ($body): void {
     // Guards against the isolation tests passing vacuously because the route itself 404s.
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout]);
 
     $status = $this->actingAs($this->bob)->json($method, $url, $body)->status();
     expect($status)->not->toBe(404)->and($status)->toBeLessThan(500);
 })->with('workspace endpoints');
 
 it('hides another tenant\'s workspace as not found', function (string $method, string $path) use ($body): void {
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)
         ->assertNotFound()
@@ -189,12 +214,12 @@ it('hides another tenant\'s workspace as not found', function (string $method, s
 })->with('workspace endpoints');
 
 it('does not resolve another tenant\'s child IDs under one\'s own workspace', function (string $method, string $path) use ($body): void {
-    if (! preg_match('/\{[mibacsndfrvgkxyzq]\}/', $path)) {
+    if (! preg_match('/\{[mibacsndfrvgkxyzqlo]\}/', $path)) {
         expect(true)->toBeTrue(); // only child-resource routes apply
 
         return;
     }
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)->assertNotFound();
 })->with('workspace endpoints');

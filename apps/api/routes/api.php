@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Modules\Agency\Http\Controllers\AgencyController;
 use App\Modules\Ai\Http\Controllers\AiController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Audit\Http\Controllers\AuditEventController;
 use App\Modules\Automation\Http\Controllers\AutomationController;
+use App\Modules\Billing\Http\Controllers\BillingController;
 use App\Modules\Brands\Http\Controllers\BrandController;
 use App\Modules\Collaboration\Http\Controllers\CollaborationController;
 use App\Modules\Content\Http\Controllers\CalendarController;
@@ -48,6 +50,9 @@ Route::prefix('auth')->group(function (): void {
 
 Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'lookup'])
     ->middleware('throttle:invitation-lookup')->name('invitations.lookup');
+
+// Payment gateway webhooks: no session; every request is verified by its signature.
+Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
 
 // --- Authenticated --------------------------------------------------------------------------
 Route::middleware('auth:sanctum')->group(function (): void {
@@ -95,6 +100,35 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // Billing: plan, limits and credits for everyone; money matters for billing managers.
+            Route::get('billing', [BillingController::class, 'overview'])->middleware('permission:workspace.view')->name('billing.overview');
+            Route::get('billing/plans', [BillingController::class, 'plans'])->middleware('permission:workspace.view')->name('billing.plans');
+            Route::middleware('permission:billing.manage')->group(function (): void {
+                Route::post('billing/checkout', [BillingController::class, 'checkout'])->middleware('throttle:20,1')->name('billing.checkout');
+                Route::post('billing/credits/checkout', [BillingController::class, 'buyCredits'])->middleware('throttle:20,1')->name('billing.credits.checkout');
+                Route::post('billing/subscription/change', [BillingController::class, 'changePlan'])->name('billing.subscription.change');
+                Route::post('billing/subscription/cancel', [BillingController::class, 'cancel'])->name('billing.subscription.cancel');
+                Route::post('billing/subscription/resume', [BillingController::class, 'resume'])->name('billing.subscription.resume');
+                Route::post('billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
+                Route::get('billing/invoices', [BillingController::class, 'invoices'])->name('billing.invoices');
+                Route::get('billing/simulated/checkout/{session}', [BillingController::class, 'simulatedSession'])->whereUuid('session')->name('billing.simulated.session');
+                Route::post('billing/simulated/checkout/{session}/complete', [BillingController::class, 'simulatedComplete'])->whereUuid('session')->name('billing.simulated.complete');
+                Route::post('billing/simulated/renew', [BillingController::class, 'simulatedRenew'])->name('billing.simulated.renew');
+            });
+
+            // Agency: client workspaces and white-label branding.
+            Route::middleware('permission:workspace.manage')->group(function (): void {
+                Route::get('clients', [AgencyController::class, 'index'])->name('agency.clients.index');
+                Route::post('clients', [AgencyController::class, 'store'])->name('agency.clients.store');
+                Route::patch('clients/{client}', [AgencyController::class, 'update'])->whereUuid('client')->name('agency.clients.update');
+                Route::post('clients/{client}/release', [AgencyController::class, 'release'])->whereUuid('client')->name('agency.clients.release');
+                Route::get('white-label', [AgencyController::class, 'showWhiteLabel'])->name('agency.white-label.show');
+                Route::put('white-label', [AgencyController::class, 'updateWhiteLabel'])->name('agency.white-label.update');
+                Route::put('white-label/domain', [AgencyController::class, 'setDomain'])->name('agency.white-label.domain.set');
+                Route::post('white-label/domain/verify', [AgencyController::class, 'verifyDomain'])->middleware('throttle:10,1')->name('agency.white-label.domain.verify');
+                Route::delete('white-label/domain', [AgencyController::class, 'removeDomain'])->name('agency.white-label.domain.remove');
+            });
+
             Route::get('automation/catalog', [AutomationController::class, 'catalog'])->middleware('permission:brand.view')->name('automation.catalog');
             Route::get('automation', [AutomationController::class, 'overview'])->middleware('permission:brand.view')->name('automation.overview');
             Route::get('automation/approvals', [AutomationController::class, 'approvals'])->middleware('permission:brand.view')->name('automation.approvals');

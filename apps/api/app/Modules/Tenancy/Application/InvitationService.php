@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tenancy\Application;
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Billing\Application\Entitlements;
 use App\Modules\Identity\Domain\User;
 use App\Modules\Tenancy\Domain\Invitation;
 use App\Modules\Tenancy\Domain\MembershipStatus;
@@ -22,7 +23,7 @@ final class InvitationService
 {
     public const TTL_DAYS = 7;
 
-    public function __construct(private readonly AuditLog $audit) {}
+    public function __construct(private readonly AuditLog $audit, private readonly Entitlements $entitlements) {}
 
     public function invite(WorkspaceContext $ctx, string $email, string $roleKey): Invitation
     {
@@ -51,6 +52,8 @@ final class InvitationService
             // Re-inviting replaces any pending invitation for the same address.
             Invitation::query()->where('workspace_id', $ctx->workspace->id)->where('email', $email)
                 ->pending()->update(['revoked_at' => now()]);
+            // Members and pending invitations both take a seat.
+            $this->entitlements->ensure($ctx->workspace, 'seats');
 
             $invitation = Invitation::query()->create([
                 'workspace_id' => $ctx->workspace->id,

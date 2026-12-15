@@ -10,6 +10,9 @@ import { BrandDetailPage } from '../features/brands/BrandDetailPage.tsx'
 import { BrandsPage } from '../features/brands/BrandsPage.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
+import { AgencyPage } from '../features/agency/AgencyPage.tsx'
+import { BillingPage } from '../features/billing/BillingPage.tsx'
+import { SimulatedCheckoutPage } from '../features/billing/SimulatedCheckoutPage.tsx'
 import { AutomationPage } from '../features/automation/AutomationPage.tsx'
 import { WorkflowEditorPage } from '../features/automation/WorkflowEditorPage.tsx'
 import { AnalyticsPage } from '../features/analytics/AnalyticsPage.tsx'
@@ -74,6 +77,9 @@ export const routes: RouteObject[] = [
           { path: 'inbox', element: <InboxPage /> },
           { path: 'analytics', element: <AnalyticsPage /> },
           { path: 'automation', element: <AutomationPage /> },
+          { path: 'billing', element: <BillingPage /> },
+          { path: 'billing/checkout/:sessionId', element: <SimulatedCheckoutPage /> },
+          { path: 'clients', element: <AgencyPage /> },
           { path: 'automation/new', element: <WorkflowEditorPage /> },
           { path: 'automation/:workflowId', element: <WorkflowEditorPage /> },
           { path: 'settings', element: <SettingsPage /> },

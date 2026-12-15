@@ -90,6 +90,14 @@
       "settings": {
         "label": "Settings",
         "description": "Connections, AI providers, usage, subscription, security and privacy."
+      },
+      "billing": {
+        "label": "Billing",
+        "description": "Plan, limits, AI credits and invoices."
+      },
+      "clients": {
+        "label": "Clients",
+        "description": "Client workspaces and white-label branding for agencies."
       }
     }
   },
@@ -318,7 +326,8 @@
     "publishingFailed": "Publishing “{{title}}” failed. Open it to see why and retry.",
     "mentioned": "{{actor}} mentioned you on “{{title}}”.",
     "inboxAssigned": "{{actor}} assigned you a conversation with {{author}}.",
-    "automationApproval": "{{message}}"
+    "automationApproval": "{{message}}",
+    "billingProblem": "{{message}}"
   },
   "account": {
     "signOut": "Sign out",
@@ -457,7 +466,8 @@
         "content.approved": "Your post is approved",
         "publishing.failed": "A post fails to publish",
         "inbox.assigned": "A conversation is assigned to you",
-        "automation.approval_needed": "An automation needs your decision"
+        "automation.approval_needed": "An automation needs your decision",
+        "billing.payment_failed": "Billing problems (failed payments, suspension)"
       }
     }
   },
@@ -1410,5 +1420,178 @@
       "scope": "Accounts it may act on",
       "scopeHint": "Outside actions only ever happen on these accounts."
     }
+  },
+  "billing": {
+    "title": "Billing",
+    "description": "Your plan, what it includes, AI credits and invoices.",
+    "tabs": {
+      "overview": "Overview",
+      "plans": "Plans",
+      "invoices": "Invoices"
+    },
+    "checkoutDone": "Thanks. The plan updates as soon as the payment provider confirms the payment, usually within a few seconds.",
+    "checkoutCancelled": "Checkout was cancelled. Nothing changed.",
+    "managedBy": "This client workspace is managed and billed by {{name}}. Its limits are set by the agency.",
+    "currentPlan": "Current plan",
+    "status": {
+      "incomplete": "Waiting for payment",
+      "trialing": "Trial",
+      "active": "Active",
+      "past_due": "Payment overdue",
+      "grace_period": "Payment failed",
+      "suspended": "Suspended",
+      "cancelled": "Cancelled",
+      "expired": "Ended"
+    },
+    "interval": {
+      "month": "monthly",
+      "year": "yearly"
+    },
+    "intervalChoice": {
+      "month": "Monthly",
+      "year": "Yearly"
+    },
+    "per": {
+      "month": "month",
+      "year": "year"
+    },
+    "billingInterval": "Billing interval",
+    "renews": "Renews {{interval}} on {{date}}.",
+    "endsOn": "Cancelled: the plan stays active until {{date}}, then the workspace moves to the Free plan. Nothing is deleted.",
+    "grace": "The last payment failed. The plan stays active until {{date}}; update the payment method before then to keep it.",
+    "suspended": "Payment didn't go through, so the workspace has Free plan limits for now. Nothing was deleted; paying restores the plan.",
+    "changePlan": "Change plan",
+    "seePlans": "See plans",
+    "cancel": "Cancel subscription",
+    "resume": "Keep my subscription",
+    "portal": "Payment methods and invoices",
+    "limits": "What your plan includes",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "unlimited": "Unlimited",
+    "usedUnlimited": "{{used}} used · unlimited",
+    "usedOf": "{{used}} of {{limit}}",
+    "days": "{{count}} days",
+    "limitReached": "limit reached",
+    "testControls": "Test controls",
+    "testControlsNote": "Simulated payment gateway: nothing is charged. Use these to try renewals and failed payments.",
+    "simulatePaid": "Simulate a paid renewal",
+    "simulateFailed": "Simulate a failed payment",
+    "credits": "AI credits",
+    "creditsAvailable": "credits available",
+    "allowanceLeft": "Monthly allowance left",
+    "ofAllowance": "{{left}} of {{total}}",
+    "purchased": "Purchased credits",
+    "creditOrder": "The monthly allowance is used first and resets each month. Purchased credits are used after it and never expire.",
+    "buyCredits": "Buy credits",
+    "buyPack": "{{name}} · {{price}}",
+    "cancelTitle": "Cancel the subscription?",
+    "cancelBody": "The plan stays active until {{date}}. After that the workspace moves to the Free plan; nothing is deleted, but anything beyond the Free limits can't be added.",
+    "keepPlan": "Keep the plan",
+    "placeholderPrices": "Prices are placeholders until pricing is final.",
+    "placeholder": "Placeholder",
+    "simulatedGateway": "Payments here use a simulated gateway. Nothing is charged.",
+    "current": "Current plan",
+    "freeByCancelling": "Cancel the subscription to move to Free.",
+    "switchTo": "Switch to {{name}}",
+    "choose": "Choose {{name}}",
+    "ownersOnly": "Only people who manage billing can change the plan",
+    "noInvoicesTitle": "No invoices yet",
+    "noInvoicesBody": "Invoices appear here once the payment provider issues them.",
+    "invoice": {
+      "date": "Date",
+      "description": "Invoice",
+      "amount": "Amount",
+      "status": "Status",
+      "statuses": {
+        "open": "Unpaid",
+        "paid": "Paid",
+        "void": "Void",
+        "uncollectible": "Uncollectible"
+      }
+    },
+    "sim": {
+      "badge": "Simulated payment gateway",
+      "title": "Checkout",
+      "note": "This is a test checkout. Nothing is charged and no card details are needed.",
+      "pay": "Pay (simulated)",
+      "decline": "Simulate a declined card",
+      "declined": "The card was declined. Nothing changed; you can try again.",
+      "back": "Back to billing",
+      "finished": "This checkout is finished. Back to billing"
+    }
+  },
+  "agency": {
+    "title": "Clients",
+    "description": "Client workspaces you manage and pay for, and the branding your clients see.",
+    "tabs": {
+      "clients": "Client workspaces",
+      "whiteLabel": "White-label"
+    },
+    "notIncludedTitle": "Client workspaces come with the Agency plan",
+    "notIncludedBody": "Manage each client in their own workspace, with limits you set and your own branding.",
+    "seePlans": "See plans",
+    "allowance": "{{used}} of {{allowed}} client workspaces · {{allotted}} of {{limit}} AI credits a month given to clients",
+    "atLimit": "Your plan's client workspaces are all in use",
+    "newClient": "New client workspace",
+    "emptyTitle": "No client workspaces yet",
+    "emptyBody": "Create one per client. You become its owner and can invite the client.",
+    "limits": {
+      "seats": "Team members",
+      "brands": "Brands",
+      "social_accounts": "Connected accounts",
+      "monthly_ai_credits": "AI credits a month"
+    },
+    "usedOf": "{{used}} of {{limit}}",
+    "editLimits": "Edit limits",
+    "release": "Release client",
+    "releaseTitle": "Release {{name}}?",
+    "releaseBody": "The workspace leaves your agency with everything in it, moves to its own Free plan and stops showing your branding. You stay a member until someone removes you.",
+    "editTitle": "Limits for {{name}}",
+    "limitsNote": "These are the limits the client workspace gets. They come out of your plan; nothing is shared behind the scenes.",
+    "clientName": "Client name",
+    "nameFirst": "Enter the client's name",
+    "upTo": "Up to {{cap}} per client",
+    "saveLimits": "Save limits",
+    "create": "Create workspace",
+    "wl": {
+      "notIncludedTitle": "White-label comes with the Agency plan",
+      "notIncludedBody": "Show your agency's name, logo and colour to your clients, on your own domain.",
+      "branding": "Branding",
+      "brandingNote": "Your client workspaces show this instead of AutoCanvas.",
+      "brandName": "Brand name",
+      "logo": "Logo (from your media library)",
+      "noLogo": "No logo (show the first letter)",
+      "accent": "Accent colour",
+      "accentHint": "Used for buttons and links in the light theme. White text on it must be readable (4.5:1).",
+      "pickColour": "Pick the accent colour",
+      "preview": "Button preview",
+      "supportEmail": "Support email for clients",
+      "saved": "Branding saved.",
+      "save": "Save branding",
+      "domain": "Custom domain",
+      "domainNote": "Prove you own a domain with a DNS record. Serving AutoCanvas on it is set up at deployment.",
+      "domainLabel": "Domain",
+      "enterDomain": "Enter a domain",
+      "addDomain": "Add domain",
+      "status": {
+        "pending": "Waiting for DNS",
+        "verified": "Verified",
+        "failed": "Not found yet"
+      },
+      "addRecord": "Add this record at your DNS provider, then check it:",
+      "recordType": "Type",
+      "recordName": "Name",
+      "recordValue": "Value",
+      "copy": "Copy {{label}}",
+      "copied": "Copied",
+      "verifiedAt": "Verified {{date}}",
+      "servingNote": "Ownership is verified. Pointing the domain at AutoCanvas is part of deployment.",
+      "verify": "Check DNS",
+      "removeDomain": "Remove domain"
+    },
+    "managedBy": "This is a client workspace managed by {{name}}. Client workspaces can't have clients of their own.",
+    "personalTitle": "Client workspaces live under an organization",
+    "personalBody": "Create or switch to an organization workspace for your agency, then add client workspaces from there."
   }
 }

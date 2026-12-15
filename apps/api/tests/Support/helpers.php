@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Agency\Application\TxtResolver;
 use App\Modules\Automation\Application\AutomationEvents;
+use App\Modules\Billing\Domain\Subscription;
 use App\Modules\Feed\Application\FeedEntry;
 use App\Modules\Feed\Application\FeedIngestor;
 use App\Modules\Feed\Domain\FeedSource;
@@ -316,4 +318,45 @@ function arrivingComment(string $accountId, string $text, string $author = 'Visi
     ], now());
 
     return $message;
+}
+
+/** Gives a workspace a live subscription directly (as if the gateway had confirmed it). */
+function subscribe(Workspace $workspace, string $plan = 'agency', string $status = 'active'): Subscription
+{
+    return Subscription::query()->updateOrCreate(['workspace_id' => $workspace->id], [
+        'plan_key' => $plan, 'interval' => 'month', 'status' => $status, 'gateway' => 'simulated',
+        'gateway_customer_id' => 'sim_cus_'.substr($workspace->id, 0, 8), 'gateway_subscription_id' => 'sim_sub_'.Str::random(10),
+        'current_period_start' => now(), 'current_period_end' => now()->addMonth(),
+    ]);
+}
+
+/** Starts checkout through the API and pays on the simulated gateway's page. Returns the checkout id. */
+function checkoutAndPay($test, Workspace $workspace, string $plan = 'pro', string $interval = 'month', string $outcome = 'pay'): string
+{
+    $url = $test->postJson("/api/v1/workspaces/{$workspace->id}/billing/checkout", ['plan' => $plan, 'interval' => $interval])->assertOk()->json('data.url');
+    $session = basename((string) parse_url((string) $url, PHP_URL_PATH));
+    $test->postJson("/api/v1/workspaces/{$workspace->id}/billing/simulated/checkout/{$session}/complete", ['outcome' => $outcome])->assertOk();
+
+    return $session;
+}
+
+/** A Stripe-style signed webhook request. */
+function stripeWebhook($test, array $event, ?string $secret = null, ?int $timestamp = null)
+{
+    $payload = (string) json_encode($event);
+    $t = $timestamp ?? time();
+    $sig = hash_hmac('sha256', "{$t}.{$payload}", $secret ?? (string) config('billing.stripe.webhook_secret'));
+
+    return $test->call('POST', '/api/v1/billing/webhooks/stripe', [], [], [], ['HTTP_STRIPE_SIGNATURE' => "t={$t},v1={$sig}", 'CONTENT_TYPE' => 'application/json'], $payload);
+}
+
+final class FakeTxtResolver implements TxtResolver
+{
+    /** @param array<string, list<string>> $records */
+    public function __construct(public array $records = []) {}
+
+    public function txt(string $name): array
+    {
+        return $this->records[$name] ?? [];
+    }
 }

@@ -8,6 +8,7 @@ use App\Modules\Audit\Application\AuditLog;
 use App\Modules\Automation\Domain\Workflow;
 use App\Modules\Automation\Domain\WorkflowRun;
 use App\Modules\Automation\Domain\WorkflowVersion;
+use App\Modules\Billing\Application\Entitlements;
 use App\Modules\Inbox\Domain\InboxMessage;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\Tenancy\Application\WorkspaceContext;
@@ -23,6 +24,7 @@ final class AutomationService
         private readonly DefinitionValidator $validator,
         private readonly AutomationEvents $events,
         private readonly AuditLog $audit,
+        private readonly Entitlements $entitlements,
     ) {}
 
     /** @param array<string, mixed> $definition */
@@ -73,6 +75,9 @@ final class AutomationService
         }
         if ($mode === 'autopilot' && ! $ctx->can('workspace.manage')) {
             throw new ApiException('forbidden', 'Only workspace owners and admins can turn on Autopilot.', 403, ['permission' => 'workspace.manage']);
+        }
+        if ($workflow->status !== 'active') {
+            $this->entitlements->ensure($ctx->workspace, 'active_workflows');
         }
         $version = $workflow->currentVersion ?? throw new ApiException('automation.no_definition', 'This workflow has nothing to run yet.', 422);
         $def = $version->definition;

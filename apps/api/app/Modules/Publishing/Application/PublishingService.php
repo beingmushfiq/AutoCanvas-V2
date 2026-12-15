@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Publishing\Application;
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Billing\Application\Entitlements;
 use App\Modules\Content\Application\ContentService;
 use App\Modules\Content\Application\ContentValidator;
 use App\Modules\Content\Domain\ContentItem;
@@ -27,6 +28,7 @@ final class PublishingService
         private readonly ContentStatusAggregator $aggregator,
         private readonly PublishingEngine $engine,
         private readonly AuditLog $audit,
+        private readonly Entitlements $entitlements,
     ) {}
 
     /** @param array{version_id: string, publish_now?: bool, scheduled_local?: string|null, timezone?: string|null} $data */
@@ -51,6 +53,11 @@ final class PublishingService
             if (ContentValidator::hasErrors($result)) {
                 throw new ApiException('content.invalid', 'Fix the problems shown for each account first.', 422, $result);
             }
+
+            // Each account a post goes to counts once toward the month it's scheduled in; rescheduling
+            // replaces this post's own pending destinations, so those don't count twice.
+            $own = $item->destinations()->where('status', D::SCHEDULED)->whereBetween('scheduled_at', [$at->startOfMonth(), $at->endOfMonth()])->count();
+            $this->entitlements->ensure($ctx->workspace, 'posts_per_month', count($version->accountIds()), $at, $own);
 
             // Rescheduling replaces anything not yet started.
             $item->destinations()->where('status', D::SCHEDULED)->update(['status' => D::CANCELLED, 'last_error_code' => 'cancelled.rescheduled']);

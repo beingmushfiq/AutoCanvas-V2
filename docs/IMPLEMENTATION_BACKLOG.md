@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 15 Dec 2026, after Stage 9)
+## Progress (updated 15 Dec 2026, after Stage 10)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -17,14 +17,14 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E06 Content and publishing | 5 | 6 | 2 | 0 |
 | E07 Unified feed and discovery | 6 | 5 | 2 | 0 |
 | E08 AI provider gateway and studio | 7 | 5 | 3 | 1 |
-| E12 Billing (ledger part) | 7 | 0 | 1 | 5 |
+| E12 Billing, agencies and SaaS operations | 7, 10 | 6 | 0 | 0 |
 | E09 Collaboration and inbox | 8 | 2 | 3 | 0 |
 | E10 Analytics | 8 | 4 | 1 | 1 |
 | E11 Automation and autonomy | 9 | 7 | 0 | 0 |
 | E17 Social automation recipes | 9 | 5 | 1 | 0 |
 | E13 – E16, E18 | 11 | 0 | 0 | all |
 
-**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations.
+**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations; other payment gateways, per-country tax, refunds and branded sign-in per domain.
 
 ## Epic E00 — Repository and developer experience
 
@@ -150,12 +150,12 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 
 ## Epic E12 — Billing, agencies and SaaS operations
 
-- [ ] E12-01 Plan and entitlement service.
-- [ ] E12-02 Usage ledger and credit reservation. — *Partly done: usage ledger and credit reservations done (D-085); purchased credits and plans in Stage 10.*
-- [ ] E12-03 Payment adapter and verified webhook processing.
-- [ ] E12-04 Subscription lifecycle, invoices, tax and cancellation.
-- [ ] E12-05 Agency/client hierarchy and limits.
-- [ ] E12-06 White-label configuration and domain validation.
+- [x] E12-01 Plan and entitlement service. — *Done: Stage 10 (D-117, D-118).*
+- [x] E12-02 Usage ledger and credit reservation. — *Done: ledger and reservations (D-085), plan allowances and purchased credits (D-119).*
+- [x] E12-03 Payment adapter and verified webhook processing. — *Done: Stripe and simulated gateways (D-120, D-121).*
+- [x] E12-04 Subscription lifecycle, invoices, tax and cancellation. — *Done (D-122, D-123); tax handled by Stripe Tax when enabled, per-country setup open (D-127).*
+- [x] E12-05 Agency/client hierarchy and limits. — *Done (D-124).*
+- [x] E12-06 White-label configuration and domain validation. — *Done (D-125); serving on the domain is a deployment step.*
 
 ## First sprint recommendation
 
