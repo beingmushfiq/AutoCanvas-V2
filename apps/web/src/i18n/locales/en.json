@@ -328,7 +328,8 @@
     "inboxAssigned": "{{actor}} assigned you a conversation with {{author}}.",
     "automationApproval": "{{message}}",
     "billingProblem": "{{message}}",
-    "ugc": "{{message}}"
+    "ugc": "{{message}}",
+    "whatsapp": "{{message}}"
   },
   "account": {
     "signOut": "Sign out",
@@ -471,7 +472,8 @@
         "billing.payment_failed": "Billing problems (failed payments, suspension)",
         "ugc.update": "UGC: updates on campaigns you create for",
         "ugc.submission": "UGC: new submissions and creator replies",
-        "ugc.rights_expiring": "UGC: licences ending soon"
+        "ugc.rights_expiring": "UGC: licences ending soon",
+        "whatsapp.handoff": "WhatsApp: conversations handed to you or needing a person"
       }
     }
   },
@@ -1874,5 +1876,257 @@
       "submit": "Send"
     },
     "noCaptions": "No captions provided"
+  },
+  "wa": {
+    "offTitle": "WhatsApp isn't switched on here",
+    "offBody": "This service is turned on per deployment. Ask your administrator if you need it.",
+    "description": "Conversations, consent, approved templates, keyword flows and campaigns for your WhatsApp Business numbers.",
+    "simulatedNotice": "A simulated number is connected: nothing is sent to real phones.",
+    "stats": {
+      "open": "Open conversations",
+      "review": "To review",
+      "delivered": "Delivered (30 days)",
+      "optOuts": "Opt-outs (30 days)"
+    },
+    "noNumberTitle": "Connect a number first",
+    "noNumberBody": "Go to Setup to connect your WhatsApp Business number.",
+    "tabs": {
+      "inbox": "Inbox",
+      "contacts": "Contacts",
+      "templates": "Templates",
+      "flows": "Flows",
+      "campaigns": "Campaigns",
+      "setup": "Setup"
+    },
+    "suppressed": "opted out",
+    "commaHint": "Separate with commas.",
+    "edit": "Edit",
+    "save": "Save",
+    "control": {
+      "human": "Handled by a person",
+      "automation": "Automation"
+    },
+    "origin": {
+      "agent": "team",
+      "flow": "automation",
+      "campaign": "campaign",
+      "customer": "customer",
+      "system": "automatic"
+    },
+    "status": {
+      "queued": "Queued",
+      "accepted": "Accepted",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "failed": "Failed",
+      "blocked": "Blocked",
+      "received": "Received"
+    },
+    "categories": {
+      "marketing": "Marketing",
+      "utility": "Utility",
+      "authentication": "Authentication"
+    },
+    "purposes": {
+      "marketing": "Marketing",
+      "utility": "Updates",
+      "authentication": "Codes"
+    },
+    "methods": {
+      "web_form": "Web form",
+      "in_person": "In person",
+      "paper": "Paper form",
+      "imported": "Imported with evidence"
+    },
+    "templateStatus": {
+      "draft": "Draft",
+      "pending": "In review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "paused": "Paused",
+      "disabled": "Disabled"
+    },
+    "flowStatus": {
+      "draft": "Draft",
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "campaignStatus": {
+      "draft": "Draft",
+      "sending": "Sending",
+      "sent": "Sent"
+    },
+    "preview": {
+      "eligible": "Will receive it",
+      "no_consent": "No consent",
+      "suppressed": "Opted out",
+      "recently_messaged": "Messaged in the last week",
+      "invalid": "Invalid number"
+    },
+    "inbox": {
+      "filter": "Show",
+      "filters": {
+        "open": "Open",
+        "mine": "Mine",
+        "review": "To review",
+        "closed": "Closed"
+      },
+      "empty": "No conversations here.",
+      "noMessages": "No messages yet",
+      "toReview": "to review",
+      "pickTitle": "Pick a conversation",
+      "pickBody": "Messages from customers appear here.",
+      "assignee": "Assigned to",
+      "unassigned": "Nobody",
+      "takeOver": "Take over",
+      "handBack": "Hand back to automation",
+      "reviewFirst": "Resolve the review note first",
+      "close": "Close",
+      "reopen": "Reopen",
+      "reviewed": "Mark reviewed",
+      "automationNote": "Automation is answering. Replying yourself takes over.",
+      "flowAnswers": "Answers from \"{{flow}}\"",
+      "messages": "Messages",
+      "messageType": "Message type",
+      "mode": {
+        "text": "Reply",
+        "template": "Template"
+      },
+      "windowOpen": "Free-text replies are possible until {{time}}.",
+      "windowClosed": "The 24-hour reply window is closed: send an approved template.",
+      "reply": "Reply",
+      "template": "Template",
+      "chooseTemplate": "Choose a template",
+      "noApproved": "No approved templates yet",
+      "variable": "Value for {{number}}",
+      "useTemplate": "The reply window is closed; use a template",
+      "writeFirst": "Write a message first",
+      "send": "Send"
+    },
+    "contacts": {
+      "search": "Search contacts",
+      "add": "Add contact",
+      "addNote": "Adding a contact doesn't give consent. Record consent separately, with evidence.",
+      "note": "Consent is per purpose and needs evidence. Opt-outs (\"STOP\") take effect at once.",
+      "emptyTitle": "No contacts yet",
+      "emptyBody": "Contacts appear when customers write, or when you add them.",
+      "name": "Name",
+      "number": "WhatsApp number",
+      "numberHint": "With the country code, like +44 7700 900123.",
+      "tags": "Tags",
+      "granted": "Yes",
+      "withdrawn": "Withdrawn",
+      "none": "—",
+      "open": "Details",
+      "isSuppressed": "Opted out: nothing can be sent.",
+      "notSuppressed": "Not opted out.",
+      "lift": "Lift opt-out",
+      "suppress": "Opt out",
+      "record": "Record consent",
+      "purpose": "Purpose",
+      "status": "Consent",
+      "method": "How it was collected",
+      "source": "Where (form, shop…)",
+      "notice": "Notice version",
+      "evidence": "Evidence",
+      "evidenceHint": "Where the proof is kept, such as a form submission id.",
+      "save": "Save consent",
+      "history": "Consent history",
+      "noHistory": "No consent recorded."
+    },
+    "templates": {
+      "new": "New template",
+      "note": "Business-initiated messages need an approved template. Choose the category honestly: marketing can't be sent as utility.",
+      "emptyTitle": "No templates yet",
+      "emptyBody": "Create one and submit it for review.",
+      "version": "version {{number}}",
+      "rejected": "Rejected: {{reason}}",
+      "submit": "Submit for review",
+      "editTitle": "Edit {{name}}",
+      "editApproved": "Saving changes creates a new version that must be reviewed again.",
+      "account": "Account",
+      "name": "Name",
+      "nameHint": "Lowercase, numbers and underscores.",
+      "language": "Language",
+      "category": "Category",
+      "categoryNote": "Marketing: promotions. Utility: updates about something the customer did. Authentication: one-time codes.",
+      "body": "Message",
+      "bodyHint": "Use {{1}}, {{2}}… for values filled in when sending.",
+      "example": "Example for {{number}}"
+    },
+    "flows": {
+      "new": "New flow",
+      "note": "Flows answer keywords while automation handles a conversation. The first reply says it's automated, and a person can take over any time.",
+      "emptyTitle": "No flows yet",
+      "emptyBody": "Answer common questions and route people to the team.",
+      "when": "When a message mentions: {{keywords}}",
+      "runs": "{{total}} runs · {{handed}} handed to a person",
+      "pause": "Pause",
+      "activate": "Activate",
+      "editTitle": "Edit {{name}}",
+      "editActive": "Saving changes pauses the flow until you activate it again.",
+      "name": "Name",
+      "number": "Number",
+      "keywords": "Keywords",
+      "step": "Step {{number}}",
+      "text": "Message",
+      "field": "Save answer as",
+      "remove": "Remove step {{number}}",
+      "addStep": "Add a step",
+      "types": {
+        "message": "Message",
+        "question": "Question",
+        "handoff": "Hand to a person"
+      }
+    },
+    "campaigns": {
+      "new": "New campaign",
+      "note": "Campaigns go only to contacts with consent for the template's category, never to people who opted out, and at most once a week for marketing.",
+      "emptyTitle": "No campaigns yet",
+      "emptyBody": "Send an approved template to a consented audience.",
+      "tags": "contacts tagged {{tags}}",
+      "everyone": "all consented contacts",
+      "review": "Review and send",
+      "name": "Name",
+      "number": "From number",
+      "template": "Template",
+      "audienceTags": "Audience tags",
+      "audienceHint": "Leave empty for every contact with consent.",
+      "nameFirst": "Give it a name",
+      "preview": "Preview audience",
+      "launchTitle": "Send \"{{name}}\"?",
+      "launchNote": "Only the people counted as \"will receive it\" get the message. Each send is checked again.",
+      "noneEligible": "Nobody is eligible",
+      "send_one": "Send to {{count}} person",
+      "send_other": "Send to {{count}} people"
+    },
+    "setup": {
+      "numbers": "Numbers",
+      "none": "No numbers connected yet.",
+      "quality": "Quality {{rating}}",
+      "simulated": "Simulated",
+      "noLimit": "no daily limit",
+      "limit_one": "{{formatted}} business-initiated message a day",
+      "limit_other": "{{formatted}} business-initiated messages a day",
+      "connect": "Connect a number",
+      "provider": "Provider",
+      "meta": "WhatsApp Cloud API (Meta)",
+      "simulatedOption": "Simulated number (testing)",
+      "name": "Display name",
+      "waba": "WhatsApp Business Account id",
+      "phoneId": "Phone number id",
+      "token": "Access token",
+      "tokenHint": "A system-user token. It's stored encrypted and never shown again.",
+      "simulatedNote": "A simulated number sends nothing to real phones. Use it to try flows, templates and campaigns.",
+      "nameFirst": "Enter a display name",
+      "connectButton": "Connect",
+      "simulate": "Simulate a customer message",
+      "simulateNote": "Pretend a customer wrote to the simulated number. Try \"STOP\" or a flow keyword.",
+      "from": "From number",
+      "customerName": "Customer name",
+      "message": "Message",
+      "sendInbound": "Receive message"
+    }
   }
 }

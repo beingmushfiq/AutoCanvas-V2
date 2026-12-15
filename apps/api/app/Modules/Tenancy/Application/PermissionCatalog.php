@@ -37,6 +37,7 @@ final class PermissionCatalog
         'audit.view' => 'View the audit log',
         'ugc.manage' => 'Run UGC campaigns: creators, briefs, rights, reviews and payments',
         'ugc.submit' => 'Take part in UGC campaigns as an invited creator',
+        'whatsapp.manage' => 'Manage WhatsApp templates, flows and campaigns',
     ];
 
     public const OWNER = 'owner';
@@ -63,7 +64,7 @@ final class PermissionCatalog
                 'workspace.view', 'workspace.manage', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
                 'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
-                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage',
+                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage',
             ],
         ],
         'editor' => [
@@ -73,7 +74,7 @@ final class PermissionCatalog
             'permissions' => [
                 'workspace.view', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
-                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage',
+                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage',
             ],
         ],
         'contributor' => [

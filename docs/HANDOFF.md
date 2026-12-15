@@ -6,9 +6,9 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–10 and 11a are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; see section 5.
-- **Next: Stage 11b** (WhatsApp; Stage 11 is split into sub-stages, see the plan) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
-- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-137).
+- **Stages 0–10, 11a and 11b are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; Stage 11b added WhatsApp; see section 5.
+- **Next: Stage 11c** (Website Studio; Stage 11 is split into sub-stages, see the plan) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-147).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
@@ -62,7 +62,7 @@ cd D:\autocanvas\apps\api; php artisan serve
 cd D:\autocanvas; pnpm --filter @autocanvas/web dev
 ```
 ```powershell
-cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation
+cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation,whatsapp
 ```
 ```powershell
 cd D:\autocanvas\apps\api; php artisan schedule:work
@@ -144,6 +144,13 @@ Both should pass on a clean checkout of `main`.
 - Creators are invited into the workspace with the **Creator** role. They see only UGC Studio: their campaigns, the brief, licence terms to accept, and their own submissions.
 - Approved images can go into the content library; posts using them are blocked unless the licence covers the network and date and the disclosure is in the text.
 - `ugc:rights-check` runs daily under `schedule:work`. Module `Ugc`. Decisions D-128 to D-137.
+
+## 5g. Stage 11b — WhatsApp (done)
+
+- **WhatsApp** (`/whatsapp`, feature flag `FEATURE_WHATSAPP`): inbox with assignment and takeover, contacts with consent evidence, templates with review, keyword flows, campaigns with an audience preview, and Setup.
+- Locally use **Setup → Connect a number → Simulated**, then **Simulate a customer message** (try "STOP" or a flow keyword). Nothing reaches real phones.
+- For Meta: set `WHATSAPP_PROVIDER=meta`, `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN`, point the app's webhook at `/api/v1/whatsapp/webhooks/meta`, and connect with the account id, phone number id and a system-user token.
+- Sends run on the `whatsapp` queue. Module `WhatsApp`. Decisions D-138 to D-147.
 
 ## 6. Continuing with Claude Code
 

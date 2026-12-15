@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 16 Dec 2026, after Stage 11a)
+## Progress (updated 17 Dec 2026, after Stage 11b)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -23,7 +23,8 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E11 Automation and autonomy | 9 | 7 | 0 | 0 |
 | E17 Social automation recipes | 9 | 5 | 1 | 0 |
 | E16 UGC content creation | 11a | 7 | 1 | 0 |
-| E13 – E15, E18 | 11b – 11e | 0 | 0 | all |
+| E14 WhatsApp Business automation | 11b | 6 | 2 | 0 |
+| E13, E15, E18 | 11c – 11e | 0 | 0 | all |
 
 **Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations; other payment gateways, per-country tax, refunds and branded sign-in per domain.
 
@@ -177,14 +178,14 @@ Select tasks E00-01 through E00-04, E01-01 through E01-05, E02-01 through E02-06
 
 ## Epic E14 — WhatsApp Business Automation
 
-- [ ] E14-01 WABA/phone onboarding, capability registry and encrypted credentials.
-- [ ] E14-02 Webhook endpoint with signature verification, replay defense and event dedupe.
-- [ ] E14-03 Contact, conversation, message and consent/suppression models.
-- [ ] E14-04 Template manager with category, locale, approval and version state.
-- [ ] E14-05 Shared inbox, assignment, internal notes and human handoff.
-- [ ] E14-06 Flow builder and execution state machine.
-- [ ] E14-07 Campaign preview with opt-in eligibility, opt-out, caps, provider charge and quality checks.
-- [ ] E14-08 Delivery/quality analytics and message cost reconciliation.
+- [ ] E14-01 WABA/phone onboarding, capability registry and encrypted credentials. — *Partly done: Graph-checked connection with encrypted tokens (D-138); Embedded Signup open.*
+- [x] E14-02 Webhook endpoint with signature verification, replay defense and event dedupe. — *Done (D-139).*
+- [x] E14-03 Contact, conversation, message and consent/suppression models. — *Done (D-140, D-141).*
+- [x] E14-04 Template manager with category, locale, approval and version state. — *Done (D-143).*
+- [ ] E14-05 Shared inbox, assignment, internal notes and human handoff. — *Partly done: inbox, assignment, takeover and hand-off (D-144); internal notes open.*
+- [x] E14-06 Flow builder and execution state machine. — *Done for keyword flows (D-144).*
+- [x] E14-07 Campaign preview with opt-in eligibility, opt-out, caps, provider charge and quality checks. — *Done (D-142, D-145); pricing estimates open (D-147).*
+- [x] E14-08 Delivery/quality analytics and message cost reconciliation. — *Done: statuses, categories and quality (D-146).*
 
 **Acceptance:** A user cannot send when consent/template/permission/quality/limit/policy conditions fail; inbound events are replay-safe.
 

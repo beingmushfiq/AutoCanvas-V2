@@ -29,6 +29,7 @@ use App\Modules\Tenancy\Http\Controllers\MemberController;
 use App\Modules\Tenancy\Http\Controllers\RoleController;
 use App\Modules\Tenancy\Http\Controllers\WorkspaceController;
 use App\Modules\Ugc\Http\Controllers\UgcController;
+use App\Modules\WhatsApp\Http\Controllers\WhatsAppController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +55,12 @@ Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'looku
 
 // Payment gateway webhooks: no session; every request is verified by its signature.
 Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
+
+// WhatsApp webhooks: no session; verified by signature (and Meta's subscription check).
+Route::middleware(['feature:whatsapp', 'throttle:600,1'])->group(function (): void {
+    Route::get('whatsapp/webhooks/{provider}', [WhatsAppController::class, 'verifyWebhook'])->whereIn('provider', ['meta', 'simulated'])->name('whatsapp.webhooks.verify');
+    Route::post('whatsapp/webhooks/{provider}', [WhatsAppController::class, 'webhook'])->whereIn('provider', ['meta', 'simulated'])->name('whatsapp.webhooks');
+});
 
 // --- Authenticated --------------------------------------------------------------------------
 Route::middleware('auth:sanctum')->group(function (): void {
@@ -101,6 +108,48 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // WhatsApp (feature flag "whatsapp"): inbox work needs inbox.moderate; templates, flows and campaigns need whatsapp.manage.
+            Route::prefix('whatsapp')->middleware('feature:whatsapp')->group(function (): void {
+                $id = '[0-9a-fA-F-]{36}';
+                Route::middleware('permission:inbox.moderate|whatsapp.manage')->group(function (): void {
+                    Route::get('/', [WhatsAppController::class, 'overview'])->name('whatsapp.overview');
+                    Route::get('templates', [WhatsAppController::class, 'templates'])->name('whatsapp.templates.index');
+                });
+                Route::middleware('permission:inbox.moderate')->group(function () use ($id): void {
+                    Route::get('conversations', [WhatsAppController::class, 'conversations'])->name('whatsapp.conversations.index');
+                    Route::post('conversations', [WhatsAppController::class, 'startConversation'])->name('whatsapp.conversations.store');
+                    Route::get('conversations/{conversation}', [WhatsAppController::class, 'showConversation'])->where('conversation', $id)->name('whatsapp.conversations.show');
+                    Route::patch('conversations/{conversation}', [WhatsAppController::class, 'updateConversation'])->where('conversation', $id)->name('whatsapp.conversations.update');
+                    Route::post('conversations/{conversation}/messages', [WhatsAppController::class, 'send'])->where('conversation', $id)->middleware('throttle:60,1')->name('whatsapp.conversations.send');
+                    Route::get('contacts', [WhatsAppController::class, 'contacts'])->name('whatsapp.contacts.index');
+                    Route::post('contacts', [WhatsAppController::class, 'storeContact'])->name('whatsapp.contacts.store');
+                    Route::get('contacts/{contact}', [WhatsAppController::class, 'showContact'])->where('contact', $id)->name('whatsapp.contacts.show');
+                    Route::patch('contacts/{contact}', [WhatsAppController::class, 'updateContact'])->where('contact', $id)->name('whatsapp.contacts.update');
+                    Route::post('contacts/{contact}/consent', [WhatsAppController::class, 'recordConsent'])->where('contact', $id)->name('whatsapp.contacts.consent');
+                    Route::post('contacts/{contact}/suppression', [WhatsAppController::class, 'suppress'])->where('contact', $id)->name('whatsapp.contacts.suppress');
+                });
+                Route::middleware('permission:connection.manage')->group(function () use ($id): void {
+                    Route::post('numbers', [WhatsAppController::class, 'connect'])->name('whatsapp.numbers.store');
+                    Route::delete('numbers/{number}', [WhatsAppController::class, 'disconnect'])->where('number', $id)->name('whatsapp.numbers.destroy');
+                });
+                Route::middleware('permission:whatsapp.manage')->group(function () use ($id): void {
+                    Route::post('templates', [WhatsAppController::class, 'storeTemplate'])->name('whatsapp.templates.store');
+                    Route::get('templates/{template}', [WhatsAppController::class, 'showTemplate'])->where('template', $id)->name('whatsapp.templates.show');
+                    Route::patch('templates/{template}', [WhatsAppController::class, 'updateTemplate'])->where('template', $id)->name('whatsapp.templates.update');
+                    Route::post('templates/{template}/submit', [WhatsAppController::class, 'submitTemplate'])->where('template', $id)->name('whatsapp.templates.submit');
+                    Route::get('flows', [WhatsAppController::class, 'flows'])->name('whatsapp.flows.index');
+                    Route::post('flows', [WhatsAppController::class, 'storeFlow'])->name('whatsapp.flows.store');
+                    Route::patch('flows/{flow}', [WhatsAppController::class, 'updateFlow'])->where('flow', $id)->name('whatsapp.flows.update');
+                    Route::post('flows/{flow}/status', [WhatsAppController::class, 'flowStatus'])->where('flow', $id)->name('whatsapp.flows.status');
+                    Route::get('campaigns', [WhatsAppController::class, 'campaigns'])->name('whatsapp.campaigns.index');
+                    Route::post('campaigns', [WhatsAppController::class, 'storeCampaign'])->name('whatsapp.campaigns.store');
+                    Route::get('campaigns/{campaign}', [WhatsAppController::class, 'showCampaign'])->where('campaign', $id)->name('whatsapp.campaigns.show');
+                    Route::post('campaigns/{campaign}/launch', [WhatsAppController::class, 'launchCampaign'])->where('campaign', $id)->name('whatsapp.campaigns.launch');
+                    Route::post('campaigns/{campaign}/test', [WhatsAppController::class, 'testCampaign'])->where('campaign', $id)->name('whatsapp.campaigns.test');
+                    Route::post('simulated/inbound', [WhatsAppController::class, 'simulateInbound'])->name('whatsapp.simulated.inbound');
+                });
+            });
+
             // UGC (feature flag "ugc"): the brand side needs ugc.manage; invited creators have ugc.submit.
             Route::prefix('ugc')->middleware('feature:ugc')->group(function (): void {
                 $id = '[0-9a-fA-F-]{36}';

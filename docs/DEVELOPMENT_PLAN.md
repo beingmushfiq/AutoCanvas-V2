@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 16 Dec 2026 after Stage 11a. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 17 Dec 2026 after Stage 11b. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -18,8 +18,8 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 16 Dec 2026 after 
 | 9 | Automation & autonomy (E11, E17) | ✅ Done 15 Dec 2026 | see `git log` | D-105 – D-116 |
 | 10 | Commercial platform (E12) | ✅ Done 15 Dec 2026 | see `git log` | D-117 – D-127 |
 | 11a | UGC (E16) | ✅ Done 16 Dec 2026 | see `git log` | D-128 – D-137 |
-| 11b | WhatsApp (E14) | ⏭ Next | — | — |
-| 11c | Website Studio (E15) | Planned | — | — |
+| 11b | WhatsApp (E14) | ✅ Done 17 Dec 2026 | see `git log` | D-138 – D-147 |
+| 11c | Website Studio (E15) | ⏭ Next | — | — |
 | 11d | GBP & Reviews (E13), fixture-only | Planned | — | — |
 | 11e | Cross-service orchestration (E18) | Planned | — | — |
 
@@ -211,6 +211,8 @@ Split into sub-stages in this order (D-128): 11a UGC, 11b WhatsApp, 11c Website 
 
 **11a UGC — ✅ done 16 Dec 2026.** Invited creators with a Creator role (D-129); campaigns that open only with a complete brief (D-130); licences and releases as records, accepted in-app or recorded with a signed file, with expiry warnings (D-131); submissions with revisions, comments, honest classification and disclosure (D-132); approved images added to the library with their licence, enforced when publishing (D-133); video and PDF uploads outside the library (D-134); externally paid milestones with proof (D-135); AI creator briefs that never write testimonials (D-136). Web: UGC Studio (campaigns, creators, brief editor, creator panel, review studio) and a creator portal. Still open: D-137.
 
+**11b WhatsApp — ✅ done 17 Dec 2026.** Cloud API and simulated providers behind one interface, with signed, de-duplicated webhooks (D-138, D-139); consent as evidence per purpose, opt-out keywords and suppressions (D-140, D-141); every send checked twice against window, template, consent, limits and quality (D-142); versioned templates (D-143); keyword flows with hand-off and human takeover (D-144); consented campaigns with an audience preview and weekly cap (D-145); category tracking for costs (D-146). Web: WhatsApp (inbox, contacts and consent, templates, flows, campaigns, setup with a simulated customer). Still open: D-147.
+
 Remaining:
 - WhatsApp (consent ledger, webhooks, templates, inbox, then campaigns/flows).
 - Website Studio (brief, sitemap, constrained block editor, CMS, preview, then isolated deploy adapter, domains, rollback).
@@ -230,7 +232,7 @@ Remaining:
 
 ## 3. Running AutoCanvas locally
 
-Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly), automation tick (1 min), billing tick (hourly), UGC licence check (daily). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
+Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync,automation,whatsapp`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly), automation tick (1 min), billing tick (hourly), UGC licence check (daily). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
 
 ## 4. Parallel non-code workstreams (owner = you/business)
 

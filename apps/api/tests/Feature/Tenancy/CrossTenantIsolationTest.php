@@ -17,6 +17,7 @@ use App\Modules\Tenancy\Application\WorkspaceAccess;
 use App\Modules\Tenancy\Application\WorkspaceContext;
 use App\Modules\Tenancy\Domain\Invitation;
 use App\Modules\Ugc\Domain\UgcDeliverable;
+use App\Modules\WhatsApp\Domain\WaNumber;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -63,6 +64,14 @@ beforeEach(function (): void {
     $betaDry = $this->postJson("/api/v1/workspaces/{$this->beta->id}/automation/workflows/{$this->betaWorkflow}/dry-run")->assertOk()->json('data');
     $this->betaRun = $betaDry['id'];
     $this->betaStep = $betaDry['steps'][0]['id'];
+    config(['features.whatsapp' => true, 'whatsapp.provider' => 'simulated']);
+    $wa = "/api/v1/workspaces/{$this->beta->id}/whatsapp";
+    $this->betaWaNumber = $this->actingAs($this->bob)->postJson("{$wa}/numbers", ['provider' => 'simulated', 'name' => 'Beta WA'])->assertCreated()->json('data.id');
+    $this->betaWaContact = $this->postJson("{$wa}/contacts", ['wa_id' => '+447700900555', 'name' => 'Beta customer'])->assertCreated()->json('data.id');
+    $this->betaWaConversation = $this->postJson("{$wa}/conversations", ['contact_id' => $this->betaWaContact, 'phone_number_id' => $this->betaWaNumber])->assertCreated()->json('data.id');
+    $this->betaWaTemplate = $this->postJson("{$wa}/templates", ['account_id' => WaNumber::query()->findOrFail($this->betaWaNumber)->account_id, 'name' => 'beta_update', 'language' => 'en', 'category' => 'utility', 'body' => 'Hello'])->assertCreated()->json('data.id');
+    $this->betaWaFlow = $this->postJson("{$wa}/flows", ['phone_number_id' => $this->betaWaNumber, 'name' => 'Beta flow', 'keywords' => ['hi'], 'steps' => [['type' => 'message', 'text' => 'Hello']]])->assertCreated()->json('data.id');
+    $this->betaWaCampaign = $this->postJson("{$wa}/campaigns", ['name' => 'Beta campaign', 'phone_number_id' => $this->betaWaNumber, 'template_id' => $this->betaWaTemplate])->assertCreated()->json('data.id');
     config(['features.ugc' => true]);
     $ugc = "/api/v1/workspaces/{$this->beta->id}/ugc";
     $this->betaCreator = $this->actingAs($this->bob)->postJson("{$ugc}/creators", ['name' => 'Bob as creator', 'email' => $this->bob->email])->assertCreated()->json('data.id');
@@ -182,6 +191,35 @@ dataset('workspace endpoints', [
     'refresh connection' => ['POST', '/workspaces/{w}/connections/{c}/refresh'],
     'disconnect' => ['DELETE', '/workspaces/{w}/connections/{c}'],
     'list social accounts' => ['GET', '/workspaces/{w}/social-accounts'],
+    'whatsapp overview' => ['GET', '/workspaces/{w}/whatsapp'],
+    'whatsapp templates' => ['GET', '/workspaces/{w}/whatsapp/templates'],
+    'whatsapp conversations' => ['GET', '/workspaces/{w}/whatsapp/conversations'],
+    'start whatsapp conversation' => ['POST', '/workspaces/{w}/whatsapp/conversations'],
+    'show whatsapp conversation' => ['GET', '/workspaces/{w}/whatsapp/conversations/{C}'],
+    'update whatsapp conversation' => ['PATCH', '/workspaces/{w}/whatsapp/conversations/{C}'],
+    'send whatsapp message' => ['POST', '/workspaces/{w}/whatsapp/conversations/{C}/messages'],
+    'whatsapp contacts' => ['GET', '/workspaces/{w}/whatsapp/contacts'],
+    'add whatsapp contact' => ['POST', '/workspaces/{w}/whatsapp/contacts'],
+    'show whatsapp contact' => ['GET', '/workspaces/{w}/whatsapp/contacts/{B}'],
+    'update whatsapp contact' => ['PATCH', '/workspaces/{w}/whatsapp/contacts/{B}'],
+    'record whatsapp consent' => ['POST', '/workspaces/{w}/whatsapp/contacts/{B}/consent'],
+    'whatsapp suppression' => ['POST', '/workspaces/{w}/whatsapp/contacts/{B}/suppression'],
+    'connect whatsapp number' => ['POST', '/workspaces/{w}/whatsapp/numbers'],
+    'disconnect whatsapp number' => ['DELETE', '/workspaces/{w}/whatsapp/numbers/{A}'],
+    'create whatsapp template' => ['POST', '/workspaces/{w}/whatsapp/templates'],
+    'show whatsapp template' => ['GET', '/workspaces/{w}/whatsapp/templates/{D}'],
+    'update whatsapp template' => ['PATCH', '/workspaces/{w}/whatsapp/templates/{D}'],
+    'submit whatsapp template' => ['POST', '/workspaces/{w}/whatsapp/templates/{D}/submit'],
+    'whatsapp flows' => ['GET', '/workspaces/{w}/whatsapp/flows'],
+    'create whatsapp flow' => ['POST', '/workspaces/{w}/whatsapp/flows'],
+    'update whatsapp flow' => ['PATCH', '/workspaces/{w}/whatsapp/flows/{F}'],
+    'whatsapp flow status' => ['POST', '/workspaces/{w}/whatsapp/flows/{F}/status'],
+    'whatsapp campaigns' => ['GET', '/workspaces/{w}/whatsapp/campaigns'],
+    'create whatsapp campaign' => ['POST', '/workspaces/{w}/whatsapp/campaigns'],
+    'show whatsapp campaign' => ['GET', '/workspaces/{w}/whatsapp/campaigns/{G}'],
+    'launch whatsapp campaign' => ['POST', '/workspaces/{w}/whatsapp/campaigns/{G}/launch'],
+    'test whatsapp campaign' => ['POST', '/workspaces/{w}/whatsapp/campaigns/{G}/test'],
+    'simulate whatsapp inbound' => ['POST', '/workspaces/{w}/whatsapp/simulated/inbound'],
     'ugc catalog' => ['GET', '/workspaces/{w}/ugc/catalog'],
     'ugc creators' => ['GET', '/workspaces/{w}/ugc/creators'],
     'add ugc creator' => ['POST', '/workspaces/{w}/ugc/creators'],
@@ -244,14 +282,14 @@ $body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.co
 
 it('lets the workspace owner reach the same endpoint (positive control)', function (string $method, string $path) use ($body): void {
     // Guards against the isolation tests passing vacuously because the route itself 404s.
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign]);
 
     $status = $this->actingAs($this->bob)->json($method, $url, $body)->status();
     expect($status)->not->toBe(404)->and($status)->toBeLessThan(500);
 })->with('workspace endpoints');
 
 it('hides another tenant\'s workspace as not found', function (string $method, string $path) use ($body): void {
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)
         ->assertNotFound()
@@ -259,12 +297,12 @@ it('hides another tenant\'s workspace as not found', function (string $method, s
 })->with('workspace endpoints');
 
 it('does not resolve another tenant\'s child IDs under one\'s own workspace', function (string $method, string $path) use ($body): void {
-    if (! preg_match('/\{[mibacsndfrvgkxyzqloehjptuE]\}/', $path)) {
+    if (! preg_match('/\{[mibacsndfrvgkxyzqloehjptuEABCDFG]\}/', $path)) {
         expect(true)->toBeTrue(); // only child-resource routes apply
 
         return;
     }
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)->assertNotFound();
 })->with('workspace endpoints');

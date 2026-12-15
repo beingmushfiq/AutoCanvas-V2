@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.12.0-draft
+  version: 1.13.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -2987,6 +2987,479 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [WhatsApp]
+      summary: "Numbers, 30-day delivery and category counts, open and to-review conversations"
+      description: "Requires inbox.moderate or whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: getWhatsAppOverview
+      responses:
+        '200': {$ref: '#/components/responses/WaOverview'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/numbers:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [WhatsApp]
+      summary: "Connect a number (Meta: account id, phone number id and system-user token, checked with the Graph API; or a simulated number)"
+      description: "Requires connection.manage. 404 while the whatsapp feature flag is off."
+      operationId: connectWhatsAppNumber
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaConnectInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaNumber'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/numbers/{numberId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: numberId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [WhatsApp]
+      summary: "Disconnect a number"
+      description: "Requires connection.manage. 404 while the whatsapp feature flag is off."
+      operationId: disconnectWhatsAppNumber
+      responses:
+        '204': {description: Done}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/contacts:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [WhatsApp]
+      summary: "Contacts (search with q)"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: listWhatsAppContacts
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+      responses:
+        '200': {$ref: '#/components/responses/WaContactList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [WhatsApp]
+      summary: "Add a contact (no consent is assumed)"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: createWhatsAppContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaContactInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaContact'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/contacts/{contactId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: contactId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [WhatsApp]
+      summary: "A contact with consent history"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: getWhatsAppContact
+      responses:
+        '200': {$ref: '#/components/responses/WaContact'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [WhatsApp]
+      summary: "Rename or tag a contact"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: updateWhatsAppContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaContactInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WaContact'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/contacts/{contactId}/consent:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: contactId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: "Record consent granted or withdrawn for a purpose, with evidence"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: recordWhatsAppConsent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaConsentInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaContact'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/contacts/{contactId}/suppression:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: contactId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: "Suppress a contact, or lift it once fresh consent is recorded"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: setWhatsAppSuppression
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaSuppressionInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WaContact'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/conversations:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [WhatsApp]
+      summary: "Conversations (filter: open, mine, review, closed)"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: listWhatsAppConversations
+      parameters:
+        - {name: filter, in: query, schema: {type: string, enum: [open, mine, review, closed]}}
+      responses:
+        '200': {$ref: '#/components/responses/WaConversationList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [WhatsApp]
+      summary: "Open a conversation with a contact on a number"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: startWhatsAppConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaStartInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaConversation'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/conversations/{conversationId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: conversationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [WhatsApp]
+      summary: "A conversation with its messages and flow state (marks it read)"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: getWhatsAppConversation
+      responses:
+        '200': {$ref: '#/components/responses/WaConversation'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [WhatsApp]
+      summary: "Status, assignment, take over or hand back to automation, clear review"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: updateWhatsAppConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaConversationInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WaConversation'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/messages:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: conversationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: "Send free text (inside the 24-hour window) or an approved template with consent; checked again at send time"
+      description: "Requires inbox.moderate. 404 while the whatsapp feature flag is off."
+      operationId: sendWhatsAppMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaSendInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaConversation'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/templates:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [WhatsApp]
+      summary: "Templates"
+      description: "Requires inbox.moderate or whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: listWhatsAppTemplates
+      responses:
+        '200': {$ref: '#/components/responses/WaTemplateList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [WhatsApp]
+      summary: "Create a draft template"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: createWhatsAppTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaTemplateInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaTemplate'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/templates/{templateId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: templateId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [WhatsApp]
+      summary: "A template with its versions"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: getWhatsAppTemplate
+      responses:
+        '200': {$ref: '#/components/responses/WaTemplate'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [WhatsApp]
+      summary: "Edit (a changed approved template becomes a new draft version)"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: updateWhatsAppTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaTemplateInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WaTemplate'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/templates/{templateId}/submit:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: templateId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: "Submit for review; the result arrives by webhook"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: submitWhatsAppTemplate
+      responses:
+        '200': {$ref: '#/components/responses/WaTemplate'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/flows:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [WhatsApp]
+      summary: "Flows"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: listWhatsAppFlows
+      responses:
+        '200': {$ref: '#/components/responses/WaFlowList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [WhatsApp]
+      summary: "Create a keyword flow"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: createWhatsAppFlow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaFlowInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaFlow'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/flows/{flowId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: flowId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [WhatsApp]
+      summary: "Edit (a changed active flow pauses until re-activated)"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: updateWhatsAppFlow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaFlowInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WaFlow'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/flows/{flowId}/status:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: flowId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: "Activate or pause"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: setWhatsAppFlowStatus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaFlowStatusInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WaFlow'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/campaigns:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [WhatsApp]
+      summary: "Campaigns"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: listWhatsAppCampaigns
+      responses:
+        '200': {$ref: '#/components/responses/WaCampaignList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [WhatsApp]
+      summary: "Create a campaign; returns the audience preview"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: createWhatsAppCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaCampaignInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaCampaign'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/campaigns/{campaignId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [WhatsApp]
+      summary: "A campaign with delivery counts (and the preview while a draft)"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: getWhatsAppCampaign
+      responses:
+        '200': {$ref: '#/components/responses/WaCampaign'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/campaigns/{campaignId}/launch:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: "Send to eligible contacts only"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: launchWhatsAppCampaign
+      responses:
+        '200': {$ref: '#/components/responses/WaCampaign'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/campaigns/{campaignId}/test:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: "Send one test under the same rules"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: testWhatsAppCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaTestInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WaMessage'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/simulated/inbound:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [WhatsApp]
+      summary: "Simulate a customer message on a simulated number (local and tests only)"
+      description: "Requires whatsapp.manage. 404 while the whatsapp feature flag is off."
+      operationId: simulateWhatsAppInbound
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaInboundInput'}
+      responses:
+        '202': {$ref: '#/components/responses/WaAccepted'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /whatsapp/webhooks/{provider}:
+    parameters:
+      - {name: provider, in: path, required: true, schema: {type: string, enum: [meta, simulated]}}
+    get:
+      tags: [WhatsApp]
+      summary: Meta's webhook subscription check (echoes hub.challenge when the verify token matches)
+      description: No session.
+      operationId: verifyWhatsAppWebhook
+      security: []
+      parameters:
+        - {name: hub.mode, in: query, schema: {type: string}}
+        - {name: hub.verify_token, in: query, schema: {type: string}}
+        - {name: hub.challenge, in: query, schema: {type: string}}
+      responses:
+        '200': {description: "The challenge, as plain text"}
+        '403': {description: Verify token mismatch}
+    post:
+      tags: [WhatsApp]
+      summary: Cloud API webhook (messages, statuses, template reviews)
+      description: >-
+        No session. Verified by X-Hub-Signature-256 (HMAC-SHA256 of the body with the app secret);
+        each message, status and template change is applied once.
+      operationId: receiveWhatsAppWebhook
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Received
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received, applied, duplicate, ignored]
+                properties:
+                  received: {type: boolean}
+                  applied: {type: integer}
+                  duplicate: {type: integer}
+                  ignored: {type: integer}
+        '400': {description: Signature could not be verified}
   /workspaces/{workspaceId}/people:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -3731,48 +4204,6 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
-  /workspaces/{workspaceId}/whatsapp/conversations:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-    get:
-      tags: [WhatsApp]
-      summary: List authorized WhatsApp conversations
-      operationId: listWhatsAppConversations
-      parameters:
-        - name: cursor
-          in: query
-          schema: {type: string}
-        - name: status
-          in: query
-          schema: {type: string}
-        - name: assigned_to
-          in: query
-          schema: {$ref: '#/components/schemas/Id'}
-      responses:
-        '200':
-          description: Conversation list
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/WhatsAppConversationListResponse'}
-  /workspaces/{workspaceId}/whatsapp/messages:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-    post:
-      tags: [WhatsApp]
-      summary: Send a consent-checked WhatsApp message or approved template
-      operationId: sendWhatsAppMessage
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/WhatsAppSendRequest'}
-      responses:
-        '202': {description: Message accepted for policy validation and delivery}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '422': {$ref: '#/components/responses/ValidationError'}
   /workspaces/{workspaceId}/websites:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -4213,6 +4644,153 @@ components:
             required: [data]
             properties:
               data: {$ref: '#/components/schemas/UgcMyCampaignData'}
+    WaOverview:
+      description: WhatsApp overview
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: 
+                type: object
+                required: [numbers, provider, last_30_days, open_conversations, needs_review, policy_version]
+                properties:
+                  numbers: {type: array, items: {$ref: '#/components/schemas/WaNumberData'}}
+                  provider: {type: string}
+                  last_30_days:
+                    type: object
+                    required: [received, sent_by_status, sent_by_category, handoffs, opt_outs]
+                    properties:
+                      received: {type: integer}
+                      sent_by_status: {type: object, additionalProperties: {type: integer}}
+                      sent_by_category: {type: object, additionalProperties: {type: integer}}
+                      handoffs: {type: integer}
+                      opt_outs: {type: integer}
+                  open_conversations: {type: integer}
+                  needs_review: {type: integer}
+                  policy_version: {type: string}
+    WaNumber:
+      description: Number
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WaNumberData'}
+    WaContactList:
+      description: Contacts
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/WaContactData'}}
+    WaContact:
+      description: Contact
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WaContactData'}
+    WaConversationList:
+      description: Conversations
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/WaConversationData'}}
+    WaConversation:
+      description: Conversation
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WaConversationData'}
+    WaMessage:
+      description: Message
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WaMessageData'}
+    WaTemplateList:
+      description: Templates
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/WaTemplateData'}}
+    WaTemplate:
+      description: Template
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WaTemplateData'}
+    WaFlowList:
+      description: Flows
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/WaFlowData'}}
+    WaFlow:
+      description: Flow
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WaFlowData'}
+    WaCampaignList:
+      description: Campaigns
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/WaCampaignData'}}
+    WaCampaign:
+      description: Campaign
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WaCampaignData'}
+    WaAccepted:
+      description: Accepted
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: 
+                type: object
+                required: [received]
+                properties:
+                  received: {type: boolean}
     NotFound:
       description: Resource not found or unavailable in current tenant
       content:
@@ -5114,7 +5692,7 @@ components:
       type: object
       required: [type, in_app, email]
       properties:
-        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed, ugc.update, ugc.submission, ugc.rights_expiring]}
+        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed, ugc.update, ugc.submission, ugc.rights_expiring, whatsapp.handoff]}
         in_app: {type: boolean}
         email: {type: boolean}
     NotificationPreferencesResponse:
@@ -6062,6 +6640,290 @@ components:
       properties:
         key: {type: string}
         label: {type: string}
+    WaNumberData:
+      type: object
+      required: [id, display_number, verified_name, quality_rating, messaging_tier, daily_limit, status, brand_id, account]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        display_number: {type: string}
+        verified_name: {type: [string, "null"]}
+        quality_rating: {type: string, enum: [GREEN, YELLOW, RED, UNKNOWN]}
+        messaging_tier: {type: string}
+        daily_limit: {type: [integer, "null"], description: Business-initiated messages per 24 hours; null means no limit.}
+        status: {type: string, enum: [active, paused, disconnected]}
+        brand_id: {type: [string, "null"]}
+        account:
+          type: object
+          required: [id, name, provider, status, simulated]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            provider: {type: string, enum: [meta, simulated]}
+            status: {type: string}
+            simulated: {type: boolean}
+    WaConnectInput:
+      type: object
+      required: [provider, name]
+      properties:
+        provider: {type: string, enum: [meta, simulated]}
+        name: {type: string, maxLength: 160}
+        waba_id: {type: [string, "null"]}
+        phone_number_id: {type: [string, "null"]}
+        access_token: {type: [string, "null"], description: Stored encrypted; never returned.}
+        brand_id: {type: [string, "null"]}
+    WaContactData:
+      type: object
+      required: [id, wa_id, name, tags, language, suppressed, consent]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        wa_id: {type: string, description: International number, digits only.}
+        name: {type: [string, "null"]}
+        tags: {type: array, items: {type: string}}
+        language: {type: [string, "null"]}
+        suppressed: {type: boolean}
+        consent: {type: object, additionalProperties: {type: string, enum: [granted, withdrawn]}, description: Current state per purpose.}
+        consent_history:
+          type: array
+          items:
+            type: object
+            required: [id, purpose, status, method, source, notice_version, evidence, recorded_by, occurred_at]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              purpose: {type: string}
+              status: {type: string, enum: [granted, withdrawn]}
+              method: {type: string}
+              source: {type: [string, "null"]}
+              notice_version: {type: [string, "null"]}
+              evidence: {type: [string, "null"]}
+              recorded_by: {type: [string, "null"]}
+              occurred_at: {type: string, format: date-time}
+    WaContactInput:
+      type: object
+      properties:
+        wa_id: {type: string}
+        name: {type: [string, "null"]}
+        tags: {type: array, items: {type: string}}
+        language: {type: [string, "null"]}
+    WaConsentInput:
+      type: object
+      required: [purpose, status, method]
+      properties:
+        purpose: {type: string, enum: [marketing, utility, authentication]}
+        status: {type: string, enum: [granted, withdrawn]}
+        method: {type: string, enum: [web_form, in_person, inbound_keyword, paper, imported]}
+        source: {type: [string, "null"]}
+        notice_version: {type: [string, "null"]}
+        language: {type: [string, "null"]}
+        evidence: {type: [string, "null"], description: Required when granting, except by keyword.}
+    WaSuppressionInput:
+      type: object
+      required: [suppressed]
+      properties:
+        suppressed: {type: boolean}
+        note: {type: [string, "null"]}
+    WaMessageData:
+      type: object
+      required: [id, direction, kind, body, category, origin, status, error, sent_by, at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        direction: {type: string, enum: [in, out]}
+        kind: {type: string, enum: [text, template, other]}
+        body: {type: [string, "null"]}
+        category: {type: [string, "null"], enum: [service, marketing, utility, authentication, null]}
+        origin: {type: string, enum: [agent, flow, campaign, customer, system]}
+        status: {type: string, enum: [queued, accepted, sent, delivered, read, failed, blocked, received]}
+        error: {type: [string, "null"]}
+        sent_by: {type: [string, "null"]}
+        at: {type: string, format: date-time}
+    WaConversationData:
+      type: object
+      required: [id, status, control, review_reason, unread, assigned_to, contact, number, window_open_until, last_message, last_message_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        status: {type: string, enum: [open, pending, closed]}
+        control: {type: string, enum: [human, automation]}
+        review_reason: {type: [string, "null"]}
+        unread: {type: integer}
+        assigned_to:
+          type: [object, "null"]
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: [string, "null"]}
+        contact: {$ref: "#/components/schemas/WaContactData"}
+        number:
+          type: object
+          required: [id, display_number]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            display_number: {type: string}
+        window_open_until: {type: [string, "null"], format: date-time, description: Free-text replies are possible until then.}
+        last_message:
+          type: [object, "null"]
+          required: [body, direction, at]
+          properties:
+            body: {type: string}
+            direction: {type: string}
+            at: {type: string, format: date-time}
+        last_message_at: {type: [string, "null"], format: date-time}
+        messages: {type: array, items: {$ref: "#/components/schemas/WaMessageData"}}
+        flow:
+          type: [object, "null"]
+          required: [name, status, answers]
+          properties:
+            name: {type: [string, "null"]}
+            status: {type: string}
+            answers: {type: object, additionalProperties: {type: string}}
+    WaStartInput:
+      type: object
+      required: [contact_id, phone_number_id]
+      properties:
+        contact_id: {$ref: "#/components/schemas/Id"}
+        phone_number_id: {$ref: "#/components/schemas/Id"}
+    WaConversationInput:
+      type: object
+      properties:
+        status: {type: string, enum: [open, pending, closed]}
+        control: {type: string, enum: [human, automation]}
+        assigned_to: {type: [string, "null"]}
+        review_done: {type: boolean}
+    WaSendInput:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [text, template]}
+        body: {type: [string, "null"], maxLength: 4096}
+        template_id: {type: [string, "null"]}
+        variables: {type: array, items: {type: string}}
+    WaTemplateData:
+      type: object
+      required: [id, account_id, name, language, category, body, variable_count, example, status, rejection_reason, version, submitted_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        account_id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        language: {type: string}
+        category: {type: string, enum: [marketing, utility, authentication]}
+        body: {type: string}
+        variable_count: {type: integer}
+        example: {type: array, items: {type: string}}
+        status: {type: string, enum: [draft, pending, approved, rejected, paused, disabled]}
+        rejection_reason: {type: [string, "null"]}
+        version: {type: integer}
+        submitted_at: {type: [string, "null"], format: date-time}
+        versions:
+          type: array
+          items:
+            type: object
+            required: [version, category, body, status, rejection_reason, created_at]
+            properties:
+              version: {type: integer}
+              category: {type: string}
+              body: {type: string}
+              status: {type: string}
+              rejection_reason: {type: [string, "null"]}
+              created_at: {type: string, format: date-time}
+    WaTemplateInput:
+      type: object
+      properties:
+        account_id: {$ref: "#/components/schemas/Id"}
+        name: {type: string, pattern: "^[a-z0-9_]{1,100}$"}
+        language: {type: string}
+        category: {type: string, enum: [marketing, utility, authentication]}
+        body: {type: string, maxLength: 1024, description: "Variables are {{1}}, {{2}}…"}
+        example: {type: array, items: {type: string}}
+    WaFlowStep:
+      type: object
+      required: [type, text]
+      properties:
+        type: {type: string, enum: [message, question, handoff]}
+        text: {type: string}
+        field: {type: [string, "null"], description: For questions, where the answer is kept.}
+    WaFlowData:
+      type: object
+      required: [id, phone_number_id, name, status, version, keywords, steps, runs]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        phone_number_id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        status: {type: string, enum: [draft, active, paused]}
+        version: {type: integer}
+        keywords: {type: array, items: {type: string}}
+        steps: {type: array, items: {$ref: "#/components/schemas/WaFlowStep"}}
+        runs:
+          type: object
+          required: [total, handed_off]
+          properties:
+            total: {type: integer}
+            handed_off: {type: integer}
+    WaFlowInput:
+      type: object
+      properties:
+        phone_number_id: {$ref: "#/components/schemas/Id"}
+        name: {type: string, maxLength: 120}
+        keywords: {type: array, items: {type: string}}
+        steps: {type: array, items: {$ref: "#/components/schemas/WaFlowStep"}}
+    WaFlowStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [active, paused]}
+    WaPreview:
+      type: object
+      required: [eligible, no_consent, suppressed, recently_messaged, invalid, sample]
+      properties:
+        eligible: {type: integer}
+        no_consent: {type: integer}
+        suppressed: {type: integer}
+        recently_messaged: {type: integer}
+        invalid: {type: integer}
+        sample: {type: array, items: {type: string}}
+    WaCampaignData:
+      type: object
+      required: [id, name, phone_number_id, status, audience_tags, variables, summary, launched_at, template, delivery]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        phone_number_id: {$ref: "#/components/schemas/Id"}
+        status: {type: string, enum: [draft, sending, sent]}
+        audience_tags: {type: array, items: {type: string}}
+        variables: {type: array, items: {type: string}}
+        summary: {type: [object, "null"], additionalProperties: {type: integer}}
+        launched_at: {type: [string, "null"], format: date-time}
+        template:
+          type: object
+          required: [id, name, category, status, body, variable_count]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            category: {type: string}
+            status: {type: string}
+            body: {type: string}
+            variable_count: {type: integer}
+        delivery: {type: object, additionalProperties: {type: integer}, description: Messages by status.}
+        preview: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/WaPreview"}]}
+    WaCampaignInput:
+      type: object
+      required: [name, phone_number_id, template_id]
+      properties:
+        name: {type: string, maxLength: 120}
+        phone_number_id: {$ref: "#/components/schemas/Id"}
+        template_id: {$ref: "#/components/schemas/Id"}
+        audience_tags: {type: array, items: {type: string}}
+        variables: {type: array, items: {type: string}}
+    WaTestInput:
+      type: object
+      required: [contact_id]
+      properties:
+        contact_id: {$ref: "#/components/schemas/Id"}
+    WaInboundInput:
+      type: object
+      required: [phone_number_id, from, text]
+      properties:
+        phone_number_id: {$ref: "#/components/schemas/Id"}
+        from: {type: string}
+        name: {type: [string, "null"]}
+        text: {type: string}
     BusinessLocation:
       type: object
       required: [id, provider, display_name, verification_status, capabilities]
@@ -6111,34 +6973,6 @@ components:
         approval_id: {$ref: '#/components/schemas/Id'}
         express_consent_record_id: {$ref: '#/components/schemas/Id'}
         brand_profile_version: {type: integer}
-    WhatsAppConversation:
-      type: object
-      required: [id, phone_number_id, status, consent_status]
-      properties:
-        id: {$ref: '#/components/schemas/Id'}
-        phone_number_id: {type: string}
-        contact_display: {type: string}
-        status: {type: string, enum: [open, pending, resolved, human_handoff, blocked]}
-        assigned_to: {$ref: '#/components/schemas/Id'}
-        consent_status: {type: string, enum: [valid, missing, withdrawn, unknown]}
-        last_message_at: {type: string, format: date-time}
-    WhatsAppConversationListResponse:
-      type: object
-      properties:
-        data: {type: array, items: {$ref: '#/components/schemas/WhatsAppConversation'}}
-        meta: {type: object, additionalProperties: true}
-    WhatsAppSendRequest:
-      type: object
-      required: [conversation_id, message_type, consent_record_id]
-      properties:
-        conversation_id: {$ref: '#/components/schemas/Id'}
-        message_type: {type: string, enum: [session_text, media, approved_template, interactive]}
-        text: {type: string, maxLength: 4096}
-        template_id: {$ref: '#/components/schemas/Id'}
-        template_parameters: {type: object, additionalProperties: true}
-        media_asset_id: {$ref: '#/components/schemas/Id'}
-        consent_record_id: {$ref: '#/components/schemas/Id'}
-        approval_id: {$ref: '#/components/schemas/Id'}
     WebsiteProject:
       type: object
       required: [id, brand_id, name, status]

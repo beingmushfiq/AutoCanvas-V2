@@ -25,6 +25,8 @@ use App\Modules\Tenancy\Domain\Role;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Modules\Tenancy\Domain\WorkspaceMembership;
 use App\Modules\Tenancy\Domain\WorkspaceType;
+use App\Modules\WhatsApp\Application\Providers;
+use App\Modules\WhatsApp\Domain\WaNumber;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PragmaRX\Google2FA\Google2FA;
@@ -421,4 +423,45 @@ function ugcLicence($test, array $s, array $overrides = []): string
     $test->actingAs($s['creatorUser'])->postJson("{$s['base']}/licences/{$grant}/accept")->assertOk();
 
     return $grant;
+}
+
+/**
+ * An owner with a connected simulated WhatsApp number.
+ *
+ * @return array{owner: User, ws: Workspace, base: string, number: string}
+ */
+function waSetup($test): array
+{
+    config(['features.whatsapp' => true, 'whatsapp.provider' => 'simulated']);
+    [$owner, $ws] = orgOwner(name: 'Northwind');
+    $base = "/api/v1/workspaces/{$ws->id}/whatsapp";
+    $number = $test->actingAs($owner)->postJson("{$base}/numbers", ['provider' => 'simulated', 'name' => 'Northwind Coffee'])->assertCreated()->json('data.id');
+
+    return ['owner' => $owner, 'ws' => $ws, 'base' => $base, 'number' => $number];
+}
+
+/** A customer message arriving through the simulated provider's signed webhook. */
+function waInbound(array $s, string $text, string $from = '447700900123', string $name = 'Priya'): void
+{
+    $number = WaNumber::query()->with('account')->findOrFail($s['number']);
+    app(Providers::class)->simulated()->inbound($number, $from, $name, $text);
+}
+
+/** A contact with recorded consent for a purpose. */
+function waContactWithConsent($test, array $s, string $waId = '447700900123', string $purpose = 'marketing', array $tags = []): string
+{
+    $id = $test->postJson("{$s['base']}/contacts", ['wa_id' => '+'.$waId, 'name' => 'Priya', 'tags' => $tags])->assertCreated()->json('data.id');
+    $test->postJson("{$s['base']}/contacts/{$id}/consent", ['purpose' => $purpose, 'status' => 'granted', 'method' => 'web_form', 'source' => 'Spring sign-up form', 'notice_version' => 'v3', 'evidence' => 'form-submission-881'])->assertCreated();
+
+    return $id;
+}
+
+/** An approved template (the simulated provider approves on submit). */
+function waApprovedTemplate($test, array $s, string $category = 'marketing', string $name = 'spring_offer'): string
+{
+    $account = WaNumber::query()->findOrFail($s['number'])->account_id;
+    $id = $test->postJson("{$s['base']}/templates", ['account_id' => $account, 'name' => $name, 'language' => 'en', 'category' => $category, 'body' => 'Hi {{1}}, cold brew is back this week.', 'example' => ['Priya']])->assertCreated()->json('data.id');
+    $test->postJson("{$s['base']}/templates/{$id}/submit")->assertOk();
+
+    return $id;
 }

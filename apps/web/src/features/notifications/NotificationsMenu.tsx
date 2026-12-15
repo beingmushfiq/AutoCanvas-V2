@@ -38,6 +38,8 @@ function describe(n: AppNotification, t: TFunction): string {
     case 'automation.approval_needed':
     case 'automation.message':
       return t('notifications.automationApproval', { message: d.message })
+    case 'whatsapp.handoff':
+      return t('notifications.whatsapp', { message: d.message })
     case 'ugc.update':
     case 'ugc.submission':
     case 'ugc.rights_expiring':

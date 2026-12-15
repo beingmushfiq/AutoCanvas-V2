@@ -2976,6 +2976,539 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Numbers, 30-day delivery and category counts, open and to-review conversations
+         * @description Requires inbox.moderate or whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["getWhatsAppOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect a number (Meta: account id, phone number id and system-user token, checked with the Graph API; or a simulated number)
+         * @description Requires connection.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["connectWhatsAppNumber"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/numbers/{numberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                numberId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect a number
+         * @description Requires connection.manage. 404 while the whatsapp feature flag is off.
+         */
+        delete: operations["disconnectWhatsAppNumber"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Contacts (search with q)
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["listWhatsAppContacts"];
+        put?: never;
+        /**
+         * Add a contact (no consent is assumed)
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["createWhatsAppContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/contacts/{contactId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A contact with consent history
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["getWhatsAppContact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Rename or tag a contact
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        patch: operations["updateWhatsAppContact"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/contacts/{contactId}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record consent granted or withdrawn for a purpose, with evidence
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["recordWhatsAppConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/contacts/{contactId}/suppression": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suppress a contact, or lift it once fresh consent is recorded
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["setWhatsAppSuppression"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Conversations (filter: open, mine, review, closed)
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["listWhatsAppConversations"];
+        put?: never;
+        /**
+         * Open a conversation with a contact on a number
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["startWhatsAppConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/conversations/{conversationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A conversation with its messages and flow state (marks it read)
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["getWhatsAppConversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Status, assignment, take over or hand back to automation, clear review
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        patch: operations["updateWhatsAppConversation"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send free text (inside the 24-hour window) or an approved template with consent; checked again at send time
+         * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["sendWhatsAppMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Templates
+         * @description Requires inbox.moderate or whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["listWhatsAppTemplates"];
+        put?: never;
+        /**
+         * Create a draft template
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["createWhatsAppTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A template with its versions
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["getWhatsAppTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit (a changed approved template becomes a new draft version)
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        patch: operations["updateWhatsAppTemplate"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/templates/{templateId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit for review; the result arrives by webhook
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["submitWhatsAppTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Flows
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["listWhatsAppFlows"];
+        put?: never;
+        /**
+         * Create a keyword flow
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["createWhatsAppFlow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/flows/{flowId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                flowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit (a changed active flow pauses until re-activated)
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        patch: operations["updateWhatsAppFlow"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/flows/{flowId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                flowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate or pause
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["setWhatsAppFlowStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Campaigns
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["listWhatsAppCampaigns"];
+        put?: never;
+        /**
+         * Create a campaign; returns the audience preview
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["createWhatsAppCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A campaign with delivery counts (and the preview while a draft)
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        get: operations["getWhatsAppCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/campaigns/{campaignId}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send to eligible contacts only
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["launchWhatsAppCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/campaigns/{campaignId}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send one test under the same rules
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["testWhatsAppCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/simulated/inbound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simulate a customer message on a simulated number (local and tests only)
+         * @description Requires whatsapp.manage. 404 while the whatsapp feature flag is off.
+         */
+        post: operations["simulateWhatsAppInbound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/whatsapp/webhooks/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "meta" | "simulated";
+            };
+            cookie?: never;
+        };
+        /**
+         * Meta's webhook subscription check (echoes hub.challenge when the verify token matches)
+         * @description No session.
+         */
+        get: operations["verifyWhatsAppWebhook"];
+        put?: never;
+        /**
+         * Cloud API webhook (messages, statuses, template reviews)
+         * @description No session. Verified by X-Hub-Signature-256 (HMAC-SHA256 of the body with the app secret); each message, status and template change is applied once.
+         */
+        post: operations["receiveWhatsAppWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/people": {
         parameters: {
             query?: never;
@@ -3611,44 +4144,6 @@ export interface paths {
         put?: never;
         /** Submit an explicitly authorized and approved review reply where allowed */
         post: operations["submitBusinessReviewReply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/workspaces/{workspaceId}/whatsapp/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        /** List authorized WhatsApp conversations */
-        get: operations["listWhatsAppConversations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/workspaces/{workspaceId}/whatsapp/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a consent-checked WhatsApp message or approved template */
-        post: operations["sendWhatsAppMessage"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4446,7 +4941,7 @@ export interface components {
         };
         NotificationPreference: {
             /** @enum {string} */
-            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed" | "ugc.update" | "ugc.submission" | "ugc.rights_expiring";
+            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed" | "ugc.update" | "ugc.submission" | "ugc.rights_expiring" | "whatsapp.handoff";
             in_app: boolean;
             email: boolean;
         };
@@ -5275,6 +5770,280 @@ export interface components {
             key: string;
             label: string;
         };
+        WaNumberData: {
+            id: components["schemas"]["Id"];
+            display_number: string;
+            verified_name: string | null;
+            /** @enum {string} */
+            quality_rating: "GREEN" | "YELLOW" | "RED" | "UNKNOWN";
+            messaging_tier: string;
+            /** @description Business-initiated messages per 24 hours; null means no limit. */
+            daily_limit: number | null;
+            /** @enum {string} */
+            status: "active" | "paused" | "disconnected";
+            brand_id: string | null;
+            account: {
+                id: components["schemas"]["Id"];
+                name: string;
+                /** @enum {string} */
+                provider: "meta" | "simulated";
+                status: string;
+                simulated: boolean;
+            };
+        };
+        WaConnectInput: {
+            /** @enum {string} */
+            provider: "meta" | "simulated";
+            name: string;
+            waba_id?: string | null;
+            phone_number_id?: string | null;
+            /** @description Stored encrypted; never returned. */
+            access_token?: string | null;
+            brand_id?: string | null;
+        };
+        WaContactData: {
+            id: components["schemas"]["Id"];
+            /** @description International number */
+            wa_id: string;
+            name: string | null;
+            tags: string[];
+            language: string | null;
+            suppressed: boolean;
+            /** @description Current state per purpose. */
+            consent: {
+                [key: string]: "granted" | "withdrawn";
+            };
+            consent_history?: {
+                id: components["schemas"]["Id"];
+                purpose: string;
+                /** @enum {string} */
+                status: "granted" | "withdrawn";
+                method: string;
+                source: string | null;
+                notice_version: string | null;
+                evidence: string | null;
+                recorded_by: string | null;
+                /** Format: date-time */
+                occurred_at: string;
+            }[];
+        };
+        WaContactInput: {
+            wa_id?: string;
+            name?: string | null;
+            tags?: string[];
+            language?: string | null;
+        };
+        WaConsentInput: {
+            /** @enum {string} */
+            purpose: "marketing" | "utility" | "authentication";
+            /** @enum {string} */
+            status: "granted" | "withdrawn";
+            /** @enum {string} */
+            method: "web_form" | "in_person" | "inbound_keyword" | "paper" | "imported";
+            source?: string | null;
+            notice_version?: string | null;
+            language?: string | null;
+            /** @description Required when granting */
+            evidence?: string | null;
+        };
+        WaSuppressionInput: {
+            suppressed: boolean;
+            note?: string | null;
+        };
+        WaMessageData: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            direction: "in" | "out";
+            /** @enum {string} */
+            kind: "text" | "template" | "other";
+            body: string | null;
+            /** @enum {string|null} */
+            category: "service" | "marketing" | "utility" | "authentication" | null;
+            /** @enum {string} */
+            origin: "agent" | "flow" | "campaign" | "customer" | "system";
+            /** @enum {string} */
+            status: "queued" | "accepted" | "sent" | "delivered" | "read" | "failed" | "blocked" | "received";
+            error: string | null;
+            sent_by: string | null;
+            /** Format: date-time */
+            at: string;
+        };
+        WaConversationData: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            status: "open" | "pending" | "closed";
+            /** @enum {string} */
+            control: "human" | "automation";
+            review_reason: string | null;
+            unread: number;
+            assigned_to: {
+                id: components["schemas"]["Id"];
+                name: string | null;
+            } | null;
+            contact: components["schemas"]["WaContactData"];
+            number: {
+                id: components["schemas"]["Id"];
+                display_number: string;
+            };
+            /**
+             * Format: date-time
+             * @description Free-text replies are possible until then.
+             */
+            window_open_until: string | null;
+            last_message: {
+                body: string;
+                direction: string;
+                /** Format: date-time */
+                at: string;
+            } | null;
+            /** Format: date-time */
+            last_message_at: string | null;
+            messages?: components["schemas"]["WaMessageData"][];
+            flow?: {
+                name: string | null;
+                status: string;
+                answers: {
+                    [key: string]: string;
+                };
+            } | null;
+        };
+        WaStartInput: {
+            contact_id: components["schemas"]["Id"];
+            phone_number_id: components["schemas"]["Id"];
+        };
+        WaConversationInput: {
+            /** @enum {string} */
+            status?: "open" | "pending" | "closed";
+            /** @enum {string} */
+            control?: "human" | "automation";
+            assigned_to?: string | null;
+            review_done?: boolean;
+        };
+        WaSendInput: {
+            /** @enum {string} */
+            kind: "text" | "template";
+            body?: string | null;
+            template_id?: string | null;
+            variables?: string[];
+        };
+        WaTemplateData: {
+            id: components["schemas"]["Id"];
+            account_id: components["schemas"]["Id"];
+            name: string;
+            language: string;
+            /** @enum {string} */
+            category: "marketing" | "utility" | "authentication";
+            body: string;
+            variable_count: number;
+            example: string[];
+            /** @enum {string} */
+            status: "draft" | "pending" | "approved" | "rejected" | "paused" | "disabled";
+            rejection_reason: string | null;
+            version: number;
+            /** Format: date-time */
+            submitted_at: string | null;
+            versions?: {
+                version: number;
+                category: string;
+                body: string;
+                status: string;
+                rejection_reason: string | null;
+                /** Format: date-time */
+                created_at: string;
+            }[];
+        };
+        WaTemplateInput: {
+            account_id?: components["schemas"]["Id"];
+            name?: string;
+            language?: string;
+            /** @enum {string} */
+            category?: "marketing" | "utility" | "authentication";
+            /** @description Variables are {{1}}, {{2}}… */
+            body?: string;
+            example?: string[];
+        };
+        WaFlowStep: {
+            /** @enum {string} */
+            type: "message" | "question" | "handoff";
+            text: string;
+            /** @description For questions */
+            field?: string | null;
+        };
+        WaFlowData: {
+            id: components["schemas"]["Id"];
+            phone_number_id: components["schemas"]["Id"];
+            name: string;
+            /** @enum {string} */
+            status: "draft" | "active" | "paused";
+            version: number;
+            keywords: string[];
+            steps: components["schemas"]["WaFlowStep"][];
+            runs: {
+                total: number;
+                handed_off: number;
+            };
+        };
+        WaFlowInput: {
+            phone_number_id?: components["schemas"]["Id"];
+            name?: string;
+            keywords?: string[];
+            steps?: components["schemas"]["WaFlowStep"][];
+        };
+        WaFlowStatusInput: {
+            /** @enum {string} */
+            status: "active" | "paused";
+        };
+        WaPreview: {
+            eligible: number;
+            no_consent: number;
+            suppressed: number;
+            recently_messaged: number;
+            invalid: number;
+            sample: string[];
+        };
+        WaCampaignData: {
+            id: components["schemas"]["Id"];
+            name: string;
+            phone_number_id: components["schemas"]["Id"];
+            /** @enum {string} */
+            status: "draft" | "sending" | "sent";
+            audience_tags: string[];
+            variables: string[];
+            summary: {
+                [key: string]: number;
+            } | null;
+            /** Format: date-time */
+            launched_at: string | null;
+            template: {
+                id: components["schemas"]["Id"];
+                name: string;
+                category: string;
+                status: string;
+                body: string;
+                variable_count: number;
+            };
+            /** @description Messages by status. */
+            delivery: {
+                [key: string]: number;
+            };
+            preview?: null | components["schemas"]["WaPreview"];
+        };
+        WaCampaignInput: {
+            name: string;
+            phone_number_id: components["schemas"]["Id"];
+            template_id: components["schemas"]["Id"];
+            audience_tags?: string[];
+            variables?: string[];
+        };
+        WaTestInput: {
+            contact_id: components["schemas"]["Id"];
+        };
+        WaInboundInput: {
+            phone_number_id: components["schemas"]["Id"];
+            from: string;
+            name?: string | null;
+            text: string;
+        };
         BusinessLocation: {
             id: components["schemas"]["Id"];
             /** @constant */
@@ -5325,37 +6094,6 @@ export interface components {
             approval_id: components["schemas"]["Id"];
             express_consent_record_id: components["schemas"]["Id"];
             brand_profile_version?: number;
-        };
-        WhatsAppConversation: {
-            id: components["schemas"]["Id"];
-            phone_number_id: string;
-            contact_display?: string;
-            /** @enum {string} */
-            status: "open" | "pending" | "resolved" | "human_handoff" | "blocked";
-            assigned_to?: components["schemas"]["Id"];
-            /** @enum {string} */
-            consent_status: "valid" | "missing" | "withdrawn" | "unknown";
-            /** Format: date-time */
-            last_message_at?: string;
-        };
-        WhatsAppConversationListResponse: {
-            data?: components["schemas"]["WhatsAppConversation"][];
-            meta?: {
-                [key: string]: unknown;
-            };
-        };
-        WhatsAppSendRequest: {
-            conversation_id: components["schemas"]["Id"];
-            /** @enum {string} */
-            message_type: "session_text" | "media" | "approved_template" | "interactive";
-            text?: string;
-            template_id?: components["schemas"]["Id"];
-            template_parameters?: {
-                [key: string]: unknown;
-            };
-            media_asset_id?: components["schemas"]["Id"];
-            consent_record_id: components["schemas"]["Id"];
-            approval_id?: components["schemas"]["Id"];
         };
         WebsiteProject: {
             id: components["schemas"]["Id"];
@@ -5754,6 +6492,179 @@ export interface components {
             content: {
                 "application/json": {
                     data: components["schemas"]["UgcMyCampaignData"];
+                };
+            };
+        };
+        /** @description WhatsApp overview */
+        WaOverview: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        numbers: components["schemas"]["WaNumberData"][];
+                        provider: string;
+                        last_30_days: {
+                            received: number;
+                            sent_by_status: {
+                                [key: string]: number;
+                            };
+                            sent_by_category: {
+                                [key: string]: number;
+                            };
+                            handoffs: number;
+                            opt_outs: number;
+                        };
+                        open_conversations: number;
+                        needs_review: number;
+                        policy_version: string;
+                    };
+                };
+            };
+        };
+        /** @description Number */
+        WaNumber: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaNumberData"];
+                };
+            };
+        };
+        /** @description Contacts */
+        WaContactList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaContactData"][];
+                };
+            };
+        };
+        /** @description Contact */
+        WaContact: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaContactData"];
+                };
+            };
+        };
+        /** @description Conversations */
+        WaConversationList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaConversationData"][];
+                };
+            };
+        };
+        /** @description Conversation */
+        WaConversation: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaConversationData"];
+                };
+            };
+        };
+        /** @description Message */
+        WaMessage: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaMessageData"];
+                };
+            };
+        };
+        /** @description Templates */
+        WaTemplateList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaTemplateData"][];
+                };
+            };
+        };
+        /** @description Template */
+        WaTemplate: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaTemplateData"];
+                };
+            };
+        };
+        /** @description Flows */
+        WaFlowList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaFlowData"][];
+                };
+            };
+        };
+        /** @description Flow */
+        WaFlow: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaFlowData"];
+                };
+            };
+        };
+        /** @description Campaigns */
+        WaCampaignList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaCampaignData"][];
+                };
+            };
+        };
+        /** @description Campaign */
+        WaCampaign: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WaCampaignData"];
+                };
+            };
+        };
+        /** @description Accepted */
+        WaAccepted: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        received: boolean;
+                    };
                 };
             };
         };
@@ -9781,6 +10692,640 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    getWhatsAppOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaOverview"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    connectWhatsAppNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaConnectInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaNumber"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    disconnectWhatsAppNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                numberId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWhatsAppContacts: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaContactList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWhatsAppContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaContactInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaContact"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getWhatsAppContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaContact"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWhatsAppContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaContactInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WaContact"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    recordWhatsAppConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaConsentInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaContact"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    setWhatsAppSuppression: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaSuppressionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WaContact"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWhatsAppConversations: {
+        parameters: {
+            query?: {
+                filter?: "open" | "mine" | "review" | "closed";
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaConversationList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    startWhatsAppConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaStartInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaConversation"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getWhatsAppConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaConversation"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWhatsAppConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaConversationInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WaConversation"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    sendWhatsAppMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaSendInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaConversation"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWhatsAppTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaTemplateList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWhatsAppTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaTemplateInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaTemplate"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getWhatsAppTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaTemplate"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWhatsAppTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaTemplateInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WaTemplate"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    submitWhatsAppTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaTemplate"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWhatsAppFlows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaFlowList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWhatsAppFlow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaFlowInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaFlow"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    updateWhatsAppFlow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                flowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaFlowInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WaFlow"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    setWhatsAppFlowStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                flowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaFlowStatusInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WaFlow"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWhatsAppCampaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaCampaignList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWhatsAppCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaCampaignInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaCampaign"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getWhatsAppCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaCampaign"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    launchWhatsAppCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WaCampaign"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    testWhatsAppCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaTestInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WaMessage"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    simulateWhatsAppInbound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaInboundInput"];
+            };
+        };
+        responses: {
+            202: components["responses"]["WaAccepted"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    verifyWhatsAppWebhook: {
+        parameters: {
+            query?: {
+                "hub.mode"?: string;
+                "hub.verify_token"?: string;
+                "hub.challenge"?: string;
+            };
+            header?: never;
+            path: {
+                provider: "meta" | "simulated";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The challenge, as plain text */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Verify token mismatch */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receiveWhatsAppWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "meta" | "simulated";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Received */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        received: boolean;
+                        applied: number;
+                        duplicate: number;
+                        ignored: number;
+                    };
+                };
+            };
+            /** @description Signature could not be verified */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listPeople: {
         parameters: {
             query?: never;
@@ -10755,61 +12300,6 @@ export interface operations {
         };
         responses: {
             /** @description Reply submitted; provider moderation state must be reconciled */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["ValidationError"];
-        };
-    };
-    listWhatsAppConversations: {
-        parameters: {
-            query?: {
-                cursor?: string;
-                status?: string;
-                assigned_to?: components["schemas"]["Id"];
-            };
-            header?: never;
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Conversation list */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WhatsAppConversationListResponse"];
-                };
-            };
-        };
-    };
-    sendWhatsAppMessage: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
-            };
-            path: {
-                workspaceId: components["parameters"]["WorkspaceId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WhatsAppSendRequest"];
-            };
-        };
-        responses: {
-            /** @description Message accepted for policy validation and delivery */
             202: {
                 headers: {
                     [name: string]: unknown;
