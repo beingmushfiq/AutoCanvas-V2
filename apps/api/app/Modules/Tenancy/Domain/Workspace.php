@@ -10,6 +10,7 @@ use App\Modules\Content\Domain\ContentItem;
 use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSavedView;
 use App\Modules\Feed\Domain\FeedSource;
+use App\Modules\Inbox\Domain\InboxConversation;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
@@ -126,6 +127,12 @@ class Workspace extends Model
     public function aiGenerations(): HasMany
     {
         return $this->hasMany(AiGenerationJob::class);
+    }
+
+    /** @return HasMany<InboxConversation, $this> */
+    public function inboxConversations(): HasMany
+    {
+        return $this->hasMany(InboxConversation::class);
     }
 
     /** @return HasMany<Invitation, $this> */

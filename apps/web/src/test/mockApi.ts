@@ -190,6 +190,7 @@ export function mockApi(
           failed_destinations: 0,
           unresolved_destinations: 0,
           connections_needing_reauthorization: 0,
+          unread_conversations: null,
           upcoming: [],
         },
       },

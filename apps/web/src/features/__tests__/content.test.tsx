@@ -310,6 +310,7 @@ describe('library, calendar and home', () => {
             failed_destinations: 1,
             unresolved_destinations: 0,
             connections_needing_reauthorization: 0,
+            unread_conversations: null,
             upcoming: [],
           },
         },

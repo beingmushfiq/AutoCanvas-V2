@@ -34,6 +34,7 @@ export function AttentionQueue() {
           count: o.connections_needing_reauthorization,
           to: '/settings?tab=connections',
         },
+        { key: 'inbox' as const, count: o.unread_conversations ?? 0, to: '/inbox' },
       ].filter((i) => i.count > 0)
     : []
 

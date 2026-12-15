@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Content\Domain;
 
 use App\Modules\Brands\Domain\Brand;
+use App\Modules\Collaboration\Domain\ContentComment;
 use App\Modules\Publishing\Domain\PublishingDestination;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -47,6 +48,12 @@ class ContentItem extends Model
     public function versions(): HasMany
     {
         return $this->hasMany(ContentVersion::class);
+    }
+
+    /** @return HasMany<ContentComment, $this> */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(ContentComment::class);
     }
 
     /** @return HasMany<PublishingDestination, $this> */

@@ -152,7 +152,9 @@
       "review_one": "{{count}} post is waiting for approval",
       "review_other": "{{count}} posts are waiting for approval",
       "reauth_one": "{{count}} connection needs reconnecting",
-      "reauth_other": "{{count}} connections need reconnecting"
+      "reauth_other": "{{count}} connections need reconnecting",
+      "inbox_one": "{{count}} unread conversation in the inbox",
+      "inbox_other": "{{count}} unread conversations in the inbox"
     }
   },
   "status": {
@@ -313,7 +315,9 @@
     "reviewRequested": "{{actor}} asked you to review “{{title}}”.",
     "contentApproved": "{{actor}} approved “{{title}}”.",
     "changesRequested": "{{actor}} requested changes to “{{title}}”.",
-    "publishingFailed": "Publishing “{{title}}” failed. Open it to see why and retry."
+    "publishingFailed": "Publishing “{{title}}” failed. Open it to see why and retry.",
+    "mentioned": "{{actor}} mentioned you on “{{title}}”.",
+    "inboxAssigned": "{{actor}} assigned you a conversation with {{author}}."
   },
   "account": {
     "signOut": "Sign out",
@@ -378,7 +382,8 @@
       "workspace": "Workspace",
       "audit": "Audit log",
       "connections": "Connections",
-      "ai": "AI"
+      "ai": "AI",
+      "notifications": "Notifications"
     },
     "profile": {
       "title": "Profile",
@@ -437,6 +442,21 @@
       "reference": "Reference",
       "system": "System",
       "more": "Load more"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Choose how you hear about each kind of update. Security emails (sign-in, invitations, verification) always arrive.",
+      "when": "When",
+      "inApp": "In the app",
+      "email": "Email",
+      "types": {
+        "content.review_requested": "Someone asks you to review a post",
+        "content.mentioned": "Someone mentions you in a comment",
+        "content.changes_requested": "A reviewer requests changes to your post",
+        "content.approved": "Your post is approved",
+        "publishing.failed": "A post fails to publish",
+        "inbox.assigned": "A conversation is assigned to you"
+      }
     }
   },
   "audit": {
@@ -874,7 +894,9 @@
       "saveFirst": "Save your changes first",
       "fixFirst": "Fix the problems shown for each account first",
       "noPermission": "Your role can’t send content for review",
-      "cannotApprove": "You can’t approve this: your role doesn’t allow it, or you wrote this version and the workspace requires another approver"
+      "cannotApprove": "You can’t approve this: your role doesn’t allow it, or you wrote this version and the workspace requires another approver",
+      "reviewer": "Ask a reviewer",
+      "anyApprover": "Anyone who can approve"
     },
     "publish": {
       "title": "Publishing",
@@ -1057,7 +1079,8 @@
     "task": {
       "copy": "Post copy",
       "ideas": "Post ideas",
-      "rewrite": "Rewrite a draft"
+      "rewrite": "Rewrite a draft",
+      "reply": "Comment reply"
     },
     "instructions": "Instructions",
     "instructionsHint": "What the post is about, who it’s for, and anything to include or avoid.",
@@ -1147,5 +1170,100 @@
       "delete": "Delete key",
       "confirmDelete": "Delete the {{name}} key? Generations using it will stop working."
     }
+  },
+  "comments": {
+    "title": "Comments",
+    "empty": "No comments yet. Comments are only visible to your team.",
+    "formerMember": "Former member",
+    "onVersion": "on version {{version}}",
+    "resolved": "resolved",
+    "mentioned": "Mentioned: {{names}}",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "add": "Add a comment",
+    "mention": "Notify",
+    "mentionSomeone": "@ Mention someone",
+    "writeFirst": "Write a comment first",
+    "post": "Comment",
+    "postAndNotify_one": "Comment and notify {{count}} person",
+    "postAndNotify_other": "Comment and notify {{count}} people"
+  },
+  "inbox": {
+    "description": "Comments on your connected accounts’ posts. AI can suggest replies; only a person sends them.",
+    "sourceBlocked": "{{account}}: {{reason}}",
+    "show": "Show",
+    "assigned": {
+      "all": "Everyone’s",
+      "me": "Assigned to me",
+      "unassigned": "Unassigned"
+    },
+    "status": "Status",
+    "statusTab": {
+      "open": "Open",
+      "done": "Done",
+      "all": "All"
+    },
+    "emptyTitle": "Nothing here",
+    "emptyBody": "New comments from your connected accounts appear here every few minutes.",
+    "assignedTo": "assigned to {{name}}",
+    "onAccount": "Commented on {{account}}",
+    "assign": "Assigned to",
+    "nobody": "Nobody",
+    "markDone": "Mark done",
+    "reopen": "Reopen",
+    "onPost": "On the post",
+    "messageStatus": {
+      "sending": "Sending",
+      "failed": "Not sent",
+      "unknown": "Not confirmed",
+      "received": "Received",
+      "sent": "Sent"
+    },
+    "unconfirmed": "The network didn’t confirm your last reply. Check the post: if it isn’t there, send the same text again. It won’t post twice.",
+    "reply": "Your reply",
+    "suggestions": "Suggestions from {{provider}}",
+    "useSuggestion": "Use",
+    "suggestionNote": "Suggestions are drafts. Read and edit before sending.",
+    "cantReply": "Replies aren’t available for this account.",
+    "writeFirst": "Write a reply first",
+    "send": "Send reply",
+    "retrySame": "Send the same reply again",
+    "suggest": "Suggest with AI",
+    "needBrand": "Assign this account to a brand so replies can use its voice",
+    "sent": "Reply sent. The conversation is marked done.",
+    "notSent": "The reply wasn’t confirmed. See the conversation for details."
+  },
+  "analytics": {
+    "description": "How your connected accounts and published posts are doing.",
+    "descriptionBrand": "How {{brand}}’s accounts and posts are doing.",
+    "period": "Period",
+    "lastDays_one": "Last {{count}} day",
+    "lastDays_other": "Last {{count}} days",
+    "export": "Export CSV",
+    "exportNoPermission": "Your role can’t export analytics",
+    "basis": "{{from}} to {{to}}, days in UTC. Numbers come from each network and are counted differently, so they’re shown per account and never added together. Gaps mean not collected yet, not zero.",
+    "emptyTitle": "No connected accounts",
+    "emptyBody": "Connect an account to see its numbers here.",
+    "synced": "Updated {{time}}",
+    "notSyncedYet": "Collecting for the first time…",
+    "latest": "latest",
+    "total": "in period",
+    "sourceNetwork": "From the network",
+    "sourceAutoCanvas": "Counted by AutoCanvas",
+    "notCollected": "Not collected",
+    "notCollectedYet": "Not collected yet. Numbers arrive within an hour of connecting.",
+    "status": {
+      "available": "Available",
+      "unavailable": "Unavailable",
+      "not_collected": "Not collected yet"
+    },
+    "showTable": "Show as table",
+    "day": "Day (UTC)",
+    "chartLabel": "{{label}} per day from {{from}} to {{to}}",
+    "posts": "Published posts",
+    "postsNote": "Totals since each post was published, as its network reports them.",
+    "post": "Post",
+    "account": "Account"
   }
 }

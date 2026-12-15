@@ -63,7 +63,7 @@ Then run these, each in its own terminal:
 |---|---|---|
 | API | `cd apps/api; php artisan serve` | http://localhost:8000 |
 | Web app | `pnpm --filter @autocanvas/web dev` | http://localhost:5173 |
-| Queue worker | `cd apps/api; php artisan queue:work --queue=default,media,publishing,feeds,ai` | — |
+| Queue worker | `cd apps/api; php artisan queue:work --queue=default,media,publishing,feeds,ai,sync` | — |
 | Scheduler | `cd apps/api; php artisan schedule:work` | — |
 | Email (Mailpit) | runs in Docker | http://localhost:8025 |
 

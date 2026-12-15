@@ -93,6 +93,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('feed-sources', fn (Request $request) => Limit::perMinute(10)->by($byUserOrIp($request)));
         RateLimiter::for('ai-generations', fn (Request $request) => Limit::perMinute(20)->by($byUserOrIp($request)));
         RateLimiter::for('ai-keys', fn (Request $request) => Limit::perMinute(10)->by($byUserOrIp($request)));
+        RateLimiter::for('inbox-replies', fn (Request $request) => Limit::perMinute(30)->by($byUserOrIp($request)));
+        RateLimiter::for('analytics-export', fn (Request $request) => Limit::perMinute(5)->by($byUserOrIp($request)));
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(30)->by($byUserOrIp($request)));
     }
 }

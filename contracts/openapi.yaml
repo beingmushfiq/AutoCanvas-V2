@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.8.0-draft
+  version: 1.9.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -25,6 +25,9 @@ tags:
   - name: Integrations
   - name: Feed
   - name: AI
+  - name: Collaboration
+  - name: Inbox
+  - name: Analytics
   - name: Content
   - name: Publishing
   - name: Automation
@@ -451,6 +454,37 @@ paths:
         "204": {description: Session ended}
         "404": {$ref: "#/components/responses/NotFound"}
         "409": {$ref: "#/components/responses/Conflict"}
+  /me/notification-preferences:
+    get:
+      tags: [Collaboration]
+      summary: Your notification choices
+      operationId: getNotificationPreferences
+      responses:
+        "200":
+          description: Preferences per type
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NotificationPreferencesResponse"}
+    put:
+      tags: [Collaboration]
+      summary: Change how you're notified
+      operationId: updateNotificationPreferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preferences]
+              properties:
+                preferences: {type: array, maxItems: 20, items: {$ref: "#/components/schemas/NotificationPreference"}}
+      responses:
+        "200":
+          description: Preferences per type
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NotificationPreferencesResponse"}
+        "422": {$ref: "#/components/responses/ValidationError"}
   /me/notifications:
     get:
       tags: [Identity]
@@ -1691,6 +1725,337 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
         "409": {$ref: "#/components/responses/Conflict"}
         "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/people:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Collaboration]
+      summary: Members who can be mentioned or asked to review
+      description: Requires brand.view.
+      operationId: listPeople
+      responses:
+        "200":
+          description: People
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, can_approve, can_handle_inbox]
+                      properties:
+                        id: {$ref: "#/components/schemas/Id"}
+                        name: {type: string}
+                        can_approve: {type: boolean}
+                        can_handle_inbox: {type: boolean}
+  /workspaces/{workspaceId}/content/{contentId}/comments:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+    get:
+      tags: [Collaboration]
+      summary: Comment thread on a post
+      operationId: listContentComments
+      responses:
+        "200":
+          description: Comments, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/ContentComment"}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Collaboration]
+      summary: Comment, optionally mentioning people
+      description: Mentioned members are notified. Comments are internal and never published.
+      operationId: addContentComment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: {type: string, minLength: 1, maxLength: 5000}
+                mention_ids: {type: array, maxItems: 20, items: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "201":
+          description: Comment added
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/ContentComment"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/content/{contentId}/comments/{commentId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ContentId"}
+      - {name: commentId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Collaboration]
+      summary: Resolve or reopen a comment
+      description: The author or anyone with content.edit.
+      operationId: resolveContentComment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resolved]
+              properties:
+                resolved: {type: boolean}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/ContentComment"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [Collaboration]
+      summary: Delete your own comment
+      operationId: deleteContentComment
+      responses:
+        "204": {description: Deleted}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/inbox:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Inbox]
+      summary: Conversations from connected accounts
+      description: Requires inbox.moderate. Comment text is untrusted data from the public.
+      operationId: listInbox
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [open, done, all], default: open}}
+        - {name: assigned, in: query, schema: {type: string, enum: [me, unassigned, all], default: all}}
+        - {name: account_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Conversations, most recent first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/InboxConversationSummary"}}
+                  meta:
+                    allOf:
+                      - {$ref: "#/components/schemas/CursorMeta"}
+                      - type: object
+                        required: [unread]
+                        properties:
+                          unread: {type: integer}
+        "403": {$ref: "#/components/responses/Forbidden"}
+  /workspaces/{workspaceId}/inbox/sources:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Inbox]
+      summary: Which accounts feed the inbox, and why any can't
+      operationId: listInboxSources
+      responses:
+        "200":
+          description: Accounts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [account_id, account_name, provider, available, reason, last_success_at, last_error]
+                      properties:
+                        account_id: {$ref: "#/components/schemas/Id"}
+                        account_name: {type: string}
+                        provider: {type: string}
+                        available: {type: boolean}
+                        reason: {type: [string, "null"]}
+                        last_success_at: {type: [string, "null"], format: date-time}
+                        last_error: {type: [string, "null"]}
+  /workspaces/{workspaceId}/inbox/{conversationId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ConversationId"}
+    get:
+      tags: [Inbox]
+      summary: A conversation with its messages (marks it read)
+      operationId: getInboxConversation
+      responses:
+        "200": {$ref: "#/components/responses/InboxConversation"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [Inbox]
+      summary: Assign or change status
+      operationId: updateInboxConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: {type: string, enum: [open, done]}
+                assigned_to: {oneOf: [{$ref: "#/components/schemas/Id"}, {type: "null"}]}
+      responses:
+        "200": {$ref: "#/components/responses/InboxConversation"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/inbox/{conversationId}/draft:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ConversationId"}
+    put:
+      tags: [Inbox]
+      summary: Save a reply draft
+      operationId: saveInboxDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/InboxReplyBody"}
+      responses:
+        "200": {$ref: "#/components/responses/InboxConversation"}
+  /workspaces/{workspaceId}/inbox/{conversationId}/reply:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ConversationId"}
+    post:
+      tags: [Inbox]
+      summary: Send a reply
+      description: >-
+        Re-checks the account's comments.reply capability first. Each reply keeps one idempotency key;
+        after an unconfirmed send (status unknown) only the same text can be retried (409 inbox.check_first).
+      operationId: sendInboxReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/InboxReplyBody"}
+      responses:
+        "200": {$ref: "#/components/responses/InboxConversation"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /workspaces/{workspaceId}/inbox/{conversationId}/suggest:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ConversationId"}
+    post:
+      tags: [Inbox]
+      summary: Ask AI for reply suggestions (never sends)
+      description: Requires inbox.moderate and content.create. Creates an AI generation of type reply.
+      operationId: suggestInboxReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, billing_mode]
+              properties:
+                provider: {type: string}
+                billing_mode: {type: string, enum: [auto, managed, byok]}
+      responses:
+        "202":
+          description: Generation started
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [generation_id]
+                    properties:
+                      generation_id: {$ref: "#/components/schemas/Id"}
+        "402": {description: Not enough credits}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/analytics/overview:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Analytics]
+      summary: Account metrics for a period
+      description: >-
+        Requires analytics.view. Days are UTC. Each metric per account is available, unavailable (with
+        a reason) or not_collected; missing days are null, never zero. Network counts aren't comparable
+        across networks (see definitions).
+      operationId: getAnalyticsOverview
+      parameters:
+        - {$ref: "#/components/parameters/AnalyticsFrom"}
+        - {$ref: "#/components/parameters/AnalyticsTo"}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Overview
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AnalyticsOverviewResponse"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/analytics/content:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Analytics]
+      summary: Performance of posts published in a period
+      operationId: getAnalyticsContent
+      parameters:
+        - {$ref: "#/components/parameters/AnalyticsFrom"}
+        - {$ref: "#/components/parameters/AnalyticsTo"}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Posts with their latest numbers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/ContentPerformance"}}
+  /workspaces/{workspaceId}/analytics/export:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Analytics]
+      summary: Download metrics as CSV
+      description: Requires analytics.export. Includes definitions, source, simulated flag and capture time; audited.
+      operationId: exportAnalytics
+      parameters:
+        - {$ref: "#/components/parameters/AnalyticsFrom"}
+        - {$ref: "#/components/parameters/AnalyticsTo"}
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema: {type: string}
+        "403": {$ref: "#/components/responses/Forbidden"}
   /workspaces/{workspaceId}/ai/providers:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -1854,7 +2219,12 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/VersionAction"}
+            schema:
+              allOf:
+                - {$ref: "#/components/schemas/VersionAction"}
+                - type: object
+                  properties:
+                    reviewer_id: {type: [string, "null"], format: uuid, description: Ask this approver directly; others aren't notified.}
       responses:
         "200":
           description: In review
@@ -2305,6 +2675,21 @@ components:
       in: path
       required: true
       schema: {$ref: "#/components/schemas/Id"}
+    ConversationId:
+      name: conversationId
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
+    AnalyticsFrom:
+      name: from
+      in: query
+      description: First day (UTC), YYYY-MM-DD. Defaults to 29 days before `to`.
+      schema: {type: string, format: date}
+    AnalyticsTo:
+      name: to
+      in: query
+      description: Last day (UTC), YYYY-MM-DD. Defaults to today.
+      schema: {type: string, format: date}
     ContentId:
       name: contentId
       in: path
@@ -2336,6 +2721,15 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/ErrorResponse'}
+    InboxConversation:
+      description: Conversation
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/InboxConversationDetail'}
     NotFound:
       description: Resource not found or unavailable in current tenant
       content:
@@ -3111,12 +3505,13 @@ components:
         created_at: {type: string, format: date-time}
     ContentApproval:
       type: object
-      required: [id, version_number, status, requested_by, reviewer, comment, created_at, decided_at]
+      required: [id, version_number, status, requested_by, reviewer, assigned_to, comment, created_at, decided_at]
       properties:
         id: {$ref: "#/components/schemas/Id"}
         version_number: {type: integer}
         status: {type: string, enum: [pending, approved, changes_requested, invalidated]}
         requested_by: {type: [string, "null"]}
+        assigned_to: {type: [string, "null"], description: Reviewer asked to approve, if one was named.}
         reviewer: {type: [string, "null"]}
         comment: {type: [string, "null"]}
         created_at: {type: string, format: date-time}
@@ -3206,21 +3601,215 @@ components:
         published_at: {type: [string, "null"], format: date-time}
     Overview:
       type: object
-      required: [awaiting_approval, failed_destinations, unresolved_destinations, connections_needing_reauthorization, upcoming]
+      required: [awaiting_approval, failed_destinations, unresolved_destinations, connections_needing_reauthorization, unread_conversations, upcoming]
       properties:
         awaiting_approval: {type: integer}
         failed_destinations: {type: integer}
         unresolved_destinations: {type: integer}
         connections_needing_reauthorization: {type: integer}
+        unread_conversations: {type: [integer, "null"], description: Open unread inbox conversations; null if you can't handle the inbox.}
         upcoming: {type: array, maxItems: 5, items: {$ref: "#/components/schemas/CalendarEntry"}}
+    NotificationPreference:
+      type: object
+      required: [type, in_app, email]
+      properties:
+        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned]}
+        in_app: {type: boolean}
+        email: {type: boolean}
+    NotificationPreferencesResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/NotificationPreference"}}
+    ContentComment:
+      type: object
+      required: [id, body, version_number, author, mentions, resolved, can_resolve, can_delete, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        body: {type: string}
+        version_number: {type: integer}
+        author:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, name]
+              properties:
+                id: {$ref: "#/components/schemas/Id"}
+                name: {type: string}
+        mentions:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              name: {type: string}
+        resolved: {type: boolean}
+        can_resolve: {type: boolean}
+        can_delete: {type: boolean}
+        created_at: {type: string, format: date-time}
+    InboxReplyBody:
+      type: object
+      required: [body]
+      properties:
+        body: {type: string, minLength: 1, maxLength: 2000}
+    InboxConversationSummary:
+      type: object
+      required: [id, account, is_simulated, brand_id, author_name, author_handle, preview, status, unread, assigned_to, last_message_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        account:
+          type: object
+          required: [id, name, provider]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            provider: {type: string}
+        is_simulated: {type: boolean}
+        brand_id: {type: [string, "null"]}
+        author_name: {type: string}
+        author_handle: {type: [string, "null"]}
+        preview: {type: string}
+        status: {type: string, enum: [open, done]}
+        unread: {type: boolean}
+        assigned_to:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, name]
+              properties:
+                id: {$ref: "#/components/schemas/Id"}
+                name: {type: string}
+        last_message_at: {type: string, format: date-time}
+    InboxConversationDetail:
+      allOf:
+        - {$ref: "#/components/schemas/InboxConversationSummary"}
+        - type: object
+          required: [post, messages, draft, can_reply, reply_unavailable_reason]
+          properties:
+            post:
+              type: object
+              required: [url, excerpt]
+              properties:
+                url: {type: [string, "null"]}
+                excerpt: {type: [string, "null"]}
+            messages:
+              type: array
+              items:
+                type: object
+                required: [id, direction, author_name, body, status, error, occurred_at]
+                properties:
+                  id: {$ref: "#/components/schemas/Id"}
+                  direction: {type: string, enum: [in, out]}
+                  author_name: {type: string}
+                  body: {type: string}
+                  status: {type: string, enum: [received, sending, sent, failed, unknown]}
+                  error: {type: [string, "null"]}
+                  occurred_at: {type: string, format: date-time}
+            draft: {type: [string, "null"]}
+            can_reply: {type: boolean}
+            reply_unavailable_reason: {type: [string, "null"]}
+    MetricDefinition:
+      type: object
+      required: [key, label, description, scope, kind, source, capability, comparable, version]
+      properties:
+        key: {type: string}
+        label: {type: string}
+        description: {type: string}
+        scope: {type: string, enum: [account, post]}
+        kind: {type: string, enum: [stock, flow, lifetime]}
+        source: {type: string, enum: [network, autocanvas]}
+        capability: {type: [string, "null"]}
+        comparable: {type: boolean, description: Whether values can be compared across networks.}
+        version: {type: string}
+    MetricStatus:
+      type: string
+      enum: [available, unavailable, not_collected]
+    AccountMetric:
+      type: object
+      required: [status, reason, summary, series, captured_at]
+      properties:
+        status: {$ref: "#/components/schemas/MetricStatus"}
+        reason: {type: [string, "null"]}
+        summary: {type: [integer, "null"], description: Latest value for stock metrics, period total for flow metrics.}
+        series:
+          type: array
+          items:
+            type: object
+            required: [date, value]
+            properties:
+              date: {type: string}
+              value: {type: [integer, "null"], description: Null means not collected, not zero.}
+        captured_at: {type: [string, "null"], format: date-time}
+    AnalyticsOverviewResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [period, accounts, definitions]
+          properties:
+            period:
+              type: object
+              required: [from, to, timezone]
+              properties:
+                from: {type: string}
+                to: {type: string}
+                timezone: {type: string}
+            accounts:
+              type: array
+              items:
+                type: object
+                required: [account, is_simulated, last_synced_at, sync_error, metrics]
+                properties:
+                  account:
+                    type: object
+                    required: [id, name, provider, brand_id]
+                    properties:
+                      id: {$ref: "#/components/schemas/Id"}
+                      name: {type: string}
+                      provider: {type: string}
+                      brand_id: {type: [string, "null"]}
+                  is_simulated: {type: boolean}
+                  last_synced_at: {type: [string, "null"], format: date-time}
+                  sync_error: {type: [string, "null"]}
+                  metrics: {type: object, additionalProperties: {$ref: "#/components/schemas/AccountMetric"}}
+            definitions: {type: array, items: {$ref: "#/components/schemas/MetricDefinition"}}
+    ContentPerformance:
+      type: object
+      required: [destination_id, content_id, title, account, is_simulated, published_at, provider_url, unavailable_reason, metrics]
+      properties:
+        destination_id: {$ref: "#/components/schemas/Id"}
+        content_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        account:
+          type: object
+          required: [id, name, provider]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            provider: {type: string}
+        is_simulated: {type: boolean}
+        published_at: {type: [string, "null"], format: date-time}
+        provider_url: {type: [string, "null"]}
+        unavailable_reason: {type: [string, "null"]}
+        metrics:
+          type: object
+          additionalProperties:
+            type: object
+            required: [status, value, captured_at]
+            properties:
+              status: {$ref: "#/components/schemas/MetricStatus"}
+              value: {type: [integer, "null"]}
+              captured_at: {type: [string, "null"], format: date-time}
     AiGenerationRequest:
       type: object
       required: [task_type, brand_id, instructions, provider, billing_mode]
       properties:
-        task_type: {type: string, enum: [copy, ideas, rewrite]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply]}
         brand_id: {$ref: "#/components/schemas/Id"}
         instructions: {type: string, minLength: 3, maxLength: 4000}
-        draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite.}
+        draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite (the draft) and reply (the comment).}
         variants: {type: integer, minimum: 1, maximum: 5, default: 3}
         provider: {type: string}
         billing_mode: {type: string, enum: [auto, managed, byok]}
@@ -3237,7 +3826,7 @@ components:
       required: [id, task_type, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt_template, instructions, max_length, sources, reserved_credits, charged_credits, usage, error, outputs, requested_by, created_at, completed_at]
       properties:
         id: {$ref: "#/components/schemas/Id"}
-        task_type: {type: string, enum: [copy, ideas, rewrite]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply]}
         status: {type: string, enum: [queued, running, completed, failed]}
         brand:
           type: object

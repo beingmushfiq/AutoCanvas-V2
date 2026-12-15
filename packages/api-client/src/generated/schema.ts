@@ -460,6 +460,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your notification choices */
+        get: operations["getNotificationPreferences"];
+        /** Change how you're notified */
+        put: operations["updateNotificationPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -1526,6 +1544,268 @@ export interface paths {
          * @description Requires content.edit. Versions are immutable; every save creates one. `base_version_id` must be the current version (409 otherwise). Any edit is material: it invalidates approval and cancels scheduled publishing that has not started.
          */
         post: operations["createContentVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Members who can be mentioned or asked to review
+         * @description Requires brand.view.
+         */
+        get: operations["listPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/content/{contentId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        /** Comment thread on a post */
+        get: operations["listContentComments"];
+        put?: never;
+        /**
+         * Comment, optionally mentioning people
+         * @description Mentioned members are notified. Comments are internal and never published.
+         */
+        post: operations["addContentComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/content/{contentId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+                commentId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete your own comment */
+        delete: operations["deleteContentComment"];
+        options?: never;
+        head?: never;
+        /**
+         * Resolve or reopen a comment
+         * @description The author or anyone with content.edit.
+         */
+        patch: operations["resolveContentComment"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Conversations from connected accounts
+         * @description Requires inbox.moderate. Comment text is untrusted data from the public.
+         */
+        get: operations["listInbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Which accounts feed the inbox, and why any can't */
+        get: operations["listInboxSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox/{conversationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        /** A conversation with its messages (marks it read) */
+        get: operations["getInboxConversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Assign or change status */
+        patch: operations["updateInboxConversation"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox/{conversationId}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a reply draft */
+        put: operations["saveInboxDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox/{conversationId}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a reply
+         * @description Re-checks the account's comments.reply capability first. Each reply keeps one idempotency key; after an unconfirmed send (status unknown) only the same text can be retried (409 inbox.check_first).
+         */
+        post: operations["sendInboxReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox/{conversationId}/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask AI for reply suggestions (never sends)
+         * @description Requires inbox.moderate and content.create. Creates an AI generation of type reply.
+         */
+        post: operations["suggestInboxReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Account metrics for a period
+         * @description Requires analytics.view. Days are UTC. Each metric per account is available, unavailable (with a reason) or not_collected; missing days are null, never zero. Network counts aren't comparable across networks (see definitions).
+         */
+        get: operations["getAnalyticsOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/analytics/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Performance of posts published in a period */
+        get: operations["getAnalyticsContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/analytics/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Download metrics as CSV
+         * @description Requires analytics.export. Includes definitions, source, simulated flag and capture time; audited.
+         */
+        get: operations["exportAnalytics"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2711,6 +2991,8 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "approved" | "changes_requested" | "invalidated";
             requested_by: string | null;
+            /** @description Reviewer asked to approve */
+            assigned_to: string | null;
             reviewer: string | null;
             comment: string | null;
             /** Format: date-time */
@@ -2799,14 +3081,167 @@ export interface components {
             failed_destinations: number;
             unresolved_destinations: number;
             connections_needing_reauthorization: number;
+            /** @description Open unread inbox conversations; null if you can't handle the inbox. */
+            unread_conversations: number | null;
             upcoming: components["schemas"]["CalendarEntry"][];
+        };
+        NotificationPreference: {
+            /** @enum {string} */
+            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned";
+            in_app: boolean;
+            email: boolean;
+        };
+        NotificationPreferencesResponse: {
+            data: components["schemas"]["NotificationPreference"][];
+        };
+        ContentComment: {
+            id: components["schemas"]["Id"];
+            body: string;
+            version_number: number;
+            author: null | {
+                id: components["schemas"]["Id"];
+                name: string;
+            };
+            mentions: {
+                id: components["schemas"]["Id"];
+                name: string;
+            }[];
+            resolved: boolean;
+            can_resolve: boolean;
+            can_delete: boolean;
+            /** Format: date-time */
+            created_at: string;
+        };
+        InboxReplyBody: {
+            body: string;
+        };
+        InboxConversationSummary: {
+            id: components["schemas"]["Id"];
+            account: {
+                id: components["schemas"]["Id"];
+                name: string;
+                provider: string;
+            };
+            is_simulated: boolean;
+            brand_id: string | null;
+            author_name: string;
+            author_handle: string | null;
+            preview: string;
+            /** @enum {string} */
+            status: "open" | "done";
+            unread: boolean;
+            assigned_to: null | {
+                id: components["schemas"]["Id"];
+                name: string;
+            };
+            /** Format: date-time */
+            last_message_at: string;
+        };
+        InboxConversationDetail: components["schemas"]["InboxConversationSummary"] & {
+            post: {
+                url: string | null;
+                excerpt: string | null;
+            };
+            messages: {
+                id: components["schemas"]["Id"];
+                /** @enum {string} */
+                direction: "in" | "out";
+                author_name: string;
+                body: string;
+                /** @enum {string} */
+                status: "received" | "sending" | "sent" | "failed" | "unknown";
+                error: string | null;
+                /** Format: date-time */
+                occurred_at: string;
+            }[];
+            draft: string | null;
+            can_reply: boolean;
+            reply_unavailable_reason: string | null;
+        };
+        MetricDefinition: {
+            key: string;
+            label: string;
+            description: string;
+            /** @enum {string} */
+            scope: "account" | "post";
+            /** @enum {string} */
+            kind: "stock" | "flow" | "lifetime";
+            /** @enum {string} */
+            source: "network" | "autocanvas";
+            capability: string | null;
+            /** @description Whether values can be compared across networks. */
+            comparable: boolean;
+            version: string;
+        };
+        /** @enum {string} */
+        MetricStatus: "available" | "unavailable" | "not_collected";
+        AccountMetric: {
+            status: components["schemas"]["MetricStatus"];
+            reason: string | null;
+            /** @description Latest value for stock metrics */
+            summary: number | null;
+            series: {
+                date: string;
+                /** @description Null means not collected */
+                value: number | null;
+            }[];
+            /** Format: date-time */
+            captured_at: string | null;
+        };
+        AnalyticsOverviewResponse: {
+            data: {
+                period: {
+                    from: string;
+                    to: string;
+                    timezone: string;
+                };
+                accounts: {
+                    account: {
+                        id: components["schemas"]["Id"];
+                        name: string;
+                        provider: string;
+                        brand_id: string | null;
+                    };
+                    is_simulated: boolean;
+                    /** Format: date-time */
+                    last_synced_at: string | null;
+                    sync_error: string | null;
+                    metrics: {
+                        [key: string]: components["schemas"]["AccountMetric"];
+                    };
+                }[];
+                definitions: components["schemas"]["MetricDefinition"][];
+            };
+        };
+        ContentPerformance: {
+            destination_id: components["schemas"]["Id"];
+            content_id: components["schemas"]["Id"];
+            title: string;
+            account: {
+                id: components["schemas"]["Id"];
+                name: string;
+                provider: string;
+            };
+            is_simulated: boolean;
+            /** Format: date-time */
+            published_at: string | null;
+            provider_url: string | null;
+            unavailable_reason: string | null;
+            metrics: {
+                [key: string]: {
+                    status: components["schemas"]["MetricStatus"];
+                    value: number | null;
+                    /** Format: date-time */
+                    captured_at: string | null;
+                };
+            };
         };
         AiGenerationRequest: {
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite";
+            task_type: "copy" | "ideas" | "rewrite" | "reply";
             brand_id: components["schemas"]["Id"];
             instructions: string;
-            /** @description Required for rewrite. */
+            /** @description Required for rewrite (the draft) and reply (the comment). */
             draft?: string | null;
             /** @default 3 */
             variants: number;
@@ -2824,7 +3259,7 @@ export interface components {
         AiGeneration: {
             id: components["schemas"]["Id"];
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite";
+            task_type: "copy" | "ideas" | "rewrite" | "reply";
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
             brand: {
@@ -3118,6 +3553,17 @@ export interface components {
                 "application/json": components["schemas"]["ErrorResponse"];
             };
         };
+        /** @description Conversation */
+        InboxConversation: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["InboxConversationDetail"];
+                };
+            };
+        };
         /** @description Resource not found or unavailable in current tenant */
         NotFound: {
             headers: {
@@ -3179,6 +3625,11 @@ export interface components {
         WorkspaceId: components["schemas"]["Id"];
         FeedItemId: components["schemas"]["Id"];
         FeedSourceId: components["schemas"]["Id"];
+        ConversationId: components["schemas"]["Id"];
+        /** @description First day (UTC), YYYY-MM-DD. Defaults to 29 days before `to`. */
+        AnalyticsFrom: string;
+        /** @description Last day (UTC), YYYY-MM-DD. Defaults to today. */
+        AnalyticsTo: string;
         ContentId: components["schemas"]["Id"];
         BrandId: components["schemas"]["Id"];
         AssetId: components["schemas"]["Id"];
@@ -3803,6 +4254,53 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preferences per type */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferencesResponse"];
+                };
+            };
+        };
+    };
+    updateNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    preferences: components["schemas"]["NotificationPreference"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Preferences per type */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferencesResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
         };
     };
     listNotifications: {
@@ -5518,6 +6016,430 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    listPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description People */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: components["schemas"]["Id"];
+                            name: string;
+                            can_approve: boolean;
+                            can_handle_inbox: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listContentComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Comments, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContentComment"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addContentComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    mention_ids?: components["schemas"]["Id"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Comment added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContentComment"];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteContentComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+                commentId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    resolveContentComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contentId: components["parameters"]["ContentId"];
+                commentId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    resolved: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContentComment"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listInbox: {
+        parameters: {
+            query?: {
+                status?: "open" | "done" | "all";
+                assigned?: "me" | "unassigned" | "all";
+                account_id?: components["schemas"]["Id"];
+                brand_id?: components["schemas"]["Id"];
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conversations, most recent first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxConversationSummary"][];
+                        meta: components["schemas"]["CursorMeta"] & {
+                            unread: number;
+                        };
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listInboxSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accounts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            account_id: components["schemas"]["Id"];
+                            account_name: string;
+                            provider: string;
+                            available: boolean;
+                            reason: string | null;
+                            /** Format: date-time */
+                            last_success_at: string | null;
+                            last_error: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getInboxConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["InboxConversation"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateInboxConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "open" | "done";
+                    assigned_to?: components["schemas"]["Id"] | null;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["InboxConversation"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    saveInboxDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxReplyBody"];
+            };
+        };
+        responses: {
+            200: components["responses"]["InboxConversation"];
+        };
+    };
+    sendInboxReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxReplyBody"];
+            };
+        };
+        responses: {
+            200: components["responses"]["InboxConversation"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    suggestInboxReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    provider: string;
+                    /** @enum {string} */
+                    billing_mode: "auto" | "managed" | "byok";
+                };
+            };
+        };
+        responses: {
+            /** @description Generation started */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            generation_id: components["schemas"]["Id"];
+                        };
+                    };
+                };
+            };
+            /** @description Not enough credits */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getAnalyticsOverview: {
+        parameters: {
+            query?: {
+                /** @description First day (UTC), YYYY-MM-DD. Defaults to 29 days before `to`. */
+                from?: components["parameters"]["AnalyticsFrom"];
+                /** @description Last day (UTC), YYYY-MM-DD. Defaults to today. */
+                to?: components["parameters"]["AnalyticsTo"];
+                brand_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Overview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOverviewResponse"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getAnalyticsContent: {
+        parameters: {
+            query?: {
+                /** @description First day (UTC), YYYY-MM-DD. Defaults to 29 days before `to`. */
+                from?: components["parameters"]["AnalyticsFrom"];
+                /** @description Last day (UTC), YYYY-MM-DD. Defaults to today. */
+                to?: components["parameters"]["AnalyticsTo"];
+                brand_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Posts with their latest numbers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContentPerformance"][];
+                    };
+                };
+            };
+        };
+    };
+    exportAnalytics: {
+        parameters: {
+            query?: {
+                /** @description First day (UTC), YYYY-MM-DD. Defaults to 29 days before `to`. */
+                from?: components["parameters"]["AnalyticsFrom"];
+                /** @description Last day (UTC), YYYY-MM-DD. Defaults to today. */
+                to?: components["parameters"]["AnalyticsTo"];
+                brand_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
     listAiProviders: {
         parameters: {
             query?: never;
@@ -5745,7 +6667,13 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VersionAction"];
+                "application/json": components["schemas"]["VersionAction"] & {
+                    /**
+                     * Format: uuid
+                     * @description Ask this approver directly; others aren't notified.
+                     */
+                    reviewer_id?: string | null;
+                };
             };
         };
         responses: {

@@ -42,6 +42,8 @@ final class CalendarController
                 ->where('updated_at', '>=', now()->subDays(30))->whereHas('item')->count(),
             'unresolved_destinations' => D::query()->where('workspace_id', $ws->id)->where('status', D::UNKNOWN_OUTCOME)->count(),
             'connections_needing_reauthorization' => $ws->connections()->where('status', SocialConnection::NEEDS_REAUTH)->count(),
+            // Inbox backlog only for people who handle the inbox.
+            'unread_conversations' => $ctx->can('inbox.moderate') ? $ws->inboxConversations()->where('status', 'open')->where('unread', true)->count() : null,
             'upcoming' => $this->entries($ctx)->where('status', D::SCHEDULED)->where('scheduled_at', '>=', now())
                 ->orderBy('scheduled_at')->limit(5)->get()->map(fn (D $d) => self::entry($d))->all(),
         ]]);

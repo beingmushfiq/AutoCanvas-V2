@@ -11,6 +11,8 @@ import { TextArea } from '../../components/ui/TextArea.tsx'
 import { TextField } from '../../components/ui/TextField.tsx'
 import { api, unwrap } from '../../lib/api.ts'
 import { cn } from '../../lib/cn.ts'
+import { useSignedInUser } from '../auth/session.ts'
+import { usePeople } from '../inbox/inboxApi.ts'
 import { formatInZone, utcToZonedLocal, zonedToUtc } from '../../lib/timezones.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 import { contentKeys, type ContentItem } from './contentApi.ts'
@@ -41,7 +43,10 @@ function useContentAction(item: ContentItem) {
 /** Review: submit, approve or request changes. Approval binds to the version shown. */
 export function ReviewPanel({ item, dirty }: { item: ContentItem; dirty: boolean }) {
   const { t } = useTranslation()
+  const me = useSignedInUser()
+  const [reviewer, setReviewer] = useState('')
   const { active, can } = useWorkspace()
+  const people = usePeople(active.id)
   const action = useContentAction(item)
   const [comment, setComment] = useState('')
   const path = { params: { path: { workspaceId: active.id, contentId: item.id } } }
@@ -65,6 +70,19 @@ export function ReviewPanel({ item, dirty }: { item: ContentItem; dirty: boolean
             {t('content.review.waiting', { version: item.current_version.version_number })}
           </p>
         )}
+        {['draft', 'changes_requested'].includes(item.status) && item.permissions.submit && (
+          <NativeSelect
+            label={t('content.review.reviewer')}
+            value={reviewer}
+            onChange={(e) => setReviewer(e.target.value)}
+            options={[
+              { value: '', label: t('content.review.anyApprover') },
+              ...(people.data ?? [])
+                .filter((p) => p.can_approve && p.id !== me.id)
+                .map((p) => ({ value: p.id, label: p.name })),
+            ]}
+          />
+        )}
         <div className="flex flex-wrap gap-2 empty:hidden">
           {['draft', 'changes_requested'].includes(item.status) && (
             <Button
@@ -77,7 +95,7 @@ export function ReviewPanel({ item, dirty }: { item: ContentItem; dirty: boolean
                   unwrap(
                     await api.POST('/workspaces/{workspaceId}/content/{contentId}/submit-review', {
                       ...path,
-                      body: version,
+                      body: { ...version, reviewer_id: reviewer || null },
                     }),
                   ),
                 )

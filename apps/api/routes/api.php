@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Modules\Ai\Http\Controllers\AiController;
+use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Audit\Http\Controllers\AuditEventController;
 use App\Modules\Brands\Http\Controllers\BrandController;
+use App\Modules\Collaboration\Http\Controllers\CollaborationController;
 use App\Modules\Content\Http\Controllers\CalendarController;
 use App\Modules\Content\Http\Controllers\ContentController;
 use App\Modules\Feed\Http\Controllers\DiscoverController;
@@ -15,6 +17,7 @@ use App\Modules\Identity\Http\Controllers\EmailVerificationController;
 use App\Modules\Identity\Http\Controllers\NotificationController;
 use App\Modules\Identity\Http\Controllers\RegisterController;
 use App\Modules\Identity\Http\Controllers\SessionController;
+use App\Modules\Inbox\Http\Controllers\InboxController;
 use App\Modules\Media\Http\Controllers\MediaController;
 use App\Modules\SocialConnections\Http\Controllers\ConnectionController;
 use App\Modules\Tenancy\Http\Controllers\InvitationAcceptanceController;
@@ -54,6 +57,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('me/sessions', [SessionController::class, 'destroyOthers'])->name('me.sessions.destroy-others');
     Route::delete('me/sessions/{session}', [SessionController::class, 'destroy'])->name('me.sessions.destroy');
 
+    Route::get('me/notification-preferences', [CollaborationController::class, 'preferences'])->name('me.notification-preferences');
+    Route::put('me/notification-preferences', [CollaborationController::class, 'updatePreferences'])->name('me.notification-preferences.update');
     Route::get('me/notifications', [NotificationController::class, 'index'])->name('me.notifications.index');
     Route::post('me/notifications/read-all', [NotificationController::class, 'readAll'])->name('me.notifications.read-all');
     Route::post('me/notifications/{notification}/read', [NotificationController::class, 'read'])
@@ -87,6 +92,29 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
+
+            // Collaboration: comments with mentions, people to mention or assign.
+            Route::get('people', [CollaborationController::class, 'people'])->middleware('permission:brand.view')->name('people');
+            Route::get('content/{content}/comments', [CollaborationController::class, 'index'])->whereUuid('content')->middleware('permission:brand.view')->name('content.comments.index');
+            Route::post('content/{content}/comments', [CollaborationController::class, 'store'])->whereUuid('content')->middleware('permission:brand.view')->name('content.comments.store');
+            Route::patch('content/{content}/comments/{comment}', [CollaborationController::class, 'update'])->whereUuid(['content', 'comment'])->middleware('permission:brand.view')->name('content.comments.update');
+            Route::delete('content/{content}/comments/{comment}', [CollaborationController::class, 'destroy'])->whereUuid(['content', 'comment'])->middleware('permission:brand.view')->name('content.comments.destroy');
+
+            // Inbox: comments on connected accounts' posts.
+            Route::get('inbox', [InboxController::class, 'index'])->middleware('permission:inbox.moderate')->name('inbox.index');
+            Route::get('inbox/sources', [InboxController::class, 'sources'])->middleware('permission:inbox.moderate')->name('inbox.sources');
+            Route::prefix('inbox/{inboxConversation}')->whereUuid('inboxConversation')->middleware('permission:inbox.moderate')->group(function (): void {
+                Route::get('/', [InboxController::class, 'show'])->name('inbox.show');
+                Route::patch('/', [InboxController::class, 'update'])->name('inbox.update');
+                Route::put('draft', [InboxController::class, 'saveDraft'])->name('inbox.draft');
+                Route::post('reply', [InboxController::class, 'send'])->middleware('throttle:inbox-replies')->name('inbox.reply');
+                Route::post('suggest', [InboxController::class, 'suggest'])->middleware(['permission:content.create', 'throttle:ai-generations'])->name('inbox.suggest');
+            });
+
+            // Analytics: metric dictionary, account metrics, post performance, export.
+            Route::get('analytics/overview', [AnalyticsController::class, 'overview'])->middleware('permission:analytics.view')->name('analytics.overview');
+            Route::get('analytics/content', [AnalyticsController::class, 'content'])->middleware('permission:analytics.view')->name('analytics.content');
+            Route::get('analytics/export', [AnalyticsController::class, 'export'])->middleware(['permission:analytics.export', 'throttle:analytics-export'])->name('analytics.export');
 
             // AI studio: providers, generations, credits and bring-your-own keys.
             Route::get('ai/providers', [AiController::class, 'providers'])->middleware('permission:content.create')->name('ai.providers');

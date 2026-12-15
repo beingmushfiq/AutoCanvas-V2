@@ -3,6 +3,7 @@ import { ChevronLeft, CircleAlert, ImagePlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { CommentsPanel } from '../collaboration/CommentsPanel.tsx'
 import { NotFoundPage } from '../../app/pages/NotFoundPage.tsx'
 import { ErrorState } from '../../components/states/ErrorState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
@@ -435,6 +436,7 @@ function Composer({ item }: { item: ContentItem | null }) {
           <aside aria-label={t('content.workflow')} className="flex flex-col gap-5">
             <ReviewPanel item={item} dirty={dirty} />
             <PublishingPanel item={item} defaultTimezone={brand?.timezone ?? active.timezone} />
+            <CommentsPanel contentId={item.id} />
             <Card title={t('content.history')}>
               <ol className="flex flex-col gap-2 text-sm">
                 {item.versions.map((v) => (

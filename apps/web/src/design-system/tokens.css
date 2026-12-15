@@ -12,6 +12,8 @@
   --border: #e2e6ed;
   --accent: #385ce5;
   --accent-contrast: #ffffff;
+  /* Single-series chart line: validated for lightness band and 3:1 contrast on the light surface. */
+  --chart-1: #385ce5;
   --success: #18865b;
   --warning: #a96a15;
   --danger: #c13f4a;
@@ -31,6 +33,8 @@
   --border: #2d3746;
   --accent: #8aa2ff;
   --accent-contrast: #0d1118;
+  /* Dark chart line: --accent is too light for the dark chart band; #7b95ff passes the palette checks. */
+  --chart-1: #7b95ff;
   --success: #56c596;
   --warning: #e8b45f;
   --danger: #f08088;

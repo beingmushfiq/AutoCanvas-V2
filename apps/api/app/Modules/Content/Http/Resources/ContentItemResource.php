@@ -40,7 +40,7 @@ final class ContentItemResource extends JsonResource
         $hasErrors = ContentValidator::hasErrors($validation);
 
         $approvals = ContentApproval::query()->whereIn('content_version_id', $item->versions->pluck('id'))
-            ->with(['version', 'requester', 'reviewer'])->orderByDesc('updated_at')->orderByDesc('id')->get();
+            ->with(['version', 'requester', 'reviewer', 'assignee'])->orderByDesc('updated_at')->orderByDesc('id')->get();
 
         return [
             'id' => $item->id,
@@ -83,7 +83,7 @@ final class ContentItemResource extends JsonResource
             ])->all(),
             'approvals' => $approvals->map(fn (ContentApproval $a): array => [
                 'id' => $a->id, 'version_number' => $a->version->version_number, 'status' => $a->status,
-                'requested_by' => $a->requester?->name, 'reviewer' => $a->reviewer?->name, 'comment' => $a->comment,
+                'requested_by' => $a->requester?->name, 'reviewer' => $a->reviewer?->name, 'assigned_to' => $a->assignee?->name, 'comment' => $a->comment,
                 'created_at' => $a->created_at->toIso8601String(), 'decided_at' => $a->decided_at?->toIso8601String(),
             ])->all(),
             'destinations' => $item->destinations->where('status', '!=', D::CANCELLED)->sortByDesc('created_at')->values()

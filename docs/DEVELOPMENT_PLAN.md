@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 14 Dec 2026 after Stage 7. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 15 Dec 2026 after Stage 8. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -14,14 +14,14 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 14 Dec 2026 after 
 | 5 | Content & publishing (E06) | ✅ Done 14 Dec 2026 | `a7c234c` | D-064 – D-072 |
 | 6 | Feed & discovery (E07) | ✅ Done 14 Dec 2026 | `286c376` | D-073 – D-080 |
 | 7 | AI gateway & studio (E08) + billing ledger core (E12-01/02) | ✅ Done 14 Dec 2026 | see `git log` | D-081 – D-092 |
-| 8 | Inbox, collaboration, analytics (E09, E10) | ⏭ Next | — | — |
-| 9 | Automation & autonomy (E11, E17) | Planned | — | — |
+| 8 | Inbox, collaboration, analytics (E09, E10) | ✅ Done 15 Dec 2026 | see `git log` | D-093 – D-104 |
+| 9 | Automation & autonomy (E11, E17) | ⏭ Next | — | — |
 | 10 | Commercial platform (E12) | Planned | — | — |
 | 11 | Growth services (E13–E16, E18) | Planned | — | — |
 
 **Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
 
-**Codebase today:** 11 API modules (Identity, Tenancy, Audit, Brands, Media, SocialConnections, Content, Publishing, Feed, Ai, Billing), 10 migrations, 16 web feature areas, OpenAPI contract `1.8.0-draft`. Checks: 421 API tests (Pest, run on SQLite and MySQL), 104 web tests (Vitest + Testing Library + axe), Larastan level 8, oxlint, Prettier, Spectral.
+**Codebase today:** 14 API modules (Identity, Tenancy, Audit, Brands, Media, SocialConnections, Content, Publishing, Feed, Ai, Billing, Collaboration, Inbox, Analytics), 11 migrations, 20 web feature areas, OpenAPI contract `1.9.0-draft`. Checks: 489 API tests (Pest, run on SQLite and MySQL), 111 web tests (Vitest + Testing Library + axe), Larastan level 8, oxlint, Prettier, Spectral.
 
 ## 0. What the pack gave us, and how the gaps were closed
 
@@ -159,10 +159,21 @@ Each stage ends with a demo-able, tested, mergeable result, checked end to end i
 
 **Still open (D-091):** research and strategy tasks; image, video and voice adapters; formal evaluation sets and moderation; low-balance notifications; password re-confirmation before saving a key. Live calls to Anthropic, OpenAI and Gemini are untested here until keys are configured.
 
-### Stage 8 — Inbox, collaboration, analytics (E09, E10) — ⏭ next
-Comments, mentions, tasks, notification preferences, reviewer assignment; inbox schema and capability map; metric dictionary with source and freshness; dashboards that distinguish "unavailable", "zero" and "not comparable"; exports.
+### Stage 8 — Inbox, collaboration, analytics (E09, E10) — ✅ done 15 Dec 2026
 
-### Stage 9 — Automation & autonomy (E11, then E17)
+**Planned:** comments, mentions, tasks, notification preferences, reviewer assignment; inbox schema and capability map; metric dictionary with source and freshness; dashboards that distinguish "unavailable", "zero" and "not comparable"; exports.
+
+**Delivered:**
+- Collaboration: comment threads on posts with @mentions (D-093); naming a reviewer when sending for review (D-094); notification preferences per type for in-app and email, with emails for review requests, mentions, changes requested, failed publishing and inbox assignments (D-095).
+- Inbox: comments on connected accounts' posts pulled every 5 minutes with checkpoints; conversations with status, unread and assignment; reply drafts, AI reply suggestions that never send, and sending by an authorized person with a capability re-check and one idempotency key per reply (D-096 – D-098). Accounts that can't feed the inbox say why.
+- Analytics: metric dictionary with source and comparability (D-099); hourly pulls of account metrics and post performance (D-100); available / unavailable / not collected states, single-series charts with hover and table views (D-101); audited CSV export with provenance and formula-injection protection (D-102).
+- Home's attention queue now includes unread inbox conversations.
+- Web: Inbox, Analytics, comments on the post page, reviewer choice, Settings → Notifications.
+- Operations: `sync` queue; `accounts:sync-due inbox` every 5 minutes, `accounts:sync-due analytics` hourly, and `connections:recheck-capabilities` hourly to renew account permission checks before they expire (D-104).
+
+**Still open (D-103):** AI insights on analytics, client workspaces and role templates, tasks, saved replies, private messages. Real networks' comments and analytics wait for the first real connector.
+
+### Stage 9 — Automation & autonomy (E11, then E17) — ⏭ next
 Workflow JSON schema, run/step state machine with leases, policy evaluator for Assistant/Copilot/Autopilot, hard stops, caps, quiet hours, dry run, kill switch. Then social automation recipes on the same engine.
 
 ### Stage 10 — Commercial platform (E12 remainder)
@@ -187,7 +198,7 @@ Plans/entitlements service, payment adapter, verified webhooks, subscription lif
 
 ## 3. Running AutoCanvas locally
 
-Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
+Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compose.dev.yml`). Processes: `php artisan serve`, the Vite dev server, `php artisan queue:work --queue=default,media,publishing,feeds,ai,sync`, and `php artisan schedule:work`. Scheduled tasks: token refresh (10 min), publishing dispatch (1 min), feed sync (5 min), feed prune (daily), stuck AI recovery (5 min), inbox pulls (5 min), analytics pulls (hourly). AI provider keys and prices go in `apps/api/.env` (see `.env.example`). Full setup in [`HANDOFF.md`](HANDOFF.md).
 
 ## 4. Parallel non-code workstreams (owner = you/business)
 

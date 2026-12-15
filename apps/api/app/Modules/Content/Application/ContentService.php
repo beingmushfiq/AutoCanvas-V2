@@ -79,9 +79,9 @@ final class ContentService
         });
     }
 
-    public function submit(WorkspaceContext $ctx, ContentItem $item, string $versionId): ContentItem
+    public function submit(WorkspaceContext $ctx, ContentItem $item, string $versionId, ?string $reviewerId = null): ContentItem
     {
-        return DB::transaction(function () use ($ctx, $item, $versionId): ContentItem {
+        return DB::transaction(function () use ($ctx, $item, $versionId, $reviewerId): ContentItem {
             $item = $this->lockAtVersion($item, $versionId);
             if (! in_array($item->status, [ContentStatus::DRAFT, ContentStatus::CHANGES_REQUESTED], true)) {
                 throw new ApiException('content.invalid_transition', 'Only drafts can be submitted for review.', 409);
@@ -91,12 +91,14 @@ final class ContentService
 
             ContentApproval::query()->create([
                 'workspace_id' => $item->workspace_id, 'content_version_id' => $version->id,
-                'status' => 'pending', 'requested_by' => $ctx->user->id,
+                'status' => 'pending', 'requested_by' => $ctx->user->id, 'assigned_to' => $this->reviewer($ctx, $reviewerId),
             ]);
             $item->update(['status' => ContentStatus::IN_REVIEW]);
             $this->audit->record('content.review_requested', $ctx->workspace, $item, ['version' => $version->version_number]);
 
-            $this->approvers($ctx)->each(fn (User $u) => $u->notify(new ContentReviewNotification('content.review_requested', $item, $ctx->user->name)));
+            // A named reviewer is asked directly; otherwise every approver hears about it.
+            $this->approvers($ctx)->filter(fn (User $u) => $reviewerId === null || $u->id === $reviewerId)
+                ->each(fn (User $u) => $u->notify(new ContentReviewNotification('content.review_requested', $item, $ctx->user->name)));
 
             return $item;
         });
@@ -254,6 +256,18 @@ final class ContentService
         $pending
             ? $pending->update($values)
             : ContentApproval::query()->create([...$values, 'workspace_id' => $version->workspace_id, 'content_version_id' => $version->id, 'requested_by' => $ctx->user->id]);
+    }
+
+    private function reviewer(WorkspaceContext $ctx, ?string $reviewerId): ?string
+    {
+        if ($reviewerId === null) {
+            return null;
+        }
+        if (! $this->approvers($ctx)->contains(fn (User $u) => $u->id === $reviewerId)) {
+            throw new ApiException('validation_failed', 'The request contains invalid fields.', 422, ['fields' => ['reviewer_id' => ['Choose someone else in this workspace who can approve content.']]]);
+        }
+
+        return $reviewerId;
     }
 
     /** @return Collection<int, User> */

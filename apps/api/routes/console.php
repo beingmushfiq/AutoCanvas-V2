@@ -3,17 +3,22 @@
 declare(strict_types=1);
 
 use App\Modules\Ai\Domain\AiGenerationJob;
+use App\Modules\Analytics\Application\AnalyticsSyncer;
 use App\Modules\Billing\Application\CreditLedger;
 use App\Modules\Feed\Application\FeedSourceService;
 use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSave;
 use App\Modules\Feed\Domain\FeedSource;
 use App\Modules\Feed\Jobs\SyncFeedSource;
+use App\Modules\Inbox\Application\InboxSyncer;
+use App\Modules\Inbox\Jobs\SyncAccountStream;
 use App\Modules\Publishing\Domain\PublishingDestination;
 use App\Modules\Publishing\Jobs\PublishDestination;
 use App\Modules\Publishing\Jobs\ReconcileDestination;
+use App\Modules\SocialConnections\Domain\ProviderSyncState;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
+use App\Modules\SocialConnections\Jobs\RecheckConnection;
 use App\Modules\SocialConnections\Jobs\RefreshConnectionToken;
 use App\Modules\Tenancy\Domain\Workspace;
 use Illuminate\Support\Facades\Artisan;
@@ -89,3 +94,37 @@ Artisan::command('ai:recover-stuck', function (CreditLedger $ledger): void {
 })->purpose('Fail AI generations stuck in running and release their credits');
 
 Schedule::command('ai:recover-stuck')->everyFiveMinutes()->withoutOverlapping();
+
+// Inbox and analytics: pull what's due for each connected account whose network supports it.
+Artisan::command('accounts:sync-due {stream}', function (InboxSyncer $inbox, AnalyticsSyncer $analytics): void {
+    $stream = $this->argument('stream');
+    if (! in_array($stream, ['inbox', 'analytics'], true)) {
+        $this->error('Stream must be inbox or analytics.');
+
+        return;
+    }
+    $count = 0;
+    foreach (SocialAccount::query()->where('status', 'active')->cursor() as $account) {
+        $supports = $stream === 'inbox' ? $inbox->supports($account) : $analytics->supports($account);
+        $state = ProviderSyncState::query()->where('social_account_id', $account->id)->where('stream', $stream)->first();
+        if ($supports && ($state === null || $state->next_sync_at === null || $state->next_sync_at->isPast())) {
+            SyncAccountStream::dispatch($account->id, $stream);
+            $count++;
+        }
+    }
+    $this->info("Queued {$count} {$stream} sync(s).");
+})->purpose('Queue inbox or analytics pulls that are due');
+
+Schedule::command('accounts:sync-due inbox')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('accounts:sync-due analytics')->hourly()->withoutOverlapping();
+
+// Keep account permissions fresh: re-check connections whose stored checks expire within two hours.
+Artisan::command('connections:recheck-capabilities', function (): void {
+    $ids = SocialConnection::query()->where('status', 'active')
+        ->whereHas('accounts.capabilities', fn ($q) => $q->where('expires_at', '<', now()->addHours(2)))
+        ->pluck('id');
+    $ids->each(fn (string $id) => RecheckConnection::dispatch($id));
+    $this->info("Queued {$ids->count()} permission re-check(s).");
+})->purpose('Re-check account permissions before they expire');
+
+Schedule::command('connections:recheck-capabilities')->hourly()->withoutOverlapping();

@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 14 Dec 2026, after Stage 7)
+## Progress (updated 15 Dec 2026, after Stage 8)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -18,9 +18,11 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E07 Unified feed and discovery | 6 | 5 | 2 | 0 |
 | E08 AI provider gateway and studio | 7 | 5 | 3 | 1 |
 | E12 Billing (ledger part) | 7 | 0 | 1 | 5 |
-| E09 – E11, E13 – E18 | 8 – 11 | 0 | 0 | all |
+| E09 Collaboration and inbox | 8 | 2 | 3 | 0 |
+| E10 Analytics | 8 | 4 | 1 | 1 |
+| E11, E13 – E18 | 9 – 11 | 0 | 0 | all |
 
-**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts.
+**Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights.
 
 ## Epic E00 — Repository and developer experience
 
@@ -119,20 +121,20 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 
 ## Epic E09 — Collaboration and inbox
 
-- [ ] E09-01 Team role templates and client workspace access.
-- [ ] E09-02 Draft comments, mentions and task assignments.
-- [ ] E09-03 Unified notification preferences and delivery.
-- [ ] E09-04 Inbox conversation schema and source capability map.
-- [ ] E09-05 Assignment, status, response drafts and send approval.
+- [ ] E09-01 Team role templates and client workspace access. — *Partly done: five system roles exist (D-042); client workspace access and custom templates in Stage 10.*
+- [ ] E09-02 Draft comments, mentions and task assignments. — *Partly done: comments, mentions and reviewer assignment done (D-093, D-094); general tasks not yet.*
+- [x] E09-03 Unified notification preferences and delivery. — *Done: per-type in-app and email preferences (D-095).*
+- [x] E09-04 Inbox conversation schema and source capability map. — *Done: conversations, messages, checkpoints, capability-aware sources (D-096).*
+- [ ] E09-05 Assignment, status, response drafts and send approval. — *Partly done: assignment, status, drafts, AI suggestions and guarded sending done (D-097); draft-then-approve for contributors not yet (D-098).*
 
 ## Epic E10 — Analytics
 
-- [ ] E10-01 Metric dictionary with source and freshness.
-- [ ] E10-02 Analytics ingestion adapters and checkpoints.
-- [ ] E10-03 Cross-platform dashboards and date/timezone controls.
-- [ ] E10-04 Content performance comparisons.
-- [ ] E10-05 Exportable reports and access checks.
-- [ ] E10-06 Evidence-grounded AI insights.
+- [x] E10-01 Metric dictionary with source and freshness. — *Done: MetricCatalog with source, freshness and comparability (D-099).*
+- [x] E10-02 Analytics ingestion adapters and checkpoints. — *Done: hourly pulls with checkpoints, revisions re-read (D-100).*
+- [ ] E10-03 Cross-platform dashboards and date/timezone controls. — *Partly done: per-account dashboards with period and UTC labelling (D-101); cross-network comparison only for AutoCanvas-counted metrics by design.*
+- [x] E10-04 Content performance comparisons. — *Done: post performance table with lifetime network metrics.*
+- [x] E10-05 Exportable reports and access checks. — *Done: audited, permission-checked CSV with provenance (D-102).*
+- [ ] E10-06 Evidence-grounded AI insights. — *Open: not started (D-103).*
 
 ## Epic E11 — Automation and autonomy
 

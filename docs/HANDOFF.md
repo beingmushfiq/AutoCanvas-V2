@@ -6,9 +6,9 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–7 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; see section 5.
-- **Next: Stage 8** (inbox, collaboration, analytics) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
-- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-092).
+- **Stages 0–8 are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; see section 5.
+- **Next: Stage 9** (automation and autonomy) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-104).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
@@ -62,7 +62,7 @@ cd D:\autocanvas\apps\api; php artisan serve
 cd D:\autocanvas; pnpm --filter @autocanvas/web dev
 ```
 ```powershell
-cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds,ai
+cd D:\autocanvas\apps\api; php artisan queue:work --queue=default,media,publishing,feeds,ai,sync
 ```
 ```powershell
 cd D:\autocanvas\apps\api; php artisan schedule:work
@@ -114,6 +114,14 @@ Both should pass on a clean checkout of `main`.
 - **Settings → AI**: credit balance and ledger; the workspace's own provider keys.
 - Real AI needs keys in `apps/api/.env`: `ANTHROPIC_API_KEY` for credits on Claude, or `AI_OPENAI_MODEL` / `AI_GEMINI_MODEL` plus prices and keys for the others (see `.env.example`). Without keys, use the **Simulated AI** provider, or add your own key in Settings → AI.
 - API modules `Ai` (providers, prompts, generation job on the `ai` queue) and `Billing` (append-only credit ledger). Decisions D-081 to D-092.
+
+## 5c. Stage 8 — collaboration, inbox, analytics (done)
+
+- **Comments** on each post (with @mentions) and **Ask a reviewer** when sending for review.
+- **Settings → Notifications**: in-app and email per notification type. Emails go to Mailpit locally.
+- **Inbox** (`/inbox`): comments on connected accounts' posts (simulated by the Test Network), assignment, status, reply drafts, AI suggestions, guarded sending.
+- **Analytics** (`/analytics`): per-account metrics with source and freshness, post performance, CSV export.
+- Modules `Collaboration`, `Inbox`, `Analytics`; pulls run on the `sync` queue. Test Network accounts connected before Stage 8 already have the needed scopes. Decisions D-093 to D-104.
 
 ## 6. Continuing with Claude Code
 

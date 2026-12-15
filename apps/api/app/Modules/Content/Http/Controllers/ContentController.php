@@ -69,7 +69,9 @@ final class ContentController
 
     public function submit(Request $request, WorkspaceContext $ctx, Workspace $workspace, ContentItem $content): ContentItemResource
     {
-        return new ContentItemResource($this->content->submit($ctx, $content, $this->versionId($request)));
+        $reviewer = $request->validate(['reviewer_id' => ['sometimes', 'nullable', 'uuid']])['reviewer_id'] ?? null;
+
+        return new ContentItemResource($this->content->submit($ctx, $content, $this->versionId($request), is_string($reviewer) ? $reviewer : null));
     }
 
     public function approve(Request $request, WorkspaceContext $ctx, Workspace $workspace, ContentItem $content): ContentItemResource

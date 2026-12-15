@@ -61,7 +61,7 @@ final class AiController
             'task_type' => ['required', Rule::in(array_keys(PromptBuilder::TEMPLATES))],
             'brand_id' => ['required', 'uuid'],
             'instructions' => ['required', 'string', 'min:3', 'max:4000'],
-            'draft' => ['required_if:task_type,rewrite', 'nullable', 'string', 'max:5000'],
+            'draft' => ['required_if:task_type,rewrite,reply', 'nullable', 'string', 'max:5000'],
             'variants' => ['sometimes', 'integer', 'min:1', 'max:5'],
             'provider' => ['required', 'string', 'max:40'],
             'billing_mode' => ['required', Rule::in(['auto', 'managed', 'byok'])],

@@ -78,7 +78,7 @@ export const navGroups: NavGroup[] = [
     id: 'publish',
     modules: [
       { id: 'calendar', path: '/calendar', icon: CalendarDays, plannedStage: null },
-      { id: 'inbox', path: '/inbox', icon: Inbox, plannedStage: 8 },
+      { id: 'inbox', path: '/inbox', icon: Inbox, plannedStage: null },
       { id: 'whatsapp', path: '/whatsapp', icon: MessageCircle, plannedStage: 11 },
       { id: 'localPresence', path: '/local-presence', icon: MapPin, plannedStage: 11 },
       { id: 'reviews', path: '/reviews', icon: Star, plannedStage: 11 },
@@ -88,7 +88,7 @@ export const navGroups: NavGroup[] = [
     id: 'growth',
     modules: [
       { id: 'websites', path: '/websites', icon: Globe, plannedStage: 11 },
-      { id: 'analytics', path: '/analytics', icon: ChartColumn, plannedStage: 8 },
+      { id: 'analytics', path: '/analytics', icon: ChartColumn, plannedStage: null },
       { id: 'automation', path: '/automation', icon: Workflow, plannedStage: 9 },
       { id: 'advertising', path: '/advertising', icon: Megaphone, plannedStage: 'later' },
     ],

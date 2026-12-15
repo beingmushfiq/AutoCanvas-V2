@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property-read ContentVersion $version
  * @property-read User|null $requester
  * @property-read User|null $reviewer
+ * @property-read User|null $assignee
+ * @property string|null $assigned_to
  */
 class ContentApproval extends Model
 {
@@ -45,6 +47,12 @@ class ContentApproval extends Model
     public function requester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
     /** @return BelongsTo<User, $this> */
