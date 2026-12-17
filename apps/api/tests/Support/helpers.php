@@ -502,3 +502,32 @@ function wsHome($test, array $s, string $heading = 'Coffee roasted this week'): 
         ['type' => 'text', 'heading' => 'Our beans', 'body' => "We roast on **Mondays**.\n\n- Single origin\n- Fair prices"],
     ]);
 }
+
+/**
+ * An organization with Local Presence on and the fixture provider connected, with the two verified
+ * sample locations managed.
+ *
+ * @return array{owner: User, ws: Workspace, base: string, connection: string, riverside: string, oldTown: string, kiosk: string}
+ */
+function gbpSetup($test): array
+{
+    config(['features.gbp' => true, 'gbp.policy_gate' => 'unresolved']);
+    [$owner, $ws] = orgOwner(name: 'Harbour');
+    $test->actingAs($owner);
+    $base = "/api/v1/workspaces/{$ws->id}/local-presence";
+    $connection = $test->postJson("{$base}/connections", ['provider' => 'fixture', 'attestation' => true])->assertCreated()->json('data.id');
+    $locations = collect($test->getJson($base)->assertOk()->json('data.locations'))->keyBy('title');
+    $ids = ['riverside' => $locations['Sample Cafe – Riverside']['id'], 'oldTown' => $locations['Sample Cafe – Old Town']['id'], 'kiosk' => $locations['Sample Cafe – Station kiosk']['id']];
+    foreach ([$ids['riverside'], $ids['oldTown']] as $id) {
+        $test->patchJson("{$base}/locations/{$id}", ['managed' => true])->assertOk();
+    }
+
+    return ['owner' => $owner, 'ws' => $ws, 'base' => $base, 'connection' => $connection] + $ids;
+}
+
+/** The review with this comment, as listed. */
+function gbpReview($test, array $s, string $comment): array
+{
+    return collect($test->getJson("{$s['base']}/reviews")->assertOk()->json('data'))->firstWhere('comment', $comment)
+        ?? throw new RuntimeException("No review \"{$comment}\".");
+}

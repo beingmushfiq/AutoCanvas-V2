@@ -18,6 +18,7 @@ use App\Modules\Feed\Domain\FeedSource;
 use App\Modules\Feed\Jobs\SyncFeedSource;
 use App\Modules\Inbox\Application\InboxSyncer;
 use App\Modules\Inbox\Jobs\SyncAccountStream;
+use App\Modules\LocalPresence\Application\LocalPresence;
 use App\Modules\Publishing\Domain\PublishingDestination;
 use App\Modules\Publishing\Jobs\PublishDestination;
 use App\Modules\Publishing\Jobs\ReconcileDestination;
@@ -186,3 +187,11 @@ Artisan::command('websites:check-health', function (Releases $releases): void {
 })->purpose('Check live websites and refresh certificate status');
 
 Schedule::command('websites:check-health')->everyFifteenMinutes()->withoutOverlapping();
+
+// Local presence: delete Google-sourced content past its 30-day retention (D-160).
+Artisan::command('gbp:purge-expired', function (): void {
+    $n = LocalPresence::purgeExpired();
+    $this->info("Purged {$n['reviews']} review(s) and {$n['profiles']} profile(s).");
+})->purpose('Delete Business Profile content past its retention expiry');
+
+Schedule::command('gbp:purge-expired')->hourly()->withoutOverlapping();

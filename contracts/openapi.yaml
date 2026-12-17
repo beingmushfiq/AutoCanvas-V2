@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.14.0-draft
+  version: 1.15.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -4124,86 +4124,248 @@ paths:
                   data: {type: array, items: {$ref: "#/components/schemas/CalendarEntry"}}
         "404": {$ref: "#/components/responses/NotFound"}
         "422": {$ref: "#/components/responses/ValidationError"}
-  /workspaces/{workspaceId}/business-locations:
+  /workspaces/{workspaceId}/local-presence:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
+      - {$ref: "#/components/parameters/WorkspaceId"}
     get:
       tags: [LocalPresence]
-      summary: List authorized business locations and current capabilities
-      operationId: listBusinessLocations
+      summary: "Policy gate, connection, capabilities, locations and review summary"
+      description: "Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: getLocalPresence
       responses:
-        '200':
-          description: Authorized locations
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/BusinessLocationListResponse'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        '200': {$ref: '#/components/responses/GbpOverview'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/connections:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
     post:
       tags: [LocalPresence]
-      summary: Create a location connection request through an approved integration path
-      operationId: connectBusinessLocation
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
+      summary: "Connect a Business Profile account (only the fixture provider while the gate is unresolved)"
+      description: "Requires connection.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: connectBusinessProfile
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/BusinessLocationConnectRequest'}
+            schema: {$ref: '#/components/schemas/GbpConnectInput'}
       responses:
-        '202': {description: Connection request accepted for validation}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '422': {$ref: '#/components/responses/ValidationError'}
-  /workspaces/{workspaceId}/business-locations/{locationId}/reviews:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: locationId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
-    get:
-      tags: [Reputation]
-      summary: List reviews for a verified, authorized business location
-      operationId: listBusinessReviews
-      parameters:
-        - name: cursor
-          in: query
-          schema: {type: string}
-        - name: rating
-          in: query
-          schema: {type: integer, minimum: 1, maximum: 5}
-        - name: unanswered
-          in: query
-          schema: {type: boolean}
-      responses:
-        '200':
-          description: Review list with provider moderation state and freshness
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/BusinessReviewListResponse'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-  /workspaces/{workspaceId}/business-reviews/{reviewId}/reply:
-    parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: reviewId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
-    post:
-      tags: [Reputation]
-      summary: Submit an explicitly authorized and approved review reply where allowed
-      operationId: submitBusinessReviewReply
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/BusinessReviewReplyRequest'}
-      responses:
-        '202': {description: Reply submitted; provider moderation state must be reconciled}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        '201': {$ref: '#/components/responses/GbpConnection'}
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/connections/{connectionId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: connectionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [LocalPresence]
+      summary: "Disassociate: deletes all provider content and local work for the account"
+      description: "Requires connection.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: disconnectBusinessProfile
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/connections/{connectionId}/sync:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: connectionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [LocalPresence]
+      summary: "Discover locations and re-read profiles, reviews and reply moderation"
+      description: "Requires location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: syncBusinessProfile
+      responses:
+        '200': {$ref: '#/components/responses/GbpSyncResult'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/locations/{locationId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: locationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [LocalPresence]
+      summary: "A location with its profile, health checklist and change requests"
+      description: "Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: getBusinessLocation
+      responses:
+        '200': {$ref: '#/components/responses/GbpLocation'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [LocalPresence]
+      summary: "Manage a location and assign its brand, group and manager"
+      description: "Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: updateBusinessLocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GbpLocationUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/GbpLocation'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/locations/{locationId}/changes:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: locationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [LocalPresence]
+      summary: "Draft a profile change (description, phone, website, hours, open status)"
+      description: "Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: draftBusinessProfileChange
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GbpChangeInput'}
+      responses:
+        '201': {$ref: '#/components/responses/GbpChange'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/changes/{changeId}/submit:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: changeId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [LocalPresence]
+      summary: "Send a drafted change with explicit consent, then confirm it by reading the profile back"
+      description: "Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: submitBusinessProfileChange
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GbpConsentInput'}
+      responses:
+        '200': {$ref: '#/components/responses/GbpChange'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/changes/{changeId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: changeId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [LocalPresence]
+      summary: "Discard a draft change"
+      description: "Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: discardBusinessProfileChange
+      responses:
+        '204': {description: Done}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/reviews:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Reputation]
+      summary: "Reviews of verified, managed locations"
+      description: "Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: listBusinessReviews
+      parameters:
+        - {name: location, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: rating, in: query, schema: {type: integer, minimum: 1, maximum: 5}}
+        - {name: unanswered, in: query, schema: {type: boolean}}
+        - {name: q, in: query, schema: {type: string}}
+      responses:
+        '200': {$ref: '#/components/responses/GbpReviewList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/reviews/{reviewId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: reviewId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Reputation]
+      summary: "A review with its draft, the reply sent and its history"
+      description: "Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: getBusinessReview
+      responses:
+        '200': {$ref: '#/components/responses/GbpReview'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/reviews/{reviewId}/drafts:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: reviewId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Reputation]
+      summary: "Write or replace the draft reply; it is checked and needs approval"
+      description: "Requires inbox.moderate or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: draftBusinessReviewReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GbpDraftInput'}
+      responses:
+        '200': {$ref: '#/components/responses/GbpReply'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/reviews/{reviewId}/reply:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: reviewId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [Reputation]
+      summary: "Delete the public reply"
+      description: "Requires review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: deleteBusinessReviewReply
+      responses:
+        '204': {description: Done}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/replies/{replyId}/approve:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: replyId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Reputation]
+      summary: "Approve a draft reply (422 gbp.reply_blocked lists the checks)"
+      description: "Requires review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: approveBusinessReviewReply
+      responses:
+        '200': {$ref: '#/components/responses/GbpReply'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/replies/{replyId}/send:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: replyId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Reputation]
+      summary: "Send an approved reply with explicit consent; the moderation state is re-read"
+      description: "Requires review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: sendBusinessReviewReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GbpConsentInput'}
+      responses:
+        '200': {$ref: '#/components/responses/GbpReply'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/fixture/reviews:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Reputation]
+      summary: "Fixture provider only: a sample customer review arrives"
+      description: "Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: addFixtureReview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GbpFixtureReviewInput'}
+      responses:
+        '200': {$ref: '#/components/responses/GbpSyncResult'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /workspaces/{workspaceId}/websites:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -4893,6 +5055,78 @@ components:
       required: true
       schema: {type: string, minLength: 16, maxLength: 128}
   responses:
+    GbpOverview:
+      description: Local presence overview
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GbpOverview'}
+    GbpConnection:
+      description: Connection
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GbpConnectionData'}
+    GbpSyncResult:
+      description: Sync result
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GbpSyncResult'}
+    GbpLocation:
+      description: Location
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GbpLocationData'}
+    GbpChange:
+      description: Profile change request
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GbpChangeData'}
+    GbpReviewList:
+      description: Reviews
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/GbpReviewData'}}
+    GbpReview:
+      description: Review
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GbpReviewData'}
+    GbpReply:
+      description: Reply
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GbpReplyData'}
     WebsiteProjectList:
       description: Website projects
       content:
@@ -6403,7 +6637,7 @@ components:
       type: object
       required: [type, in_app, email]
       properties:
-        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed, ugc.update, ugc.submission, ugc.rights_expiring, whatsapp.handoff, website.update]}
+        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed, ugc.update, ugc.submission, ugc.rights_expiring, whatsapp.handoff, website.update, reviews.update]}
         in_app: {type: boolean}
         email: {type: boolean}
     NotificationPreferencesResponse:
@@ -6596,7 +6830,7 @@ components:
       type: object
       required: [task_type, brand_id, instructions, provider, billing_mode]
       properties:
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan, review_reply]}
         brand_id: {$ref: "#/components/schemas/Id"}
         instructions: {type: string, minLength: 3, maxLength: 4000}
         draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite (the draft) and reply (the comment).}
@@ -6616,7 +6850,7 @@ components:
       required: [id, task_type, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt_template, instructions, max_length, sources, reserved_credits, charged_credits, usage, error, outputs, requested_by, created_at, completed_at]
       properties:
         id: {$ref: "#/components/schemas/Id"}
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan, review_reply]}
         status: {type: string, enum: [queued, running, completed, failed]}
         brand:
           type: object
@@ -7635,55 +7869,222 @@ components:
         from: {type: string}
         name: {type: [string, "null"]}
         text: {type: string}
-    BusinessLocation:
+    GbpCapability:
       type: object
-      required: [id, provider, display_name, verification_status, capabilities]
+      required: [key, label, available, reason]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
-        provider: {type: string, const: google_business_profile}
-        display_name: {type: string}
-        address: {type: string}
-        verification_status: {type: string, enum: [verified, unverified, pending, unknown]}
-        sync_status: {type: string}
-        last_synced_at: {type: string, format: date-time}
-        capabilities: {type: array, items: {$ref: '#/components/schemas/Capability'}}
-    BusinessLocationListResponse:
+        key: {type: string}
+        label: {type: string}
+        available: {type: boolean}
+        reason: {type: [string, 'null'], description: Why it can't be used, when it can't.}
+    GbpConnectionData:
       type: object
+      required: [id, provider, fixture, account_name, status, attestation, attested_by, attested_at, last_synced_at]
       properties:
-        data: {type: array, items: {$ref: '#/components/schemas/BusinessLocation'}}
-        meta: {type: object, additionalProperties: true}
-    BusinessLocationConnectRequest:
+        id: {$ref: "#/components/schemas/Id"}
+        provider: {type: string, enum: [fixture, google]}
+        fixture: {type: boolean}
+        account_name: {type: string}
+        status: {type: string}
+        attestation: {type: string, description: The statement the person confirmed when connecting.}
+        attested_by: {type: [string, 'null']}
+        attested_at: {type: string, format: date-time}
+        last_synced_at: {type: [string, 'null'], format: date-time}
+    GbpReviewSummary:
       type: object
-      required: [brand_id, authorization_reference]
+      required: [count, average, by_rating, replied, reply_rate, median_reply_hours]
+      description: Computed only from reviews currently held for verified, managed locations.
       properties:
-        brand_id: {$ref: '#/components/schemas/Id'}
-        authorization_reference: {type: string, description: Short-lived reference to an approved OAuth authorization; never a raw access token}
-    BusinessReview:
+        count: {type: integer}
+        average: {type: [number, 'null']}
+        by_rating: {type: object, additionalProperties: {type: integer}}
+        replied: {type: integer}
+        reply_rate: {type: [number, 'null']}
+        median_reply_hours: {type: [number, 'null']}
+    GbpHealthItem:
       type: object
-      required: [id, location_id, rating, created_at, provider_state]
+      required: [key, ok, message]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
-        location_id: {$ref: '#/components/schemas/Id'}
-        rating: {type: integer, minimum: 1, maximum: 5}
-        comment: {type: string}
+        key: {type: string}
+        ok: {type: boolean}
+        message: {type: string}
+    GbpLocationData:
+      type: object
+      required: [id, title, verified, managed, brand_id, group_name, manager, profile, retrieved_at, retention_expires_at, reviews]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        verified: {type: boolean}
+        managed: {type: boolean}
+        brand_id: {type: [string, 'null']}
+        group_name: {type: [string, 'null']}
+        manager:
+          type: [object, 'null']
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: [string, 'null']}
+        profile: {type: [object, 'null'], additionalProperties: true, description: "Provider content: null once its retention expires, until the next sync."}
+        retrieved_at: {type: [string, 'null'], format: date-time}
+        retention_expires_at: {type: [string, 'null'], format: date-time}
+        reviews:
+          oneOf:
+            - {$ref: '#/components/schemas/GbpReviewSummary'}
+            - {type: 'null'}
+        health: {type: array, items: {$ref: '#/components/schemas/GbpHealthItem'}}
+        changes: {type: array, items: {$ref: '#/components/schemas/GbpChangeData'}}
+        editable: {type: array, items: {type: string}}
+    GbpOverview:
+      type: object
+      required: [policy, connection, capabilities, locations, summary]
+      properties:
+        policy:
+          type: object
+          required: [gate, checked_on, providers, retention_days, manage_url]
+          properties:
+            gate: {type: string, enum: [unresolved, cleared]}
+            checked_on: {type: string, format: date}
+            providers: {type: array, items: {type: string}}
+            retention_days: {type: integer}
+            manage_url: {type: string}
+        connection:
+          oneOf:
+            - {$ref: '#/components/schemas/GbpConnectionData'}
+            - {type: 'null'}
+        capabilities: {type: array, items: {$ref: '#/components/schemas/GbpCapability'}}
+        locations: {type: array, items: {$ref: '#/components/schemas/GbpLocationData'}}
+        summary: {$ref: '#/components/schemas/GbpReviewSummary'}
+    GbpSyncResult:
+      type: object
+      required: [locations, reviews, new_reviews]
+      properties:
+        locations: {type: integer}
+        reviews: {type: integer}
+        new_reviews: {type: integer}
+    GbpChangeData:
+      type: object
+      required: [id, location_id, changes, note, status, error, created_by, consent_by, consent_at, applied_at, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        location_id: {$ref: "#/components/schemas/Id"}
+        changes: {type: object, additionalProperties: {type: string}}
+        note: {type: [string, 'null']}
+        status: {type: string, enum: [draft, submitted, applied, failed]}
+        error: {type: [string, 'null']}
+        created_by: {type: [string, 'null']}
+        consent_by: {type: [string, 'null']}
+        consent_at: {type: [string, 'null'], format: date-time}
+        applied_at: {type: [string, 'null'], format: date-time}
         created_at: {type: string, format: date-time}
-        provider_state: {type: string, enum: [unanswered, pending, approved, rejected, unknown]}
-        reply: {type: string}
-        source_updated_at: {type: string, format: date-time}
+    GbpProviderReply:
+      type: object
+      required: [comment, state, policy_reason, updated_at]
+      properties:
+        comment: {type: string}
+        state: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+        policy_reason: {type: [string, 'null']}
+        updated_at: {type: string, format: date-time}
+    GbpCheck:
+      type: object
+      required: [code, severity, message]
+      properties:
+        code: {type: string}
+        severity: {type: string, enum: [error, warning]}
+        message: {type: string}
+    GbpReplyData:
+      type: object
+      required: [id, text, status, checks, ai_generated, created_by, approved_by, approved_at, consent_by, submitted_at, moderation_state, policy_reason]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        text: {type: string}
+        status: {type: string, enum: [draft, approved, submitted, superseded]}
+        checks: {type: array, items: {$ref: '#/components/schemas/GbpCheck'}}
+        ai_generated: {type: boolean}
+        created_by: {type: [string, 'null']}
+        approved_by: {type: [string, 'null']}
+        approved_at: {type: [string, 'null'], format: date-time}
+        consent_by: {type: [string, 'null']}
+        submitted_at: {type: [string, 'null'], format: date-time}
+        moderation_state: {type: [string, 'null'], enum: [PENDING, APPROVED, REJECTED, null]}
+        policy_reason: {type: [string, 'null']}
+    GbpReviewData:
+      type: object
+      required: [id, location, reviewer_name, rating, comment, reviewed_at, provider_reply, retrieved_at, retention_expires_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        location:
+          type: object
+          required: [id, title]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            title: {type: string}
+        reviewer_name: {type: [string, 'null']}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        comment: {type: [string, 'null']}
+        reviewed_at: {type: string, format: date-time}
+        provider_reply:
+          oneOf:
+            - {$ref: '#/components/schemas/GbpProviderReply'}
+            - {type: 'null'}
         retrieved_at: {type: string, format: date-time}
-    BusinessReviewListResponse:
+        retention_expires_at: {type: string, format: date-time}
+        draft_status: {type: [string, 'null'], enum: [draft, approved, null]}
+        draft:
+          oneOf:
+            - {$ref: '#/components/schemas/GbpReplyData'}
+            - {type: 'null'}
+        sent:
+          oneOf:
+            - {$ref: '#/components/schemas/GbpReplyData'}
+            - {type: 'null'}
+        events:
+          type: array
+          items:
+            type: object
+            required: [type, message, actor, at]
+            properties:
+              type: {type: string}
+              message: {type: string}
+              actor: {type: [string, 'null']}
+              at: {type: string, format: date-time}
+    GbpConnectInput:
+      type: object
+      required: [provider, attestation]
+      properties:
+        provider: {type: string, enum: [fixture, google]}
+        attestation: {type: boolean, description: Must be true; confirms the person is authorized to manage these profiles.}
+    GbpLocationUpdate:
       type: object
       properties:
-        data: {type: array, items: {$ref: '#/components/schemas/BusinessReview'}}
-        meta: {type: object, additionalProperties: true}
-    BusinessReviewReplyRequest:
+        managed: {type: boolean}
+        brand_id: {type: [string, 'null']}
+        group_name: {type: [string, 'null'], maxLength: 80}
+        manager_id: {type: [string, 'null']}
+    GbpChangeInput:
       type: object
-      required: [reply_text, approval_id, express_consent_record_id]
+      required: [changes]
       properties:
-        reply_text: {type: string, minLength: 1, maxLength: 4096}
-        approval_id: {$ref: '#/components/schemas/Id'}
-        express_consent_record_id: {$ref: '#/components/schemas/Id'}
-        brand_profile_version: {type: integer}
+        changes: {type: object, additionalProperties: {type: string}, description: 'Any of description, phone, website, hours, open_status.'}
+        note: {type: [string, 'null'], maxLength: 500}
+    GbpConsentInput:
+      type: object
+      required: [consent]
+      properties:
+        consent: {type: boolean, description: Must be true; this specific action is confirmed by the person.}
+    GbpDraftInput:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, maxLength: 5000}
+        ai_generation_id: {type: [string, 'null']}
+    GbpFixtureReviewInput:
+      type: object
+      required: [location_id, rating]
+      properties:
+        location_id: {$ref: "#/components/schemas/Id"}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        comment: {type: [string, 'null'], maxLength: 2000}
+        reviewer: {type: [string, 'null'], maxLength: 80}
     WebsiteBrief:
       type: object
       properties:

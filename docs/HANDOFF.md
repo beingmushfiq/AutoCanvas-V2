@@ -6,9 +6,9 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–10 and 11a–11c are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; Stage 11b added WhatsApp; Stage 11c added Website Studio; see section 5.
-- **Next: Stage 11d** (Google Business Profile and reviews, fixture-only; Stage 11 is split into sub-stages, see the plan) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
-- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-157).
+- **Stages 0–10 and 11a–11d are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; Stage 11b added WhatsApp; Stage 11c added Website Studio; Stage 11d added local presence and reviews (fixture-only); see section 5.
+- **Next: Stage 11e** (cross-service orchestration; Stage 11 is split into sub-stages, see the plan) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-163).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
@@ -158,6 +158,13 @@ Both should pass on a clean checkout of `main`.
 - Locally: **Publish → Hosting → Simulated**, approve the home page, then **Publish a new release**. The site is served at `http://localhost:8000/api/v1/hosted/<slug>`.
 - For Netlify: connect with a personal access token on the project's Publish tab. Domains need a TXT record `_autocanvas.<domain>` with the code shown, then a CNAME to the Netlify site.
 - Releases deploy on the `website` queue; `websites:check-health` runs every 15 minutes. Module `Website`. Decisions D-148 to D-157.
+
+## 5i. Stage 11d — Local presence and reviews (done, fixture-only)
+
+- **Local Presence** (`/local-presence`) and **Reviews** (`/reviews`), feature flag `FEATURE_GBP`. Google access is behind `GBP_POLICY_GATE` (unresolved): only the sample fixture account can be connected and nothing calls Google.
+- Try it: Local Presence → confirm authorization → **Connect the sample account**, tick **Managed** on the verified locations, then answer reviews in Reviews (Add a sample review adds more).
+- Provider content is deleted after 30 days (`gbp:purge-expired`, hourly) and immediately on disconnect. Module `LocalPresence`. Decisions D-158 to D-163.
+- Before any real Google work: get Google's written guidance on the third-party policy path (E13-01), then build the adapter behind `BusinessProfileProvider`.
 
 ## 6. Continuing with Claude Code
 

@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 18 Dec 2026, after Stage 11c)
+## Progress (updated 19 Dec 2026, after Stage 11d)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -25,7 +25,8 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E16 UGC content creation | 11a | 7 | 1 | 0 |
 | E14 WhatsApp Business automation | 11b | 6 | 2 | 0 |
 | E15 Website Studio & Development | 11c | 8 | 1 | 0 |
-| E13, E18 | 11d – 11e | 0 | 0 | all |
+| E13 Google Business Profile & Reviews | 11d (fixture-only) | 2 | 4 | 2 |
+| E18 | 11e | 0 | 0 | all |
 
 **Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations; other payment gateways, per-country tax, refunds and branded sign-in per domain.
 
@@ -167,13 +168,13 @@ Select tasks E00-01 through E00-04, E01-01 through E01-05, E02-01 through E02-06
 ## Epic E13 — Google Business Profile & Reviews
 
 - [ ] E13-01 Complete Google API access application and obtain written review of third-party SaaS policy path.
-- [ ] E13-02 Build GBP connector contract, fixture adapter and policy/capability gate.
-- [ ] E13-03 Implement account/location discovery and verified-location state where authorized.
-- [ ] E13-04 Implement profile snapshot/change request workflow with consent and provider-state reconciliation.
+- [x] E13-02 Build GBP connector contract, fixture adapter and policy/capability gate. — *Done: Stage 11d (D-158).*
+- [ ] E13-03 Implement account/location discovery and verified-location state where authorized. — *Partly done on fixture data (D-159, D-160); Google adapter waits for E13-01.*
+- [ ] E13-04 Implement profile snapshot/change request workflow with consent and provider-state reconciliation. — *Partly done on fixture data (D-161).*
 - [ ] E13-05 Implement posts/media capabilities only after policy and endpoint validation.
-- [ ] E13-06 Implement Reviews API `v1alpha` adapter: list/get/search/summary/reply/delete reply.
-- [ ] E13-07 Implement review inbox, AI reply draft, approval, express consent and moderation-state sync.
-- [ ] E13-08 Enforce provider content TTL, attribution, disassociation and audit requirements.
+- [ ] E13-06 Implement Reviews API `v1alpha` adapter: list/get/search/summary/reply/delete reply. — *Partly done: the adapter interface and fixture; the v1alpha adapter waits for E13-01.*
+- [ ] E13-07 Implement review inbox, AI reply draft, approval, express consent and moderation-state sync. — *Partly done on fixture data (D-162); assignment open (D-163).*
+- [x] E13-08 Enforce provider content TTL, attribution, disassociation and audit requirements. — *Done (D-159, D-160).*
 
 **Acceptance:** No API call is possible while the Google policy gate is unresolved; verified-location and explicit-consent rules pass; review reply states are reconciled.
 

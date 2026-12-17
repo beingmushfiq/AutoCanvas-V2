@@ -21,6 +21,7 @@ use App\Modules\Identity\Http\Controllers\NotificationController;
 use App\Modules\Identity\Http\Controllers\RegisterController;
 use App\Modules\Identity\Http\Controllers\SessionController;
 use App\Modules\Inbox\Http\Controllers\InboxController;
+use App\Modules\LocalPresence\Http\Controllers\LocalPresenceController;
 use App\Modules\Media\Http\Controllers\MediaController;
 use App\Modules\SocialConnections\Http\Controllers\ConnectionController;
 use App\Modules\Tenancy\Http\Controllers\InvitationAcceptanceController;
@@ -114,6 +115,34 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // Local presence and reviews (feature flag "gbp"; fixture-only until the Google policy gate clears).
+            Route::prefix('local-presence')->middleware('feature:gbp')->group(function (): void {
+                $id = '[0-9a-fA-F-]{36}';
+                Route::middleware('permission:inbox.moderate|location.manage|review.reply')->group(function () use ($id): void {
+                    Route::get('/', [LocalPresenceController::class, 'overview'])->name('gbp.overview');
+                    Route::get('locations/{location}', [LocalPresenceController::class, 'showLocation'])->where('location', $id)->name('gbp.locations.show');
+                    Route::get('reviews', [LocalPresenceController::class, 'reviewList'])->name('gbp.reviews.index');
+                    Route::get('reviews/{review}', [LocalPresenceController::class, 'showReview'])->where('review', $id)->name('gbp.reviews.show');
+                });
+                Route::post('connections/{connection}/sync', [LocalPresenceController::class, 'sync'])->where('connection', $id)->middleware(['permission:location.manage|review.reply', 'throttle:20,1'])->name('gbp.sync');
+                Route::middleware('permission:location.manage')->group(function () use ($id): void {
+                    Route::patch('locations/{location}', [LocalPresenceController::class, 'updateLocation'])->where('location', $id)->name('gbp.locations.update');
+                    Route::post('locations/{location}/changes', [LocalPresenceController::class, 'draftChange'])->where('location', $id)->name('gbp.changes.store');
+                    Route::post('changes/{change}/submit', [LocalPresenceController::class, 'submitChange'])->where('change', $id)->name('gbp.changes.submit');
+                    Route::delete('changes/{change}', [LocalPresenceController::class, 'discardChange'])->where('change', $id)->name('gbp.changes.destroy');
+                    Route::post('fixture/reviews', [LocalPresenceController::class, 'fixtureReview'])->name('gbp.fixture.review');
+                });
+                Route::post('reviews/{review}/drafts', [LocalPresenceController::class, 'draftReply'])->where('review', $id)->middleware('permission:inbox.moderate|review.reply')->name('gbp.replies.draft');
+                Route::middleware('permission:review.reply')->group(function () use ($id): void {
+                    Route::post('replies/{reply}/approve', [LocalPresenceController::class, 'approveReply'])->where('reply', $id)->name('gbp.replies.approve');
+                    Route::post('replies/{reply}/send', [LocalPresenceController::class, 'sendReply'])->where('reply', $id)->middleware('throttle:30,1')->name('gbp.replies.send');
+                    Route::delete('reviews/{review}/reply', [LocalPresenceController::class, 'deleteReply'])->where('review', $id)->name('gbp.replies.destroy');
+                });
+                Route::middleware('permission:connection.manage')->group(function () use ($id): void {
+                    Route::post('connections', [LocalPresenceController::class, 'connect'])->name('gbp.connections.store');
+                    Route::delete('connections/{connection}', [LocalPresenceController::class, 'disconnect'])->where('connection', $id)->name('gbp.connections.destroy');
+                });
+            });
             // Website Studio (feature flag "website"): website.edit drafts; website.publish approves, reads
             // submissions, manages domains and publishes; hosting credentials need connection.manage.
             Route::prefix('websites')->middleware('feature:website')->group(function (): void {

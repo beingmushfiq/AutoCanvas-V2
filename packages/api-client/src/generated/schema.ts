@@ -4090,7 +4090,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/business-locations": {
+    "/workspaces/{workspaceId}/local-presence": {
         parameters: {
             query?: never;
             header?: never;
@@ -4099,18 +4099,88 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List authorized business locations and current capabilities */
-        get: operations["listBusinessLocations"];
+        /**
+         * Policy gate, connection, capabilities, locations and review summary
+         * @description Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        get: operations["getLocalPresence"];
         put?: never;
-        /** Create a location connection request through an approved integration path */
-        post: operations["connectBusinessLocation"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/business-locations/{locationId}/reviews": {
+    "/workspaces/{workspaceId}/local-presence/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect a Business Profile account (only the fixture provider while the gate is unresolved)
+         * @description Requires connection.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["connectBusinessProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/connections/{connectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disassociate: deletes all provider content and local work for the account
+         * @description Requires connection.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        delete: operations["disconnectBusinessProfile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/connections/{connectionId}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discover locations and re-read profiles, reviews and reply moderation
+         * @description Requires location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["syncBusinessProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/locations/{locationId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4120,7 +4190,105 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List reviews for a verified, authorized business location */
+        /**
+         * A location with its profile, health checklist and change requests
+         * @description Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        get: operations["getBusinessLocation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Manage a location and assign its brand, group and manager
+         * @description Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        patch: operations["updateBusinessLocation"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/locations/{locationId}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                locationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a profile change (description, phone, website, hours, open status)
+         * @description Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["draftBusinessProfileChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/changes/{changeId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                changeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a drafted change with explicit consent, then confirm it by reading the profile back
+         * @description Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["submitBusinessProfileChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/changes/{changeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                changeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Discard a draft change
+         * @description Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        delete: operations["discardBusinessProfileChange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Reviews of verified, managed locations
+         * @description Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
         get: operations["listBusinessReviews"];
         put?: never;
         post?: never;
@@ -4130,7 +4298,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/business-reviews/{reviewId}/reply": {
+    "/workspaces/{workspaceId}/local-presence/reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                reviewId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A review with its draft, the reply sent and its history
+         * @description Requires inbox.moderate, location.manage or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        get: operations["getBusinessReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/reviews/{reviewId}/drafts": {
         parameters: {
             query?: never;
             header?: never;
@@ -4142,8 +4333,102 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit an explicitly authorized and approved review reply where allowed */
-        post: operations["submitBusinessReviewReply"];
+        /**
+         * Write or replace the draft reply; it is checked and needs approval
+         * @description Requires inbox.moderate or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["draftBusinessReviewReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/reviews/{reviewId}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                reviewId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete the public reply
+         * @description Requires review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        delete: operations["deleteBusinessReviewReply"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/replies/{replyId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                replyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a draft reply (422 gbp.reply_blocked lists the checks)
+         * @description Requires review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["approveBusinessReviewReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/replies/{replyId}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                replyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send an approved reply with explicit consent; the moderation state is re-read
+         * @description Requires review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["sendBusinessReviewReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/fixture/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fixture provider only: a sample customer review arrives
+         * @description Requires location.manage. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        post: operations["addFixtureReview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5644,7 +5929,7 @@ export interface components {
         };
         NotificationPreference: {
             /** @enum {string} */
-            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed" | "ugc.update" | "ugc.submission" | "ugc.rights_expiring" | "whatsapp.handoff" | "website.update";
+            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed" | "ugc.update" | "ugc.submission" | "ugc.rights_expiring" | "whatsapp.handoff" | "website.update" | "reviews.update";
             in_app: boolean;
             email: boolean;
         };
@@ -5795,7 +6080,7 @@ export interface components {
         };
         AiGenerationRequest: {
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan";
+            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan" | "review_reply";
             brand_id: components["schemas"]["Id"];
             instructions: string;
             /** @description Required for rewrite (the draft) and reply (the comment). */
@@ -5816,7 +6101,7 @@ export interface components {
         AiGeneration: {
             id: components["schemas"]["Id"];
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan";
+            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan" | "review_reply";
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
             brand: {
@@ -6747,56 +7032,199 @@ export interface components {
             name?: string | null;
             text: string;
         };
-        BusinessLocation: {
+        GbpCapability: {
+            key: string;
+            label: string;
+            available: boolean;
+            /** @description Why it can't be used */
+            reason: string | null;
+        };
+        GbpConnectionData: {
             id: components["schemas"]["Id"];
-            /** @constant */
-            provider: "google_business_profile";
-            display_name: string;
-            address?: string;
             /** @enum {string} */
-            verification_status: "verified" | "unverified" | "pending" | "unknown";
-            sync_status?: string;
+            provider: "fixture" | "google";
+            fixture: boolean;
+            account_name: string;
+            status: string;
+            /** @description The statement the person confirmed when connecting. */
+            attestation: string;
+            attested_by: string | null;
             /** Format: date-time */
-            last_synced_at?: string;
-            capabilities: components["schemas"]["Capability"][];
+            attested_at: string;
+            /** Format: date-time */
+            last_synced_at: string | null;
         };
-        BusinessLocationListResponse: {
-            data?: components["schemas"]["BusinessLocation"][];
-            meta?: {
-                [key: string]: unknown;
+        /** @description Computed only from reviews currently held for verified, managed locations. */
+        GbpReviewSummary: {
+            count: number;
+            average: number | null;
+            by_rating: {
+                [key: string]: number;
             };
+            replied: number;
+            reply_rate: number | null;
+            median_reply_hours: number | null;
         };
-        BusinessLocationConnectRequest: {
-            brand_id: components["schemas"]["Id"];
-            /** @description Short-lived reference to an approved OAuth authorization; never a raw access token */
-            authorization_reference: string;
+        GbpHealthItem: {
+            key: string;
+            ok: boolean;
+            message: string;
         };
-        BusinessReview: {
+        GbpLocationData: {
+            id: components["schemas"]["Id"];
+            title: string;
+            verified: boolean;
+            managed: boolean;
+            brand_id: string | null;
+            group_name: string | null;
+            manager: {
+                id: components["schemas"]["Id"];
+                name: string | null;
+            } | null;
+            /** @description Provider content: null once its retention expires, until the next sync. */
+            profile: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            retrieved_at: string | null;
+            /** Format: date-time */
+            retention_expires_at: string | null;
+            reviews: components["schemas"]["GbpReviewSummary"] | null;
+            health?: components["schemas"]["GbpHealthItem"][];
+            changes?: components["schemas"]["GbpChangeData"][];
+            editable?: string[];
+        };
+        GbpOverview: {
+            policy: {
+                /** @enum {string} */
+                gate: "unresolved" | "cleared";
+                /** Format: date */
+                checked_on: string;
+                providers: string[];
+                retention_days: number;
+                manage_url: string;
+            };
+            connection: components["schemas"]["GbpConnectionData"] | null;
+            capabilities: components["schemas"]["GbpCapability"][];
+            locations: components["schemas"]["GbpLocationData"][];
+            summary: components["schemas"]["GbpReviewSummary"];
+        };
+        GbpSyncResult: {
+            locations: number;
+            reviews: number;
+            new_reviews: number;
+        };
+        GbpChangeData: {
             id: components["schemas"]["Id"];
             location_id: components["schemas"]["Id"];
-            rating: number;
-            comment?: string;
+            changes: {
+                [key: string]: string;
+            };
+            note: string | null;
+            /** @enum {string} */
+            status: "draft" | "submitted" | "applied" | "failed";
+            error: string | null;
+            created_by: string | null;
+            consent_by: string | null;
+            /** Format: date-time */
+            consent_at: string | null;
+            /** Format: date-time */
+            applied_at: string | null;
             /** Format: date-time */
             created_at: string;
+        };
+        GbpProviderReply: {
+            comment: string;
             /** @enum {string} */
-            provider_state: "unanswered" | "pending" | "approved" | "rejected" | "unknown";
-            reply?: string;
+            state: "PENDING" | "APPROVED" | "REJECTED";
+            policy_reason: string | null;
             /** Format: date-time */
-            source_updated_at?: string;
-            /** Format: date-time */
-            retrieved_at?: string;
+            updated_at: string;
         };
-        BusinessReviewListResponse: {
-            data?: components["schemas"]["BusinessReview"][];
-            meta?: {
-                [key: string]: unknown;
+        GbpCheck: {
+            code: string;
+            /** @enum {string} */
+            severity: "error" | "warning";
+            message: string;
+        };
+        GbpReplyData: {
+            id: components["schemas"]["Id"];
+            text: string;
+            /** @enum {string} */
+            status: "draft" | "approved" | "submitted" | "superseded";
+            checks: components["schemas"]["GbpCheck"][];
+            ai_generated: boolean;
+            created_by: string | null;
+            approved_by: string | null;
+            /** Format: date-time */
+            approved_at: string | null;
+            consent_by: string | null;
+            /** Format: date-time */
+            submitted_at: string | null;
+            /** @enum {string|null} */
+            moderation_state: "PENDING" | "APPROVED" | "REJECTED" | null;
+            policy_reason: string | null;
+        };
+        GbpReviewData: {
+            id: components["schemas"]["Id"];
+            location: {
+                id: components["schemas"]["Id"];
+                title: string;
             };
+            reviewer_name: string | null;
+            rating: number;
+            comment: string | null;
+            /** Format: date-time */
+            reviewed_at: string;
+            provider_reply: components["schemas"]["GbpProviderReply"] | null;
+            /** Format: date-time */
+            retrieved_at: string;
+            /** Format: date-time */
+            retention_expires_at: string;
+            /** @enum {string|null} */
+            draft_status?: "draft" | "approved" | null;
+            draft?: components["schemas"]["GbpReplyData"] | null;
+            sent?: components["schemas"]["GbpReplyData"] | null;
+            events?: {
+                type: string;
+                message: string;
+                actor: string | null;
+                /** Format: date-time */
+                at: string;
+            }[];
         };
-        BusinessReviewReplyRequest: {
-            reply_text: string;
-            approval_id: components["schemas"]["Id"];
-            express_consent_record_id: components["schemas"]["Id"];
-            brand_profile_version?: number;
+        GbpConnectInput: {
+            /** @enum {string} */
+            provider: "fixture" | "google";
+            /** @description Must be true; confirms the person is authorized to manage these profiles. */
+            attestation: boolean;
+        };
+        GbpLocationUpdate: {
+            managed?: boolean;
+            brand_id?: string | null;
+            group_name?: string | null;
+            manager_id?: string | null;
+        };
+        GbpChangeInput: {
+            /** @description Any of description, phone, website, hours, open_status. */
+            changes: {
+                [key: string]: string;
+            };
+            note?: string | null;
+        };
+        GbpConsentInput: {
+            /** @description Must be true; this specific action is confirmed by the person. */
+            consent: boolean;
+        };
+        GbpDraftInput: {
+            text: string;
+            ai_generation_id?: string | null;
+        };
+        GbpFixtureReviewInput: {
+            location_id: components["schemas"]["Id"];
+            rating: number;
+            comment?: string | null;
+            reviewer?: string | null;
         };
         WebsiteBrief: {
             business?: string;
@@ -7175,6 +7603,94 @@ export interface components {
         };
     };
     responses: {
+        /** @description Local presence overview */
+        GbpOverview: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpOverview"];
+                };
+            };
+        };
+        /** @description Connection */
+        GbpConnection: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpConnectionData"];
+                };
+            };
+        };
+        /** @description Sync result */
+        GbpSyncResult: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpSyncResult"];
+                };
+            };
+        };
+        /** @description Location */
+        GbpLocation: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpLocationData"];
+                };
+            };
+        };
+        /** @description Profile change request */
+        GbpChange: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpChangeData"];
+                };
+            };
+        };
+        /** @description Reviews */
+        GbpReviewList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpReviewData"][];
+                };
+            };
+        };
+        /** @description Review */
+        GbpReview: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpReviewData"];
+                };
+            };
+        };
+        /** @description Reply */
+        GbpReply: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GbpReplyData"];
+                };
+            };
+        };
         /** @description Website projects */
         WebsiteProjectList: {
             headers: {
@@ -13424,7 +13940,7 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
-    listBusinessLocations: {
+    getLocalPresence: {
         parameters: {
             query?: never;
             header?: never;
@@ -13435,24 +13951,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Authorized locations */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BusinessLocationListResponse"];
-                };
-            };
-            403: components["responses"]["Forbidden"];
+            200: components["responses"]["GbpOverview"];
+            404: components["responses"]["NotFound"];
         };
     };
-    connectBusinessLocation: {
+    connectBusinessProfile: {
         parameters: {
             query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
-            };
+            header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
             };
@@ -13460,28 +13966,58 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BusinessLocationConnectRequest"];
+                "application/json": components["schemas"]["GbpConnectInput"];
             };
         };
         responses: {
-            /** @description Connection request accepted for validation */
-            202: {
+            201: components["responses"]["GbpConnection"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    disconnectBusinessProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            403: components["responses"]["Forbidden"];
-            422: components["responses"]["ValidationError"];
+            404: components["responses"]["NotFound"];
         };
     };
-    listBusinessReviews: {
+    syncBusinessProfile: {
         parameters: {
-            query?: {
-                cursor?: string;
-                rating?: number;
-                unanswered?: boolean;
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                connectionId: components["schemas"]["Id"];
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GbpSyncResult"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getBusinessLocation: {
+        parameters: {
+            query?: never;
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
@@ -13491,24 +14027,138 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Review list with provider moderation state and freshness */
-            200: {
+            200: components["responses"]["GbpLocation"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateBusinessLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                locationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GbpLocationUpdate"];
+            };
+        };
+        responses: {
+            200: components["responses"]["GbpLocation"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    draftBusinessProfileChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                locationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GbpChangeInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["GbpChange"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    submitBusinessProfileChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                changeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GbpConsentInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["GbpChange"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    discardBusinessProfileChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                changeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["BusinessReviewListResponse"];
-                };
+                content?: never;
             };
-            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
-    submitBusinessReviewReply: {
+    listBusinessReviews: {
+        parameters: {
+            query?: {
+                location?: components["schemas"]["Id"];
+                rating?: number;
+                unanswered?: boolean;
+                q?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GbpReviewList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getBusinessReview: {
         parameters: {
             query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                reviewId: components["schemas"]["Id"];
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GbpReview"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    draftBusinessReviewReply: {
+        parameters: {
+            query?: never;
+            header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
                 reviewId: components["schemas"]["Id"];
@@ -13517,18 +14167,96 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BusinessReviewReplyRequest"];
+                "application/json": components["schemas"]["GbpDraftInput"];
             };
         };
         responses: {
-            /** @description Reply submitted; provider moderation state must be reconciled */
-            202: {
+            200: components["responses"]["GbpReply"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteBusinessReviewReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                reviewId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    approveBusinessReviewReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                replyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GbpReply"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    sendBusinessReviewReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                replyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GbpConsentInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["GbpReply"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    addFixtureReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GbpFixtureReviewInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["GbpSyncResult"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
         };

@@ -84,8 +84,8 @@ export const navGroups: NavGroup[] = [
       { id: 'calendar', path: '/calendar', icon: CalendarDays, plannedStage: null },
       { id: 'inbox', path: '/inbox', icon: Inbox, plannedStage: null },
       { id: 'whatsapp', path: '/whatsapp', icon: MessageCircle, plannedStage: null },
-      { id: 'localPresence', path: '/local-presence', icon: MapPin, plannedStage: 11 },
-      { id: 'reviews', path: '/reviews', icon: Star, plannedStage: 11 },
+      { id: 'localPresence', path: '/local-presence', icon: MapPin, plannedStage: null },
+      { id: 'reviews', path: '/reviews', icon: Star, plannedStage: null },
     ],
   },
   {

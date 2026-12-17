@@ -40,6 +40,8 @@ final class PermissionCatalog
         'whatsapp.manage' => 'Manage WhatsApp templates, flows and campaigns',
         'website.edit' => 'Edit websites: briefs, pages, themes, SEO and forms',
         'website.publish' => 'Approve website pages, read form submissions, connect domains and publish or roll back sites',
+        'location.manage' => 'Manage Google Business Profile locations and profile changes',
+        'review.reply' => 'Approve and send public replies to customer reviews',
     ];
 
     public const OWNER = 'owner';
@@ -66,7 +68,7 @@ final class PermissionCatalog
                 'workspace.view', 'workspace.manage', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
                 'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
-                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish',
+                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply',
             ],
         ],
         'editor' => [
@@ -76,7 +78,7 @@ final class PermissionCatalog
             'permissions' => [
                 'workspace.view', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
-                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish',
+                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply',
             ],
         ],
         'contributor' => [

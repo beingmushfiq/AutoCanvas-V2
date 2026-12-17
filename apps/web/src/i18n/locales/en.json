@@ -330,7 +330,8 @@
     "billingProblem": "{{message}}",
     "ugc": "{{message}}",
     "whatsapp": "{{message}}",
-    "website": "{{message}}"
+    "website": "{{message}}",
+    "reviews": "{{message}}"
   },
   "account": {
     "signOut": "Sign out",
@@ -475,7 +476,8 @@
         "ugc.submission": "UGC: new submissions and creator replies",
         "ugc.rights_expiring": "UGC: licences ending soon",
         "whatsapp.handoff": "WhatsApp: conversations handed to you or needing a person",
-        "website.update": "Websites: pages to review, form submissions, failed releases and sites that go down"
+        "website.update": "Websites: pages to review, form submissions, failed releases and sites that go down",
+        "reviews.update": "Reviews: new reviews, replies to approve and moderation results"
       }
     }
   },
@@ -1102,7 +1104,8 @@
       "rewrite": "Rewrite a draft",
       "reply": "Comment reply",
       "ugc_script": "UGC creator brief",
-      "site_plan": "Website plan"
+      "site_plan": "Website plan",
+      "review_reply": "Review reply"
     },
     "instructions": "Instructions",
     "instructionsHint": "What the post is about, who it’s for, and anything to include or avoid.",
@@ -2518,6 +2521,162 @@
       },
       "checked": "Checked {{date}}",
       "check": "Check now"
+    }
+  },
+  "gbp": {
+    "offTitle": "Local presence isn't switched on here",
+    "offBody": "This service is turned on per deployment. Ask your administrator if you need it.",
+    "description": "Business Profile locations, profile details and changes, with a health checklist.",
+    "gateNotice": "Google Business Profile access is waiting for Google's policy path to be confirmed (checked {{date}}). Until then, AutoCanvas works with labelled sample data and never contacts Google. Make real changes in Google Business Profile.",
+    "openGoogle": "Open Google Business Profile",
+    "notConnectedTitle": "No Business Profile connected",
+    "askAdmin": "Ask an admin to connect an account.",
+    "available": "available",
+    "unavailable": "not available",
+    "capabilities": "What AutoCanvas can do",
+    "connect": {
+      "title": "Connect a Business Profile account",
+      "note": "While Google access is pending, only the sample (fixture) account can be connected, so you can try every step without touching a real profile.",
+      "attestation": "I confirm I am authorized to manage these Business Profiles for this organization and will make changes only on purpose, one action at a time.",
+      "attestFirst": "Confirm you are authorized first",
+      "button": "Connect the sample account"
+    },
+    "connection": {
+      "title": "Account",
+      "fixture": "Sample data",
+      "synced": "Synced {{date}}",
+      "neverSynced": "Not synced yet",
+      "attested": "Authorization confirmed by {{name}}",
+      "sync": "Sync now",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect this account?",
+      "disconnectNote": "This removes AutoCanvas's access straight away.",
+      "disconnectBody": "All locations, profile data, reviews, drafts and change requests from this account are deleted from AutoCanvas. Nothing changes on Google.",
+      "disconnectConfirm": "Disconnect and delete"
+    },
+    "locations": {
+      "title": "Locations",
+      "note": "Choose the locations to manage. Reviews and edits are only possible for verified locations.",
+      "name": "Location",
+      "status": "Status",
+      "rating": "Rating",
+      "managed": "Managed",
+      "open": "Details",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "average": "{{average}} from {{count}}",
+      "manage": "Manage {{title}}"
+    },
+    "profile": {
+      "title": "Profile",
+      "expired": "The profile data was deleted after 30 days. Sync to fetch it again.",
+      "attribution": "From Google Business Profile (sample data), retrieved {{retrieved}}. Deleted from AutoCanvas on {{expires}} unless refreshed.",
+      "fields": {
+        "categories": "Categories",
+        "address": "Address",
+        "description": "Description",
+        "phone": "Phone",
+        "website": "Website",
+        "hours": "Opening hours",
+        "open_status": "Open status"
+      }
+    },
+    "health": {
+      "title": "Checklist",
+      "note": "A complete, up-to-date profile helps customers. It doesn't guarantee a ranking."
+    },
+    "assign": {
+      "brand": "Brand",
+      "noBrand": "No brand",
+      "group": "Group",
+      "save": "Save"
+    },
+    "change": {
+      "title": "Request a change",
+      "note": "Changes are drafted first and sent only when you confirm them. Name and category changes are made in Google Business Profile.",
+      "open": "Open",
+      "closed": "Temporarily closed",
+      "why": "Why (optional)",
+      "nothing": "Change a field first",
+      "draft": "Draft change",
+      "list": "Change requests",
+      "status": {
+        "draft": "Draft",
+        "submitted": "Sending",
+        "applied": "Applied",
+        "failed": "Failed"
+      },
+      "sentBy": "sent by {{name}}",
+      "consent": "I confirm sending this change to the profile now",
+      "consentFirst": "Confirm first",
+      "send": "Send change",
+      "discard": "Discard"
+    },
+    "reviews": {
+      "description": "Reviews of your verified locations, with replies drafted, approved and sent one at a time.",
+      "noneTitle": "No reviews to show",
+      "noneBody": "Connect an account and manage at least one verified location in Local Presence.",
+      "stats": {
+        "count": "Reviews",
+        "average": "Average rating",
+        "replyRate": "Replied to",
+        "replyTime": "Typical reply time",
+        "hours": "{{hours}} h"
+      },
+      "statsNote": "From the reviews AutoCanvas currently holds for managed, verified locations. Reviews aren't a measure of every customer.",
+      "location": "Location",
+      "allLocations": "All locations",
+      "rating": "Rating",
+      "anyRating": "Any rating",
+      "starsLabel_one": "{{count}} star",
+      "starsLabel_other": "{{count}} stars",
+      "search": "Search reviews",
+      "unanswered": "Without a reply",
+      "empty": "No reviews match.",
+      "anonymous": "A Google user",
+      "noComment": "Rating only, no text.",
+      "replied": "replied",
+      "noReply": "no reply",
+      "draftStatus": {
+        "draft": "draft reply",
+        "approved": "reply approved"
+      },
+      "pickTitle": "Pick a review",
+      "pickBody": "Its text, reply and history open here.",
+      "original": "Review",
+      "attribution": "From Google (sample data); deleted from AutoCanvas on {{date}} unless refreshed",
+      "history": "History",
+      "publicReply": "Public reply",
+      "moderation": {
+        "PENDING": "Being moderated",
+        "APPROVED": "Published",
+        "REJECTED": "Rejected"
+      },
+      "sentBy": "Sent by {{name}}",
+      "deleteReply": "Delete public reply",
+      "writeReply": "Reply",
+      "replaceReply": "Replace the reply",
+      "composerNote": "A draft stays private. It's checked, approved and then sent only when someone confirms it.",
+      "draft": "Draft reply",
+      "writeFirst": "Write the reply first",
+      "saveDraft": "Save draft",
+      "approve": "Approve",
+      "approvedBy": "Approved by {{name}}.",
+      "consent": "I confirm publishing this reply on Google now",
+      "consentFirst": "Confirm first",
+      "send": "Send reply",
+      "waitingForSender": "Someone who can send replies will publish it.",
+      "aiDraft": "Suggest a reply with AI",
+      "aiBrandFirst": "Assign a brand to this location first",
+      "aiUnavailable": "No AI provider is available",
+      "aiSuggestion": "AI suggestion (not sent)",
+      "useSuggestion": "Use this text",
+      "fixFirst": "Fix the problems above first"
+    },
+    "fixture": {
+      "title": "Add a sample review",
+      "comment": "Review text",
+      "add": "Add review"
     }
   }
 }

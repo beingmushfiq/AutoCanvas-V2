@@ -284,14 +284,14 @@ function Milestones({ site }: { site: SiteDetail }) {
                   aria-label={t('site.milestones.done', { title: m.title })}
                   checked={m.status === 'done'}
                   disabled={!can('website.edit')}
-                  onChange={(e) =>
+                  onChange={() =>
                     action.mutate(async () =>
                       unwrap(
                         await api.PATCH(
                           '/workspaces/{workspaceId}/websites/{projectId}/milestones/{milestoneId}',
                           {
                             params: { path: { ...base, milestoneId: m.id } },
-                            body: { status: e.target.checked ? 'done' : 'open' },
+                            body: { status: m.status === 'done' ? 'open' : 'done' },
                           },
                         ),
                       ),

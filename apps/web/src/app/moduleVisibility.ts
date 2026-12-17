@@ -13,6 +13,11 @@ export function isModuleVisible(
   if (!can('workspace.view')) return module.id === 'ugcStudio' || module.id === 'settings'
   if (module.id === 'ugcStudio')
     return workspace.features.includes('ugc') && (can('ugc.manage') || can('ugc.submit'))
+  if (module.id === 'localPresence' || module.id === 'reviews')
+    return (
+      workspace.features.includes('gbp') &&
+      (can('inbox.moderate') || can('location.manage') || can('review.reply'))
+    )
   if (module.id === 'websites')
     return workspace.features.includes('website') && (can('website.edit') || can('website.publish'))
   if (module.id === 'whatsapp')

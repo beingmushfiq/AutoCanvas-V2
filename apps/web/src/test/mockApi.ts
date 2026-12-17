@@ -51,7 +51,7 @@ export const fixtures = {
       agency: null,
       plan: { key: 'free', name: 'Free' },
       branding: null,
-      features: ['ugc', 'whatsapp', 'website'],
+      features: ['ugc', 'whatsapp', 'website', 'gbp'],
       membership: {
         id: '01900000-0000-7000-8000-0000000000b1',
         role_keys: roles,
@@ -134,6 +134,8 @@ export const ALL_PERMISSIONS = [
   'content.edit',
   'content.publish',
   'inbox.moderate',
+  'location.manage',
+  'review.reply',
   'team.manage',
   'ugc.manage',
   'ugc.submit',
