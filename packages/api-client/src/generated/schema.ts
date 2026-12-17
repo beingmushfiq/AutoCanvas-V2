@@ -4159,10 +4159,16 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List website projects */
+        /**
+         * Website projects
+         * @description Requires website.edit or website.publish. 404 while the website feature flag is off.
+         */
         get: operations["listWebsiteProjects"];
         put?: never;
-        /** Create website project from an approved brief */
+        /**
+         * Create a website project
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
         post: operations["createWebsiteProject"];
         delete?: never;
         options?: never;
@@ -4170,20 +4176,717 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspaces/{workspaceId}/websites/{websiteId}/deployments": {
+    "/workspaces/{workspaceId}/websites/{projectId}": {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                websiteId: components["schemas"]["Id"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A project with its pages, forms, redirects, domains (publishers only) and milestones
+         * @description Requires website.edit or website.publish. 404 while the website feature flag is off.
+         */
+        get: operations["getWebsiteProject"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a project (the hosting provider's site is left in place)
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        delete: operations["deleteWebsiteProject"];
+        options?: never;
+        head?: never;
+        /**
+         * Update the project, brief, theme or maintenance plan
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        patch: operations["updateWebsiteProject"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
             };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Build and deploy an immutable approved website release */
-        post: operations["deployWebsiteRelease"];
+        /**
+         * Turn a completed site_plan AI output into draft pages (existing paths are skipped)
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["applyWebsitePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a page (its first revision)
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["createWebsitePage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set the page order
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["reorderWebsitePages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A page with its current revision and revision history
+         * @description Requires website.edit or website.publish. 404 while the website feature flag is off.
+         */
+        get: operations["getWebsitePage"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a page
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        delete: operations["deleteWebsitePage"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a page; content changes create a new draft revision
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        patch: operations["updateWebsitePage"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The page rendered for a sandboxed, script-free preview
+         * @description Requires website.edit or website.publish. 404 while the website feature flag is off.
+         */
+        get: operations["previewWebsitePage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit the current revision for review
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["submitWebsitePage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve the current revision or request changes
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        post: operations["reviewWebsitePage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/revisions/{revisionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+                revisionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy an earlier revision into a new draft revision
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["restoreWebsiteRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/inspection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * SEO, accessibility, link and rights findings for the drafts or for what would be released
+         * @description Requires website.edit or website.publish. 404 while the website feature flag is off.
+         */
+        get: operations["inspectWebsite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/redirects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a redirect
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["createWebsiteRedirect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/redirects/{redirectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                redirectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a redirect
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        delete: operations["deleteWebsiteRedirect"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a redirect
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        patch: operations["updateWebsiteRedirect"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a form
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["createWebsiteForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/forms/{formId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a form without submissions
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        delete: operations["deleteWebsiteForm"];
+        options?: never;
+        head?: never;
+        /**
+         * Change or close a form
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        patch: operations["updateWebsiteForm"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/forms/{formId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Submissions (new and read by default)
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        get: operations["listWebsiteSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/forms/{formId}/submissions/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Submissions as CSV (spam excluded; formulas neutralized)
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        get: operations["exportWebsiteSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/submissions/{submissionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                submissionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a submission
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        delete: operations["deleteWebsiteSubmission"];
+        options?: never;
+        head?: never;
+        /**
+         * Mark a submission read, spam or archived
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        patch: operations["updateWebsiteSubmission"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a delivery milestone
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        post: operations["createWebsiteMilestone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/milestones/{milestoneId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                milestoneId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a milestone
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        delete: operations["deleteWebsiteMilestone"];
+        options?: never;
+        head?: never;
+        /**
+         * Change or complete a milestone
+         * @description Requires website.edit. 404 while the website feature flag is off.
+         */
+        patch: operations["updateWebsiteMilestone"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/hosting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect hosting: simulated, or Netlify with a personal access token (stored encrypted)
+         * @description Requires connection.manage. 404 while the website feature flag is off.
+         */
+        post: operations["connectWebsiteHosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a custom domain; returns the DNS records that prove ownership
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        post: operations["addWebsiteDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/domains/{domainId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                domainId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the TXT record, then attach the domain to the host
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        post: operations["verifyWebsiteDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/domains/{domainId}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                domainId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Issue a new verification code
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        post: operations["renewWebsiteDomainToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/domains/{domainId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                domainId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Detach and remove a domain
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        delete: operations["removeWebsiteDomain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Releases and their event history
+         * @description Requires website.edit or website.publish. 404 while the website feature flag is off.
+         */
+        get: operations["listWebsiteReleases"];
+        put?: never;
+        /**
+         * Build an immutable release from approved revisions and deploy it (422 website.release_blocked lists the findings)
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        post: operations["createWebsiteRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/releases/{releaseId}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                releaseId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make an earlier release live again, with a reason
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        post: operations["rollbackWebsiteRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the live site now
+         * @description Requires website.publish. 404 while the website feature flag is off.
+         */
+        post: operations["checkWebsiteHealth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/website-forms/{formId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A visitor's form post from a published site
+         * @description No session and no CSRF token: published sites post plain HTML forms here. Fields follow the form's own definition; a hidden "website" field catches bots; "consent" must be "yes" when the form has consent text. Answers with a small HTML page. Limited to 10 posts a minute per IP.
+         */
+        post: operations["submitWebsiteForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hosted/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The simulated host serves a site's live release
+         * @description No session. Also serves /hosted/{slug}/{path} for every file in the release, applies the release's redirects and answers the 404 page otherwise, with a strict Content Security Policy.
+         */
+        get: operations["getHostedWebsite"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4941,7 +5644,7 @@ export interface components {
         };
         NotificationPreference: {
             /** @enum {string} */
-            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed" | "ugc.update" | "ugc.submission" | "ugc.rights_expiring" | "whatsapp.handoff";
+            type: "content.review_requested" | "content.mentioned" | "content.changes_requested" | "content.approved" | "publishing.failed" | "inbox.assigned" | "automation.approval_needed" | "billing.payment_failed" | "ugc.update" | "ugc.submission" | "ugc.rights_expiring" | "whatsapp.handoff" | "website.update";
             in_app: boolean;
             email: boolean;
         };
@@ -5092,7 +5795,7 @@ export interface components {
         };
         AiGenerationRequest: {
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script";
+            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan";
             brand_id: components["schemas"]["Id"];
             instructions: string;
             /** @description Required for rewrite (the draft) and reply (the comment). */
@@ -5113,7 +5816,7 @@ export interface components {
         AiGeneration: {
             id: components["schemas"]["Id"];
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script";
+            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan";
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
             brand: {
@@ -6095,34 +6798,369 @@ export interface components {
             express_consent_record_id: components["schemas"]["Id"];
             brand_profile_version?: number;
         };
-        WebsiteProject: {
-            id: components["schemas"]["Id"];
-            brand_id: components["schemas"]["Id"];
-            name: string;
-            primary_domain?: string;
-            /** @enum {string} */
-            status: "planning" | "draft" | "preview" | "approved" | "published" | "suspended" | "archived";
-            active_release_id?: components["schemas"]["Id"];
+        WebsiteBrief: {
+            business?: string;
+            audience?: string;
+            goals?: string;
+            offer?: string;
+            tone?: string;
+            call_to_action?: string;
+            notes?: string;
+            pages?: string[];
         };
-        WebsiteProjectListResponse: {
-            data?: components["schemas"]["WebsiteProject"][];
+        WebsiteTheme: {
+            primary: string;
+            accent: string;
+            background: string;
+            text: string;
+            /** @enum {string} */
+            font_heading: "sans" | "serif" | "rounded" | "mono";
+            /** @enum {string} */
+            font_body: "sans" | "serif" | "rounded" | "mono";
+            /** @enum {string} */
+            radius: "none" | "small" | "large";
+            /** @enum {string} */
+            width: "narrow" | "normal" | "wide";
+        };
+        /** @description One block. Fields depend on the type: hero (heading, subheading, cta_label, cta_href, image_id), text (heading, body with paragraphs, "- " lists, **bold** and [label](link)), features (heading, items of title/body), image (image_id, caption), faq (heading, items of question/answer), cta (heading, body, button_label, button_href) and form (heading, form_id). Links are site paths, anchors, http(s), mailto or tel; images come from this workspace's Content Library. */
+        WebsiteSection: {
+            /** @enum {string} */
+            type: "hero" | "text" | "features" | "image" | "faq" | "cta" | "form";
+            heading?: string;
+            subheading?: string;
+            body?: string;
+            caption?: string;
+            cta_label?: string;
+            cta_href?: string;
+            button_label?: string;
+            button_href?: string;
+            image_id?: string | null;
+            form_id?: string | null;
+            items?: {
+                [key: string]: string;
+            }[];
+        };
+        WebsiteSeo: {
+            title?: string;
+            description?: string;
+            /** @description A site path or https address; empty uses the page's own address. */
+            canonical?: string;
+            noindex?: boolean;
+            og_image_id?: string | null;
+        };
+        WebsiteProjectData: {
+            id: components["schemas"]["Id"];
+            name: string;
+            slug: string;
+            /** @enum {string} */
+            site_type: "business" | "landing" | "portfolio" | "event" | "nonprofit" | "personal";
+            locale: string;
+            client_name: string | null;
+            brand_id: string | null;
+            brief: components["schemas"]["WebsiteBrief"];
+            theme: components["schemas"]["WebsiteTheme"];
+            hosting: {
+                /** @enum {string} */
+                provider: "simulated" | "netlify";
+                site_id: string | null;
+                staging_url: string | null;
+                simulated: boolean;
+            } | null;
+            live_release: {
+                id: components["schemas"]["Id"];
+                number: number;
+                /** Format: date-time */
+                ready_at: string | null;
+            } | null;
+            live_url: string | null;
+            health: {
+                /** @enum {string|null} */
+                status: "ok" | "down" | null;
+                error: string | null;
+                /** Format: date-time */
+                checked_at: string | null;
+            };
+            /** @enum {string} */
+            maintenance_plan: "none" | "monthly" | "quarterly";
+            /** Format: date */
+            next_review_on: string | null;
+            counts: {
+                pages: number;
+                in_review: number;
+                new_submissions: number;
+            };
+            /** Format: date-time */
+            created_at: string;
+        };
+        WebsiteProjectDetail: components["schemas"]["WebsiteProjectData"] & {
+            pages: components["schemas"]["WebsitePageData"][];
+            forms: components["schemas"]["WebsiteFormData"][];
+            redirects: components["schemas"]["WebsiteRedirectData"][];
+            /** @description Empty unless the caller has website.publish. */
+            domains: components["schemas"]["WebsiteDomainData"][];
+            milestones: components["schemas"]["WebsiteMilestoneData"][];
+        };
+        WebsitePageData: {
+            id: components["schemas"]["Id"];
+            path: string;
+            title: string;
+            position: number;
+            in_nav: boolean;
+            /** @enum {string} */
+            status: "draft" | "in_review" | "changes_requested" | "approved";
+            review_note: string | null;
+            reviewed_by: string | null;
+            /** Format: date-time */
+            reviewed_at: string | null;
+            current_revision_id: string | null;
+            approved_revision_id: string | null;
+            unapproved_changes: boolean;
+            /** @description Part of the live release. */
+            live: boolean;
+        };
+        WebsiteRevisionData: {
+            id: components["schemas"]["Id"];
+            number: number;
+            title: string;
+            note: string | null;
+            created_by: string | null;
+            /** Format: date-time */
+            created_at: string;
+            sections?: components["schemas"]["WebsiteSection"][];
+            seo?: components["schemas"]["WebsiteSeo"];
+        };
+        WebsitePageDetail: components["schemas"]["WebsitePageData"] & {
+            revision: components["schemas"]["WebsiteRevisionData"] | null;
+            revisions: components["schemas"]["WebsiteRevisionData"][];
+        };
+        WebsiteFinding: {
+            /** @enum {string} */
+            severity: "error" | "warning" | "info";
+            code: string;
+            message: string;
+            page_id: string | null;
+        };
+        WebsiteInspection: {
+            /** @enum {string} */
+            source: "draft" | "release";
+            findings: components["schemas"]["WebsiteFinding"][];
+            sitemap: string[];
+        };
+        WebsiteRedirectData: {
+            id: components["schemas"]["Id"];
+            from_path: string;
+            to: string;
+            /** @enum {integer} */
+            status_code: 301 | 302;
+        };
+        WebsiteFormField: {
+            key: string;
+            label: string;
+            /** @enum {string} */
+            type: "text" | "email" | "tel" | "textarea" | "select" | "checkbox";
+            required: boolean;
+            options?: string[];
+        };
+        WebsiteFormData: {
+            id: components["schemas"]["Id"];
+            name: string;
+            fields: components["schemas"]["WebsiteFormField"][];
+            consent_text: string | null;
+            success_message: string;
+            /** @enum {string} */
+            status: "active" | "closed";
+            submissions: {
+                total: number;
+                new: number;
+            };
+        };
+        WebsiteSubmissionData: {
+            id: components["schemas"]["Id"];
+            form_id: components["schemas"]["Id"];
+            data: {
+                [key: string]: string;
+            };
+            consent_given: boolean;
+            /** @description The exact wording the visitor agreed to. */
+            consent_text: string | null;
+            /** @enum {string} */
+            status: "new" | "read" | "spam" | "archived";
+            /** Format: date-time */
+            created_at: string;
+        };
+        WebsiteDomainData: {
+            id: components["schemas"]["Id"];
+            hostname: string;
+            /** @enum {string} */
+            status: "pending" | "verified" | "active" | "failed";
+            is_primary: boolean;
+            /** @enum {string} */
+            ssl_status: "none" | "pending" | "issued" | "failed";
+            /** Format: date-time */
+            verified_at: string | null;
+            /** Format: date-time */
+            token_expires_at: string | null;
+            last_error: string | null;
+            /** Format: date-time */
+            checked_at: string | null;
+            /** @description DNS records to add. The TXT record proves ownership and is shown until verified. */
+            records: {
+                /** @enum {string} */
+                type: "TXT" | "CNAME";
+                name: string;
+                value: string;
+            }[];
+        };
+        WebsiteMilestoneData: {
+            id: components["schemas"]["Id"];
+            title: string;
+            /** Format: date */
+            due_on: string | null;
+            /** @enum {string} */
+            status: "open" | "done";
+            /** Format: date-time */
+            done_at: string | null;
+        };
+        WebsiteReleaseData: {
+            id: components["schemas"]["Id"];
+            number: number;
+            /** @enum {string} */
+            status: "building" | "deploying" | "ready" | "failed";
+            /** @enum {string} */
+            provider: "simulated" | "netlify";
+            url: string | null;
+            live: boolean;
+            checksum_sha256: string;
+            size_bytes: number;
+            file_count: number;
+            pages: {
+                page_id: components["schemas"]["Id"];
+                path: string;
+                title: string;
+                revision_id: components["schemas"]["Id"];
+                revision_number: number;
+            }[];
+            /** @description Warnings accepted when the release was built. */
+            findings: {
+                severity: string;
+                code: string;
+                message: string;
+            }[];
+            note: string | null;
+            error: string | null;
+            created_by: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            ready_at: string | null;
+        };
+        WebsiteReleaseEvent: {
+            id: components["schemas"]["Id"];
+            release_id: components["schemas"]["Id"];
+            /** @enum {string} */
+            type: "created" | "deployed" | "failed" | "rolled_back";
+            message: string;
+            reason: string | null;
+            actor: string | null;
+            /** Format: date-time */
+            created_at: string;
         };
         WebsiteProjectCreate: {
-            brand_id: components["schemas"]["Id"];
             name: string;
             /** @enum {string} */
-            site_type: "business" | "portfolio" | "landing" | "blog" | "ecommerce" | "campaign" | "other";
-            brief: {
-                [key: string]: unknown;
-            };
+            site_type: "business" | "landing" | "portfolio" | "event" | "nonprofit" | "personal";
+            brand_id?: string | null;
             locale?: string;
+            client_name?: string | null;
         };
-        WebsiteDeployRequest: {
-            release_id: components["schemas"]["Id"];
-            approval_id: components["schemas"]["Id"];
+        WebsiteProjectUpdate: {
+            name?: string;
             /** @enum {string} */
-            target: "preview" | "production";
-            verified_domain_id?: components["schemas"]["Id"];
+            site_type?: "business" | "landing" | "portfolio" | "event" | "nonprofit" | "personal";
+            brand_id?: string | null;
+            locale?: string;
+            client_name?: string | null;
+            brief?: components["schemas"]["WebsiteBrief"];
+            /** @description Any of the WebsiteTheme fields. */
+            theme?: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            maintenance_plan?: "none" | "monthly" | "quarterly";
+            /** Format: date */
+            next_review_on?: string | null;
+        };
+        WebsitePageInput: {
+            /** @description "/" or lowercase words joined by hyphens, up to four segments. */
+            path: string;
+            title: string;
+            in_nav?: boolean;
+            sections?: components["schemas"]["WebsiteSection"][];
+            seo?: components["schemas"]["WebsiteSeo"];
+            note?: string | null;
+        };
+        WebsitePageUpdate: {
+            path?: string;
+            title?: string;
+            in_nav?: boolean;
+            sections?: components["schemas"]["WebsiteSection"][];
+            seo?: components["schemas"]["WebsiteSeo"];
+            note?: string | null;
+        };
+        WebsiteReorderInput: {
+            page_ids: components["schemas"]["Id"][];
+        };
+        WebsiteReviewInput: {
+            /** @enum {string} */
+            decision: "approve" | "request_changes";
+            /** @description Required when requesting changes. */
+            note?: string | null;
+        };
+        WebsiteRedirectInput: {
+            from_path: string;
+            /** @description A site path or https address. */
+            to: string;
+            /** @enum {integer} */
+            status_code?: 301 | 302;
+        };
+        WebsiteFormInput: {
+            name?: string;
+            fields?: components["schemas"]["WebsiteFormField"][];
+            consent_text?: string | null;
+            success_message?: string | null;
+            /** @enum {string} */
+            status?: "active" | "closed";
+        };
+        WebsiteSubmissionUpdate: {
+            /** @enum {string} */
+            status: "new" | "read" | "spam" | "archived";
+        };
+        WebsiteMilestoneInput: {
+            title?: string;
+            /** Format: date */
+            due_on?: string | null;
+            /** @enum {string} */
+            status?: "open" | "done";
+        };
+        WebsiteHostingInput: {
+            /** @enum {string} */
+            provider: "simulated" | "netlify";
+            /** @description Netlify personal access token; stored encrypted and never returned. */
+            access_token?: string | null;
+            /** @description An existing Netlify site; a new one is created when empty. */
+            site_id?: string | null;
+        };
+        WebsiteDomainInput: {
+            hostname: string;
+        };
+        WebsiteReleaseInput: {
+            note?: string | null;
+        };
+        WebsiteRollbackInput: {
+            reason: string;
+        };
+        WebsitePlanInput: {
+            output_id: components["schemas"]["Id"];
         };
         SocialAutomationRecipe: {
             id: components["schemas"]["Id"];
@@ -6137,6 +7175,190 @@ export interface components {
         };
     };
     responses: {
+        /** @description Website projects */
+        WebsiteProjectList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteProjectData"][];
+                };
+            };
+        };
+        /** @description Website project */
+        WebsiteProject: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteProjectData"];
+                };
+            };
+        };
+        /** @description Website project with its parts */
+        WebsiteProjectDetail: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteProjectDetail"];
+                };
+            };
+        };
+        /** @description Page */
+        WebsitePage: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsitePageData"];
+                };
+            };
+        };
+        /** @description Page with revisions */
+        WebsitePageDetail: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsitePageDetail"];
+                };
+            };
+        };
+        /** @description Rendered page */
+        WebsitePreview: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        html: string;
+                    };
+                };
+            };
+        };
+        /** @description Inspection */
+        WebsiteInspection: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteInspection"];
+                };
+            };
+        };
+        /** @description Redirect */
+        WebsiteRedirect: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteRedirectData"];
+                };
+            };
+        };
+        /** @description Form */
+        WebsiteForm: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteFormData"];
+                };
+            };
+        };
+        /** @description Submissions */
+        WebsiteSubmissionList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteSubmissionData"][];
+                };
+            };
+        };
+        /** @description Submission */
+        WebsiteSubmission: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteSubmissionData"];
+                };
+            };
+        };
+        /** @description Milestone */
+        WebsiteMilestone: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteMilestoneData"];
+                };
+            };
+        };
+        /** @description Domain */
+        WebsiteDomain: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteDomainData"];
+                };
+            };
+        };
+        /** @description Releases and events */
+        WebsiteReleaseList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        releases: components["schemas"]["WebsiteReleaseData"][];
+                        events: components["schemas"]["WebsiteReleaseEvent"][];
+                    };
+                };
+            };
+        };
+        /** @description Release */
+        WebsiteRelease: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["WebsiteReleaseData"];
+                };
+            };
+        };
+        /** @description Pages created from the plan */
+        WebsitePlanResult: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        created: string[];
+                        skipped: string[];
+                    };
+                };
+            };
+        };
         /** @description Authentication required */
         Unauthorized: {
             headers: {
@@ -12322,15 +13544,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Website projects */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WebsiteProjectListResponse"];
-                };
-            };
+            200: components["responses"]["WebsiteProjectList"];
+            404: components["responses"]["NotFound"];
         };
     };
     createWebsiteProject: {
@@ -12348,43 +13563,842 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Website project created */
-            201: {
+            201: components["responses"]["WebsiteProject"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getWebsiteProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsiteProjectDetail"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteWebsiteProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            422: components["responses"]["ValidationError"];
+            404: components["responses"]["NotFound"];
         };
     };
-    deployWebsiteRelease: {
+    updateWebsiteProject: {
         parameters: {
             query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
-            };
+            header?: never;
             path: {
                 workspaceId: components["parameters"]["WorkspaceId"];
-                websiteId: components["schemas"]["Id"];
+                projectId: components["schemas"]["Id"];
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["WebsiteDeployRequest"];
+                "application/json": components["schemas"]["WebsiteProjectUpdate"];
             };
         };
         responses: {
-            /** @description Deployment build queued */
-            202: {
+            200: components["responses"]["WebsiteProject"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    applyWebsitePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsitePlanInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsitePlanResult"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    createWebsitePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsitePageInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WebsitePage"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    reorderWebsitePages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteReorderInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getWebsitePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsitePageDetail"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteWebsitePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWebsitePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsitePageUpdate"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsitePage"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    previewWebsitePage: {
+        parameters: {
+            query?: {
+                /** @description A revision of this page; defaults to the current one. */
+                revision?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsitePreview"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    submitWebsitePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsitePage"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    reviewWebsitePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteReviewInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsitePage"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    restoreWebsiteRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                pageId: components["schemas"]["Id"];
+                revisionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsitePage"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    inspectWebsite: {
+        parameters: {
+            query?: {
+                source?: "draft" | "release";
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsiteInspection"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWebsiteRedirect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteRedirectInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WebsiteRedirect"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteWebsiteRedirect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                redirectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWebsiteRedirect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                redirectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteRedirectInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsiteRedirect"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    createWebsiteForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteFormInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WebsiteForm"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteWebsiteForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateWebsiteForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteFormInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsiteForm"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWebsiteSubmissions: {
+        parameters: {
+            query?: {
+                status?: "new" | "read" | "spam" | "archived";
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsiteSubmissionList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    exportWebsiteSubmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteWebsiteSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                submissionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWebsiteSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                submissionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteSubmissionUpdate"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsiteSubmission"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    createWebsiteMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteMilestoneInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WebsiteMilestone"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteWebsiteMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                milestoneId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWebsiteMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                milestoneId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteMilestoneInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsiteMilestone"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    connectWebsiteHosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteHostingInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsiteProject"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    addWebsiteDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteDomainInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WebsiteDomain"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    verifyWebsiteDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                domainId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsiteDomain"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    renewWebsiteDomainToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                domainId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsiteDomain"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    removeWebsiteDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                domainId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listWebsiteReleases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsiteReleaseList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWebsiteRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteReleaseInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WebsiteRelease"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    rollbackWebsiteRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                releaseId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteRollbackInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["WebsiteProject"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    checkWebsiteHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["WebsiteProject"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    submitWebsiteForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                formId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    [key: string]: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Thank-you page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description The form is closed or its site isn't published */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description The page lists what to fix */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+        };
+    };
+    getHostedWebsite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A file of the live release */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Not published, or no such file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
         };
     };
 }

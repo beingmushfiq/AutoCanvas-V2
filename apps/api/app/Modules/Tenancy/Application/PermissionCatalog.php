@@ -38,6 +38,8 @@ final class PermissionCatalog
         'ugc.manage' => 'Run UGC campaigns: creators, briefs, rights, reviews and payments',
         'ugc.submit' => 'Take part in UGC campaigns as an invited creator',
         'whatsapp.manage' => 'Manage WhatsApp templates, flows and campaigns',
+        'website.edit' => 'Edit websites: briefs, pages, themes, SEO and forms',
+        'website.publish' => 'Approve website pages, read form submissions, connect domains and publish or roll back sites',
     ];
 
     public const OWNER = 'owner';
@@ -64,7 +66,7 @@ final class PermissionCatalog
                 'workspace.view', 'workspace.manage', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
                 'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
-                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage',
+                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish',
             ],
         ],
         'editor' => [
@@ -74,14 +76,14 @@ final class PermissionCatalog
             'permissions' => [
                 'workspace.view', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
-                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage',
+                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish',
             ],
         ],
         'contributor' => [
             'name' => 'Contributor',
             'description' => 'Drafts and edits content for review.',
             'rank' => 40,
-            'permissions' => ['workspace.view', 'brand.view', 'content.create', 'content.edit', 'analytics.view'],
+            'permissions' => ['workspace.view', 'brand.view', 'content.create', 'content.edit', 'analytics.view', 'website.edit'],
         ],
         'viewer' => [
             'name' => 'Viewer',

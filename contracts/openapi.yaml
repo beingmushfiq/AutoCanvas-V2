@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.13.0-draft
+  version: 1.14.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -4206,20 +4206,19 @@ paths:
         '422': {$ref: '#/components/responses/ValidationError'}
   /workspaces/{workspaceId}/websites:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
+      - {$ref: "#/components/parameters/WorkspaceId"}
     get:
       tags: [Websites]
-      summary: List website projects
+      summary: "Website projects"
+      description: "Requires website.edit or website.publish. 404 while the website feature flag is off."
       operationId: listWebsiteProjects
       responses:
-        '200':
-          description: Website projects
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/WebsiteProjectListResponse'}
+        '200': {$ref: '#/components/responses/WebsiteProjectList'}
+        '404': {$ref: '#/components/responses/NotFound'}
     post:
       tags: [Websites]
-      summary: Create website project from an approved brief
+      summary: "Create a website project"
+      description: "Requires website.edit. 404 while the website feature flag is off."
       operationId: createWebsiteProject
       requestBody:
         required: true
@@ -4227,30 +4226,598 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/WebsiteProjectCreate'}
       responses:
-        '201': {description: Website project created}
+        '201': {$ref: '#/components/responses/WebsiteProject'}
         '422': {$ref: '#/components/responses/ValidationError'}
-  /workspaces/{workspaceId}/websites/{websiteId}/deployments:
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}:
     parameters:
-      - $ref: '#/components/parameters/WorkspaceId'
-      - name: websiteId
-        in: path
-        required: true
-        schema: {$ref: '#/components/schemas/Id'}
-    post:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
       tags: [Websites]
-      summary: Build and deploy an immutable approved website release
-      operationId: deployWebsiteRelease
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
+      summary: "A project with its pages, forms, redirects, domains (publishers only) and milestones"
+      description: "Requires website.edit or website.publish. 404 while the website feature flag is off."
+      operationId: getWebsiteProject
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteProjectDetail'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Websites]
+      summary: "Update the project, brief, theme or maintenance plan"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: updateWebsiteProject
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/WebsiteDeployRequest'}
+            schema: {$ref: '#/components/schemas/WebsiteProjectUpdate'}
       responses:
-        '202': {description: Deployment build queued}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        '200': {$ref: '#/components/responses/WebsiteProject'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Delete a project (the hosting provider's site is left in place)"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: deleteWebsiteProject
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/plan:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Turn a completed site_plan AI output into draft pages (existing paths are skipped)"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: applyWebsitePlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsitePlanInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsitePlanResult'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Create a page (its first revision)"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: createWebsitePage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsitePageInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WebsitePage'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages/order:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Set the page order"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: reorderWebsitePages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteReorderInput'}
+      responses:
+        '204': {description: Done}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: pageId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "A page with its current revision and revision history"
+      description: "Requires website.edit or website.publish. 404 while the website feature flag is off."
+      operationId: getWebsitePage
+      responses:
+        '200': {$ref: '#/components/responses/WebsitePageDetail'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Websites]
+      summary: "Change a page; content changes create a new draft revision"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: updateWebsitePage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsitePageUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsitePage'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Delete a page"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: deleteWebsitePage
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/preview:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: pageId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "The page rendered for a sandboxed, script-free preview"
+      description: "Requires website.edit or website.publish. 404 while the website feature flag is off."
+      operationId: previewWebsitePage
+      parameters:
+        - {name: revision, in: query, description: 'A revision of this page; defaults to the current one.', schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        '200': {$ref: '#/components/responses/WebsitePreview'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/submit:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: pageId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Submit the current revision for review"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: submitWebsitePage
+      responses:
+        '200': {$ref: '#/components/responses/WebsitePage'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/review:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: pageId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Approve the current revision or request changes"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: reviewWebsitePage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteReviewInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsitePage'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages/{pageId}/revisions/{revisionId}/restore:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: pageId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: revisionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Copy an earlier revision into a new draft revision"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: restoreWebsiteRevision
+      responses:
+        '200': {$ref: '#/components/responses/WebsitePage'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/inspection:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "SEO, accessibility, link and rights findings for the drafts or for what would be released"
+      description: "Requires website.edit or website.publish. 404 while the website feature flag is off."
+      operationId: inspectWebsite
+      parameters:
+        - {name: source, in: query, schema: {type: string, enum: [draft, release], default: draft}}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteInspection'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/redirects:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Add a redirect"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: createWebsiteRedirect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteRedirectInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WebsiteRedirect'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/redirects/{redirectId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: redirectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Websites]
+      summary: "Change a redirect"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: updateWebsiteRedirect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteRedirectInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteRedirect'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Remove a redirect"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: deleteWebsiteRedirect
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/forms:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Create a form"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: createWebsiteForm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteFormInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WebsiteForm'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/forms/{formId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: formId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Websites]
+      summary: "Change or close a form"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: updateWebsiteForm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteFormInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteForm'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Delete a form without submissions"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: deleteWebsiteForm
+      responses:
+        '204': {description: Done}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/forms/{formId}/submissions:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: formId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "Submissions (new and read by default)"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: listWebsiteSubmissions
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [new, read, spam, archived]}}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteSubmissionList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/forms/{formId}/submissions/export:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: formId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "Submissions as CSV (spam excluded; formulas neutralized)"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: exportWebsiteSubmissions
+      responses:
+        '200':
+          description: CSV file
+          content:
+            text/csv:
+              schema: {type: string}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/submissions/{submissionId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: submissionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Websites]
+      summary: "Mark a submission read, spam or archived"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: updateWebsiteSubmission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteSubmissionUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteSubmission'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Delete a submission"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: deleteWebsiteSubmission
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/milestones:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Add a delivery milestone"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: createWebsiteMilestone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteMilestoneInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WebsiteMilestone'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/milestones/{milestoneId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: milestoneId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Websites]
+      summary: "Change or complete a milestone"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: updateWebsiteMilestone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteMilestoneInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteMilestone'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Remove a milestone"
+      description: "Requires website.edit. 404 while the website feature flag is off."
+      operationId: deleteWebsiteMilestone
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/hosting:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Connect hosting: simulated, or Netlify with a personal access token (stored encrypted)"
+      description: "Requires connection.manage. 404 while the website feature flag is off."
+      operationId: connectWebsiteHosting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteHostingInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteProject'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/domains:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Add a custom domain; returns the DNS records that prove ownership"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: addWebsiteDomain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteDomainInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WebsiteDomain'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/domains/{domainId}/verify:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: domainId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Check the TXT record, then attach the domain to the host"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: verifyWebsiteDomain
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteDomain'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/domains/{domainId}/token:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: domainId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Issue a new verification code"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: renewWebsiteDomainToken
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteDomain'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/domains/{domainId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: domainId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [Websites]
+      summary: "Detach and remove a domain"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: removeWebsiteDomain
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/releases:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "Releases and their event history"
+      description: "Requires website.edit or website.publish. 404 while the website feature flag is off."
+      operationId: listWebsiteReleases
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteReleaseList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Websites]
+      summary: "Build an immutable release from approved revisions and deploy it (422 website.release_blocked lists the findings)"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: createWebsiteRelease
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteReleaseInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WebsiteRelease'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/releases/{releaseId}/rollback:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: releaseId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Make an earlier release live again, with a reason"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: rollbackWebsiteRelease
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteRollbackInput'}
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteProject'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/health:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Check the live site now"
+      description: "Requires website.publish. 404 while the website feature flag is off."
+      operationId: checkWebsiteHealth
+      responses:
+        '200': {$ref: '#/components/responses/WebsiteProject'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /website-forms/{formId}/submissions:
+    parameters:
+      - {name: formId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: A visitor's form post from a published site
+      description: >-
+        No session and no CSRF token: published sites post plain HTML forms here. Fields follow the
+        form's own definition; a hidden "website" field catches bots; "consent" must be "yes" when the
+        form has consent text. Answers with a small HTML page. Limited to 10 posts a minute per IP.
+      operationId: submitWebsiteForm
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {type: object, additionalProperties: {type: string}}
+      responses:
+        '200':
+          description: Thank-you page
+          content:
+            text/html:
+              schema: {type: string}
+        '404':
+          description: The form is closed or its site isn't published
+          content:
+            text/html:
+              schema: {type: string}
+        '422':
+          description: The page lists what to fix
+          content:
+            text/html:
+              schema: {type: string}
+  /hosted/{slug}:
+    parameters:
+      - {name: slug, in: path, required: true, schema: {type: string, pattern: '^[a-z0-9-]{1,80}$'}}
+    get:
+      tags: [Websites]
+      summary: The simulated host serves a site's live release
+      description: >-
+        No session. Also serves /hosted/{slug}/{path} for every file in the release, applies the
+        release's redirects and answers the 404 page otherwise, with a strict Content Security Policy.
+      operationId: getHostedWebsite
+      security: []
+      responses:
+        '200':
+          description: A file of the live release
+          content:
+            text/html:
+              schema: {type: string}
+        '404':
+          description: Not published, or no such file
+          content:
+            text/html:
+              schema: {type: string}
 components:
   headers:
     RequestId:
@@ -4326,6 +4893,150 @@ components:
       required: true
       schema: {type: string, minLength: 16, maxLength: 128}
   responses:
+    WebsiteProjectList:
+      description: Website projects
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/WebsiteProjectData'}}
+    WebsiteProject:
+      description: Website project
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteProjectData'}
+    WebsiteProjectDetail:
+      description: Website project with its parts
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteProjectDetail'}
+    WebsitePage:
+      description: Page
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsitePageData'}
+    WebsitePageDetail:
+      description: Page with revisions
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsitePageDetail'}
+    WebsitePreview:
+      description: Rendered page
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: object, required: [html], properties: {html: {type: string}}}
+    WebsiteInspection:
+      description: Inspection
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteInspection'}
+    WebsiteRedirect:
+      description: Redirect
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteRedirectData'}
+    WebsiteForm:
+      description: Form
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteFormData'}
+    WebsiteSubmissionList:
+      description: Submissions
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/WebsiteSubmissionData'}}
+    WebsiteSubmission:
+      description: Submission
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteSubmissionData'}
+    WebsiteMilestone:
+      description: Milestone
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteMilestoneData'}
+    WebsiteDomain:
+      description: Domain
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteDomainData'}
+    WebsiteReleaseList:
+      description: Releases and events
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: object, required: [releases, events], properties: {releases: {type: array, items: {$ref: '#/components/schemas/WebsiteReleaseData'}}, events: {type: array, items: {$ref: '#/components/schemas/WebsiteReleaseEvent'}}}}
+    WebsiteRelease:
+      description: Release
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/WebsiteReleaseData'}
+    WebsitePlanResult:
+      description: Pages created from the plan
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: object, required: [created, skipped], properties: {created: {type: array, items: {type: string}}, skipped: {type: array, items: {type: string}}}}
     Unauthorized:
       description: Authentication required
       content:
@@ -5692,7 +6403,7 @@ components:
       type: object
       required: [type, in_app, email]
       properties:
-        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed, ugc.update, ugc.submission, ugc.rights_expiring, whatsapp.handoff]}
+        type: {type: string, enum: [content.review_requested, content.mentioned, content.changes_requested, content.approved, publishing.failed, inbox.assigned, automation.approval_needed, billing.payment_failed, ugc.update, ugc.submission, ugc.rights_expiring, whatsapp.handoff, website.update]}
         in_app: {type: boolean}
         email: {type: boolean}
     NotificationPreferencesResponse:
@@ -5885,7 +6596,7 @@ components:
       type: object
       required: [task_type, brand_id, instructions, provider, billing_mode]
       properties:
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan]}
         brand_id: {$ref: "#/components/schemas/Id"}
         instructions: {type: string, minLength: 3, maxLength: 4000}
         draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite (the draft) and reply (the comment).}
@@ -5905,7 +6616,7 @@ components:
       required: [id, task_type, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt_template, instructions, max_length, sources, reserved_credits, charged_credits, usage, error, outputs, requested_by, created_at, completed_at]
       properties:
         id: {$ref: "#/components/schemas/Id"}
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan]}
         status: {type: string, enum: [queued, running, completed, failed]}
         brand:
           type: object
@@ -6973,37 +7684,400 @@ components:
         approval_id: {$ref: '#/components/schemas/Id'}
         express_consent_record_id: {$ref: '#/components/schemas/Id'}
         brand_profile_version: {type: integer}
-    WebsiteProject:
+    WebsiteBrief:
       type: object
-      required: [id, brand_id, name, status]
       properties:
-        id: {$ref: '#/components/schemas/Id'}
-        brand_id: {$ref: '#/components/schemas/Id'}
+        business: {type: string, maxLength: 1000}
+        audience: {type: string, maxLength: 1000}
+        goals: {type: string, maxLength: 1000}
+        offer: {type: string, maxLength: 1000}
+        tone: {type: string, maxLength: 300}
+        call_to_action: {type: string, maxLength: 200}
+        notes: {type: string, maxLength: 2000}
+        pages: {type: array, maxItems: 20, items: {type: string, maxLength: 60}}
+    WebsiteTheme:
+      type: object
+      required: [primary, accent, background, text, font_heading, font_body, radius, width]
+      properties:
+        primary: {type: string, pattern: '^#[0-9A-Fa-f]{6}$'}
+        accent: {type: string, pattern: '^#[0-9A-Fa-f]{6}$'}
+        background: {type: string, pattern: '^#[0-9A-Fa-f]{6}$'}
+        text: {type: string, pattern: '^#[0-9A-Fa-f]{6}$'}
+        font_heading: {type: string, enum: [sans, serif, rounded, mono]}
+        font_body: {type: string, enum: [sans, serif, rounded, mono]}
+        radius: {type: string, enum: [none, small, large]}
+        width: {type: string, enum: [narrow, normal, wide]}
+    WebsiteSection:
+      type: object
+      description: >-
+        One block. Fields depend on the type: hero (heading, subheading, cta_label, cta_href, image_id),
+        text (heading, body with paragraphs, "- " lists, **bold** and [label](link)), features (heading,
+        items of title/body), image (image_id, caption), faq (heading, items of question/answer), cta
+        (heading, body, button_label, button_href) and form (heading, form_id). Links are site paths,
+        anchors, http(s), mailto or tel; images come from this workspace's Content Library.
+      required: [type]
+      properties:
+        type: {type: string, enum: [hero, text, features, image, faq, cta, form]}
+        heading: {type: string}
+        subheading: {type: string}
+        body: {type: string}
+        caption: {type: string}
+        cta_label: {type: string}
+        cta_href: {type: string}
+        button_label: {type: string}
+        button_href: {type: string}
+        image_id: {type: [string, 'null']}
+        form_id: {type: [string, 'null']}
+        items: {type: array, items: {type: object, additionalProperties: {type: string}}}
+    WebsiteSeo:
+      type: object
+      properties:
+        title: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 300}
+        canonical: {type: string, description: "A site path or https address; empty uses the page's own address."}
+        noindex: {type: boolean}
+        og_image_id: {type: [string, 'null']}
+    WebsiteProjectData:
+      type: object
+      required: [id, name, slug, site_type, locale, client_name, brand_id, brief, theme, hosting, live_release, live_url, health, maintenance_plan, next_review_on, counts, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
         name: {type: string}
-        primary_domain: {type: string}
-        status: {type: string, enum: [planning, draft, preview, approved, published, suspended, archived]}
-        active_release_id: {$ref: '#/components/schemas/Id'}
-    WebsiteProjectListResponse:
+        slug: {type: string}
+        site_type: {type: string, enum: [business, landing, portfolio, event, nonprofit, personal]}
+        locale: {type: string}
+        client_name: {type: [string, 'null']}
+        brand_id: {type: [string, 'null']}
+        brief: {$ref: '#/components/schemas/WebsiteBrief'}
+        theme: {$ref: '#/components/schemas/WebsiteTheme'}
+        hosting:
+          type: [object, 'null']
+          required: [provider, site_id, staging_url, simulated]
+          properties:
+            provider: {type: string, enum: [simulated, netlify]}
+            site_id: {type: [string, 'null']}
+            staging_url: {type: [string, 'null']}
+            simulated: {type: boolean}
+        live_release:
+          type: [object, 'null']
+          required: [id, number, ready_at]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            number: {type: integer}
+            ready_at: {type: [string, 'null'], format: date-time}
+        live_url: {type: [string, 'null']}
+        health:
+          type: object
+          required: [status, error, checked_at]
+          properties:
+            status: {type: [string, 'null'], enum: [ok, down, null]}
+            error: {type: [string, 'null']}
+            checked_at: {type: [string, 'null'], format: date-time}
+        maintenance_plan: {type: string, enum: [none, monthly, quarterly]}
+        next_review_on: {type: [string, 'null'], format: date}
+        counts:
+          type: object
+          required: [pages, in_review, new_submissions]
+          properties:
+            pages: {type: integer}
+            in_review: {type: integer}
+            new_submissions: {type: integer}
+        created_at: {type: string, format: date-time}
+    WebsiteProjectDetail:
+      allOf:
+        - {$ref: '#/components/schemas/WebsiteProjectData'}
+        - type: object
+          required: [pages, forms, redirects, domains, milestones]
+          properties:
+            pages: {type: array, items: {$ref: '#/components/schemas/WebsitePageData'}}
+            forms: {type: array, items: {$ref: '#/components/schemas/WebsiteFormData'}}
+            redirects: {type: array, items: {$ref: '#/components/schemas/WebsiteRedirectData'}}
+            domains: {type: array, items: {$ref: '#/components/schemas/WebsiteDomainData'}, description: Empty unless the caller has website.publish.}
+            milestones: {type: array, items: {$ref: '#/components/schemas/WebsiteMilestoneData'}}
+    WebsitePageData:
       type: object
+      required: [id, path, title, position, in_nav, status, review_note, reviewed_by, reviewed_at, current_revision_id, approved_revision_id, unapproved_changes, live]
       properties:
-        data: {type: array, items: {$ref: '#/components/schemas/WebsiteProject'}}
+        id: {$ref: "#/components/schemas/Id"}
+        path: {type: string}
+        title: {type: string}
+        position: {type: integer}
+        in_nav: {type: boolean}
+        status: {type: string, enum: [draft, in_review, changes_requested, approved]}
+        review_note: {type: [string, 'null']}
+        reviewed_by: {type: [string, 'null']}
+        reviewed_at: {type: [string, 'null'], format: date-time}
+        current_revision_id: {type: [string, 'null']}
+        approved_revision_id: {type: [string, 'null']}
+        unapproved_changes: {type: boolean}
+        live: {type: boolean, description: Part of the live release.}
+    WebsiteRevisionData:
+      type: object
+      required: [id, number, title, note, created_by, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        number: {type: integer}
+        title: {type: string}
+        note: {type: [string, 'null']}
+        created_by: {type: [string, 'null']}
+        created_at: {type: string, format: date-time}
+        sections: {type: array, items: {$ref: '#/components/schemas/WebsiteSection'}}
+        seo: {$ref: '#/components/schemas/WebsiteSeo'}
+    WebsitePageDetail:
+      allOf:
+        - {$ref: '#/components/schemas/WebsitePageData'}
+        - type: object
+          required: [revision, revisions]
+          properties:
+            revision:
+              oneOf:
+                - {$ref: '#/components/schemas/WebsiteRevisionData'}
+                - {type: 'null'}
+            revisions: {type: array, items: {$ref: '#/components/schemas/WebsiteRevisionData'}}
+    WebsiteFinding:
+      type: object
+      required: [severity, code, message, page_id]
+      properties:
+        severity: {type: string, enum: [error, warning, info]}
+        code: {type: string}
+        message: {type: string}
+        page_id: {type: [string, 'null']}
+    WebsiteInspection:
+      type: object
+      required: [source, findings, sitemap]
+      properties:
+        source: {type: string, enum: [draft, release]}
+        findings: {type: array, items: {$ref: '#/components/schemas/WebsiteFinding'}}
+        sitemap: {type: array, items: {type: string}}
+    WebsiteRedirectData:
+      type: object
+      required: [id, from_path, to, status_code]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        from_path: {type: string}
+        to: {type: string}
+        status_code: {type: integer, enum: [301, 302]}
+    WebsiteFormField:
+      type: object
+      required: [key, label, type, required]
+      properties:
+        key: {type: string, pattern: '^[a-z][a-z0-9_]{0,39}$'}
+        label: {type: string, maxLength: 120}
+        type: {type: string, enum: [text, email, tel, textarea, select, checkbox]}
+        required: {type: boolean}
+        options: {type: array, items: {type: string}}
+    WebsiteFormData:
+      type: object
+      required: [id, name, fields, consent_text, success_message, status, submissions]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        fields: {type: array, items: {$ref: '#/components/schemas/WebsiteFormField'}}
+        consent_text: {type: [string, 'null']}
+        success_message: {type: string}
+        status: {type: string, enum: [active, closed]}
+        submissions:
+          type: object
+          required: [total, new]
+          properties:
+            total: {type: integer}
+            new: {type: integer}
+    WebsiteSubmissionData:
+      type: object
+      required: [id, form_id, data, consent_given, consent_text, status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        form_id: {$ref: "#/components/schemas/Id"}
+        data: {type: object, additionalProperties: {type: string}}
+        consent_given: {type: boolean}
+        consent_text: {type: [string, 'null'], description: The exact wording the visitor agreed to.}
+        status: {type: string, enum: [new, read, spam, archived]}
+        created_at: {type: string, format: date-time}
+    WebsiteDomainData:
+      type: object
+      required: [id, hostname, status, is_primary, ssl_status, verified_at, token_expires_at, last_error, checked_at, records]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        hostname: {type: string}
+        status: {type: string, enum: [pending, verified, active, failed]}
+        is_primary: {type: boolean}
+        ssl_status: {type: string, enum: [none, pending, issued, failed]}
+        verified_at: {type: [string, 'null'], format: date-time}
+        token_expires_at: {type: [string, 'null'], format: date-time}
+        last_error: {type: [string, 'null']}
+        checked_at: {type: [string, 'null'], format: date-time}
+        records:
+          type: array
+          description: DNS records to add. The TXT record proves ownership and is shown until verified.
+          items:
+            type: object
+            required: [type, name, value]
+            properties:
+              type: {type: string, enum: [TXT, CNAME]}
+              name: {type: string}
+              value: {type: string}
+    WebsiteMilestoneData:
+      type: object
+      required: [id, title, due_on, status, done_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        due_on: {type: [string, 'null'], format: date}
+        status: {type: string, enum: [open, done]}
+        done_at: {type: [string, 'null'], format: date-time}
+    WebsiteReleaseData:
+      type: object
+      required: [id, number, status, provider, url, live, checksum_sha256, size_bytes, file_count, pages, findings, note, error, created_by, created_at, ready_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        number: {type: integer}
+        status: {type: string, enum: [building, deploying, ready, failed]}
+        provider: {type: string, enum: [simulated, netlify]}
+        url: {type: [string, 'null']}
+        live: {type: boolean}
+        checksum_sha256: {type: string}
+        size_bytes: {type: integer}
+        file_count: {type: integer}
+        pages:
+          type: array
+          items:
+            type: object
+            required: [page_id, path, title, revision_id, revision_number]
+            properties:
+              page_id: {$ref: "#/components/schemas/Id"}
+              path: {type: string}
+              title: {type: string}
+              revision_id: {$ref: "#/components/schemas/Id"}
+              revision_number: {type: integer}
+        findings:
+          type: array
+          description: Warnings accepted when the release was built.
+          items:
+            type: object
+            required: [severity, code, message]
+            properties:
+              severity: {type: string}
+              code: {type: string}
+              message: {type: string}
+        note: {type: [string, 'null']}
+        error: {type: [string, 'null']}
+        created_by: {type: [string, 'null']}
+        created_at: {type: string, format: date-time}
+        ready_at: {type: [string, 'null'], format: date-time}
+    WebsiteReleaseEvent:
+      type: object
+      required: [id, release_id, type, message, reason, actor, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        release_id: {$ref: "#/components/schemas/Id"}
+        type: {type: string, enum: [created, deployed, failed, rolled_back]}
+        message: {type: string}
+        reason: {type: [string, 'null']}
+        actor: {type: [string, 'null']}
+        created_at: {type: string, format: date-time}
     WebsiteProjectCreate:
       type: object
-      required: [brand_id, name, site_type, brief]
+      required: [name, site_type]
       properties:
-        brand_id: {$ref: '#/components/schemas/Id'}
-        name: {type: string, minLength: 2, maxLength: 120}
-        site_type: {type: string, enum: [business, portfolio, landing, blog, ecommerce, campaign, other]}
-        brief: {type: object, additionalProperties: true}
-        locale: {type: string}
-    WebsiteDeployRequest:
+        name: {type: string, maxLength: 120}
+        site_type: {type: string, enum: [business, landing, portfolio, event, nonprofit, personal]}
+        brand_id: {type: [string, 'null']}
+        locale: {type: string, maxLength: 10}
+        client_name: {type: [string, 'null'], maxLength: 120}
+    WebsiteProjectUpdate:
       type: object
-      required: [release_id, approval_id, target]
       properties:
-        release_id: {$ref: '#/components/schemas/Id'}
-        approval_id: {$ref: '#/components/schemas/Id'}
-        target: {type: string, enum: [preview, production]}
-        verified_domain_id: {$ref: '#/components/schemas/Id'}
+        name: {type: string, maxLength: 120}
+        site_type: {type: string, enum: [business, landing, portfolio, event, nonprofit, personal]}
+        brand_id: {type: [string, 'null']}
+        locale: {type: string, maxLength: 10}
+        client_name: {type: [string, 'null'], maxLength: 120}
+        brief: {$ref: '#/components/schemas/WebsiteBrief'}
+        theme: {type: object, description: Any of the WebsiteTheme fields., additionalProperties: {type: string}}
+        maintenance_plan: {type: string, enum: [none, monthly, quarterly]}
+        next_review_on: {type: [string, 'null'], format: date}
+    WebsitePageInput:
+      type: object
+      required: [path, title]
+      properties:
+        path: {type: string, description: '"/" or lowercase words joined by hyphens, up to four segments.'}
+        title: {type: string, maxLength: 120}
+        in_nav: {type: boolean}
+        sections: {type: array, items: {$ref: '#/components/schemas/WebsiteSection'}}
+        seo: {$ref: '#/components/schemas/WebsiteSeo'}
+        note: {type: [string, 'null'], maxLength: 255}
+    WebsitePageUpdate:
+      type: object
+      properties:
+        path: {type: string}
+        title: {type: string, maxLength: 120}
+        in_nav: {type: boolean}
+        sections: {type: array, items: {$ref: '#/components/schemas/WebsiteSection'}}
+        seo: {$ref: '#/components/schemas/WebsiteSeo'}
+        note: {type: [string, 'null'], maxLength: 255}
+    WebsiteReorderInput:
+      type: object
+      required: [page_ids]
+      properties:
+        page_ids: {type: array, items: {$ref: "#/components/schemas/Id"}}
+    WebsiteReviewInput:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [approve, request_changes]}
+        note: {type: [string, 'null'], maxLength: 1000, description: Required when requesting changes.}
+    WebsiteRedirectInput:
+      type: object
+      required: [from_path, to]
+      properties:
+        from_path: {type: string}
+        to: {type: string, description: A site path or https address.}
+        status_code: {type: integer, enum: [301, 302]}
+    WebsiteFormInput:
+      type: object
+      properties:
+        name: {type: string, maxLength: 120}
+        fields: {type: array, items: {$ref: '#/components/schemas/WebsiteFormField'}}
+        consent_text: {type: [string, 'null'], maxLength: 600}
+        success_message: {type: [string, 'null'], maxLength: 300}
+        status: {type: string, enum: [active, closed]}
+    WebsiteSubmissionUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [new, read, spam, archived]}
+    WebsiteMilestoneInput:
+      type: object
+      properties:
+        title: {type: string, maxLength: 160}
+        due_on: {type: [string, 'null'], format: date}
+        status: {type: string, enum: [open, done]}
+    WebsiteHostingInput:
+      type: object
+      required: [provider]
+      properties:
+        provider: {type: string, enum: [simulated, netlify]}
+        access_token: {type: [string, 'null'], description: Netlify personal access token; stored encrypted and never returned.}
+        site_id: {type: [string, 'null'], description: An existing Netlify site; a new one is created when empty.}
+    WebsiteDomainInput:
+      type: object
+      required: [hostname]
+      properties:
+        hostname: {type: string, maxLength: 253}
+    WebsiteReleaseInput:
+      type: object
+      properties:
+        note: {type: [string, 'null'], maxLength: 255}
+    WebsiteRollbackInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string, minLength: 3, maxLength: 500}
+    WebsitePlanInput:
+      type: object
+      required: [output_id]
+      properties:
+        output_id: {$ref: "#/components/schemas/Id"}
     SocialAutomationRecipe:
       type: object
       required: [id, name, trigger, actions, restrictions]

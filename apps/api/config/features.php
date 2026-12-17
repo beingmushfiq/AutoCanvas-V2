@@ -11,4 +11,5 @@ $default = env('APP_ENV') !== 'production';
 return [
     'ugc' => (bool) env('FEATURE_UGC', $default),
     'whatsapp' => (bool) env('FEATURE_WHATSAPP', $default),
+    'website' => (bool) env('FEATURE_WEBSITE', $default),
 ];

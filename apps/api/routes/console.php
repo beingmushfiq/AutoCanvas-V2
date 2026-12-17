@@ -28,6 +28,8 @@ use App\Modules\SocialConnections\Jobs\RecheckConnection;
 use App\Modules\SocialConnections\Jobs\RefreshConnectionToken;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Modules\Ugc\Application\RightsService;
+use App\Modules\Website\Application\Releases;
+use App\Modules\Website\Domain\WebsiteProject;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -169,3 +171,18 @@ Artisan::command('ugc:rights-check', function (RightsService $rights): void {
 })->purpose('Warn about UGC licences ending soon');
 
 Schedule::command('ugc:rights-check')->dailyAt('07:00')->withoutOverlapping();
+
+// Website Studio: check that live sites answer and refresh their domains' certificate status.
+Artisan::command('websites:check-health', function (Releases $releases): void {
+    $projects = WebsiteProject::query()->whereNotNull('live_release_id')->orderBy('health_checked_at')->limit(200)->get();
+    foreach ($projects as $project) {
+        try {
+            $releases->checkHealth($project);
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+    $this->info("Checked {$projects->count()} site(s).");
+})->purpose('Check live websites and refresh certificate status');
+
+Schedule::command('websites:check-health')->everyFifteenMinutes()->withoutOverlapping();

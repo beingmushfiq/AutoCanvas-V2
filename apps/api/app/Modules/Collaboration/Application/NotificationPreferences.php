@@ -27,6 +27,7 @@ final class NotificationPreferences
         'ugc.submission' => [true, false],
         'ugc.rights_expiring' => [true, true],
         'whatsapp.handoff' => [true, true],
+        'website.update' => [true, true],
     ];
 
     /** @return list<string> Laravel notification channels */

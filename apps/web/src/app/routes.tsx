@@ -13,6 +13,8 @@ import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPa
 import { CampaignPage } from '../features/ugc/CampaignPage.tsx'
 import { DeliverablePage } from '../features/ugc/DeliverablePage.tsx'
 import { UgcStudioPage } from '../features/ugc/UgcStudioPage.tsx'
+import { SitePage } from '../features/websites/SitePage.tsx'
+import { WebsitesPage } from '../features/websites/WebsitesPage.tsx'
 import { WhatsAppPage } from '../features/whatsapp/WhatsAppPage.tsx'
 import { LandingRedirect } from './pages/LandingRedirect.tsx'
 import { AgencyPage } from '../features/agency/AgencyPage.tsx'
@@ -87,6 +89,8 @@ export const routes: RouteObject[] = [
           { path: 'clients', element: <AgencyPage /> },
           { path: 'ugc-studio', element: <UgcStudioPage /> },
           { path: 'whatsapp', element: <WhatsAppPage /> },
+          { path: 'websites', element: <WebsitesPage /> },
+          { path: 'websites/:projectId', element: <SitePage /> },
           { path: 'ugc-studio/campaigns/:campaignId', element: <CampaignPage /> },
           { path: 'ugc-studio/deliverables/:deliverableId', element: <DeliverablePage /> },
           { path: 'automation/new', element: <WorkflowEditorPage /> },

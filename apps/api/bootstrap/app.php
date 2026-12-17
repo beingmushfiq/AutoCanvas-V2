@@ -27,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // First-party SPA requests (SANCTUM_STATEFUL_DOMAINS) get session cookies and CSRF checks.
         $middleware->statefulApi();
+        // Website form posts come from published sites, carry no session and need no CSRF token.
+        $middleware->validateCsrfTokens(except: ['api/v1/website-forms/*']);
         $middleware->throttleApi();
 
         $middleware->alias([

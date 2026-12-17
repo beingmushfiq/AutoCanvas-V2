@@ -465,3 +465,40 @@ function waApprovedTemplate($test, array $s, string $category = 'marketing', str
 
     return $id;
 }
+
+/**
+ * An organization with Website Studio on, one site and simulated hosting connected.
+ *
+ * @return array{owner: User, ws: Workspace, base: string, project: string, url: string}
+ */
+function wsSetup($test): array
+{
+    config(['features.website' => true, 'website.providers' => ['simulated', 'netlify']]);
+    [$owner, $ws] = orgOwner(name: 'Northwind');
+    $test->actingAs($owner);
+    $base = "/api/v1/workspaces/{$ws->id}/websites";
+    $project = $test->postJson($base, ['name' => 'Northwind Coffee', 'site_type' => 'business'])->assertCreated()->json('data.id');
+    $test->postJson("{$base}/{$project}/hosting", ['provider' => 'simulated'])->assertOk();
+
+    return ['owner' => $owner, 'ws' => $ws, 'base' => $base, 'project' => $project, 'url' => "{$base}/{$project}"];
+}
+
+/** Creates a page and (by default) approves it. Returns the page id. */
+function wsPage($test, array $s, string $path, string $title, array $sections, bool $approve = true, array $seo = []): string
+{
+    $id = $test->postJson("{$s['url']}/pages", ['path' => $path, 'title' => $title, 'sections' => $sections,
+        'seo' => $seo + ['description' => "{$title} at Northwind Coffee, small-batch roasters."]])->assertCreated()->json('data.id');
+    if ($approve) {
+        $test->postJson("{$s['url']}/pages/{$id}/review", ['decision' => 'approve'])->assertOk();
+    }
+
+    return $id;
+}
+
+function wsHome($test, array $s, string $heading = 'Coffee roasted this week'): string
+{
+    return wsPage($test, $s, '/', 'Home', [
+        ['type' => 'hero', 'heading' => $heading, 'subheading' => 'Small batches, delivered fresh.', 'cta_label' => 'About us', 'cta_href' => '/about'],
+        ['type' => 'text', 'heading' => 'Our beans', 'body' => "We roast on **Mondays**.\n\n- Single origin\n- Fair prices"],
+    ]);
+}

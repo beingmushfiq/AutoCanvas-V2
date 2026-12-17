@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 17 Dec 2026, after Stage 11b)
+## Progress (updated 18 Dec 2026, after Stage 11c)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -24,7 +24,8 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E17 Social automation recipes | 9 | 5 | 1 | 0 |
 | E16 UGC content creation | 11a | 7 | 1 | 0 |
 | E14 WhatsApp Business automation | 11b | 6 | 2 | 0 |
-| E13, E15, E18 | 11c – 11e | 0 | 0 | all |
+| E15 Website Studio & Development | 11c | 8 | 1 | 0 |
+| E13, E18 | 11d – 11e | 0 | 0 | all |
 
 **Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations; other payment gateways, per-country tax, refunds and branded sign-in per domain.
 
@@ -191,15 +192,15 @@ Select tasks E00-01 through E00-04, E01-01 through E01-05, E02-01 through E02-06
 
 ## Epic E15 — Website Studio & Development
 
-- [ ] E15-01 Website project, brief and sitemap domain.
-- [ ] E15-02 Theme, reusable sections and constrained responsive block editor.
-- [ ] E15-03 Page/CMS revision and approval workflow.
-- [ ] E15-04 Media library integration and rights metadata.
-- [ ] E15-05 SEO inspector, redirects, sitemap and structured data validation.
-- [ ] E15-06 Forms builder, spam defense, consent and submission inbox.
-- [ ] E15-07 Hosting/deployment adapter, isolated preview build and immutable releases.
-- [ ] E15-08 Custom domain verification, SSL status, publish/rollback and health monitoring.
-- [ ] E15-09 Agency client brief, milestones, approvals and maintenance plans.
+- [x] E15-01 Website project, brief and sitemap domain. — *Done: Stage 11c, with the AI site planner (D-150, D-155).*
+- [x] E15-02 Theme, reusable sections and constrained responsive block editor. — *Done: seven block types and checked theme tokens (D-149); reusable components open (D-157).*
+- [x] E15-03 Page/CMS revision and approval workflow. — *Done (D-150).*
+- [x] E15-04 Media library integration and rights metadata. — *Done: library images with alt text and rights checks, including UGC licences (D-152).*
+- [x] E15-05 SEO inspector, redirects, sitemap and structured data validation. — *Done (D-152); structured data is generated for the site and FAQs.*
+- [x] E15-06 Forms builder, spam defense, consent and submission inbox. — *Done (D-153).*
+- [x] E15-07 Hosting/deployment adapter, isolated preview build and immutable releases. — *Done: Netlify and simulated hosts, sandboxed previews (D-148, D-151).*
+- [x] E15-08 Custom domain verification, SSL status, publish/rollback and health monitoring. — *Done (D-151, D-154, D-156).*
+- [ ] E15-09 Agency client brief, milestones, approvals and maintenance plans. — *Partly done: client name, milestones, approvals and maintenance plans (D-156); handover and export open (D-157).*
 
 **Acceptance:** A site can be planned, edited, previewed, approved, deployed and rolled back without cross-tenant access or shared-process code execution.
 

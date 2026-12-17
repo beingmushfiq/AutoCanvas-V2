@@ -1,4 +1,5 @@
 import { Plus, Sparkles, X } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -11,7 +12,7 @@ import { Notice } from '../../components/ui/Notice.tsx'
 import { TextArea } from '../../components/ui/TextArea.tsx'
 import { TextField } from '../../components/ui/TextField.tsx'
 import { api, ApiError, unwrap } from '../../lib/api.ts'
-import { useAiGenerations, useAiProviders } from '../ai/aiApi.ts'
+import { aiKeys, useAiGenerations, useAiProviders } from '../ai/aiApi.ts'
 import { useActiveBrand } from '../brands/activeBrand.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 import { useUgcAction, useUgcCatalog, type Campaign, type CampaignInput } from './ugcApi.ts'
@@ -435,6 +436,12 @@ function AiBriefDraft({
   const { active, can } = useWorkspace()
   const providers = useAiProviders(active.id, can('content.create'))
   const generations = useAiGenerations(active.id)
+  const queryClient = useQueryClient()
+  // A new job must show up in the list so its polling starts.
+  const track = (id: string) => {
+    setJobId(id)
+    void queryClient.invalidateQueries({ queryKey: aiKeys.generations(active.id) })
+  }
   const [jobId, setJobId] = useState<string | null>(null)
   const action = useUgcAction(active.id)
   const job = generations.data?.find((g) => g.id === jobId)
@@ -474,7 +481,7 @@ function AiBriefDraft({
                     },
                   }),
                 ).data,
-              { onSuccess: (g) => setJobId((g as { id: string }).id) },
+              { onSuccess: (g) => track((g as { id: string }).id) },
             )
           }
         >

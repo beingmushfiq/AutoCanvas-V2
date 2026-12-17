@@ -29,6 +29,7 @@ use App\Modules\Tenancy\Http\Controllers\MemberController;
 use App\Modules\Tenancy\Http\Controllers\RoleController;
 use App\Modules\Tenancy\Http\Controllers\WorkspaceController;
 use App\Modules\Ugc\Http\Controllers\UgcController;
+use App\Modules\Website\Http\Controllers\WebsiteController;
 use App\Modules\WhatsApp\Http\Controllers\WhatsAppController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,11 @@ Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'looku
 Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
 
 // WhatsApp webhooks: no session; verified by signature (and Meta's subscription check).
+// Website Studio public endpoints: form posts from published sites, and the simulated host.
+Route::middleware('feature:website')->group(function (): void {
+    Route::post('website-forms/{form}/submissions', [WebsiteController::class, 'submitForm'])->whereUuid('form')->middleware('throttle:10,1')->name('website.forms.submit');
+    Route::get('hosted/{slug}/{path?}', [WebsiteController::class, 'hosted'])->where('slug', '[a-z0-9-]{1,80}')->where('path', '.*')->middleware('throttle:600,1')->name('website.hosted');
+});
 Route::middleware(['feature:whatsapp', 'throttle:600,1'])->group(function (): void {
     Route::get('whatsapp/webhooks/{provider}', [WhatsAppController::class, 'verifyWebhook'])->whereIn('provider', ['meta', 'simulated'])->name('whatsapp.webhooks.verify');
     Route::post('whatsapp/webhooks/{provider}', [WhatsAppController::class, 'webhook'])->whereIn('provider', ['meta', 'simulated'])->name('whatsapp.webhooks');
@@ -108,6 +114,55 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // Website Studio (feature flag "website"): website.edit drafts; website.publish approves, reads
+            // submissions, manages domains and publishes; hosting credentials need connection.manage.
+            Route::prefix('websites')->middleware('feature:website')->group(function (): void {
+                $id = '[0-9a-fA-F-]{36}';
+                Route::middleware('permission:website.edit|website.publish')->group(function () use ($id): void {
+                    Route::get('/', [WebsiteController::class, 'index'])->name('websites.index');
+                    Route::get('{project}', [WebsiteController::class, 'show'])->where('project', $id)->name('websites.show');
+                    Route::get('{project}/pages/{page}', [WebsiteController::class, 'showPage'])->where(['project' => $id, 'page' => $id])->name('websites.pages.show');
+                    Route::get('{project}/pages/{page}/preview', [WebsiteController::class, 'preview'])->where(['project' => $id, 'page' => $id])->name('websites.pages.preview');
+                    Route::get('{project}/inspection', [WebsiteController::class, 'inspection'])->where('project', $id)->name('websites.inspection');
+                    Route::get('{project}/releases', [WebsiteController::class, 'releaseList'])->where('project', $id)->name('websites.releases.index');
+                });
+                Route::middleware('permission:website.edit')->group(function () use ($id): void {
+                    Route::post('/', [WebsiteController::class, 'store'])->name('websites.store');
+                    Route::patch('{project}', [WebsiteController::class, 'update'])->where('project', $id)->name('websites.update');
+                    Route::post('{project}/plan', [WebsiteController::class, 'plan'])->where('project', $id)->name('websites.plan');
+                    Route::post('{project}/pages', [WebsiteController::class, 'storePage'])->where('project', $id)->name('websites.pages.store');
+                    Route::post('{project}/pages/order', [WebsiteController::class, 'reorder'])->where('project', $id)->name('websites.pages.reorder');
+                    Route::patch('{project}/pages/{page}', [WebsiteController::class, 'updatePage'])->where(['project' => $id, 'page' => $id])->name('websites.pages.update');
+                    Route::delete('{project}/pages/{page}', [WebsiteController::class, 'destroyPage'])->where(['project' => $id, 'page' => $id])->name('websites.pages.destroy');
+                    Route::post('{project}/pages/{page}/submit', [WebsiteController::class, 'submit'])->where(['project' => $id, 'page' => $id])->name('websites.pages.submit');
+                    Route::post('{project}/pages/{page}/revisions/{revision}/restore', [WebsiteController::class, 'restoreRevision'])->where(['project' => $id, 'page' => $id, 'revision' => $id])->name('websites.pages.restore');
+                    Route::post('{project}/redirects', [WebsiteController::class, 'storeRedirect'])->where('project', $id)->name('websites.redirects.store');
+                    Route::patch('{project}/redirects/{redirect}', [WebsiteController::class, 'updateRedirect'])->where(['project' => $id, 'redirect' => $id])->name('websites.redirects.update');
+                    Route::delete('{project}/redirects/{redirect}', [WebsiteController::class, 'destroyRedirect'])->where(['project' => $id, 'redirect' => $id])->name('websites.redirects.destroy');
+                    Route::post('{project}/forms', [WebsiteController::class, 'storeForm'])->where('project', $id)->name('websites.forms.store');
+                    Route::patch('{project}/forms/{form}', [WebsiteController::class, 'updateForm'])->where(['project' => $id, 'form' => $id])->name('websites.forms.update');
+                    Route::delete('{project}/forms/{form}', [WebsiteController::class, 'destroyForm'])->where(['project' => $id, 'form' => $id])->name('websites.forms.destroy');
+                    Route::post('{project}/milestones', [WebsiteController::class, 'storeMilestone'])->where('project', $id)->name('websites.milestones.store');
+                    Route::patch('{project}/milestones/{milestone}', [WebsiteController::class, 'updateMilestone'])->where(['project' => $id, 'milestone' => $id])->name('websites.milestones.update');
+                    Route::delete('{project}/milestones/{milestone}', [WebsiteController::class, 'destroyMilestone'])->where(['project' => $id, 'milestone' => $id])->name('websites.milestones.destroy');
+                });
+                Route::middleware('permission:website.publish')->group(function () use ($id): void {
+                    Route::delete('{project}', [WebsiteController::class, 'destroy'])->where('project', $id)->name('websites.destroy');
+                    Route::post('{project}/pages/{page}/review', [WebsiteController::class, 'review'])->where(['project' => $id, 'page' => $id])->name('websites.pages.review');
+                    Route::get('{project}/forms/{form}/submissions', [WebsiteController::class, 'submissions'])->where(['project' => $id, 'form' => $id])->name('websites.submissions.index');
+                    Route::get('{project}/forms/{form}/submissions/export', [WebsiteController::class, 'exportSubmissions'])->where(['project' => $id, 'form' => $id])->name('websites.submissions.export');
+                    Route::patch('{project}/submissions/{submission}', [WebsiteController::class, 'updateSubmission'])->where(['project' => $id, 'submission' => $id])->name('websites.submissions.update');
+                    Route::delete('{project}/submissions/{submission}', [WebsiteController::class, 'destroySubmission'])->where(['project' => $id, 'submission' => $id])->name('websites.submissions.destroy');
+                    Route::post('{project}/domains', [WebsiteController::class, 'storeDomain'])->where('project', $id)->name('websites.domains.store');
+                    Route::post('{project}/domains/{domain}/verify', [WebsiteController::class, 'verifyDomain'])->where(['project' => $id, 'domain' => $id])->middleware('throttle:30,1')->name('websites.domains.verify');
+                    Route::post('{project}/domains/{domain}/token', [WebsiteController::class, 'domainToken'])->where(['project' => $id, 'domain' => $id])->name('websites.domains.token');
+                    Route::delete('{project}/domains/{domain}', [WebsiteController::class, 'destroyDomain'])->where(['project' => $id, 'domain' => $id])->name('websites.domains.destroy');
+                    Route::post('{project}/releases', [WebsiteController::class, 'storeRelease'])->where('project', $id)->middleware('throttle:20,1')->name('websites.releases.store');
+                    Route::post('{project}/releases/{release}/rollback', [WebsiteController::class, 'rollback'])->where(['project' => $id, 'release' => $id])->name('websites.releases.rollback');
+                    Route::post('{project}/health', [WebsiteController::class, 'health'])->where('project', $id)->middleware('throttle:10,1')->name('websites.health');
+                });
+                Route::post('{project}/hosting', [WebsiteController::class, 'connectHosting'])->where('project', $id)->middleware('permission:connection.manage')->name('websites.hosting');
+            });
             // WhatsApp (feature flag "whatsapp"): inbox work needs inbox.moderate; templates, flows and campaigns need whatsapp.manage.
             Route::prefix('whatsapp')->middleware('feature:whatsapp')->group(function (): void {
                 $id = '[0-9a-fA-F-]{36}';

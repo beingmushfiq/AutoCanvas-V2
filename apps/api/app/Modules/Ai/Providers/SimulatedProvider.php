@@ -34,11 +34,33 @@ final class SimulatedProvider implements AiTextProvider
             $variants[] = "[Simulated draft {$i}] {$name}: {$topic}. Written by the simulated provider, not a real AI model.";
         }
         $text = implode("\n---\n", $variants);
+        if (str_contains($request->system, 'Task: plan a small website')) {
+            $text = self::sitePlan($name, $topic);
+        }
 
         return new TextResult($text, self::tokens($request->system.$request->user), self::tokens($text), $request->model);
     }
 
     public function testKey(string $apiKey): void {}
+
+    /** A labelled, well-formed site plan so the planner flow can be tried without a real model. */
+    private static function sitePlan(string $name, string $topic): string
+    {
+        $page = fn (string $title, string $path, array $sections): array => ['title' => $title, 'path' => $path, 'seo_title' => "{$title} | {$name}", 'seo_description' => "[Simulated] {$title} page for {$name}.", 'sections' => $sections];
+
+        return (string) json_encode(['pages' => [
+            $page('Home', '/', [
+                ['type' => 'hero', 'heading' => "[Simulated] Welcome to {$name}", 'subheading' => mb_substr($topic, 0, 200), 'cta_label' => 'Get in touch'],
+                ['type' => 'features', 'heading' => 'What we offer', 'items' => [['title' => 'First offer', 'body' => 'Describe it here: [to confirm]'], ['title' => 'Second offer', 'body' => 'Describe it here: [to confirm]']]],
+                ['type' => 'cta', 'heading' => 'Ready to talk?', 'body' => 'Tell us what you need.', 'button_label' => 'Contact us'],
+            ]),
+            $page('About', '/about', [['type' => 'text', 'heading' => "About {$name}", 'body' => "Written by the simulated provider, not a real AI model.\n\nOur story: [to confirm]"]]),
+            $page('Contact', '/contact', [
+                ['type' => 'text', 'heading' => 'Contact us', 'body' => 'Opening hours: [to confirm]'],
+                ['type' => 'faq', 'heading' => 'Questions', 'items' => [['question' => 'How soon do you reply?', 'answer' => '[to confirm]']]],
+            ]),
+        ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
 
     public static function tokens(string $text): int
     {

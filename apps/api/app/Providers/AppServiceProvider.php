@@ -36,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HostResolver::class, DnsHostResolver::class);
+        $this->app->bind(\App\Modules\Website\Hosting\TxtResolver::class, \App\Modules\Website\Hosting\DnsTxtResolver::class);
         $this->app->bind(TxtResolver::class, DnsTxtResolver::class);
         $this->app->singleton(ProviderCatalog::class, fn ($app) => new ProviderCatalog([
             'simulated' => new SimulatedProvider,
