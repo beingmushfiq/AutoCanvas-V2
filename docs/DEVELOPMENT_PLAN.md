@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 20 Dec 2026 after Stage 11e. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 17 Dec 2026 after Stage 12. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -22,6 +22,11 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 20 Dec 2026 after 
 | 11c | Website Studio (E15) | ✅ Done 18 Dec 2026 | see `git log` | D-148 – D-157 |
 | 11d | GBP & Reviews (E13), fixture-only | ✅ Done 19 Dec 2026 | see `git log` | D-158 – D-163 |
 | 11e | Cross-service orchestration (E18) | ✅ Done 20 Dec 2026 | see `git log` | D-164 – D-169 |
+| 12 | Release hardening | ✅ Done 17 Dec 2026 | pending commit | D-171 – D-177 |
+| 13 | Content and AI carry-over | Planned | — | — |
+| 14 | Team, inbox, analytics and automation carry-over | Planned | — | — |
+| 15 | Messaging, UGC and notifications | Planned | — | — |
+| 16 | Websites, reviews and growth | Planned | — | — |
 
 **Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
 
@@ -225,6 +230,24 @@ Remaining:
 - UGC (invited creators, briefs, rights grants, deliverable review; payouts deferred).
 - GBP & Reviews: fixture-backed UI and adapter now; **no live API calls until written Google policy clearance** (X-010).
 - Cross-service orchestration last.
+
+## 1b. After Stage 11 — confirmed 20 Dec 2026 (D-170)
+
+Every planned stage is done. What remains comes from three places: the release checklist ([`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)), the partly done backlog items, and the "Not yet" lists in the open decisions (D-091, D-103, D-116, D-127, D-137, D-147, D-157, D-163, D-169). Each stage follows the same flow as before: contract → API → tests (including isolation) → web → web tests → checks → browser → docs → commit on your approval.
+
+| Stage | Theme | Main items | Backlog / decisions |
+|---|---|---|---|
+| 12 | Release hardening | Playwright end-to-end tests for the critical journeys (sign-up → publish, WhatsApp reply, website release and rollback, review reply); keyboard and screen-reader tests for shared components; an external error reporter speaking the Sentry protocol (Sentry or self-hosted GlitchTip), off until a DSN is set; queue, scheduler and provider health in the readiness check and a metrics endpoint; down-migration and rollback checks on MySQL; a backup-and-restore drill script; a security pass over Stages 11a–11e (threat model, dependency audit, headers, rate limits); data export and deletion for the new personal data (WhatsApp contacts, form submissions, creators, reviews); kill-switch rehearsal | E01-06, E03-06, release checklist |
+| 13 | Content and AI carry-over | Brand colours, fonts and location; the saved-view picker in the Social Hub; per-network post variants; AI research, strategy and translation tasks; evaluation sets and moderation for AI output; low-credit alerts; AI image generation through the AI gateway (simulated and OpenAI images) | E04-02, E04-03, E07-03, E08-06, E08-07, E08-08 (images), E08-09, D-091 |
+| 14 | Team, inbox, analytics and automation carry-over | Custom role templates and client-workspace roles; general tasks; draft-then-approve replies for contributors; saved replies; evidence-grounded AI insights on analytics; scheduling and repurposing recipes; webhook triggers, branching and waits in workflows; a reusable connector contract harness | E09-01, E09-02, E09-05, E10-06, E17-02, E05-05, D-103, D-116 |
+| 15 | Messaging, UGC and notifications | WhatsApp media and interactive messages, internal notes, saved replies, business hours and AI reply suggestions; video in the content library, per-post usage tracking and a licence-expiry dashboard for UGC; a unified notification center | E14-05, E16-06, E18-03, D-137, D-147 |
+| 16 | Websites, reviews and growth | Blog posts and other CMS collections, scheduled content, reusable sections and page templates, privacy-aware first-party site analytics, client handover and export; review assignment, reply targets and themes, neutral review-request campaigns; cross-service automation triggers and brand filters in the Growth hub | E15-09, E13-07, D-157, D-163, D-169 |
+
+**Not scheduled — blocked outside the code** (each needs an account, approval or decision first): real social connectors and their webhooks (app review X-003), the Google Business Profile adapter (written policy guidance, E13-01), public discovery providers (licensed data), Meta Embedded Signup (Meta app setup), other payment gateways, per-country tax and refunds (commercial and tax decisions), the creator marketplace, escrow and payouts (legal review), and AI video and voice generation (provider choice).
+
+### Stage 12 — Release hardening — ✅ done 17 Dec 2026
+
+Playwright end-to-end journeys against a real API on its own database with providers simulated: sign-in → Growth hub, WhatsApp reply, website release + rollback, review reply after approval and consent (D-172). An external error reporter on the Sentry protocol, dormant until a DSN is set and sending no PII (D-171). Set-if-absent security response headers (D-173). Readiness probes for database, cache, queue and storage, a token-gated `/metrics` endpoint and a scheduler heartbeat (D-174). Self-serve personal-data export and permission-gated per-record deletion for WhatsApp contacts, form submissions, UGC creators and GBP reviews, each in the cross-tenant isolation suite (D-175). A kill-switch rehearsal test and a MySQL down-migration/rollback drill proving every `down()` reverses on MySQL 8.4, with a backup-and-restore drill script (D-176). A security pass over Stages 11a–11e: `composer audit` clean after patching Symfony to v8.2.2 and Guzzle to 8.8.1, keyboard and screen-reader tests for the shared components, headers and rate limits in place (D-177). Still open: a written threat-model document.
 
 ## 2. Cross-cutting rules applied at every stage
 - Contract first: update `contracts/openapi.yaml`, regenerate the client, then implement.

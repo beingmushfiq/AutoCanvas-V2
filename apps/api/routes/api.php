@@ -34,6 +34,8 @@ use App\Modules\Ugc\Http\Controllers\UgcController;
 use App\Modules\Website\Http\Controllers\WebsiteController;
 use App\Modules\WhatsApp\Http\Controllers\WhatsAppController;
 use App\Shared\Http\Controllers\HealthController;
+use App\Shared\Http\Controllers\PrivacyController;
+use App\Shared\Privacy\PersonalDataRegistry;
 use Illuminate\Support\Facades\Route;
 
 // Mounted at /api/v1 (see bootstrap/app.php). Keep in step with contracts/openapi.yaml.
@@ -42,6 +44,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('health')->group(function (): void {
     Route::get('live', [HealthController::class, 'live'])->name('health.live');
     Route::get('ready', [HealthController::class, 'ready'])->name('health.ready');
+    // Operational gauges; bearer-token gated, throttled, and invisible (404) until a token is set.
+    Route::get('metrics', [HealthController::class, 'metrics'])->middleware('throttle:60,1')->name('health.metrics');
 });
 
 // --- Public identity endpoints -------------------------------------------------------------
@@ -370,6 +374,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('analytics/overview', [AnalyticsController::class, 'overview'])->middleware('permission:analytics.view')->name('analytics.overview');
             Route::get('analytics/content', [AnalyticsController::class, 'content'])->middleware('permission:analytics.view')->name('analytics.content');
             Route::get('analytics/export', [AnalyticsController::class, 'export'])->middleware(['permission:analytics.export', 'throttle:analytics-export'])->name('analytics.export');
+
+            // Privacy: data access and erasure for personal data held about third parties
+            // (Stage 12, GDPR). Owner/admin only; every erasure is audited. Records are scoped
+            // to the workspace, so another tenant's record is simply not found.
+            Route::prefix('privacy')->group(function (): void {
+                Route::get('export', [PrivacyController::class, 'export'])->middleware(['permission:privacy.export', 'throttle:analytics-export'])->name('privacy.export');
+                Route::delete('{type}/{record}', [PrivacyController::class, 'destroy'])
+                    ->where('type', PersonalDataRegistry::slugsPattern())->whereUuid('record')
+                    ->middleware(['permission:privacy.delete', 'throttle:60,1'])->name('privacy.records.destroy');
+            });
 
             // AI studio: providers, generations, credits and bring-your-own keys.
             Route::get('ai/providers', [AiController::class, 'providers'])->middleware('permission:content.create')->name('ai.providers');

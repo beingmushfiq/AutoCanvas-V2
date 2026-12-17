@@ -3,6 +3,31 @@ import { readCookie } from './cookies.ts'
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? `${window.location.origin}/api/v1`
 
+const IDEMPOTENT_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+/**
+ * Fetch with a small retry on *network-level* failures (a thrown TypeError, e.g. a
+ * connection reset), never on HTTP error responses — those are real answers the app
+ * must surface. Only idempotent methods are retried, so no request is ever applied
+ * twice. This keeps the SPA resilient to transient connection resets, including the
+ * single-threaded PHP dev server, which resets a concurrent connection instead of
+ * queuing it rather than returning a response.
+ */
+async function resilientFetch(request: Request): Promise<Response> {
+  const maxAttempts = IDEMPOTENT_METHODS.has(request.method) ? 3 : 1
+  let lastError: unknown
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await globalThis.fetch(request.clone())
+    } catch (error) {
+      lastError = error
+      if (attempt === maxAttempts) break
+      await new Promise((resolve) => setTimeout(resolve, 100 * attempt))
+    }
+  }
+  throw lastError
+}
+
 /**
  * The single API client for the web app. In development Vite proxies /api to the Laravel
  * server, so the SPA and API share an origin (same-site Sanctum cookies, no CORS).
@@ -10,7 +35,7 @@ const baseUrl = import.meta.env.VITE_API_BASE_URL ?? `${window.location.origin}/
 export const api = createApiClient({
   baseUrl,
   // Resolve fetch per call (not at import) so instrumentation and tests can wrap it.
-  fetch: (request: Request) => globalThis.fetch(request),
+  fetch: resilientFetch,
 })
 
 let csrfRequest: Promise<void> | null = null

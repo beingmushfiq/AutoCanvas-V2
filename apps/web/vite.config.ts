@@ -16,6 +16,13 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: env.API_PROXY_TARGET ?? 'http://localhost:8000',
           changeOrigin: false,
+          // `php artisan serve` (the single-threaded PHP built-in server) closes each
+          // connection after responding. The proxy's default agent pools and reuses
+          // keep-alive sockets, so it can send a request down a socket the server has
+          // already closed, surfacing as an intermittent ECONNRESET / empty response.
+          // A fresh connection per request avoids that. (A single-socket agent was
+          // tried and is worse: one hung request then blocks every queued one.)
+          agent: false,
         },
       },
     },

@@ -4,6 +4,9 @@ import './i18n/index.ts'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'
+import { initErrorReporting } from './lib/errorReporting.ts'
+
+initErrorReporting()
 
 const root = document.getElementById('root')
 if (!root) {

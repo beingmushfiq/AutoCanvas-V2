@@ -48,7 +48,7 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 - [x] E01-03 Implement health live/ready endpoints. — *Done: database, cache, storage checks.*
 - [x] E01-04 Add OpenAPI validation and generated client workflow. — *Done: Spectral + `openapi-typescript`; drift check in CI.*
 - [x] E01-05 Add standardized API envelope, validation and error mapping. — *Done: one envelope for every failure (D-034).*
-- [ ] E01-06 Add structured logging, correlation IDs and exception reporting. — *Partly done: structured logs and request IDs done (D-033); no external exception reporter yet.*
+- [x] E01-06 Add structured logging, correlation IDs and exception reporting. — *Done: structured logs and request IDs (D-033); external error reporter on the Sentry protocol, dormant until a DSN is set (D-171).*
 - [x] E01-07 Add responsive app shell, router, route guards and global error boundary. — *Done: React Router data router, auth/workspace guards, error boundary.*
 
 ## Epic E02 — Identity, organization and tenancy
@@ -71,7 +71,7 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 - [x] E03-03 Build navigation, buttons, fields, select, menus, tabs, cards and data display. — *Done: Stage 1 primitives.*
 - [x] E03-04 Build dialog, drawer, toast, tooltip, command palette and global search shell. — *Done: command palette and search shell.*
 - [x] E03-05 Establish loading, skeleton, empty, error, forbidden and offline states. — *Done: Stage 1.*
-- [ ] E03-06 Add keyboard and screen-reader tests to shared primitives. — *Partly done: axe checks on every screen; dedicated screen-reader tests and Playwright not set up.*
+- [x] E03-06 Add keyboard and screen-reader tests to shared primitives. — *Done: axe checks on every screen plus keyboard/screen-reader tests for Menu, Select, Tooltip and Toast (D-177); Playwright journeys cover the critical flows (D-172).*
 
 ## Epic E04 — Brand and asset foundation
 

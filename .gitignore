@@ -36,3 +36,6 @@ coverage/
 
 # Generated code can be committed only if repository policy explicitly requires it
 # packages/api-client/generated/ should follow the chosen generation policy.
+
+# Backup drill dumps (scripts/backup-drill.*)
+.backups/

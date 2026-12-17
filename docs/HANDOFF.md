@@ -1,14 +1,14 @@
 # Handoff: continuing AutoCanvas on another machine
 
-Last updated: 14 December 2026. Repository: https://github.com/beingmushfiq/AutoCanvas-V2 (branch `main`).
+Last updated: 17 December 2026. Repository: https://github.com/beingmushfiq/AutoCanvas-V2 (branch `main`).
 
 This guide gets a new Windows machine to the exact point development stopped, and says what to do next.
 
 ## 1. Where things stand
 
 - **Stages 0–11 are done** (Stage 11 as sub-stages 11a–11e). Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; Stage 11b added WhatsApp; Stage 11c added Website Studio; Stage 11d added local presence and reviews (fixture-only); Stage 11e added the Growth hub; see section 5.
-- **Every planned stage is done** (roadmap phases 0–7). What remains: the partly done backlog items and open decisions (the latest is D-169), and the launch gates in [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md), such as provider app reviews and Google's written GBP policy guidance.
-- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-169).
+- **Roadmap phases 0–7 are done.** Next: **Stage 12, release hardening**, then Stages 13–16 as planned in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md) §1b (D-170).
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-170).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
@@ -170,6 +170,15 @@ Both should pass on a clean checkout of `main`.
 
 - **Growth hub** (`/growth`, feature flag `FEATURE_GROWTH`): channels per brand, cross-service plans, per-service metrics with sources, the asset rights register, activity, and usage with estimated provider costs.
 - Provider prices in `config/growth.php` are placeholders and nothing is charged. Module `Growth`. Decisions D-164 to D-169.
+
+## 5k. Stage 12 — Release hardening (done)
+
+- **End-to-end journeys**: `cd apps/web && pnpm e2e` runs Playwright against a real API on its own database (`autocanvas_e2e`) with the queue inline and providers simulated — sign-in → Growth hub, WhatsApp reply, website release + rollback, review reply after approval and consent (D-172). Start Docker first.
+- **Error reporter**: install `sentry/sentry-laravel` is done; it stays off until `SENTRY_LARAVEL_DSN` is set (Sentry or self-hosted GlitchTip). No PII is sent; errors carry only the `request_id` tag (D-171).
+- **Health & metrics**: `GET /api/v1/health/live` and `/ready` are public (ready probes database, cache, queue, storage); `/api/v1/health/metrics` needs `Authorization: Bearer <MONITORING_METRICS_TOKEN>` and returns 404 when no token is set (D-174). A scheduler heartbeat runs each minute.
+- **Security headers** are set-if-absent on every response (D-173). `composer audit` is clean after patching Symfony to v8.2.2 and Guzzle to 8.8.1 (D-177).
+- **Privacy (self-serve)**: `GET /workspaces/{w}/privacy/export` (`privacy.export`) exports WhatsApp contacts, form submissions, UGC creators and GBP reviews; `DELETE /workspaces/{w}/privacy/{type}/{record}` (`privacy.delete`) erases one record. Both audited; owners inherit, admins hold the keys (D-175).
+- **Rollback drill**: migrations reverse cleanly on MySQL 8.4 (every `down()` drilled on a scratch database); a kill-switch rehearsal test proves each feature flag off returns 404 and health/privacy still serve (D-176). Decisions D-171 to D-177.
 
 ## 6. Continuing with Claude Code
 

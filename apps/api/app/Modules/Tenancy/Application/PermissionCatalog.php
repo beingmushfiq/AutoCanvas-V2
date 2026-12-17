@@ -43,6 +43,8 @@ final class PermissionCatalog
         'location.manage' => 'Manage Google Business Profile locations and profile changes',
         'review.reply' => 'Approve and send public replies to customer reviews',
         'growth.manage' => 'Plan cross-service growth campaigns',
+        'privacy.export' => 'Export personal data held for the workspace',
+        'privacy.delete' => 'Erase individual personal-data records',
     ];
 
     public const OWNER = 'owner';
@@ -70,6 +72,7 @@ final class PermissionCatalog
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
                 'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
                 'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
+                'privacy.export', 'privacy.delete',
             ],
         ],
         'editor' => [

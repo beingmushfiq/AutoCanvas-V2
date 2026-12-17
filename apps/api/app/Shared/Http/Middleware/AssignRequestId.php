@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Str;
+use Sentry\State\Scope;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,6 +32,11 @@ final class AssignRequestId
         $request->attributes->set(self::ATTRIBUTE, $requestId);
         // Context is added to every log record and propagated to jobs dispatched by this request.
         Context::add('request_id', $requestId);
+        // Tag the Sentry scope so a captured error links back to its log line. A no-op when
+        // Sentry has no DSN; nothing is transmitted.
+        \Sentry\configureScope(static function (Scope $scope) use ($requestId): void {
+            $scope->setTag('request_id', $requestId);
+        });
 
         $response = $next($request);
         $response->headers->set(self::HEADER, $requestId);

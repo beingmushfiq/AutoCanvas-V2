@@ -32,7 +32,14 @@ use App\Modules\Ugc\Application\RightsService;
 use App\Modules\Website\Application\Releases;
 use App\Modules\Website\Domain\WebsiteProject;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
+
+// Heartbeat: each minute the scheduler fires, record the time so readiness and the metrics
+// endpoint can tell whether cron is still running (DEVELOPMENT_PLAN Stage 12).
+Schedule::call(function (): void {
+    Cache::put((string) config('monitoring.scheduler_heartbeat_key'), now()->getTimestamp(), now()->addHour());
+})->everyMinute()->name('monitoring:heartbeat')->withoutOverlapping();
 
 // Refresh provider tokens before they expire, so scheduled work never meets an expired token.
 Artisan::command('connections:refresh-expiring', function (): void {

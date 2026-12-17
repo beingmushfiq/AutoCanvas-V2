@@ -6,6 +6,7 @@ namespace App\Shared\Health;
 
 use App\Modules\Media\Application\MediaStorage;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Queue\Factory as QueueFactory;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
@@ -22,6 +23,7 @@ final class ReadinessCheck
         private readonly CacheManager $cache,
         private readonly LoggerInterface $logger,
         private readonly MediaStorage $storage,
+        private readonly QueueFactory $queue,
     ) {}
 
     /**
@@ -47,6 +49,11 @@ final class ReadinessCheck
                 if (! $this->storage->ping()) {
                     throw new \RuntimeException('Media storage did not respond.');
                 }
+            }),
+            'queue' => $this->probe('queue', function (): void {
+                // Resolving the default connection and asking its depth round-trips to the
+                // backing store (database/redis), proving workers have something to read from.
+                $this->queue->connection()->size();
             }),
         ];
     }
