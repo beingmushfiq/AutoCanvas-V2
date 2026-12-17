@@ -1,6 +1,6 @@
 # AutoCanvas — Development Plan
 
-Prepared 12 Dec 2026 from development pack v1.1; last updated 19 Dec 2026 after Stage 11d. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
+Prepared 12 Dec 2026 from development pack v1.1; last updated 20 Dec 2026 after Stage 11e. This plan orders the work and records what each stage delivered. The pack documents remain the specification; [`DECISIONS.md`](DECISIONS.md) records every choice made along the way, and [`IMPLEMENTATION_BACKLOG.md`](IMPLEMENTATION_BACKLOG.md) tracks individual tasks.
 
 ## Status at a glance
 
@@ -21,7 +21,7 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 19 Dec 2026 after 
 | 11b | WhatsApp (E14) | ✅ Done 17 Dec 2026 | see `git log` | D-138 – D-147 |
 | 11c | Website Studio (E15) | ✅ Done 18 Dec 2026 | see `git log` | D-148 – D-157 |
 | 11d | GBP & Reviews (E13), fixture-only | ✅ Done 19 Dec 2026 | see `git log` | D-158 – D-163 |
-| 11e | Cross-service orchestration (E18) | ⏭ Next | — | — |
+| 11e | Cross-service orchestration (E18) | ✅ Done 20 Dec 2026 | see `git log` | D-164 – D-169 |
 
 **Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
 
@@ -216,6 +216,8 @@ Split into sub-stages in this order (D-128): 11a UGC, 11b WhatsApp, 11c Website 
 **11c Website Studio — ✅ done 18 Dec 2026.** Netlify and simulated hosting behind one adapter (D-148); pages built from seven validated blocks and rendered to static, script-free HTML (D-149); immutable revisions with submit, review and approval (D-150); immutable zip releases with checksums, deployment and rollback with a reason (D-151); an inspector that blocks unsafe or unfinished releases (D-152); forms with spam defence, consent and encrypted submissions (D-153); DNS-verified custom domains (D-154); the AI site planner (D-155); health checks, milestones and maintenance plans (D-156). Web: Websites (sites list; pages with editor, preview and revisions; brief and AI planner; design; SEO and redirects; forms and submissions; publish, domains and health). Still open: D-157.
 
 **11d Local presence and reviews — ✅ done 19 Dec 2026 (fixture-only).** A Google policy gate and capability registry with only a fixture provider, so no Google API can be called (D-158); authorized connection and immediate disassociation (D-159); 30-day retention of provider content (D-160); consented profile changes confirmed by read-back (D-161); review replies with checks, approval, explicit send consent and moderation tracking (D-162); figures only from held reviews (D-163). Web: Local Presence (gate, capabilities, locations, profile, checklist, change requests) and Reviews (inbox, reply composer with AI suggestions, sample reviews). Still open: D-163.
+
+**11e Cross-service orchestration — ✅ done 20 Dec 2026.** A Growth hub reading every service through a registry of flags and permissions (D-164); a per-brand service map (D-165); growth plans that reference work across services by ID (D-166); per-service metrics with definitions and sources, never summed (D-167); a record-only provider-cost ledger and entitlement usage (D-168); an asset rights register and activity center (D-169). Still open: D-169. **Stage 11 is complete.**
 
 Remaining:
 - WhatsApp (consent ledger, webhooks, templates, inbox, then campaigns/flows).

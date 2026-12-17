@@ -98,6 +98,10 @@
       "clients": {
         "label": "Clients",
         "description": "Client workspaces and white-label branding for agencies."
+      },
+      "growthHub": {
+        "label": "Growth hub",
+        "description": "Plans, channels, metrics and costs across every service."
       }
     }
   },
@@ -2677,6 +2681,149 @@
       "title": "Add a sample review",
       "comment": "Review text",
       "add": "Add review"
+    }
+  },
+  "growth": {
+    "offTitle": "The Growth hub isn't switched on here",
+    "offBody": "This service is turned on per deployment. Ask your administrator if you need it.",
+    "description": "See each brand's channels, plan work across services and follow results, without leaving any service's own rules behind.",
+    "brand": "Brand",
+    "allBrands": "All brands",
+    "noBrand": "No brand",
+    "tabs": {
+      "map": "Channels",
+      "plans": "Plans",
+      "metrics": "Metrics",
+      "assets": "Assets and rights",
+      "activity": "Activity",
+      "usage": "Usage and costs"
+    },
+    "services": {
+      "social_account": "Social accounts",
+      "content": "Posts",
+      "ugc_campaign": "UGC campaigns",
+      "whatsapp_number": "WhatsApp numbers",
+      "whatsapp_campaign": "WhatsApp campaigns",
+      "website": "Websites",
+      "gbp_location": "Business locations"
+    },
+    "status": {
+      "active": "active",
+      "live": "live",
+      "down": "down",
+      "not_published": "not published",
+      "managed": "managed",
+      "verified": "verified",
+      "unverified": "not verified",
+      "draft": "draft",
+      "open": "open",
+      "closed": "closed",
+      "sent": "sent",
+      "sending": "sending"
+    },
+    "map": {
+      "note": "Only services you can use appear here. Assign brands inside each service.",
+      "unassigned": "Not assigned to a brand",
+      "posts_one": "{{count}} post",
+      "posts_other": "{{count}} posts"
+    },
+    "plans": {
+      "note": "A plan links work that lives in other services. Each piece keeps its own approvals, consent and limits.",
+      "new": "New plan",
+      "title": "Plan",
+      "emptyTitle": "No plans yet",
+      "emptyBody": "Group a launch's posts, campaigns, site and locations in one plan.",
+      "status": {
+        "planning": "Planning",
+        "active": "Active",
+        "done": "Done"
+      },
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "name": "Name",
+      "goal": "Goal",
+      "starts": "Starts",
+      "ends": "Ends",
+      "nameFirst": "Name the plan",
+      "create": "Create plan",
+      "state": "Status",
+      "work": "Work in this plan",
+      "noItems": "Nothing added yet.",
+      "itemState": {
+        "hidden": "You don't have access to this service.",
+        "missing": "This was deleted.",
+        "ok": ""
+      },
+      "remove": "Remove from plan",
+      "service": "Service",
+      "item": "Item",
+      "choose": "Choose…",
+      "nothing": "Nothing to add",
+      "chooseFirst": "Choose an item",
+      "add": "Add",
+      "delete": "Delete plan"
+    },
+    "metrics": {
+      "period": "Period",
+      "days_one": "Last {{count}} day",
+      "days_other": "Last {{count}} days",
+      "note": "Each service counts differently, so figures are shown side by side and never added together. \"AutoCanvas\" figures are counted the same way everywhere."
+    },
+    "metricGroups": {
+      "content": "Social posts",
+      "whatsapp": "WhatsApp",
+      "website": "Websites",
+      "reviews": "Reviews",
+      "ugc": "UGC"
+    },
+    "sources": {
+      "autocanvas": "AutoCanvas",
+      "network": "Network",
+      "provider": "Provider",
+      "fixture": "Sample data",
+      "simulated": "Simulated"
+    },
+    "assets": {
+      "note": "Library assets with their rights and where they're used, so a restriction found in one service is visible in all of them.",
+      "none": "No library assets yet.",
+      "file": "Asset",
+      "rights": "Rights",
+      "licence": "Creator licence",
+      "used": "Used in",
+      "noAlt": "No alt text",
+      "rightsStatus": {
+        "owned": "Owned",
+        "licensed": "Licensed",
+        "unknown": "Unknown"
+      },
+      "licenceStatus": {
+        "active": "Active",
+        "expiring": "Expiring soon",
+        "expired": "Expired",
+        "missing": "No licence"
+      },
+      "until": "Until {{date}} · {{channels}}",
+      "inPosts_one": "{{count}} post",
+      "inPosts_other": "{{count}} posts",
+      "inPages_one": "{{count}} website page",
+      "inPages_other": "{{count}} website pages"
+    },
+    "activity": {
+      "service": "Service",
+      "all": "All services",
+      "none": "No activity yet."
+    },
+    "usage": {
+      "entitlements": "Plan: {{plan}}",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "unlimited": "Unlimited",
+      "costs": "Estimated provider costs",
+      "billingOnly": "Only people who manage billing can see costs.",
+      "costsNote": "Estimates from placeholder rates, for visibility only. Nothing here is charged to you; providers bill you directly.",
+      "noCosts": "No provider costs this month.",
+      "simulated": "simulated, no cost",
+      "total": "Estimated total for {{month}}"
     }
   }
 }

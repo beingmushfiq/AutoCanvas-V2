@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\WhatsApp\Application;
 
+use App\Modules\Growth\Application\ProviderCosts;
 use App\Modules\WhatsApp\Domain\WaConversation;
 use App\Modules\WhatsApp\Domain\WaMessage;
 use App\Modules\WhatsApp\Domain\WaStatusEvent;
@@ -91,6 +92,10 @@ final class Sender
         WaStatusEvent::query()->create(['message_id' => $message->id, 'status' => $status, 'error' => $error, 'occurred_at' => $at, 'created_at' => now()]);
         if (($rank[$status] ?? 0) > ($rank[$message->status] ?? 0)) {
             $message->forceFill(['status' => $status, 'error' => $error])->save();
+        }
+        if (in_array($status, ['delivered', 'read'], true)) {
+            // Recorded once per message for the estimated provider-cost ledger (D-168).
+            ProviderCosts::whatsappDelivered($message);
         }
     }
 

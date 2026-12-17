@@ -13,6 +13,7 @@ import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPa
 import { CampaignPage } from '../features/ugc/CampaignPage.tsx'
 import { DeliverablePage } from '../features/ugc/DeliverablePage.tsx'
 import { UgcStudioPage } from '../features/ugc/UgcStudioPage.tsx'
+import { GrowthPage } from '../features/growth/GrowthPage.tsx'
 import { LocalPresencePage } from '../features/local/LocalPresencePage.tsx'
 import { ReviewsPage } from '../features/local/ReviewsPage.tsx'
 import { SitePage } from '../features/websites/SitePage.tsx'
@@ -94,6 +95,7 @@ export const routes: RouteObject[] = [
           { path: 'websites', element: <WebsitesPage /> },
           { path: 'local-presence', element: <LocalPresencePage /> },
           { path: 'reviews', element: <ReviewsPage /> },
+          { path: 'growth', element: <GrowthPage /> },
           { path: 'websites/:projectId', element: <SitePage /> },
           { path: 'ugc-studio/campaigns/:campaignId', element: <CampaignPage /> },
           { path: 'ugc-studio/deliverables/:deliverableId', element: <DeliverablePage /> },

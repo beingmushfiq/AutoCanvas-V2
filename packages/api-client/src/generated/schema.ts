@@ -4435,6 +4435,242 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/growth/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Each brand's channels across services (social accounts, websites, WhatsApp numbers, locations, UGC campaigns)
+         * @description Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["getGrowthMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Growth plans
+         * @description Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["listGrowthPlans"];
+        put?: never;
+        /**
+         * Create a growth plan
+         * @description Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        post: operations["createGrowthPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A plan with its items and their live state
+         * @description Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["getGrowthPlan"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a plan (the referenced work is untouched)
+         * @description Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        delete: operations["deleteGrowthPlan"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a plan
+         * @description Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        patch: operations["updateGrowthPlan"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/plans/{planId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reference a post, UGC campaign, WhatsApp campaign, website or location in the plan
+         * @description Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        post: operations["addGrowthPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/plans/{planId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+                itemId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a reference from the plan
+         * @description Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        delete: operations["removeGrowthPlanItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Objects of one service that can be added to a plan
+         * @description Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["listGrowthCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Library assets with their rights, UGC licence and where they are used
+         * @description Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["listGrowthAssets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Recent actions across services (no audit metadata)
+         * @description Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["listGrowthActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Figures per service, each with its definition and source; never added together
+         * @description Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["getGrowthMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/growth/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Plan entitlements with use, and estimated provider costs this month (billing managers only)
+         * @description Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules.
+         */
+        get: operations["getGrowthUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/websites": {
         parameters: {
             query?: never;
@@ -7226,6 +7462,147 @@ export interface components {
             comment?: string | null;
             reviewer?: string | null;
         };
+        GrowthObject: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            service: "social_account" | "content" | "ugc_campaign" | "whatsapp_number" | "whatsapp_campaign" | "website" | "gbp_location";
+            title: string;
+            status: string;
+            brand_id: string | null;
+            /** @description Where the object lives in the app. */
+            link: string | null;
+        };
+        GrowthMap: {
+            services: string[];
+            brands: {
+                /** @description Null for channels not assigned to a brand. */
+                id: string | null;
+                name: string;
+                channels: {
+                    [key: string]: components["schemas"]["GrowthObject"][];
+                };
+                content: number;
+            }[];
+        };
+        GrowthPlanItemData: {
+            id: components["schemas"]["Id"];
+            service: string;
+            ref_id: components["schemas"]["Id"];
+            note: string | null;
+            /**
+             * @description hidden: the caller can't see this service; missing: the object was deleted.
+             * @enum {string}
+             */
+            state: "ok" | "hidden" | "missing";
+            object: components["schemas"]["GrowthObject"] | null;
+        };
+        GrowthPlanData: {
+            id: components["schemas"]["Id"];
+            name: string;
+            brand_id: string | null;
+            goal: string | null;
+            /** Format: date */
+            starts_on: string | null;
+            /** Format: date */
+            ends_on: string | null;
+            /** @enum {string} */
+            status: "planning" | "active" | "done";
+            /** Format: date-time */
+            created_at: string;
+            item_count?: number;
+            items?: components["schemas"]["GrowthPlanItemData"][];
+        };
+        GrowthAsset: {
+            id: components["schemas"]["Id"];
+            filename: string;
+            brand_id: string | null;
+            /** @enum {string} */
+            rights_status: "owned" | "licensed" | "unknown";
+            alt_text: string | null;
+            disclosure: string | null;
+            ugc_licence: {
+                /** @enum {string} */
+                status: "active" | "expiring" | "expired" | "missing";
+                channels: string[];
+                /** Format: date */
+                ends_on: string | null;
+            } | null;
+            used_in: {
+                content: number;
+                /** @description Null when the caller can't see websites. */
+                website_pages: number | null;
+            };
+        };
+        GrowthActivity: {
+            id: components["schemas"]["Id"];
+            service: string;
+            action: string;
+            subject_type: string | null;
+            subject_id: string | null;
+            actor: string | null;
+            /** Format: date-time */
+            at: string;
+        };
+        GrowthMetric: {
+            key: string;
+            label: string;
+            value: number | null;
+            unit: string;
+            definition: string;
+            /** @enum {string} */
+            source: "autocanvas" | "network" | "provider" | "fixture" | "simulated";
+            /** @description True only for figures AutoCanvas counts the same way everywhere. */
+            comparable: boolean;
+        };
+        GrowthMetrics: {
+            days: number;
+            groups: {
+                /** @enum {string} */
+                service: "content" | "whatsapp" | "website" | "reviews" | "ugc";
+                metrics: components["schemas"]["GrowthMetric"][];
+            }[];
+        };
+        GrowthUsage: {
+            plan: string;
+            entitlements: {
+                key: string;
+                label: string;
+                limit: number | boolean | null;
+                used: number | null;
+            }[];
+            /** @description Estimated provider costs this month, recorded only; nothing is charged. Null unless the caller has billing.manage. */
+            costs: {
+                month: string;
+                currency: string;
+                placeholder: boolean;
+                total_micros: number;
+                lines: {
+                    service: string;
+                    provider: string;
+                    item: string;
+                    quantity: number;
+                    total_micros: number;
+                    simulated: boolean;
+                }[];
+            } | null;
+        };
+        GrowthPlanInput: {
+            name?: string;
+            brand_id?: string | null;
+            goal?: string | null;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            /** @enum {string} */
+            status?: "planning" | "active" | "done";
+        };
+        GrowthItemInput: {
+            /** @enum {string} */
+            service: "content" | "ugc_campaign" | "whatsapp_campaign" | "website" | "gbp_location";
+            ref_id: components["schemas"]["Id"];
+            note?: string | null;
+        };
         WebsiteBrief: {
             business?: string;
             audience?: string;
@@ -7603,6 +7980,94 @@ export interface components {
         };
     };
     responses: {
+        /** @description Service map */
+        GrowthMap: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthMap"];
+                };
+            };
+        };
+        /** @description Plans */
+        GrowthPlanList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthPlanData"][];
+                };
+            };
+        };
+        /** @description Plan */
+        GrowthPlan: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthPlanData"];
+                };
+            };
+        };
+        /** @description Objects */
+        GrowthObjectList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthObject"][];
+                };
+            };
+        };
+        /** @description Assets */
+        GrowthAssetList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthAsset"][];
+                };
+            };
+        };
+        /** @description Activity */
+        GrowthActivityList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthActivity"][];
+                };
+            };
+        };
+        /** @description Metrics */
+        GrowthMetrics: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthMetrics"];
+                };
+            };
+        };
+        /** @description Usage */
+        GrowthUsage: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["GrowthUsage"];
+                };
+            };
+        };
         /** @description Local presence overview */
         GbpOverview: {
             headers: {
@@ -14259,6 +14724,248 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    getGrowthMap: {
+        parameters: {
+            query?: {
+                brand?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthMap"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGrowthPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthPlanList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createGrowthPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrowthPlanInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["GrowthPlan"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getGrowthPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthPlan"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGrowthPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateGrowthPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrowthPlanInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["GrowthPlan"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    addGrowthPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrowthItemInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["GrowthPlan"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    removeGrowthPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                planId: components["schemas"]["Id"];
+                itemId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGrowthCandidates: {
+        parameters: {
+            query: {
+                service: "content" | "ugc_campaign" | "whatsapp_campaign" | "website" | "gbp_location";
+                brand?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthObjectList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGrowthAssets: {
+        parameters: {
+            query?: {
+                brand?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthAssetList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGrowthActivity: {
+        parameters: {
+            query?: {
+                service?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthActivityList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGrowthMetrics: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+                brand?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthMetrics"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getGrowthUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["GrowthUsage"];
+            404: components["responses"]["NotFound"];
         };
     };
     listWebsiteProjects: {

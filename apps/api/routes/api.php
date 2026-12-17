@@ -15,6 +15,7 @@ use App\Modules\Content\Http\Controllers\ContentController;
 use App\Modules\Feed\Http\Controllers\DiscoverController;
 use App\Modules\Feed\Http\Controllers\FeedController;
 use App\Modules\Feed\Http\Controllers\FeedSourceController;
+use App\Modules\Growth\Http\Controllers\GrowthController;
 use App\Modules\Identity\Http\Controllers\CurrentUserController;
 use App\Modules\Identity\Http\Controllers\EmailVerificationController;
 use App\Modules\Identity\Http\Controllers\NotificationController;
@@ -115,6 +116,28 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // Growth hub (feature flag "growth"): cross-service views read through each module's own
+            // permissions; plans need growth.manage.
+            Route::prefix('growth')->middleware('feature:growth')->group(function (): void {
+                $id = '[0-9a-fA-F-]{36}';
+                Route::middleware('permission:workspace.view')->group(function () use ($id): void {
+                    Route::get('map', [GrowthController::class, 'map'])->name('growth.map');
+                    Route::get('plans', [GrowthController::class, 'plans'])->name('growth.plans.index');
+                    Route::get('plans/{plan}', [GrowthController::class, 'showPlan'])->where('plan', $id)->name('growth.plans.show');
+                    Route::get('assets', [GrowthController::class, 'assets'])->name('growth.assets');
+                    Route::get('activity', [GrowthController::class, 'activity'])->name('growth.activity');
+                    Route::get('metrics', [GrowthController::class, 'metrics'])->name('growth.metrics');
+                    Route::get('usage', [GrowthController::class, 'usage'])->name('growth.usage');
+                });
+                Route::middleware('permission:growth.manage')->group(function () use ($id): void {
+                    Route::get('candidates', [GrowthController::class, 'candidates'])->name('growth.candidates');
+                    Route::post('plans', [GrowthController::class, 'storePlan'])->name('growth.plans.store');
+                    Route::patch('plans/{plan}', [GrowthController::class, 'updatePlan'])->where('plan', $id)->name('growth.plans.update');
+                    Route::delete('plans/{plan}', [GrowthController::class, 'destroyPlan'])->where('plan', $id)->name('growth.plans.destroy');
+                    Route::post('plans/{plan}/items', [GrowthController::class, 'addItem'])->where('plan', $id)->name('growth.items.store');
+                    Route::delete('plans/{plan}/items/{item}', [GrowthController::class, 'removeItem'])->where(['plan' => $id, 'item' => $id])->name('growth.items.destroy');
+                });
+            });
             // Local presence and reviews (feature flag "gbp"; fixture-only until the Google policy gate clears).
             Route::prefix('local-presence')->middleware('feature:gbp')->group(function (): void {
                 $id = '[0-9a-fA-F-]{36}';

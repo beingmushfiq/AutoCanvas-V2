@@ -13,4 +13,5 @@ return [
     'whatsapp' => (bool) env('FEATURE_WHATSAPP', $default),
     'website' => (bool) env('FEATURE_WEBSITE', $default),
     'gbp' => (bool) env('FEATURE_GBP', $default),
+    'growth' => (bool) env('FEATURE_GROWTH', $default),
 ];

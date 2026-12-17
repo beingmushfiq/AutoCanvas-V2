@@ -6,9 +6,9 @@ This guide gets a new Windows machine to the exact point development stopped, an
 
 ## 1. Where things stand
 
-- **Stages 0–10 and 11a–11d are done.** Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; Stage 11b added WhatsApp; Stage 11c added Website Studio; Stage 11d added local presence and reviews (fixture-only); see section 5.
-- **Next: Stage 11e** (cross-service orchestration; Stage 11 is split into sub-stages, see the plan) in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
-- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-163).
+- **Stages 0–11 are done** (Stage 11 as sub-stages 11a–11e). Phase 1 works end to end: sign up → workspace → brand → connect Test Network account → draft → approve → schedule → publish → reconcile. Stage 6 added the Social Hub feed (the default landing page) and Discover; Stage 7 added AI Studio with credits and bring-your-own keys; Stage 8 added comments, the Inbox, Analytics and notification preferences; Stage 9 added the Automation Center; Stage 10 added plans, billing, agencies and white-label; Stage 11a added UGC Studio; Stage 11b added WhatsApp; Stage 11c added Website Studio; Stage 11d added local presence and reviews (fixture-only); Stage 11e added the Growth hub; see section 5.
+- **Every planned stage is done** (roadmap phases 0–7). What remains: the partly done backlog items and open decisions (the latest is D-169), and the launch gates in [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md), such as provider app reviews and Google's written GBP policy guidance.
+- Every design decision so far is in [`DECISIONS.md`](DECISIONS.md) (D-001 to D-169).
 
 > Your local database, uploaded media and `.env` are **not** in Git and don't transfer (that's fine: everything is recreated locally). Make sure your latest work is pushed before switching machines.
 
@@ -165,6 +165,11 @@ Both should pass on a clean checkout of `main`.
 - Try it: Local Presence → confirm authorization → **Connect the sample account**, tick **Managed** on the verified locations, then answer reviews in Reviews (Add a sample review adds more).
 - Provider content is deleted after 30 days (`gbp:purge-expired`, hourly) and immediately on disconnect. Module `LocalPresence`. Decisions D-158 to D-163.
 - Before any real Google work: get Google's written guidance on the third-party policy path (E13-01), then build the adapter behind `BusinessProfileProvider`.
+
+## 5j. Stage 11e — Growth hub (done)
+
+- **Growth hub** (`/growth`, feature flag `FEATURE_GROWTH`): channels per brand, cross-service plans, per-service metrics with sources, the asset rights register, activity, and usage with estimated provider costs.
+- Provider prices in `config/growth.php` are placeholders and nothing is charged. Module `Growth`. Decisions D-164 to D-169.
 
 ## 6. Continuing with Claude Code
 

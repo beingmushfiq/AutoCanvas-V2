@@ -42,6 +42,7 @@ final class PermissionCatalog
         'website.publish' => 'Approve website pages, read form submissions, connect domains and publish or roll back sites',
         'location.manage' => 'Manage Google Business Profile locations and profile changes',
         'review.reply' => 'Approve and send public replies to customer reviews',
+        'growth.manage' => 'Plan cross-service growth campaigns',
     ];
 
     public const OWNER = 'owner';
@@ -68,7 +69,7 @@ final class PermissionCatalog
                 'workspace.view', 'workspace.manage', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
                 'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
-                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply',
+                'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
             ],
         ],
         'editor' => [
@@ -78,7 +79,7 @@ final class PermissionCatalog
             'permissions' => [
                 'workspace.view', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
-                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply',
+                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
             ],
         ],
         'contributor' => [

@@ -2,7 +2,7 @@
 
 This is the engineering backlog. Convert each task into an issue with an owner, estimate, acceptance criteria and linked test plan. Keep stories independently mergeable; do not make one giant “build AutoCanvas” ticket.
 
-## Progress (updated 19 Dec 2026, after Stage 11d)
+## Progress (updated 20 Dec 2026, after Stage 11e)
 
 `[x]` = done. Unticked items marked *Partly done* have working parts; the note says what's missing. Stage mapping and details are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md); decision IDs (D-…) refer to [`DECISIONS.md`](DECISIONS.md).
 
@@ -26,7 +26,7 @@ This is the engineering backlog. Convert each task into an issue with an owner, 
 | E14 WhatsApp Business automation | 11b | 6 | 2 | 0 |
 | E15 Website Studio & Development | 11c | 8 | 1 | 0 |
 | E13 Google Business Profile & Reviews | 11d (fixture-only) | 2 | 4 | 2 |
-| E18 | 11e | 0 | 0 | all |
+| E18 Cross-service growth orchestration | 11e | 4 | 1 | 0 |
 
 **Carry-over work** (the partly done items, grouped): external exception reporting and Playwright end-to-end tests; brand colours, fonts and location; a reusable connector contract harness; reviewer assignment and comment threads (Stage 8); provider webhooks (first real connector); the saved-view picker in the Social Hub; public discovery providers; AI research/strategy tasks, media generation, evaluation sets and low-balance alerts; client workspaces, tasks, contributor reply approval and AI analytics insights; scheduling and repurposing recipes, webhook triggers and branching in automations; other payment gateways, per-country tax, refunds and branded sign-in per domain.
 
@@ -231,10 +231,10 @@ Select tasks E00-01 through E00-04, E01-01 through E01-05, E02-01 through E02-06
 
 ## Epic E18 — Cross-service growth orchestration
 
-- [ ] E18-01 Unified brand service map: social accounts, Google locations, WhatsApp numbers, websites and UGC campaigns.
-- [ ] E18-02 Cross-service campaign planning and shared asset/rights references.
-- [ ] E18-03 Unified activity/audit center and notifications.
-- [ ] E18-04 Cross-service metrics with source definitions and no false metric equivalence.
-- [ ] E18-05 Shared entitlements and provider-cost pass-through ledger.
+- [x] E18-01 Unified brand service map: social accounts, Google locations, WhatsApp numbers, websites and UGC campaigns. — *Done: Stage 11e (D-164, D-165).*
+- [x] E18-02 Cross-service campaign planning and shared asset/rights references. — *Done (D-166, D-169).*
+- [ ] E18-03 Unified activity/audit center and notifications. — *Partly done: activity center (D-169); a unified notification center is open.*
+- [x] E18-04 Cross-service metrics with source definitions and no false metric equivalence. — *Done (D-167).*
+- [x] E18-05 Shared entitlements and provider-cost pass-through ledger. — *Done as a record-only ledger (D-168); charging is a commercial decision.*
 
 **Acceptance:** A single brand workspace can coordinate services without bypassing each module's tenancy, permissions, consent or external provider gates.

@@ -1,4 +1,5 @@
 import {
+  Rocket,
   Building2,
   CalendarDays,
   ChartColumn,
@@ -36,6 +37,7 @@ export type ModuleId =
   | 'localPresence'
   | 'reviews'
   | 'websites'
+  | 'growthHub'
   | 'analytics'
   | 'automation'
   | 'advertising'
@@ -59,7 +61,7 @@ export interface NavGroup {
   modules: AppModule[]
 }
 
-/** The 18 modules in Design.md §3, grouped for the sidebar. */
+/** The modules in Design.md §3 plus the Growth hub (D-164), grouped for the sidebar. */
 export const navGroups: NavGroup[] = [
   {
     id: 'discover',
@@ -91,6 +93,7 @@ export const navGroups: NavGroup[] = [
   {
     id: 'growth',
     modules: [
+      { id: 'growthHub', path: '/growth', icon: Rocket, plannedStage: null },
       { id: 'websites', path: '/websites', icon: Globe, plannedStage: null },
       { id: 'analytics', path: '/analytics', icon: ChartColumn, plannedStage: null },
       { id: 'automation', path: '/automation', icon: Workflow, plannedStage: null },

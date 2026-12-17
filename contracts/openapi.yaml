@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AutoCanvas API
-  version: 1.15.0-draft
+  version: 1.16.0-draft
   description: >-
     Contract baseline for core AutoCanvas and growth-service workflows. Extend this
     contract before implementing additional module endpoints. Browser authentication uses a
@@ -40,6 +40,8 @@ tags:
   - name: WhatsApp
   - name: Websites
   - name: UGC
+  - name: Growth
+    description: Cross-service plans, maps, metrics and costs.
 paths:
   /health/live:
     get:
@@ -4366,6 +4368,176 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/map:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Each brand's channels across services (social accounts, websites, WhatsApp numbers, locations, UGC campaigns)"
+      description: "Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: getGrowthMap
+      parameters:
+        - {name: brand, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        '200': {$ref: '#/components/responses/GrowthMap'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/plans:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Growth plans"
+      description: "Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: listGrowthPlans
+      responses:
+        '200': {$ref: '#/components/responses/GrowthPlanList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Growth]
+      summary: "Create a growth plan"
+      description: "Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: createGrowthPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GrowthPlanInput'}
+      responses:
+        '201': {$ref: '#/components/responses/GrowthPlan'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/plans/{planId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: planId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Growth]
+      summary: "A plan with its items and their live state"
+      description: "Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: getGrowthPlan
+      responses:
+        '200': {$ref: '#/components/responses/GrowthPlan'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Growth]
+      summary: "Change a plan"
+      description: "Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: updateGrowthPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GrowthPlanInput'}
+      responses:
+        '200': {$ref: '#/components/responses/GrowthPlan'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Growth]
+      summary: "Delete a plan (the referenced work is untouched)"
+      description: "Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: deleteGrowthPlan
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/plans/{planId}/items:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: planId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Growth]
+      summary: "Reference a post, UGC campaign, WhatsApp campaign, website or location in the plan"
+      description: "Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: addGrowthPlanItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GrowthItemInput'}
+      responses:
+        '201': {$ref: '#/components/responses/GrowthPlan'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/plans/{planId}/items/{itemId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: planId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: itemId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [Growth]
+      summary: "Remove a reference from the plan"
+      description: "Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: removeGrowthPlanItem
+      responses:
+        '204': {description: Done}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/candidates:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Objects of one service that can be added to a plan"
+      description: "Requires growth.manage. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: listGrowthCandidates
+      parameters:
+        - {name: service, in: query, required: true, schema: {type: string, enum: [content, ugc_campaign, whatsapp_campaign, website, gbp_location]}}
+        - {name: brand, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        '200': {$ref: '#/components/responses/GrowthObjectList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/assets:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Library assets with their rights, UGC licence and where they are used"
+      description: "Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: listGrowthAssets
+      parameters:
+        - {name: brand, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        '200': {$ref: '#/components/responses/GrowthAssetList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/activity:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Recent actions across services (no audit metadata)"
+      description: "Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: listGrowthActivity
+      parameters:
+        - {name: service, in: query, schema: {type: string}}
+      responses:
+        '200': {$ref: '#/components/responses/GrowthActivityList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/metrics:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Figures per service, each with its definition and source; never added together"
+      description: "Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: getGrowthMetrics
+      parameters:
+        - {name: days, in: query, schema: {type: integer, enum: [7, 30, 90], default: 30}}
+        - {name: brand, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        '200': {$ref: '#/components/responses/GrowthMetrics'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/usage:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Plan entitlements with use, and estimated provider costs this month (billing managers only)"
+      description: "Requires workspace.view. 404 while the growth feature flag is off. Results only include services the caller can see in their own modules."
+      operationId: getGrowthUsage
+      responses:
+        '200': {$ref: '#/components/responses/GrowthUsage'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /workspaces/{workspaceId}/websites:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -5055,6 +5227,78 @@ components:
       required: true
       schema: {type: string, minLength: 16, maxLength: 128}
   responses:
+    GrowthMap:
+      description: Service map
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GrowthMap'}
+    GrowthPlanList:
+      description: Plans
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/GrowthPlanData'}}
+    GrowthPlan:
+      description: Plan
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GrowthPlanData'}
+    GrowthObjectList:
+      description: Objects
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/GrowthObject'}}
+    GrowthAssetList:
+      description: Assets
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/GrowthAsset'}}
+    GrowthActivityList:
+      description: Activity
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {type: array, items: {$ref: '#/components/schemas/GrowthActivity'}}
+    GrowthMetrics:
+      description: Metrics
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GrowthMetrics'}
+    GrowthUsage:
+      description: Usage
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: {$ref: '#/components/schemas/GrowthUsage'}
     GbpOverview:
       description: Local presence overview
       content:
@@ -8085,6 +8329,168 @@ components:
         rating: {type: integer, minimum: 1, maximum: 5}
         comment: {type: [string, 'null'], maxLength: 2000}
         reviewer: {type: [string, 'null'], maxLength: 80}
+    GrowthObject:
+      type: object
+      required: [id, service, title, status, brand_id, link]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        service: {type: string, enum: [social_account, content, ugc_campaign, whatsapp_number, whatsapp_campaign, website, gbp_location]}
+        title: {type: string}
+        status: {type: string}
+        brand_id: {type: [string, 'null']}
+        link: {type: [string, 'null'], description: Where the object lives in the app.}
+    GrowthMap:
+      type: object
+      required: [services, brands]
+      properties:
+        services: {type: array, items: {type: string}}
+        brands:
+          type: array
+          items:
+            type: object
+            required: [id, name, channels, content]
+            properties:
+              id: {type: [string, 'null'], description: Null for channels not assigned to a brand.}
+              name: {type: string}
+              channels: {type: object, additionalProperties: {type: array, items: {$ref: '#/components/schemas/GrowthObject'}}}
+              content: {type: integer}
+    GrowthPlanItemData:
+      type: object
+      required: [id, service, ref_id, note, state, object]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        service: {type: string}
+        ref_id: {$ref: "#/components/schemas/Id"}
+        note: {type: [string, 'null']}
+        state: {type: string, enum: [ok, hidden, missing], description: "hidden: the caller can't see this service; missing: the object was deleted."}
+        object:
+          oneOf:
+            - {$ref: '#/components/schemas/GrowthObject'}
+            - {type: 'null'}
+    GrowthPlanData:
+      type: object
+      required: [id, name, brand_id, goal, starts_on, ends_on, status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        brand_id: {type: [string, 'null']}
+        goal: {type: [string, 'null']}
+        starts_on: {type: [string, 'null'], format: date}
+        ends_on: {type: [string, 'null'], format: date}
+        status: {type: string, enum: [planning, active, done]}
+        created_at: {type: string, format: date-time}
+        item_count: {type: integer}
+        items: {type: array, items: {$ref: '#/components/schemas/GrowthPlanItemData'}}
+    GrowthAsset:
+      type: object
+      required: [id, filename, brand_id, rights_status, alt_text, disclosure, ugc_licence, used_in]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        filename: {type: string}
+        brand_id: {type: [string, 'null']}
+        rights_status: {type: string, enum: [owned, licensed, unknown]}
+        alt_text: {type: [string, 'null']}
+        disclosure: {type: [string, 'null']}
+        ugc_licence:
+          type: [object, 'null']
+          required: [status, channels, ends_on]
+          properties:
+            status: {type: string, enum: [active, expiring, expired, missing]}
+            channels: {type: array, items: {type: string}}
+            ends_on: {type: [string, 'null'], format: date}
+        used_in:
+          type: object
+          required: [content, website_pages]
+          properties:
+            content: {type: integer}
+            website_pages: {type: [integer, 'null'], description: Null when the caller can't see websites.}
+    GrowthActivity:
+      type: object
+      required: [id, service, action, subject_type, subject_id, actor, at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        service: {type: string}
+        action: {type: string}
+        subject_type: {type: [string, 'null']}
+        subject_id: {type: [string, 'null']}
+        actor: {type: [string, 'null']}
+        at: {type: string, format: date-time}
+    GrowthMetric:
+      type: object
+      required: [key, label, value, unit, definition, source, comparable]
+      properties:
+        key: {type: string}
+        label: {type: string}
+        value: {type: [number, 'null']}
+        unit: {type: string}
+        definition: {type: string}
+        source: {type: string, enum: [autocanvas, network, provider, fixture, simulated]}
+        comparable: {type: boolean, description: True only for figures AutoCanvas counts the same way everywhere.}
+    GrowthMetrics:
+      type: object
+      required: [days, groups]
+      properties:
+        days: {type: integer}
+        groups:
+          type: array
+          items:
+            type: object
+            required: [service, metrics]
+            properties:
+              service: {type: string, enum: [content, whatsapp, website, reviews, ugc]}
+              metrics: {type: array, items: {$ref: '#/components/schemas/GrowthMetric'}}
+    GrowthUsage:
+      type: object
+      required: [plan, entitlements, costs]
+      properties:
+        plan: {type: string}
+        entitlements:
+          type: array
+          items:
+            type: object
+            required: [key, label, limit, used]
+            properties:
+              key: {type: string}
+              label: {type: string}
+              limit: {type: [integer, boolean, 'null']}
+              used: {type: [integer, 'null']}
+        costs:
+          type: [object, 'null']
+          description: Estimated provider costs this month, recorded only; nothing is charged. Null unless the caller has billing.manage.
+          required: [month, currency, placeholder, total_micros, lines]
+          properties:
+            month: {type: string}
+            currency: {type: string}
+            placeholder: {type: boolean}
+            total_micros: {type: integer}
+            lines:
+              type: array
+              items:
+                type: object
+                required: [service, provider, item, quantity, total_micros, simulated]
+                properties:
+                  service: {type: string}
+                  provider: {type: string}
+                  item: {type: string}
+                  quantity: {type: integer}
+                  total_micros: {type: integer}
+                  simulated: {type: boolean}
+    GrowthPlanInput:
+      type: object
+      properties:
+        name: {type: string, maxLength: 120}
+        brand_id: {type: [string, 'null']}
+        goal: {type: [string, 'null'], maxLength: 1000}
+        starts_on: {type: [string, 'null'], format: date}
+        ends_on: {type: [string, 'null'], format: date}
+        status: {type: string, enum: [planning, active, done]}
+    GrowthItemInput:
+      type: object
+      required: [service, ref_id]
+      properties:
+        service: {type: string, enum: [content, ugc_campaign, whatsapp_campaign, website, gbp_location]}
+        ref_id: {$ref: "#/components/schemas/Id"}
+        note: {type: [string, 'null'], maxLength: 300}
     WebsiteBrief:
       type: object
       properties:
