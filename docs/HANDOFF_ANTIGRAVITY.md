@@ -32,7 +32,7 @@ cross-service **Growth hub**. Monorepo:
   (`feat(growth): add Stage 11e Growth hub …`).
 - **Stage 12 (Release hardening): COMPLETE but NOT yet committed.** It sits in the working tree
   (see `git status`). It must be committed before Stage 13 — see §8 for the exact message and the
-  files involved. Decisions **D-171 – D-177** record every choice (`docs/DECISIONS.md`).
+  files involved. Decisions **D-171 – D-178** record every choice (`docs/DECISIONS.md`).
 - **Next up: Stage 13 — Content and AI carry-over** (`docs/DEVELOPMENT_PLAN.md §1b`): brand
   colours/fonts/location, the saved-view picker, per-network post variants, AI research/strategy/
   translation tasks, AI output evaluation & moderation, low-credit alerts, and **AI image
@@ -45,7 +45,7 @@ set-if-absent security headers · readiness probes (db/cache/queue/storage) + a 
 `/metrics` endpoint + a scheduler heartbeat · self-serve personal-data export and permission-gated
 per-record deletion · a kill-switch rehearsal test and a MySQL down-migration/rollback drill ·
 a dependency audit (`composer audit` clean after Symfony → v8.2.2, Guzzle → 8.8.1) · keyboard /
-screen-reader tests for the shared components. **Still open:** a written threat-model document.
+screen-reader tests for the shared components · a written STRIDE threat model, `docs/THREAT_MODEL.md` (D-178). **No open items remain in Stage 12 scope.**
 
 ---
 
@@ -227,7 +227,7 @@ project expects:
 | You want… | Go to |
 |---|---|
 | Current state & next steps | this file + `docs/DEVELOPMENT_PLAN.md §1b` |
-| Every decision + rationale | `docs/DECISIONS.md` (Stage 12 = D-171 – D-177) |
+| Every decision + rationale | `docs/DECISIONS.md` (Stage 12 = D-171 – D-178) |
 | Task-level backlog | `docs/IMPLEMENTATION_BACKLOG.md` |
 | The API contract | `contracts/openapi.yaml` |
 | Permission keys & roles | `apps/api/app/Modules/Tenancy/Application/PermissionCatalog.php` |
