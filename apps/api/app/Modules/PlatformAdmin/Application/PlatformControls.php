@@ -40,6 +40,7 @@ final class PlatformControls
         'feature.gbp' => ['category' => 'feature', 'default' => true, 'description' => 'Enable Local Presence & Reviews module (remains policy-gated).'],
         'feature.growth' => ['category' => 'feature', 'default' => true, 'description' => 'Enable Growth Hub cross-service orchestration.'],
         'feature.crm' => ['category' => 'feature', 'default' => true, 'description' => 'Enable canonical AI-native CRM module.'],
+        'feature.advertising' => ['category' => 'feature', 'default' => true, 'description' => 'Enable Advertising Management Suite across workspaces.'],
     ];
 
     public static function defaultFor(string $key): bool

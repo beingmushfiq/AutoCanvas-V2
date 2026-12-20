@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Advertising\Application\AdvertisingProviderRegistry;
 use App\Modules\Agency\Application\DnsTxtResolver;
 use App\Modules\Agency\Application\TxtResolver;
 use App\Modules\Ai\Application\ImageProviderCatalog;
@@ -55,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
             'openai' => new OpenAiImageProvider,
         ], $app->make(SecretVault::class)));
         $this->app->singleton(MediaStorage::class, fn () => new DiskMediaStorage((string) config('media.disk')));
+        $this->app->singleton(AdvertisingProviderRegistry::class, fn () => new AdvertisingProviderRegistry);
 
         $this->app->singleton(SecretVault::class, fn () => new LocalSecretVault(
             config('secrets.local_key'),

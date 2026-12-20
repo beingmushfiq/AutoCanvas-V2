@@ -228,6 +228,16 @@ Trust boundaries:
       for human resolution; AI brief redacts raw email/phone; CSV export neutralizes formulas;
       `crm-contacts` registered in `PersonalDataRegistry`; all routes covered in
       `CrossTenantIsolationTest`.
+- [x] Re-run this model for **Track 3 Phase A & B Advertising Foundation** (fake data/capabilities,
+      AI budget escalation, currency confusion, cross-tenant leakage, kill-switch bypass, RBAC
+      separation of duties, audit tampering). *Closed for Phase B (D-210–D-213):* zero simulated
+      providers/accounts/metrics in runtime; missing credentials fail closed with `503
+      advertising.not_configured`; AI budget increases and limit removals are hard-blocked at ALL
+      autonomy levels (1–4) with `403`; currency mismatches reject with `422`; `PlatformControls`
+      kill switches block mutations with `503` while reads stay live; 32 `ads.*` permissions enforce
+      separation of duties; `AdvertisingAuditLog` is append-only; all 10 routes pass
+      `CrossTenantIsolationTest`. *Still open:* re-model OAuth callback/token storage & provider
+      write mutations as Phase C/D adapters land.
 - [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
       missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
       (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;

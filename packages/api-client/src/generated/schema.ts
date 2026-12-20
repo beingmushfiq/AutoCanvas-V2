@@ -4,6 +4,192 @@
  */
 
 export interface paths {
+    "/workspaces/{workspaceId}/advertising/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List advertising providers with pinned API versions and honest readiness states
+         * @description Requires ads.view. 404 while advertising feature flag is off.
+         */
+        get: operations["listAdvertisingProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List connected advertiser accounts for this workspace
+         * @description Requires ads.accounts.view.
+         */
+        get: operations["listAdvertisingAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/accounts/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Initiate OAuth connection for an advertiser account
+         * @description Requires ads.accounts.connect. Enforces plan entitlement ad_accounts, kill switches, and provider credentials (503 advertising.not_configured if unconfigured).
+         */
+        post: operations["connectAdvertisingAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get advertiser account detail and health
+         * @description Requires ads.accounts.view.
+         */
+        get: operations["getAdvertisingAccount"];
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect an advertiser account
+         * @description Requires ads.accounts.disconnect.
+         */
+        delete: operations["disconnectAdvertisingAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/accounts/{accountId}/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get verified capability registry states for an advertiser account
+         * @description Requires ads.accounts.view.
+         */
+        get: operations["getAdvertisingAccountCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/guardrails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List financial guardrails and AI autonomy policies (defaults strictly to Level 1)
+         * @description Requires ads.budgets.view.
+         */
+        get: operations["listAdvertisingGuardrails"];
+        /**
+         * Create or update a scoped financial guardrail and AI autonomy policy
+         * @description Requires ads.budgets.manage. AI budget increases remain hard-blocked at all autonomy levels (1-4).
+         */
+        put: operations["upsertAdvertisingGuardrail"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List append-only advertising audit logs for this workspace
+         * @description Requires ads.view.
+         */
+        get: operations["listAdvertisingAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/fx-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List verified FX rates (explicit source and timestamp; never guessed)
+         * @description Requires ads.reports.view.
+         */
+        get: operations["listAdvertisingFxRates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/crm/contacts": {
         parameters: {
             query?: never;
@@ -9796,6 +9982,77 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
         };
+        AdProviderDescriptor: {
+            /** @enum {string} */
+            key: "meta" | "google" | "tiktok" | "linkedin";
+            name: string;
+            api_version: string;
+            hierarchy: string;
+            /** @enum {string} */
+            status: "available" | "awaiting_credentials" | "awaiting_approval" | "temporarily_disabled";
+            configured: boolean;
+            docs_url: string;
+            limitations?: string[];
+            required_env?: string[];
+        };
+        AdAccount: {
+            id: components["schemas"]["Id"];
+            provider: string;
+            external_account_id: string;
+            name: string;
+            currency: string;
+            timezone: string;
+            status: string;
+            health?: string;
+            /** Format: uuid */
+            brand_id?: string | null;
+            /** Format: date-time */
+            last_synced_at?: string | null;
+        };
+        AdCapability: {
+            provider: string;
+            api_product: string;
+            resource_type: string;
+            operation: string;
+            /** @enum {string} */
+            state: "AVAILABLE" | "LIMITED" | "READ_ONLY" | "REQUIRES_APPROVAL" | "REQUIRES_ACCOUNT_SETUP" | "UNAVAILABLE" | "DEPRECATED" | "TEMPORARILY_DISABLED";
+            required_permission?: string | null;
+            api_version: string;
+            restriction_reason?: string | null;
+            /** Format: date-time */
+            verified_at?: string | null;
+        };
+        AdBudgetPolicy: {
+            id?: string | null;
+            scope: string;
+            scope_id: string;
+            currency: string;
+            max_daily_spend_minor?: number | null;
+            max_lifetime_spend_minor?: number | null;
+            max_monthly_spend_minor?: number | null;
+            max_budget_increase_pct: number;
+            warning_threshold_pct: number;
+            auto_pause_enabled: boolean;
+            autonomy_level: number;
+        };
+        AdAuditLog: {
+            id: components["schemas"]["Id"];
+            action: string;
+            actor_name?: string | null;
+            target_type?: string | null;
+            target_id?: string | null;
+            request_id?: string | null;
+            /** Format: date-time */
+            occurred_at: string;
+        };
+        FxRate: {
+            base_currency: string;
+            quote_currency: string;
+            rate_decimal: string;
+            source: string;
+            /** Format: date-time */
+            as_of_at: string;
+        };
     };
     responses: {
         /** @description Service map */
@@ -10776,6 +11033,292 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listAdvertisingProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Provider list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdProviderDescriptor"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdvertisingAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accounts list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdAccount"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    connectAdvertisingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    provider: "meta" | "google" | "tiktok" | "linkedin";
+                    /** Format: uuid */
+                    brand_id?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OAuth authorization URL */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string;
+                            provider: string;
+                        };
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            /** @description Provider credentials/approval not configured or kill switch active */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAdvertisingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdAccount"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    disconnectAdvertisingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAdvertisingAccountCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Capabilities list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCapability"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdvertisingGuardrails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Guardrail policies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdBudgetPolicy"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    upsertAdvertisingGuardrail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "organization" | "workspace" | "brand" | "account" | "campaign";
+                    scope_id: string;
+                    currency: string;
+                    max_daily_spend_minor?: number | null;
+                    max_lifetime_spend_minor?: number | null;
+                    max_monthly_spend_minor?: number | null;
+                    max_budget_increase_pct?: number;
+                    warning_threshold_pct?: number;
+                    auto_pause_enabled?: boolean;
+                    autonomy_level: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved policy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdBudgetPolicy"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listAdvertisingAuditLogs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audit logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdAuditLog"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdvertisingFxRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FX rates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FxRate"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     listCrmContacts: {
         parameters: {
             query?: {

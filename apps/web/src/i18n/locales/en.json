@@ -3154,5 +3154,74 @@
       "create": "Add company",
       "none": "No companies yet."
     }
+  },
+  "advertising": {
+    "description": "Manage official advertiser integrations, verified API capabilities, financial guardrails, and audit history. AutoCanvas never simulates accounts or metrics.",
+    "offTitle": "Advertising suite is turned off",
+    "offBody": "This feature flag is currently disabled for your environment.",
+    "billingNotice": "No ad wallet: advertising spend is billed directly to your own Meta, Google, TikTok, or LinkedIn accounts. AutoCanvas bills only for your SaaS subscription.",
+    "tabs": {
+      "providers": "Providers",
+      "accounts": "Ad Accounts",
+      "guardrails": "Guardrails & AI Autonomy",
+      "fx": "FX Rates",
+      "audit": "Audit Log"
+    },
+    "providers": {
+      "version": "Pinned API version",
+      "hierarchy": "Native hierarchy",
+      "requiredEnv": "Required environment keys",
+      "docs": "Official documentation",
+      "status": {
+        "available": "Available",
+        "awaiting_credentials": "Awaiting credentials",
+        "awaiting_approval": "Awaiting provider approval",
+        "temporarily_disabled": "Temporarily disabled"
+      }
+    },
+    "accounts": {
+      "connectTitle": "Connect an advertiser account",
+      "connect": {
+        "meta": "Connect Meta Ads",
+        "google": "Connect Google Ads",
+        "tiktok": "Connect TikTok Ads",
+        "linkedin": "Connect LinkedIn Ads"
+      },
+      "emptyTitle": "No advertiser accounts connected",
+      "emptyBody": "Connect an authorized Meta, Google, TikTok, or LinkedIn account once provider credentials and approvals are configured."
+    },
+    "guardrails": {
+      "aiHardBlockNotice": "AI safety rule: AI agents are hard-blocked server-side from increasing advertising spend or removing spending limits at all autonomy levels (1–4).",
+      "formTitle": "Update financial guardrail policy",
+      "scope": "Scope",
+      "currency": "Currency (ISO 4217)",
+      "maxDailyMinor": "Max daily spend (minor units)",
+      "maxIncreasePct": "Max budget increase (%)",
+      "warningPct": "Warning threshold (%)",
+      "autonomyLevel": "AI autonomy level",
+      "levels": {
+        "1": "Level 1 — Recommendations only (default)",
+        "2": "Level 2 — Approval required",
+        "3": "Level 3 — Controlled autonomy (no spend increases)",
+        "4": "Level 4 — Policy-driven autonomy (no spend increases)"
+      },
+      "autoPause": "Enable auto-pause when spend reaches configured cap",
+      "save": "Save guardrail policy",
+      "saved": "Guardrail policy saved and logged.",
+      "currentTitle": "Active guardrail policies",
+      "levelBadge": "Level {{level}}"
+    },
+    "fx": {
+      "emptyTitle": "No verified FX rates stored",
+      "emptyBody": "AutoCanvas preserves original account currencies and never guesses exchange rates. Converted totals appear only when explicit rates are recorded.",
+      "pair": "Pair",
+      "rate": "Rate",
+      "source": "Source",
+      "asOf": "As of"
+    },
+    "audit": {
+      "emptyTitle": "No advertising audit events yet",
+      "emptyBody": "All connection attempts, guardrail updates, and future campaign operations are recorded in this append-only log."
+    }
   }
 }

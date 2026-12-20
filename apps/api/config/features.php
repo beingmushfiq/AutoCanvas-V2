@@ -15,4 +15,5 @@ return [
     'gbp' => (bool) env('FEATURE_GBP', $default),
     'growth' => (bool) env('FEATURE_GROWTH', $default),
     'crm' => (bool) env('FEATURE_CRM', $default),
+    'advertising' => (bool) env('FEATURE_ADVERTISING', $default),
 ];

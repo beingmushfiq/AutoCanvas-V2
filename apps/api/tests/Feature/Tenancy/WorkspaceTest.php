@@ -68,7 +68,7 @@ it('lists system roles with their permissions', function (): void {
         ->assertJsonCount(6, 'data')
         ->assertJsonPath('data.0.key', 'owner')
         ->assertJsonPath('data.4.key', 'viewer')
-        ->assertJsonPath('data.4.permissions', ['analytics.view', 'brand.view', 'crm.view', 'workspace.view'])
+        ->assertJsonPath('data.4.permissions', ['ads.reports.view', 'ads.view', 'analytics.view', 'brand.view', 'crm.view', 'workspace.view'])
         ->assertJsonPath('data.5.key', 'creator')
         ->assertJsonPath('data.5.permissions', ['ugc.submit']);
 });

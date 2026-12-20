@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Advertising\Http\Controllers\AdvertisingController;
 use App\Modules\Agency\Http\Controllers\AgencyController;
 use App\Modules\Ai\Http\Controllers\AiController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
@@ -148,6 +149,23 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // Advertising Management Suite (Track 3 — official APIs only, zero simulated data in runtime).
+            Route::prefix('advertising')->middleware('feature:advertising')->group(function (): void {
+                $id = '[0-9a-fA-F-]{36}';
+                Route::get('providers', [AdvertisingController::class, 'providers'])->middleware('permission:ads.view')->name('advertising.providers.index');
+                Route::get('audit-logs', [AdvertisingController::class, 'auditLogs'])->middleware('permission:ads.view')->name('advertising.audit-logs.index');
+                Route::get('fx-rates', [AdvertisingController::class, 'fxRates'])->middleware('permission:ads.reports.view')->name('advertising.fx-rates.index');
+
+                Route::get('accounts', [AdvertisingController::class, 'accounts'])->middleware('permission:ads.accounts.view')->name('advertising.accounts.index');
+                Route::post('accounts/connect', [AdvertisingController::class, 'connect'])->middleware(['permission:ads.accounts.connect', 'throttle:oauth-start'])->name('advertising.accounts.connect');
+                Route::get('accounts/{accountId}', [AdvertisingController::class, 'showAccount'])->where('accountId', $id)->middleware('permission:ads.accounts.view')->name('advertising.accounts.show');
+                Route::delete('accounts/{accountId}', [AdvertisingController::class, 'disconnectAccount'])->where('accountId', $id)->middleware('permission:ads.accounts.disconnect')->name('advertising.accounts.destroy');
+                Route::get('accounts/{accountId}/capabilities', [AdvertisingController::class, 'capabilities'])->where('accountId', $id)->middleware('permission:ads.accounts.view')->name('advertising.accounts.capabilities');
+
+                Route::get('guardrails', [AdvertisingController::class, 'guardrails'])->middleware('permission:ads.budgets.view')->name('advertising.guardrails.index');
+                Route::put('guardrails', [AdvertisingController::class, 'upsertGuardrail'])->middleware('permission:ads.budgets.manage')->name('advertising.guardrails.upsert');
+            });
+
             // CRM Core (feature flag "crm"): deterministic identity resolution, pipelines, unified timeline, and CrmSyncPort.
             Route::prefix('crm')->middleware('feature:crm')->group(function (): void {
                 $id = '[0-9a-fA-F-]{36}';

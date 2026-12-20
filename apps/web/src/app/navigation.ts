@@ -99,7 +99,7 @@ export const navGroups: NavGroup[] = [
       { id: 'websites', path: '/websites', icon: Globe, plannedStage: null },
       { id: 'analytics', path: '/analytics', icon: ChartColumn, plannedStage: null },
       { id: 'automation', path: '/automation', icon: Workflow, plannedStage: null },
-      { id: 'advertising', path: '/advertising', icon: Megaphone, plannedStage: 'later' },
+      { id: 'advertising', path: '/advertising', icon: Megaphone, plannedStage: null },
     ],
   },
   {
