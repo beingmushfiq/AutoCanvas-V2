@@ -18,11 +18,11 @@ describe('app shell', () => {
     expect(screen.getByRole('tab', { name: 'For You' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('lists all 21 modules in grouped navigation', async () => {
+  it('lists all 22 modules in grouped navigation', async () => {
     renderApp('/home')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
-    expect(within(nav).getAllByRole('link')).toHaveLength(21)
-    expect(allModules).toHaveLength(21)
+    expect(within(nav).getAllByRole('link')).toHaveLength(22)
+    expect(allModules).toHaveLength(22)
     expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 

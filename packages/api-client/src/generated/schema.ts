@@ -4,6 +4,286 @@
  */
 
 export interface paths {
+    "/workspaces/{workspaceId}/crm/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List CRM contacts
+         * @description Requires crm.view. 404 while crm feature flag is off.
+         */
+        get: operations["listCrmContacts"];
+        put?: never;
+        /**
+         * Create or deterministically link a CRM contact
+         * @description Requires crm.manage. Matches normalized email or E.164 phone; ambiguous conflicts return 409 crm.identity_conflict instead of destructive auto-merge.
+         */
+        post: operations["createCrmContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/contacts/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Export CRM contacts as formula-neutralized CSV
+         * @description Requires crm.export.
+         */
+        get: operations["exportCrmContacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/contacts/{contactId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Contact detail with linked identities, deals, timeline and score factors
+         * @description Requires crm.view.
+         */
+        get: operations["getCrmContact"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a CRM contact
+         * @description Requires crm.manage.
+         */
+        delete: operations["deleteCrmContact"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a CRM contact
+         * @description Requires crm.manage.
+         */
+        patch: operations["updateCrmContact"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/contacts/{contactId}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Manually merge another contact into this canonical contact
+         * @description Requires crm.manage. Moves identities, deals, and timeline non-destructively.
+         */
+        post: operations["mergeCrmContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/contacts/{contactId}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Append a note, call, or meeting event to the unified timeline
+         * @description Requires crm.manage.
+         */
+        post: operations["addCrmTimelineEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/contacts/{contactId}/ai-brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate an evidence-grounded next-best-action brief using redacted metadata only
+         * @description Requires crm.view. Raw email and phone are never sent to AI models.
+         */
+        post: operations["generateCrmAiBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List CRM companies
+         * @description Requires crm.view.
+         */
+        get: operations["listCrmCompanies"];
+        put?: never;
+        /**
+         * Create a CRM company
+         * @description Requires crm.manage.
+         */
+        post: operations["createCrmCompany"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/companies/{companyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                companyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a CRM company
+         * @description Requires crm.manage.
+         */
+        delete: operations["deleteCrmCompany"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a CRM company
+         * @description Requires crm.manage.
+         */
+        patch: operations["updateCrmCompany"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/pipelines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List CRM pipelines (auto-seeds default sales pipeline on first read)
+         * @description Requires crm.view.
+         */
+        get: operations["listCrmPipelines"];
+        put?: never;
+        /**
+         * Create a custom CRM pipeline
+         * @description Requires crm.manage.
+         */
+        post: operations["createCrmPipeline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/deals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List CRM deals (original currency preserved, never summed across currencies)
+         * @description Requires crm.view.
+         */
+        get: operations["listCrmDeals"];
+        put?: never;
+        /**
+         * Create a CRM deal
+         * @description Requires crm.manage.
+         */
+        post: operations["createCrmDeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/crm/deals/{dealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                dealId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a CRM deal
+         * @description Requires crm.manage.
+         */
+        delete: operations["deleteCrmDeal"];
+        options?: never;
+        head?: never;
+        /**
+         * Update deal stage, amount, or status
+         * @description Requires crm.manage.
+         */
+        patch: operations["updateCrmDeal"];
+        trace?: never;
+    };
     "/admin/health": {
         parameters: {
             query?: never;
@@ -9429,6 +9709,93 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
         };
+        CrmContact: {
+            id: components["schemas"]["Id"];
+            full_name: string;
+            email?: string | null;
+            phone?: string | null;
+            /** Format: uuid */
+            company_id?: string | null;
+            company_name?: string | null;
+            /** Format: uuid */
+            owner_id?: string | null;
+            /** Format: uuid */
+            brand_id?: string | null;
+            /** @enum {string} */
+            lifecycle: "lead" | "prospect" | "customer" | "churned";
+            source?: string | null;
+            score: number;
+            score_factors?: {
+                [key: string]: unknown;
+            }[];
+            consent_marketing: boolean;
+            attribution?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CrmContactDetail: components["schemas"]["CrmContact"] & {
+            identities: {
+                id: components["schemas"]["Id"];
+                channel: string;
+                external_id: string;
+                label?: string | null;
+            }[];
+            deals: components["schemas"]["CrmDeal"][];
+            timeline: components["schemas"]["CrmTimelineEvent"][];
+        };
+        CrmCompany: {
+            id: components["schemas"]["Id"];
+            name: string;
+            domain?: string | null;
+            industry?: string | null;
+            notes?: string | null;
+            contact_count?: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CrmPipeline: {
+            id: components["schemas"]["Id"];
+            name: string;
+            is_default: boolean;
+            stages: {
+                key: string;
+                label: string;
+                won?: boolean;
+                lost?: boolean;
+            }[];
+        };
+        CrmDeal: {
+            id: components["schemas"]["Id"];
+            pipeline_id: components["schemas"]["Id"];
+            /** Format: uuid */
+            contact_id?: string | null;
+            /** Format: uuid */
+            company_id?: string | null;
+            title: string;
+            stage_key: string;
+            amount_minor: number;
+            currency: string;
+            /** @enum {string} */
+            status: "open" | "won" | "lost";
+            /** Format: date */
+            expected_close_on?: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CrmTimelineEvent: {
+            id: components["schemas"]["Id"];
+            contact_id: components["schemas"]["Id"];
+            /** Format: uuid */
+            deal_id?: string | null;
+            type: string;
+            source: string;
+            summary: string;
+            actor_name?: string | null;
+            /** Format: date-time */
+            occurred_at: string;
+        };
     };
     responses: {
         /** @description Service map */
@@ -10409,6 +10776,594 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listCrmContacts: {
+        parameters: {
+            query?: {
+                q?: string;
+                lifecycle?: "lead" | "prospect" | "customer" | "churned";
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contacts list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmContact"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createCrmContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    full_name: string;
+                    /** Format: email */
+                    email?: string | null;
+                    phone?: string | null;
+                    /** Format: uuid */
+                    company_id?: string | null;
+                    /** Format: uuid */
+                    brand_id?: string | null;
+                    /** @enum {string} */
+                    lifecycle?: "lead" | "prospect" | "customer" | "churned";
+                    source?: string | null;
+                    consent_marketing?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Created contact */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmContact"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    exportCrmContacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCrmContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contact detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmContactDetail"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCrmContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCrmContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    full_name?: string;
+                    /** @enum {string} */
+                    lifecycle?: "lead" | "prospect" | "customer" | "churned";
+                    /** Format: uuid */
+                    company_id?: string | null;
+                    /** Format: uuid */
+                    owner_id?: string | null;
+                    consent_marketing?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmContact"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    mergeCrmContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    source_contact_id: components["schemas"]["Id"];
+                };
+            };
+        };
+        responses: {
+            /** @description Merged contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmContactDetail"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    addCrmTimelineEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    type: "note" | "call" | "meeting";
+                    summary: string;
+                    /** Format: uuid */
+                    deal_id?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Event added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmTimelineEvent"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    generateCrmAiBrief: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                contactId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Brief generated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            score: number;
+                            factors: string[];
+                            summary: string;
+                            next_action: string;
+                            pii_redacted: boolean;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCrmCompanies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Companies list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmCompany"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createCrmCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    domain?: string | null;
+                    industry?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created company */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmCompany"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCrmCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                companyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCrmCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                companyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    domain?: string | null;
+                    industry?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated company */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmCompany"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCrmPipelines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pipelines list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmPipeline"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createCrmPipeline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    stages: {
+                        key: string;
+                        label: string;
+                        won?: boolean;
+                        lost?: boolean;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Created pipeline */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmPipeline"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCrmDeals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deals list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmDeal"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createCrmDeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pipeline_id: components["schemas"]["Id"];
+                    title: string;
+                    stage_key: string;
+                    /** Format: uuid */
+                    contact_id?: string | null;
+                    /** Format: uuid */
+                    company_id?: string | null;
+                    amount_minor?: number;
+                    currency?: string;
+                    /** Format: date */
+                    expected_close_on?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created deal */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmDeal"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCrmDeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                dealId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCrmDeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                dealId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    stage_key?: string;
+                    amount_minor?: number;
+                    currency?: string;
+                    /** @enum {string} */
+                    status?: "open" | "won" | "lost";
+                    /** Format: date */
+                    expected_close_on?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated deal */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CrmDeal"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     getAdminHealth: {
         parameters: {
             query?: never;

@@ -39,6 +39,7 @@ final class PlatformControls
         'feature.website' => ['category' => 'feature', 'default' => true, 'description' => 'Enable Website Studio module across workspaces.'],
         'feature.gbp' => ['category' => 'feature', 'default' => true, 'description' => 'Enable Local Presence & Reviews module (remains policy-gated).'],
         'feature.growth' => ['category' => 'feature', 'default' => true, 'description' => 'Enable Growth Hub cross-service orchestration.'],
+        'feature.crm' => ['category' => 'feature', 'default' => true, 'description' => 'Enable canonical AI-native CRM module.'],
     ];
 
     public static function defaultFor(string $key): bool

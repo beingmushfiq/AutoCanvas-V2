@@ -15,6 +15,8 @@ use App\Modules\Ai\Providers\OpenAiProvider;
 use App\Modules\Ai\Providers\SimulatedImageProvider;
 use App\Modules\Ai\Providers\SimulatedProvider;
 use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
+use App\Modules\Crm\Application\LocalCrmAdapter;
+use App\Modules\Crm\Contracts\CrmSyncPort;
 use App\Modules\Feed\Fetching\DnsHostResolver;
 use App\Modules\Feed\Fetching\HostResolver;
 use App\Modules\Media\Application\DiskMediaStorage;
@@ -39,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HostResolver::class, DnsHostResolver::class);
+        $this->app->bind(CrmSyncPort::class, LocalCrmAdapter::class);
         $this->app->bind(\App\Modules\Website\Hosting\TxtResolver::class, \App\Modules\Website\Hosting\DnsTxtResolver::class);
         $this->app->bind(TxtResolver::class, DnsTxtResolver::class);
         $this->app->singleton(ProviderCatalog::class, fn ($app) => new ProviderCatalog([

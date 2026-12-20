@@ -28,11 +28,11 @@ cross-service **Growth hub**. Monorepo:
 
 ## 2. Where development is right now
 
-- **Stages 0–17: done, committed, and pushed.** Latest commit on `main`: `21f6352`
-  (`feat(billing): Stage 17 — bKash & Nagad gateways …`).
-- **Stage 18 (Isolated `/admin` Platform Operator Master Control Panel): implemented in working tree**
-  (awaiting owner approval to commit, plus MySQL 8.4 / Playwright e2e run in CI or Docker host). Decisions **D-202 – D-205**.
-- **Next up: Stage 19** (canonical AI-Native CRM Core with `CrmSyncPort`, unified timeline, identity resolution), followed by **Track 3: Advertising Management Suite Phases A–K**,
+- **Stages 0–18: done, committed, and pushed.** Latest commit on `main`: `3ac10a1`
+  (`feat(platform-admin): Stage 18 — isolated /admin operator panel …`).
+- **Stage 19 (Canonical AI-Native CRM Core): implemented in working tree**
+  (awaiting owner approval to commit, plus MySQL 8.4 / Playwright e2e run in CI or Docker host). Decisions **D-206 – D-209**. **Track 2 is complete.**
+- **Next up: Track 3 — Complete Advertising Management Suite (Phases A–K)**, starting with Phase A (all 15 `docs/advertising/*.md` docs + provider capability/approval matrix + architecture), then Phase B–K real official API integrations (Meta `v27.0`, Google Ads `v26.x`, TikTok Smart+, LinkedIn `202611`).
   then Stage 17 (bKash/Nagad) → Stage 18 (Platform Operator `/admin`) → Stage 19 (CRM Core)
   → Advertising Management Suite Phases A–K.
 

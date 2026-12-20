@@ -13,6 +13,7 @@ use App\Modules\Collaboration\Http\Controllers\CollaborationController;
 use App\Modules\Collaboration\Http\Controllers\TaskController;
 use App\Modules\Content\Http\Controllers\CalendarController;
 use App\Modules\Content\Http\Controllers\ContentController;
+use App\Modules\Crm\Http\Controllers\CrmController;
 use App\Modules\Feed\Http\Controllers\DiscoverController;
 use App\Modules\Feed\Http\Controllers\FeedController;
 use App\Modules\Feed\Http\Controllers\FeedSourceController;
@@ -147,6 +148,34 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
+            // CRM Core (feature flag "crm"): deterministic identity resolution, pipelines, unified timeline, and CrmSyncPort.
+            Route::prefix('crm')->middleware('feature:crm')->group(function (): void {
+                $id = '[0-9a-fA-F-]{36}';
+                Route::middleware('permission:crm.view')->group(function () use ($id): void {
+                    Route::get('contacts', [CrmController::class, 'contacts'])->name('crm.contacts.index');
+                    Route::get('contacts/{contactId}', [CrmController::class, 'showContact'])->where('contactId', $id)->name('crm.contacts.show');
+                    Route::post('contacts/{contactId}/ai-brief', [CrmController::class, 'aiBrief'])->where('contactId', $id)->name('crm.contacts.ai-brief');
+                    Route::get('companies', [CrmController::class, 'companies'])->name('crm.companies.index');
+                    Route::get('pipelines', [CrmController::class, 'pipelines'])->name('crm.pipelines.index');
+                    Route::get('deals', [CrmController::class, 'deals'])->name('crm.deals.index');
+                });
+                Route::get('contacts/export', [CrmController::class, 'exportContacts'])->middleware(['permission:crm.export', 'throttle:analytics-export'])->name('crm.contacts.export');
+                Route::middleware('permission:crm.manage')->group(function () use ($id): void {
+                    Route::post('contacts', [CrmController::class, 'storeContact'])->name('crm.contacts.store');
+                    Route::patch('contacts/{contactId}', [CrmController::class, 'updateContact'])->where('contactId', $id)->name('crm.contacts.update');
+                    Route::delete('contacts/{contactId}', [CrmController::class, 'destroyContact'])->where('contactId', $id)->name('crm.contacts.destroy');
+                    Route::post('contacts/{contactId}/merge', [CrmController::class, 'mergeContact'])->where('contactId', $id)->name('crm.contacts.merge');
+                    Route::post('contacts/{contactId}/timeline', [CrmController::class, 'addTimeline'])->where('contactId', $id)->name('crm.contacts.timeline');
+                    Route::post('companies', [CrmController::class, 'storeCompany'])->name('crm.companies.store');
+                    Route::patch('companies/{companyId}', [CrmController::class, 'updateCompany'])->where('companyId', $id)->name('crm.companies.update');
+                    Route::delete('companies/{companyId}', [CrmController::class, 'destroyCompany'])->where('companyId', $id)->name('crm.companies.destroy');
+                    Route::post('pipelines', [CrmController::class, 'storePipeline'])->name('crm.pipelines.store');
+                    Route::post('deals', [CrmController::class, 'storeDeal'])->name('crm.deals.store');
+                    Route::patch('deals/{dealId}', [CrmController::class, 'updateDeal'])->where('dealId', $id)->name('crm.deals.update');
+                    Route::delete('deals/{dealId}', [CrmController::class, 'destroyDeal'])->where('dealId', $id)->name('crm.deals.destroy');
+                });
+            });
+
             // Growth hub (feature flag "growth"): cross-service views read through each module's own
             // permissions; plans need growth.manage.
             Route::prefix('growth')->middleware('feature:growth')->group(function (): void {

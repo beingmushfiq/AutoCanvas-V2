@@ -46,6 +46,9 @@ final class PermissionCatalog
         'growth.manage' => 'Plan cross-service growth campaigns',
         'privacy.export' => 'Export personal data held for the workspace',
         'privacy.delete' => 'Erase individual personal-data records',
+        'crm.view' => 'View CRM contacts, companies, pipelines, deals and timelines',
+        'crm.manage' => 'Create, edit, merge and delete CRM records',
+        'crm.export' => 'Export CRM contacts as CSV',
     ];
 
     public const OWNER = 'owner';
@@ -74,6 +77,7 @@ final class PermissionCatalog
                 'connection.manage', 'inbox.moderate', 'inbox.draft_reply', 'analytics.view', 'analytics.export',
                 'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
                 'privacy.export', 'privacy.delete',
+                'crm.view', 'crm.manage', 'crm.export',
             ],
         ],
         'editor' => [
@@ -84,19 +88,20 @@ final class PermissionCatalog
                 'workspace.view', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
                 'inbox.moderate', 'inbox.draft_reply', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
+                'crm.view', 'crm.manage', 'crm.export',
             ],
         ],
         'contributor' => [
             'name' => 'Contributor',
             'description' => 'Drafts and edits content for review.',
             'rank' => 40,
-            'permissions' => ['workspace.view', 'brand.view', 'content.create', 'content.edit', 'inbox.draft_reply', 'analytics.view', 'website.edit'],
+            'permissions' => ['workspace.view', 'brand.view', 'content.create', 'content.edit', 'inbox.draft_reply', 'analytics.view', 'website.edit', 'crm.view'],
         ],
         'viewer' => [
             'name' => 'Viewer',
             'description' => 'Read-only access.',
             'rank' => 20,
-            'permissions' => ['workspace.view', 'brand.view', 'analytics.view'],
+            'permissions' => ['workspace.view', 'brand.view', 'analytics.view', 'crm.view'],
         ],
         'creator' => [
             'name' => 'Creator',

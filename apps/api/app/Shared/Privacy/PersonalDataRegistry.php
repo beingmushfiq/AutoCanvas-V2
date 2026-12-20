@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Privacy;
 
+use App\Modules\Crm\Domain\CrmContact;
 use App\Modules\LocalPresence\Domain\GbpReview;
 use App\Modules\Ugc\Domain\UgcCreator;
 use App\Modules\Website\Domain\WebsiteFormSubmission;
@@ -30,6 +31,7 @@ final class PersonalDataRegistry
         'website-form-submissions' => WebsiteFormSubmission::class,
         'ugc-creators' => UgcCreator::class,
         'gbp-reviews' => GbpReview::class,
+        'crm-contacts' => CrmContact::class,
     ];
 
     /** The slugs, for route constraints and tests. */

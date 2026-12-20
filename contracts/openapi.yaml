@@ -44,7 +44,316 @@ tags:
     description: Cross-service plans, maps, metrics and costs.
   - name: PlatformAdmin
     description: Isolated platform operator console. Non-operators receive 404; confirmed TOTP 2FA is mandatory.
+  - name: CRM
+    description: Canonical AI-native CRM core with deterministic identity resolution, pipelines, unified timeline, and CrmSyncPort.
 paths:
+  /workspaces/{workspaceId}/crm/contacts:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [CRM]
+      summary: List CRM contacts
+      description: Requires crm.view. 404 while crm feature flag is off.
+      operationId: listCrmContacts
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: lifecycle, in: query, schema: {type: string, enum: [lead, prospect, customer, churned]}}
+      responses:
+        "200": {description: Contacts list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/CrmContact"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [CRM]
+      summary: Create or deterministically link a CRM contact
+      description: Requires crm.manage. Matches normalized email or E.164 phone; ambiguous conflicts return 409 crm.identity_conflict instead of destructive auto-merge.
+      operationId: createCrmContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name]
+              properties:
+                full_name: {type: string, maxLength: 160}
+                email: {type: string, format: email, nullable: true}
+                phone: {type: string, maxLength: 40, nullable: true}
+                company_id: {type: string, format: uuid, nullable: true}
+                brand_id: {type: string, format: uuid, nullable: true}
+                lifecycle: {type: string, enum: [lead, prospect, customer, churned]}
+                source: {type: string, maxLength: 60, nullable: true}
+                consent_marketing: {type: boolean}
+      responses:
+        "201": {description: Created contact, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmContact"}}}}}}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/contacts/export:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [CRM]
+      summary: Export CRM contacts as formula-neutralized CSV
+      description: Requires crm.export.
+      operationId: exportCrmContacts
+      responses:
+        "200": {description: CSV file, content: {text/csv: {schema: {type: string}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/contacts/{contactId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: contactId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [CRM]
+      summary: Contact detail with linked identities, deals, timeline and score factors
+      description: Requires crm.view.
+      operationId: getCrmContact
+      responses:
+        "200": {description: Contact detail, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmContactDetail"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [CRM]
+      summary: Update a CRM contact
+      description: Requires crm.manage.
+      operationId: updateCrmContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name: {type: string, maxLength: 160}
+                lifecycle: {type: string, enum: [lead, prospect, customer, churned]}
+                company_id: {type: string, format: uuid, nullable: true}
+                owner_id: {type: string, format: uuid, nullable: true}
+                consent_marketing: {type: boolean}
+      responses:
+        "200": {description: Updated contact, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmContact"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [CRM]
+      summary: Delete a CRM contact
+      description: Requires crm.manage.
+      operationId: deleteCrmContact
+      responses:
+        "204": {description: Deleted}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/contacts/{contactId}/merge:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: contactId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [CRM]
+      summary: Manually merge another contact into this canonical contact
+      description: Requires crm.manage. Moves identities, deals, and timeline non-destructively.
+      operationId: mergeCrmContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source_contact_id]
+              properties:
+                source_contact_id: {$ref: "#/components/schemas/Id"}
+      responses:
+        "200": {description: Merged contact, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmContactDetail"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/crm/contacts/{contactId}/timeline:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: contactId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [CRM]
+      summary: Append a note, call, or meeting event to the unified timeline
+      description: Requires crm.manage.
+      operationId: addCrmTimelineEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, summary]
+              properties:
+                type: {type: string, enum: [note, call, meeting]}
+                summary: {type: string, maxLength: 1000}
+                deal_id: {type: string, format: uuid, nullable: true}
+      responses:
+        "201": {description: Event added, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmTimelineEvent"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/contacts/{contactId}/ai-brief:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: contactId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [CRM]
+      summary: Generate an evidence-grounded next-best-action brief using redacted metadata only
+      description: Requires crm.view. Raw email and phone are never sent to AI models.
+      operationId: generateCrmAiBrief
+      responses:
+        "200": {description: Brief generated, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: object, required: [score, factors, summary, next_action, pii_redacted], properties: {score: {type: integer}, factors: {type: array, items: {type: string}}, summary: {type: string}, next_action: {type: string}, pii_redacted: {type: boolean}}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/companies:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [CRM]
+      summary: List CRM companies
+      description: Requires crm.view.
+      operationId: listCrmCompanies
+      responses:
+        "200": {description: Companies list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/CrmCompany"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [CRM]
+      summary: Create a CRM company
+      description: Requires crm.manage.
+      operationId: createCrmCompany
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, maxLength: 160}
+                domain: {type: string, maxLength: 160, nullable: true}
+                industry: {type: string, maxLength: 80, nullable: true}
+                notes: {type: string, maxLength: 1000, nullable: true}
+      responses:
+        "201": {description: Created company, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmCompany"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/companies/{companyId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: companyId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [CRM]
+      summary: Update a CRM company
+      description: Requires crm.manage.
+      operationId: updateCrmCompany
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, maxLength: 160}
+                domain: {type: string, maxLength: 160, nullable: true}
+                industry: {type: string, maxLength: 80, nullable: true}
+                notes: {type: string, maxLength: 1000, nullable: true}
+      responses:
+        "200": {description: Updated company, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmCompany"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [CRM]
+      summary: Delete a CRM company
+      description: Requires crm.manage.
+      operationId: deleteCrmCompany
+      responses:
+        "204": {description: Deleted}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/pipelines:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [CRM]
+      summary: List CRM pipelines (auto-seeds default sales pipeline on first read)
+      description: Requires crm.view.
+      operationId: listCrmPipelines
+      responses:
+        "200": {description: Pipelines list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/CrmPipeline"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [CRM]
+      summary: Create a custom CRM pipeline
+      description: Requires crm.manage.
+      operationId: createCrmPipeline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, stages]
+              properties:
+                name: {type: string, maxLength: 120}
+                stages: {type: array, minItems: 2, items: {type: object, required: [key, label], properties: {key: {type: string}, label: {type: string}, won: {type: boolean}, lost: {type: boolean}}}}
+      responses:
+        "201": {description: Created pipeline, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmPipeline"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/deals:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [CRM]
+      summary: List CRM deals (original currency preserved, never summed across currencies)
+      description: Requires crm.view.
+      operationId: listCrmDeals
+      responses:
+        "200": {description: Deals list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/CrmDeal"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [CRM]
+      summary: Create a CRM deal
+      description: Requires crm.manage.
+      operationId: createCrmDeal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pipeline_id, title, stage_key]
+              properties:
+                pipeline_id: {$ref: "#/components/schemas/Id"}
+                title: {type: string, maxLength: 160}
+                stage_key: {type: string}
+                contact_id: {type: string, format: uuid, nullable: true}
+                company_id: {type: string, format: uuid, nullable: true}
+                amount_minor: {type: integer, minimum: 0}
+                currency: {type: string, minLength: 3, maxLength: 3}
+                expected_close_on: {type: string, format: date, nullable: true}
+      responses:
+        "201": {description: Created deal, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmDeal"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/crm/deals/{dealId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: dealId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [CRM]
+      summary: Update deal stage, amount, or status
+      description: Requires crm.manage.
+      operationId: updateCrmDeal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {type: string, maxLength: 160}
+                stage_key: {type: string}
+                amount_minor: {type: integer, minimum: 0}
+                currency: {type: string, minLength: 3, maxLength: 3}
+                status: {type: string, enum: [open, won, lost]}
+                expected_close_on: {type: string, format: date, nullable: true}
+      responses:
+        "200": {description: Updated deal, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/CrmDeal"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [CRM]
+      summary: Delete a CRM deal
+      description: Requires crm.manage.
+      operationId: deleteCrmDeal
+      responses:
+        "204": {description: Deleted}
+        "404": {$ref: "#/components/responses/NotFound"}
   /admin/health:
     get:
       tags: [PlatformAdmin]
@@ -10436,5 +10745,79 @@ components:
         target_id: {type: string, nullable: true}
         reason: {type: string, nullable: true}
         request_id: {type: string, nullable: true}
+        occurred_at: {type: string, format: date-time}
+    CrmContact:
+      type: object
+      required: [id, full_name, lifecycle, score, consent_marketing, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        full_name: {type: string}
+        email: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        company_id: {type: string, format: uuid, nullable: true}
+        company_name: {type: string, nullable: true}
+        owner_id: {type: string, format: uuid, nullable: true}
+        brand_id: {type: string, format: uuid, nullable: true}
+        lifecycle: {type: string, enum: [lead, prospect, customer, churned]}
+        source: {type: string, nullable: true}
+        score: {type: integer}
+        score_factors: {type: array, items: {type: object, additionalProperties: true}}
+        consent_marketing: {type: boolean}
+        attribution: {type: object, nullable: true, additionalProperties: true}
+        created_at: {type: string, format: date-time}
+    CrmContactDetail:
+      allOf:
+        - {$ref: "#/components/schemas/CrmContact"}
+        - type: object
+          required: [identities, deals, timeline]
+          properties:
+            identities: {type: array, items: {type: object, required: [id, channel, external_id], properties: {id: {$ref: "#/components/schemas/Id"}, channel: {type: string}, external_id: {type: string}, label: {type: string, nullable: true}}}}
+            deals: {type: array, items: {$ref: "#/components/schemas/CrmDeal"}}
+            timeline: {type: array, items: {$ref: "#/components/schemas/CrmTimelineEvent"}}
+    CrmCompany:
+      type: object
+      required: [id, name, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        domain: {type: string, nullable: true}
+        industry: {type: string, nullable: true}
+        notes: {type: string, nullable: true}
+        contact_count: {type: integer}
+        created_at: {type: string, format: date-time}
+    CrmPipeline:
+      type: object
+      required: [id, name, is_default, stages]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        is_default: {type: boolean}
+        stages: {type: array, items: {type: object, required: [key, label], properties: {key: {type: string}, label: {type: string}, won: {type: boolean}, lost: {type: boolean}}}}
+    CrmDeal:
+      type: object
+      required: [id, pipeline_id, title, stage_key, amount_minor, currency, status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        pipeline_id: {$ref: "#/components/schemas/Id"}
+        contact_id: {type: string, format: uuid, nullable: true}
+        company_id: {type: string, format: uuid, nullable: true}
+        title: {type: string}
+        stage_key: {type: string}
+        amount_minor: {type: integer}
+        currency: {type: string}
+        status: {type: string, enum: [open, won, lost]}
+        expected_close_on: {type: string, format: date, nullable: true}
+        created_at: {type: string, format: date-time}
+    CrmTimelineEvent:
+      type: object
+      required: [id, contact_id, type, source, summary, occurred_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        contact_id: {$ref: "#/components/schemas/Id"}
+        deal_id: {type: string, format: uuid, nullable: true}
+        type: {type: string}
+        source: {type: string}
+        summary: {type: string}
+        actor_name: {type: string, nullable: true}
         occurred_at: {type: string, format: date-time}
 

@@ -269,6 +269,10 @@ Multi-gateway checkout (`USD` → Stripe, `BDT` → bKash Tokenized Checkout or 
 
 CLI-only `users.is_platform_operator` flag (`artisan operator:grant`/`revoke`), stealth `404` for non-operators, mandatory confirmed TOTP 2FA (`403 mfa.required`) (D-202). Cache-backed `platform_controls` table pre-wired with Track 3 Advertising kill switches and `RequireFeature` runtime overrides, plus append-only `platform_audit_logs` (D-203). Metadata-only tenant overview + time-bounded `support_access_grants` (D-204). Dedicated `/admin` UI visually distinct from tenant workspaces (D-205).
 
+### Stage 19 — Canonical AI-Native CRM Core — ✅ done 21 Dec 2026
+
+Deterministic identity resolution on normalized email/E.164 phone with non-destructive manual merge and `409 crm.identity_conflict` on ambiguous matches (D-206). Configurable pipelines with auto-seeded default and multi-currency deals preserving original currency (D-207). Deterministic 0–100 lead scoring with explicit evidence factors plus redacted AI next-best-action briefs (D-208). `CrmSyncPort` extension interface, `feature:crm`, `crm.{view,manage,export}` permissions, `PersonalDataRegistry` registration (`crm-contacts`), and `/crm` UI (D-209). **Track 2 (Stages 17–19) is complete.**
+
 ## 2. Cross-cutting rules applied at every stage
 - Contract first: update `contracts/openapi.yaml`, regenerate the client, then implement.
 - Every workspace endpoint: `permission:<key>` middleware, policy tests, and an entry in the cross-tenant isolation suite (with its positive control).

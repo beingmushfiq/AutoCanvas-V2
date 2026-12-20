@@ -221,7 +221,13 @@ Trust boundaries:
       with exact minor-unit amount, `BDT` currency, and invoice/order ID checks under row lock;
       timeouts reconcile via bKash status query; webhooks verify HMAC signatures; duplicate events
       no-op idempotently; unconfigured providers fail closed with `503 billing.not_configured`.
-      Still open: re-model before CRM core (Stage 19) and Advertising write mutations (Track 3).
+      Still open: re-model before Advertising write mutations (Track 3).
+- [x] Re-run this model for **Stage 19 CRM Core** (identity collision, destructive auto-merge, PII
+      exposure to AI, CSV injection, cross-tenant leakage). *Closed in Stage 19 (D-206–D-209):*
+      exact normalized email/E.164 phone matching only; conflicts return `409 crm.identity_conflict`
+      for human resolution; AI brief redacts raw email/phone; CSV export neutralizes formulas;
+      `crm-contacts` registered in `PersonalDataRegistry`; all routes covered in
+      `CrossTenantIsolationTest`.
 - [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
       missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
       (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;

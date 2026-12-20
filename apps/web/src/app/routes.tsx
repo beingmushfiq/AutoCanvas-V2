@@ -16,6 +16,7 @@ import { NotificationsPage } from '../features/notifications/NotificationsPage.t
 import { AdminPage } from '../features/admin/AdminPage.tsx'
 import { UgcStudioPage } from '../features/ugc/UgcStudioPage.tsx'
 import { GrowthPage } from '../features/growth/GrowthPage.tsx'
+import { CrmPage } from '../features/crm/CrmPage.tsx'
 import { LocalPresencePage } from '../features/local/LocalPresencePage.tsx'
 import { ReviewsPage } from '../features/local/ReviewsPage.tsx'
 import { SitePage } from '../features/websites/SitePage.tsx'
@@ -109,6 +110,7 @@ export const routes: RouteObject[] = [
           { path: 'local-presence', element: <LocalPresencePage /> },
           { path: 'reviews', element: <ReviewsPage /> },
           { path: 'growth', element: <GrowthPage /> },
+          { path: 'crm', element: <CrmPage /> },
           { path: 'websites/:projectId', element: <SitePage /> },
           { path: 'ugc-studio/campaigns/:campaignId', element: <CampaignPage /> },
           { path: 'ugc-studio/deliverables/:deliverableId', element: <DeliverablePage /> },

@@ -102,6 +102,10 @@
       "growthHub": {
         "label": "Growth hub",
         "description": "Plans, channels, metrics and costs across every service."
+      },
+      "crm": {
+        "label": "CRM",
+        "description": "Contacts, companies, pipelines, unified timeline and evidence-grounded scoring."
       }
     }
   },
@@ -3108,6 +3112,47 @@
     },
     "audit": {
       "empty": "No operator actions recorded yet."
+    }
+  },
+  "crm": {
+    "offTitle": "CRM isn't switched on here",
+    "offBody": "Ask your administrator to enable the CRM feature flag for this deployment.",
+    "description": "Unified contacts, companies, pipelines, deterministic identity resolution, and evidence-grounded next-best-action briefs.",
+    "exportCsv": "Export CSV",
+    "tabs": {
+      "contacts": "Contacts",
+      "deals": "Deals & Pipeline",
+      "companies": "Companies"
+    },
+    "contacts": {
+      "addTitle": "Add contact",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "create": "Add contact",
+      "search": "Search contacts",
+      "none": "No contacts yet.",
+      "pickTitle": "Select a contact",
+      "pickBody": "View linked channel identities, unified timeline, score signals, and next-best-action brief.",
+      "aiBrief": "Generate AI brief",
+      "piiRedacted": "Raw email and phone were redacted before evaluating this brief.",
+      "timeline": "Unified timeline",
+      "addNote": "Add note",
+      "log": "Log"
+    },
+    "deals": {
+      "addTitle": "New deal",
+      "title": "Deal title",
+      "amount": "Amount",
+      "currency": "Currency",
+      "create": "Create deal"
+    },
+    "companies": {
+      "addTitle": "Add company",
+      "name": "Company name",
+      "domain": "Domain",
+      "create": "Add company",
+      "none": "No companies yet."
     }
   }
 }

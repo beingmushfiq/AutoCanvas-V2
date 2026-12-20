@@ -38,6 +38,7 @@ export type ModuleId =
   | 'reviews'
   | 'websites'
   | 'growthHub'
+  | 'crm'
   | 'analytics'
   | 'automation'
   | 'advertising'
@@ -94,6 +95,7 @@ export const navGroups: NavGroup[] = [
     id: 'growth',
     modules: [
       { id: 'growthHub', path: '/growth', icon: Rocket, plannedStage: null },
+      { id: 'crm', path: '/crm', icon: Users, plannedStage: null },
       { id: 'websites', path: '/websites', icon: Globe, plannedStage: null },
       { id: 'analytics', path: '/analytics', icon: ChartColumn, plannedStage: null },
       { id: 'automation', path: '/automation', icon: Workflow, plannedStage: null },
