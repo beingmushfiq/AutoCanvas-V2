@@ -12,6 +12,7 @@ use App\Modules\Advertising\Domain\AdvertisingAdGroup;
 use App\Modules\Advertising\Domain\AdvertisingAdSet;
 use App\Modules\Advertising\Domain\AdvertisingAssetGroup;
 use App\Modules\Advertising\Domain\AdvertisingCampaign;
+use App\Modules\Advertising\Domain\AdvertisingCampaignGroup;
 use App\Modules\Advertising\Domain\AdvertisingConnection;
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\Identity\Domain\User;
@@ -62,6 +63,23 @@ final class CampaignManagementService
         $synced = 0;
 
         foreach ($remoteCampaigns as $rc) {
+            $campaignGroupId = null;
+            if (isset($rc['campaign_group'])) {
+                $cg = $rc['campaign_group'];
+                $group = AdvertisingCampaignGroup::query()->updateOrCreate(
+                    ['account_id' => $account->id, 'external_group_id' => $cg['external_id']],
+                    [
+                        'workspace_id' => $workspace->id,
+                        'name' => $cg['name'],
+                        'status' => $cg['status'],
+                        'total_budget_minor' => $cg['total_budget_minor'],
+                        'currency' => $account->currency,
+                        'native_metadata' => $cg['native_metadata'],
+                    ],
+                );
+                $campaignGroupId = $group->id;
+            }
+
             $campaign = AdvertisingCampaign::query()->updateOrCreate(
                 [
                     'account_id' => $account->id,
@@ -69,6 +87,7 @@ final class CampaignManagementService
                 ],
                 [
                     'workspace_id' => $workspace->id,
+                    'campaign_group_id' => $campaignGroupId,
                     'brand_id' => $account->brand_id,
                     'provider' => $account->provider,
                     'name' => $rc['name'],

@@ -17,7 +17,7 @@ import { api, unwrap } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 
-type NativeProvider = 'meta' | 'google'
+type NativeProvider = 'meta' | 'google' | 'tiktok' | 'linkedin'
 
 const META_OBJECTIVES = [
   'OUTCOME_TRAFFIC',
@@ -29,6 +29,49 @@ const META_OBJECTIVES = [
 ] as const
 
 const GOOGLE_CHANNELS = ['SEARCH', 'DISPLAY', 'PERFORMANCE_MAX', 'DEMAND_GEN', 'SHOPPING'] as const
+
+const TIKTOK_OBJECTIVES = [
+  'LEAD_GENERATION',
+  'SALES',
+  'APP_PROMOTION',
+  'TRAFFIC',
+  'VIDEO_VIEWS',
+  'AWARENESS',
+] as const
+
+const LINKEDIN_OBJECTIVES = [
+  'LEAD_GENERATION',
+  'WEBSITE_VISITS',
+  'BRAND_AWARENESS',
+  'ENGAGEMENT',
+  'WEBSITE_CONVERSIONS',
+] as const
+
+function objectivesFor(provider: NativeProvider): readonly string[] {
+  switch (provider) {
+    case 'meta':
+      return META_OBJECTIVES
+    case 'google':
+      return GOOGLE_CHANNELS
+    case 'tiktok':
+      return TIKTOK_OBJECTIVES
+    case 'linkedin':
+      return LINKEDIN_OBJECTIVES
+  }
+}
+
+function defaultCampaignType(provider: NativeProvider, objective: string): string {
+  switch (provider) {
+    case 'meta':
+      return 'META_AUCTION'
+    case 'google':
+      return objective
+    case 'tiktok':
+      return 'SMART_PLUS'
+    case 'linkedin':
+      return 'SPONSORED_UPDATES'
+  }
+}
 
 const SPECIAL_CATEGORIES = [
   'NONE',
@@ -68,7 +111,7 @@ export function PlatformWorkspacePage({ provider }: { provider: NativeProvider }
   const [accountId, setAccountId] = useState<string>('')
   const [name, setName] = useState('')
   const [objective, setObjective] = useState<string>(
-    provider === 'meta' ? 'OUTCOME_TRAFFIC' : 'SEARCH',
+    objectivesFor(provider)[0] ?? 'LEAD_GENERATION',
   )
   const [specialCategory, setSpecialCategory] = useState<string>('NONE')
   const [dailyBudget, setDailyBudget] = useState('')
@@ -135,7 +178,7 @@ export function PlatformWorkspacePage({ provider }: { provider: NativeProvider }
           body: {
             account_id: effectiveAccountId,
             name: name.trim(),
-            campaign_type: provider === 'meta' ? 'META_AUCTION' : objective,
+            campaign_type: defaultCampaignType(provider, objective),
             objective,
             daily_budget_minor: dailyBudget.trim() === '' ? null : Number.parseInt(dailyBudget, 10),
             special_ad_categories: provider === 'meta' ? [specialCategory] : [],
@@ -270,13 +313,13 @@ export function PlatformWorkspacePage({ provider }: { provider: NativeProvider }
               />
               <NativeSelect
                 label={
-                  provider === 'meta'
-                    ? t('advertising.workspace.objective')
-                    : t('advertising.workspace.channelType')
+                  provider === 'google'
+                    ? t('advertising.workspace.channelType')
+                    : t('advertising.workspace.objective')
                 }
                 value={objective}
                 onChange={(e) => setObjective(e.target.value)}
-                options={(provider === 'meta' ? META_OBJECTIVES : GOOGLE_CHANNELS).map((v) => ({
+                options={objectivesFor(provider).map((v) => ({
                   value: v,
                   label: v,
                 }))}
@@ -392,6 +435,27 @@ export function PlatformWorkspacePage({ provider }: { provider: NativeProvider }
                   ) : (
                     <ul className="space-y-1 text-sm">
                       {(detailQuery.data.ad_sets ?? []).map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex items-center justify-between rounded-control border border-border px-3 py-1.5"
+                        >
+                          <span>{item.name}</span>
+                          <span className="text-xs text-fg-muted">{item.status}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : provider === 'linkedin' ? (
+                <div>
+                  <p className="mb-2 text-xs font-medium text-fg-muted">
+                    {t('advertising.workspace.linkedin.campaignGroups')}
+                  </p>
+                  {(detailQuery.data.campaign_groups ?? []).length === 0 ? (
+                    <p className="text-xs text-fg-muted">{t('advertising.workspace.noChildren')}</p>
+                  ) : (
+                    <ul className="space-y-1 text-sm">
+                      {(detailQuery.data.campaign_groups ?? []).map((item) => (
                         <li
                           key={item.id}
                           className="flex items-center justify-between rounded-control border border-border px-3 py-1.5"

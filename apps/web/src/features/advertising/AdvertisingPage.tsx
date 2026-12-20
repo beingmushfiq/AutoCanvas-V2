@@ -147,14 +147,12 @@ function ProvidersTab() {
               <span className="font-mono">{p.required_env.join(', ')}</span>
             </p>
           )}
-          {p.key === 'meta' || p.key === 'google' ? (
-            <Link
-              to={`/advertising/${p.key}`}
-              className="text-xs font-medium text-accent hover:underline"
-            >
-              {t('advertising.providers.openWorkspace')}
-            </Link>
-          ) : null}
+          <Link
+            to={`/advertising/${p.key}`}
+            className="text-xs font-medium text-accent hover:underline"
+          >
+            {t('advertising.providers.openWorkspace')}
+          </Link>
           {p.docs_url && (
             <a
               href={p.docs_url}

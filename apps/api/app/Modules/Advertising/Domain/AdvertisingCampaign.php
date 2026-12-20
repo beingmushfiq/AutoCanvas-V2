@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $workspace_id
  * @property string $account_id
+ * @property string|null $campaign_group_id
  * @property string|null $brand_id
  * @property string $provider
  * @property string|null $external_campaign_id
@@ -82,6 +83,12 @@ final class AdvertisingCampaign extends Model
         return $this->hasMany(AdvertisingAssetGroup::class, 'campaign_id');
     }
 
+    /** @return BelongsTo<AdvertisingCampaignGroup, $this> */
+    public function campaignGroup(): BelongsTo
+    {
+        return $this->belongsTo(AdvertisingCampaignGroup::class, 'campaign_group_id');
+    }
+
     /** @return array<string, mixed> */
     public function toApi(): array
     {
@@ -116,6 +123,7 @@ final class AdvertisingCampaign extends Model
             'ad_sets' => $this->adSets->map(fn (AdvertisingAdSet $r): array => $r->toApi())->values()->all(),
             'ad_groups' => $this->adGroups->map(fn (AdvertisingAdGroup $r): array => $r->toApi())->values()->all(),
             'asset_groups' => $this->assetGroups->map(fn (AdvertisingAssetGroup $r): array => $r->toApi())->values()->all(),
+            'campaign_groups' => $this->campaignGroup !== null ? [$this->campaignGroup->toApi()] : [],
         ];
     }
 }

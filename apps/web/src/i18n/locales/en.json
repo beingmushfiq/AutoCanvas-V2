@@ -3258,6 +3258,17 @@
         "notice": "Performance Max campaigns use Asset Groups rather than conventional Ad Groups. All new campaigns start PAUSED.",
         "adGroups": "Ad Groups",
         "assetGroups": "Asset Groups (Performance Max)"
+      },
+      "tiktok": {
+        "title": "TikTok Ads Workspace",
+        "description": "Native TikTok Marketing API using Upgraded Smart+ workflows ahead of the Jan 1, 2027 sunset.",
+        "notice": "Non-Search Sales, App Promotion, and Lead Generation route strictly to Upgraded Smart+ APIs. All new campaigns start PAUSED (DISABLE)."
+      },
+      "linkedin": {
+        "title": "LinkedIn Ads Workspace",
+        "description": "Native LinkedIn Marketing API (pinned version 202611): Sponsored Account → Campaign Group → Campaign → Creative.",
+        "notice": "LinkedIn does not offer a Billing API (manage billing in Campaign Manager). Lead Sync API requires separate Standard-tier approval.",
+        "campaignGroups": "Campaign Groups"
       }
     }
   }

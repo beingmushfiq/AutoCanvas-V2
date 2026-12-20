@@ -11243,6 +11243,7 @@ components:
             ad_sets: {type: array, items: {$ref: "#/components/schemas/AdChildResource"}}
             ad_groups: {type: array, items: {$ref: "#/components/schemas/AdChildResource"}}
             asset_groups: {type: array, items: {$ref: "#/components/schemas/AdChildResource"}}
+            campaign_groups: {type: array, items: {$ref: "#/components/schemas/AdChildResource"}}
     AdCampaignCreateInput:
       type: object
       required: [account_id, name, campaign_type, objective]

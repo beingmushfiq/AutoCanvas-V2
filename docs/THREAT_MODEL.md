@@ -240,8 +240,12 @@ Trust boundaries:
       OAuth state (`Cache::pull()`, 10 min TTL) + PKCE `S256` prevents CSRF/replay; all new
       campaigns created `PAUSED` requiring explicit `confirm_launch: true`; ambiguous network
       timeouts transition to `unknown_outcome` blocking blind retries until reconciled; Google Ads
-      uses Cloud Project-level access (no deprecated developer token). *Still open:* Phase D
-      TikTok Smart+ & LinkedIn `202611` adapters & Lead Sync API approval boundaries.
+      uses Cloud Project-level access (no deprecated developer token). *Closed for Phase D
+      (D-217–D-218):* TikTok non-Search Sales/App/Lead Gen routes strictly to Smart+; LinkedIn
+      pins `202611` + `X-Restli-Protocol-Version: 2.0.0`, marks Billing API `UNAVAILABLE`, and
+      gates Lead Sync API behind `LINKEDIN_LEAD_SYNC_APPROVED`. *Still open:* Phases E–K
+      (Unified Campaign Builder, Conversion Tracking PII hashing, Lead Sync ingestion, AI
+      optimization runner).
 - [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
       missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
       (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;

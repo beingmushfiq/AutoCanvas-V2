@@ -6,7 +6,9 @@ namespace App\Providers;
 
 use App\Modules\Advertising\Application\AdvertisingProviderRegistry;
 use App\Modules\Advertising\Providers\GoogleAdsAdapter;
+use App\Modules\Advertising\Providers\LinkedInAdsAdapter;
 use App\Modules\Advertising\Providers\MetaAdsAdapter;
+use App\Modules\Advertising\Providers\TikTokAdsAdapter;
 use App\Modules\Agency\Application\DnsTxtResolver;
 use App\Modules\Agency\Application\TxtResolver;
 use App\Modules\Ai\Application\ImageProviderCatalog;
@@ -62,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
             $registry = new AdvertisingProviderRegistry;
             $registry->registerAdapter(new MetaAdsAdapter);
             $registry->registerAdapter(new GoogleAdsAdapter);
+            $registry->registerAdapter(new TikTokAdsAdapter);
+            $registry->registerAdapter(new LinkedInAdsAdapter);
 
             return $registry;
         });

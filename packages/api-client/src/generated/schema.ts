@@ -10318,6 +10318,7 @@ export interface components {
             ad_sets?: components["schemas"]["AdChildResource"][];
             ad_groups?: components["schemas"]["AdChildResource"][];
             asset_groups?: components["schemas"]["AdChildResource"][];
+            campaign_groups?: components["schemas"]["AdChildResource"][];
         };
         AdCampaignCreateInput: {
             account_id: components["schemas"]["Id"];

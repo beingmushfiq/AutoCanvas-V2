@@ -116,6 +116,8 @@ export const routes: RouteObject[] = [
           { path: 'advertising', element: <AdvertisingPage /> },
           { path: 'advertising/meta', element: <PlatformWorkspacePage provider="meta" /> },
           { path: 'advertising/google', element: <PlatformWorkspacePage provider="google" /> },
+          { path: 'advertising/tiktok', element: <PlatformWorkspacePage provider="tiktok" /> },
+          { path: 'advertising/linkedin', element: <PlatformWorkspacePage provider="linkedin" /> },
           { path: 'websites/:projectId', element: <SitePage /> },
           { path: 'ugc-studio/campaigns/:campaignId', element: <CampaignPage /> },
           { path: 'ugc-studio/deliverables/:deliverableId', element: <DeliverablePage /> },

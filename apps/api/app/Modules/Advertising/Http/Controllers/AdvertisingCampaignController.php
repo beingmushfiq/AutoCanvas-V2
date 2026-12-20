@@ -115,7 +115,7 @@ final class AdvertisingCampaignController extends Controller
     public function show(Workspace $workspace, string $campaignId): JsonResponse
     {
         $campaign = $this->findCampaign($workspace, $campaignId);
-        $campaign->load(['adSets', 'adGroups', 'assetGroups']);
+        $campaign->load(['adSets', 'adGroups', 'assetGroups', 'campaignGroup']);
 
         return response()->json(['data' => $campaign->toDetailApi()]);
     }
