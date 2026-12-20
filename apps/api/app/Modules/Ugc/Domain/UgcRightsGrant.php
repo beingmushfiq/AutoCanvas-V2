@@ -6,6 +6,7 @@ namespace App\Modules\Ugc\Domain;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -32,6 +33,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $revoked_reason
  * @property Carbon|null $expiry_notified_at
  * @property Carbon $created_at
+ * @property-read UgcCampaign $campaign
+ * @property-read UgcCreator $creator
  */
 final class UgcRightsGrant extends Model
 {
@@ -46,5 +49,17 @@ final class UgcRightsGrant extends Model
     protected function casts(): array
     {
         return ['channels' => 'array', 'territories' => 'array', 'starts_on' => 'date', 'ends_on' => 'date', 'exclusive_until' => 'date', 'paid_usage' => 'boolean', 'whitelisting' => 'boolean', 'edits_allowed' => 'boolean', 'sublicensing' => 'boolean', 'accepted_at' => 'datetime', 'acceptance_evidence' => 'array', 'revoked_at' => 'datetime', 'expiry_notified_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<UgcCampaign, $this> */
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(UgcCampaign::class, 'campaign_id');
+    }
+
+    /** @return BelongsTo<UgcCreator, $this> */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(UgcCreator::class, 'creator_id');
     }
 }

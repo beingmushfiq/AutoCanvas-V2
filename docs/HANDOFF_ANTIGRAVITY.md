@@ -28,13 +28,12 @@ cross-service **Growth hub**. Monorepo:
 
 ## 2. Where development is right now
 
-- **Stages 0–13: done, committed, and pushed.** Latest commit on `main`: `aec275e`
-  (`feat(ai): Stage 13 content and AI carry-over …`).
-- **Stage 14 (Team, inbox, analytics, automation & connector harness): implemented in working tree**
-  (awaiting owner approval to commit, plus MySQL run in CI / Docker host). Decisions **D-186 – D-191**.
-- **Next up: Stage 15** (WhatsApp media/interactive/notes/saved replies/business hours/AI suggestions;
-  UGC video in library/usage tracking/licence-expiry dashboard; unified `/notifications` center),
-  then Stage 16 → Stage 17 (bKash/Nagad) → Stage 18 (Platform Operator `/admin`) → Stage 19 (CRM Core)
+- **Stages 0–14: done, committed, and pushed.** Latest commit on `main`: `45b6818`
+  (`feat(collab): Stage 14 carry-over …`).
+- **Stage 15 (Messaging, UGC & unified notifications): implemented in working tree**
+  (awaiting owner approval to commit, plus MySQL run in CI / Docker host). Decisions **D-192 – D-194**.
+- **Next up: Stage 16** (Websites CMS collections/templates/analytics/export, Reviews assignment/SLA/themes/request campaigns, Growth hub cross-service triggers/brand filters),
+  then Stage 17 (bKash/Nagad) → Stage 18 (Platform Operator `/admin`) → Stage 19 (CRM Core)
   → Advertising Management Suite Phases A–K.
 
 What Stage 12 delivered (all in the working tree):

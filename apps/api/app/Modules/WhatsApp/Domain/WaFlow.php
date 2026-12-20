@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $version
  * @property list<string> $keywords
  * @property list<array{type: string, text: string, field?: string|null}> $steps
+ * @property array{start: string, end: string, timezone: string, days: list<int>}|null $business_hours
  * @property string|null $created_by
  * @property Carbon $created_at
  */
@@ -32,6 +33,6 @@ final class WaFlow extends Model
 
     protected function casts(): array
     {
-        return ['keywords' => 'array', 'steps' => 'array', 'version' => 'integer'];
+        return ['keywords' => 'array', 'steps' => 'array', 'business_hours' => 'array', 'version' => 'integer'];
     }
 }

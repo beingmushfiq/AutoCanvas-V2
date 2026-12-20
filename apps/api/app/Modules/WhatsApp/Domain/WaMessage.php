@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
  * @property string $direction
  * @property string $kind
  * @property string|null $body
+ * @property string|null $media_url
+ * @property array<string, mixed>|null $interactive
  * @property string|null $template_id
  * @property string|null $category
  * @property string $origin
@@ -42,7 +44,7 @@ final class WaMessage extends Model
 
     protected function casts(): array
     {
-        return ['occurred_at' => 'datetime'];
+        return ['occurred_at' => 'datetime', 'interactive' => 'array'];
     }
 
     /** @return BelongsTo<WaConversation, $this> */

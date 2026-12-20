@@ -12,6 +12,7 @@ import { HomePage } from '../features/home/HomePage.tsx'
 import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
 import { CampaignPage } from '../features/ugc/CampaignPage.tsx'
 import { DeliverablePage } from '../features/ugc/DeliverablePage.tsx'
+import { NotificationsPage } from '../features/notifications/NotificationsPage.tsx'
 import { UgcStudioPage } from '../features/ugc/UgcStudioPage.tsx'
 import { GrowthPage } from '../features/growth/GrowthPage.tsx'
 import { LocalPresencePage } from '../features/local/LocalPresencePage.tsx'
@@ -101,6 +102,7 @@ export const routes: RouteObject[] = [
           { path: 'ugc-studio/deliverables/:deliverableId', element: <DeliverablePage /> },
           { path: 'automation/new', element: <WorkflowEditorPage /> },
           { path: 'automation/:workflowId', element: <WorkflowEditorPage /> },
+          { path: 'notifications', element: <NotificationsPage /> },
           { path: 'settings', element: <SettingsPage /> },
           ...allModules
             .filter((module) => module.plannedStage !== null)

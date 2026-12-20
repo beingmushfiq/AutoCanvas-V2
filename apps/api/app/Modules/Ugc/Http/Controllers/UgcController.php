@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Ugc\Http\Controllers;
 
+use App\Modules\Content\Domain\ContentItem;
 use App\Modules\Media\Application\MediaLibrary;
 use App\Modules\Media\Domain\MediaAsset;
+use App\Modules\Publishing\Domain\PublishingDestination;
 use App\Modules\Tenancy\Application\WorkspaceContext;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Modules\Ugc\Application\CampaignService;
@@ -40,6 +42,95 @@ final class UgcController
         $list = fn (string $key): array => collect((array) config($key))->map(fn ($label, $k): array => ['key' => (string) $k, 'label' => (string) $label])->values()->all();
 
         return new JsonResponse(['data' => ['channels' => $list('ugc.channels'), 'content_classes' => $list('ugc.content_classes'), 'release_kinds' => $list('ugc.release_kinds')]]);
+    }
+
+    /** Active creator licences ending soon or already expired (E16-06 expiry dashboard). */
+    public function expiringRights(Request $request, WorkspaceContext $ctx): JsonResponse
+    {
+        $days = max(1, min(365, (int) $request->query('days', '30')));
+        $cutoff = now()->startOfDay()->addDays($days);
+        $grants = UgcRightsGrant::query()
+            ->with(['campaign', 'creator'])
+            ->where('workspace_id', $ctx->workspace->id)
+            ->where('status', 'active')
+            ->whereDate('ends_on', '<=', $cutoff->toDateString())
+            ->orderBy('ends_on')
+            ->limit(100)
+            ->get();
+
+        $today = now()->startOfDay();
+
+        return new JsonResponse(['data' => $grants->map(function (UgcRightsGrant $g) use ($today): array {
+            $ends = $g->ends_on->startOfDay();
+            $remaining = (int) $today->diffInDays($ends, false);
+            $status = $remaining < 0 ? 'expired' : ($remaining <= 14 ? 'expiring_soon' : 'active');
+
+            return [
+                'id' => $g->id,
+                'campaign_id' => $g->campaign_id,
+                'campaign_name' => $g->campaign->name,
+                'creator_name' => $g->creator->name,
+                'channels' => $g->channels,
+                'ends_on' => $g->ends_on->toDateString(),
+                'days_remaining' => $remaining,
+                'status' => $status,
+            ];
+        })->all()]);
+    }
+
+    /** Approved UGC video deliverables ready for video-capable publishing connectors (D-137). */
+    public function libraryVideos(WorkspaceContext $ctx): JsonResponse
+    {
+        $deliverables = UgcDeliverable::query()
+            ->with(['creator', 'campaign', 'currentRevision'])
+            ->where('workspace_id', $ctx->workspace->id)
+            ->where('status', 'approved')
+            ->get()
+            ->filter(function (UgcDeliverable $d): bool {
+                $assetId = $d->currentRevision?->media_asset_id;
+                if ($assetId === null) {
+                    return false;
+                }
+                $mime = MediaAsset::query()->whereKey($assetId)->value('mime_type');
+
+                return is_string($mime) && str_starts_with($mime, 'video/');
+            })
+            ->values();
+
+        return new JsonResponse(['data' => $deliverables->map(fn (UgcDeliverable $d): array => $this->present->deliverable($d, true))->all()]);
+    }
+
+    /** Tracks posts and publishing destinations using an approved UGC deliverable's library asset. */
+    public function usage(WorkspaceContext $ctx, Workspace $workspace, string $deliverable): JsonResponse
+    {
+        $model = $this->find(UgcDeliverable::class, $deliverable, $ctx);
+        $assetId = $model->library_asset_id;
+        if ($assetId === null) {
+            return new JsonResponse(['data' => []]);
+        }
+        $items = ContentItem::query()
+            ->where('workspace_id', $ctx->workspace->id)
+            ->with(['currentVersion', 'destinations'])
+            ->get()
+            ->filter(function (ContentItem $item) use ($assetId): bool {
+                $mediaIds = $item->currentVersion->media_ids ?? [];
+
+                return is_array($mediaIds) && in_array($assetId, $mediaIds, true);
+            })
+            ->values();
+
+        return new JsonResponse(['data' => $items->map(fn (ContentItem $item): array => [
+            'content_id' => $item->id,
+            'title' => $item->title,
+            'status' => $item->status,
+            'destinations' => $item->destinations->map(fn (PublishingDestination $d): array => [
+                'id' => $d->id,
+                'provider' => (string) ($d->provider_key ?? 'social'),
+                'status' => $d->status,
+                'scheduled_at' => $d->scheduled_at->toIso8601String(),
+                'published_at' => $d->published_at?->toIso8601String(),
+            ])->all(),
+        ])->all()]);
     }
 
     // --- Creator directory (ugc.manage) ---

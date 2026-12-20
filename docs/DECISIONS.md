@@ -324,3 +324,11 @@ This register records decisions that affect product behavior or architecture. Ad
 | D-189 | AI analytics insights (`POST /analytics/insights`, template `analytics-insight@1`) pass exact collected period observations and comparability caveats into the existing AI Gateway (`analytics_insight` task); network counts are never summed | Accepted | E10-06 |
 | D-190 | Automation adds `webhook.received` trigger (public HMAC-SHA256 verified route, CSRF-exempt, secret encrypted with `SecretVault` and `$hidden`, untrusted payload stripped to plain text), `wait` step (resumable defer), `branch` step (skips downstream steps if event text doesn't match), and two draft recipes (`schedule-post`, `repurpose-top-post`) | Accepted | E17-02, D-116 |
 | D-191 | Reusable connector contract harness (`tests/Support/ConnectorContractSuite.php`) validates `ProviderConnector` metadata, scopes, PKCE authorization URL, token exchange/refresh, account discovery, capability inspection, and revocation; verified against `TestNetworkConnector` and ready for Meta/Google/TikTok/LinkedIn adapters | Accepted | E05-05 |
+
+## Stage 15 decisions — Messaging, UGC and unified notifications (20 Dec 2026)
+
+| ID | Decision | Status | Rationale / consequence |
+|---|---|---|---|
+| D-192 | WhatsApp adds team-only internal notes (`whatsapp_internal_notes`, never sent to customers), saved replies (`whatsapp_saved_replies`), AI reply suggestions (`POST /whatsapp/conversations/{id}/suggest`, customer text inside untrusted tags, never auto-sent), optional `business_hours` config on flows, and nullable `media_url`/`interactive` columns on `whatsapp_messages` | Accepted | E14-05, D-147 |
+| D-193 | UGC adds a licence-expiry dashboard (`GET /ugc/rights/expiring`, surfaced via `RightsExpiryCard`), per-post usage tracking (`GET /ugc/deliverables/{id}/usage`), and approved video listing (`GET /ugc/library/videos`) while keeping image upload byte-checks intact | Accepted | E16-06, D-137 |
+| D-194 | Unified notification center (`/notifications`, `NotificationsPage`) aggregates all service notifications with category filters (`All`, `Unread`, `Approvals`, `Messaging`, `Billing & AI`, `Content & UGC`), mark-read / mark-all-read, and direct jump links; linked from `NotificationsMenu` | Accepted | E18-03 |

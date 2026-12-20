@@ -16,6 +16,7 @@ import { TextField } from '../../components/ui/TextField.tsx'
 import { api, ApiError, unwrap } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
+import { RightsExpiryCard } from './RightsExpiryCard.tsx'
 import {
   campaignTone,
   money,
@@ -45,6 +46,9 @@ export function UgcStudioPage() {
       {can('ugc.manage') ? (
         <>
           <PageHeader title={t('nav.modules.ugcStudio.label')} description={t('ugc.description')} />
+          <div className="mb-5">
+            <RightsExpiryCard />
+          </div>
           <ManagerHome />
         </>
       ) : (

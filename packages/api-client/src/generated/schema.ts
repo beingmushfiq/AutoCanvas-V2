@@ -2385,6 +2385,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/ugc/rights/expiring": {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List active creator licences expiring soon or already expired
+         * @description Requires ugc.manage.
+         */
+        get: operations["listExpiringUgcRights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/library/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List approved UGC video deliverables with active rights
+         * @description Requires ugc.manage.
+         */
+        get: operations["listUgcLibraryVideos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Track published and scheduled posts using an approved UGC deliverable
+         * @description Requires ugc.manage.
+         */
+        get: operations["getUgcDeliverableUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/ugc/catalog": {
         parameters: {
             query?: never;
@@ -3322,6 +3391,105 @@ export interface paths {
          * @description Requires inbox.moderate. 404 while the whatsapp feature flag is off.
          */
         patch: operations["updateWhatsAppConversation"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/saved-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List WhatsApp saved replies
+         * @description Requires inbox.moderate or whatsapp.manage.
+         */
+        get: operations["listWhatsAppSavedReplies"];
+        put?: never;
+        /**
+         * Create a WhatsApp saved reply
+         * @description Requires inbox.moderate or whatsapp.manage.
+         */
+        post: operations["createWhatsAppSavedReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/saved-replies/{savedReplyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                savedReplyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a WhatsApp saved reply
+         * @description Requires inbox.moderate or whatsapp.manage.
+         */
+        delete: operations["deleteWhatsAppSavedReply"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List internal team notes for a WhatsApp conversation
+         * @description Requires inbox.moderate. Notes are never sent to customers.
+         */
+        get: operations["listWhatsAppNotes"];
+        put?: never;
+        /**
+         * Add an internal note to a WhatsApp conversation
+         * @description Requires inbox.moderate.
+         */
+        post: operations["createWhatsAppNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request an AI reply suggestion for a WhatsApp conversation
+         * @description Requires inbox.moderate and content.create. Never sends automatically.
+         */
+        post: operations["suggestWhatsAppReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/messages": {
@@ -6910,6 +7078,39 @@ export interface components {
             entity_id?: string | null;
             /** Format: date-time */
             due_at?: string | null;
+        };
+        WhatsAppInternalNote: {
+            id: components["schemas"]["Id"];
+            body: string;
+            author_name: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        UgcExpiringLicence: {
+            id: components["schemas"]["Id"];
+            campaign_id: components["schemas"]["Id"];
+            campaign_name: string;
+            creator_name: string;
+            channels: string[];
+            /** Format: date */
+            ends_on: string;
+            days_remaining: number;
+            /** @enum {string} */
+            status: "expired" | "expiring_soon" | "active";
+        };
+        UgcUsageRecord: {
+            content_id: components["schemas"]["Id"];
+            title: string;
+            status: string;
+            destinations: {
+                id: components["schemas"]["Id"];
+                provider: string;
+                status: string;
+                /** Format: date-time */
+                scheduled_at: string | null;
+                /** Format: date-time */
+                published_at: string | null;
+            }[];
         };
         InboxSavedReply: {
             id: components["schemas"]["Id"];
@@ -12963,6 +13164,83 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    listExpiringUgcRights: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Expiring licences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UgcExpiringLicence"][];
+                    };
+                };
+            };
+        };
+    };
+    listUgcLibraryVideos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Approved video deliverables */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            [key: string]: unknown;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getUgcDeliverableUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                deliverableId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Usage records */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UgcUsageRecord"][];
+                    };
+                };
+            };
+        };
+    };
     getUgcCatalog: {
         parameters: {
             query?: never;
@@ -13880,6 +14158,174 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    listWhatsAppSavedReplies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved replies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxSavedReply"][];
+                    };
+                };
+            };
+        };
+    };
+    createWhatsAppSavedReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    shortcut?: string | null;
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created saved reply */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxSavedReply"];
+                    };
+                };
+            };
+        };
+    };
+    deleteWhatsAppSavedReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                savedReplyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listWhatsAppNotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Internal notes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WhatsAppInternalNote"][];
+                    };
+                };
+            };
+        };
+    };
+    createWhatsAppNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created note */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WhatsAppInternalNote"];
+                    };
+                };
+            };
+        };
+    };
+    suggestWhatsAppReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    provider: string;
+                    /** @enum {string} */
+                    billing_mode: "auto" | "managed" | "byok";
+                };
+            };
+        };
+        responses: {
+            /** @description Queued suggestion */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            generation_id: components["schemas"]["Id"];
+                        };
+                    };
+                };
+            };
         };
     };
     sendWhatsAppMessage: {

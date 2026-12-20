@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\WhatsApp\Http\Controllers;
 
+use App\Modules\Ai\Application\GenerationService;
 use App\Modules\Audit\Application\AuditLog;
 use App\Modules\Tenancy\Application\WorkspaceContext;
 use App\Modules\Tenancy\Domain\Workspace;
@@ -20,8 +21,10 @@ use App\Modules\WhatsApp\Domain\WaContact;
 use App\Modules\WhatsApp\Domain\WaConversation;
 use App\Modules\WhatsApp\Domain\WaFlow;
 use App\Modules\WhatsApp\Domain\WaFlowRun;
+use App\Modules\WhatsApp\Domain\WaInternalNote;
 use App\Modules\WhatsApp\Domain\WaMessage;
 use App\Modules\WhatsApp\Domain\WaNumber;
+use App\Modules\WhatsApp\Domain\WaSavedReply;
 use App\Modules\WhatsApp\Domain\WaSuppression;
 use App\Modules\WhatsApp\Domain\WaTemplate;
 use App\Modules\WhatsApp\Notifications\WhatsAppNotification;
@@ -250,6 +253,108 @@ final class WhatsAppController
         return new JsonResponse(['data' => $this->present->conversation($model, true)]);
     }
 
+    // --- Internal notes, saved replies & AI suggestions (Stage 15) ---
+
+    public function notes(WorkspaceContext $ctx, Workspace $workspace, string $conversation): JsonResponse
+    {
+        $model = $this->find(WaConversation::class, $conversation, $ctx);
+        $notes = WaInternalNote::query()->where('workspace_id', $ctx->workspace->id)->where('conversation_id', $model->id)->with('author')->orderBy('created_at')->get();
+
+        return new JsonResponse(['data' => $notes->map(fn (WaInternalNote $n): array => [
+            'id' => $n->id,
+            'body' => $n->body,
+            'author_name' => $n->author?->name,
+            'created_at' => $n->created_at->toIso8601String(),
+        ])->all()]);
+    }
+
+    public function storeNote(Request $request, WorkspaceContext $ctx, Workspace $workspace, string $conversation): JsonResponse
+    {
+        $model = $this->find(WaConversation::class, $conversation, $ctx);
+        $body = (string) $request->validate(['body' => ['required', 'string', 'min:1', 'max:2000']])['body'];
+        $note = WaInternalNote::query()->create([
+            'workspace_id' => $ctx->workspace->id,
+            'conversation_id' => $model->id,
+            'author_id' => $ctx->user->id,
+            'body' => $body,
+        ]);
+
+        return new JsonResponse(['data' => [
+            'id' => $note->id,
+            'body' => $note->body,
+            'author_name' => $ctx->user->name,
+            'created_at' => $note->created_at->toIso8601String(),
+        ]], 201);
+    }
+
+    public function savedReplies(WorkspaceContext $ctx): JsonResponse
+    {
+        $rows = WaSavedReply::query()->where('workspace_id', $ctx->workspace->id)->orderBy('title')->get();
+
+        return new JsonResponse(['data' => $rows->map(fn (WaSavedReply $r): array => [
+            'id' => $r->id,
+            'title' => $r->title,
+            'shortcut' => $r->shortcut,
+            'body' => $r->body,
+            'created_at' => $r->created_at->toIso8601String(),
+        ])->all()]);
+    }
+
+    public function storeSavedReply(Request $request, WorkspaceContext $ctx): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:1', 'max:100'],
+            'shortcut' => ['nullable', 'string', 'max:40'],
+            'body' => ['required', 'string', 'min:1', 'max:2000'],
+        ]);
+        $row = WaSavedReply::query()->create($data + [
+            'workspace_id' => $ctx->workspace->id,
+            'created_by' => $ctx->user->id,
+        ]);
+
+        return new JsonResponse(['data' => [
+            'id' => $row->id,
+            'title' => $row->title,
+            'shortcut' => $row->shortcut,
+            'body' => $row->body,
+            'created_at' => $row->created_at->toIso8601String(),
+        ]], 201);
+    }
+
+    public function destroySavedReply(WorkspaceContext $ctx, Workspace $workspace, string $savedReply): Response
+    {
+        $model = $this->find(WaSavedReply::class, $savedReply, $ctx);
+        $model->delete();
+
+        return response()->noContent();
+    }
+
+    /** AI reply suggestion grounded in brand voice; customer text stays inside untrusted tags and never sends. */
+    public function suggest(Request $request, WorkspaceContext $ctx, GenerationService $generations, Workspace $workspace, string $conversation): JsonResponse
+    {
+        $model = $this->find(WaConversation::class, $conversation, $ctx);
+        $data = $request->validate([
+            'provider' => ['required', 'string', 'max:40'],
+            'billing_mode' => ['required', Rule::in(['auto', 'managed', 'byok'])],
+        ]);
+        $brandId = WaNumber::query()->whereKey($model->phone_number_id)->value('brand_id');
+        if (! is_string($brandId) || $brandId === '') {
+            throw new ApiException('whatsapp.no_brand', 'Assign this WhatsApp number to a brand first so replies use its voice.', 422);
+        }
+        $latestInbound = WaMessage::query()->where('conversation_id', $model->id)->where('direction', 'in')->latest('occurred_at')->value('body');
+        $job = $generations->request($ctx, [
+            'task_type' => 'reply',
+            'brand_id' => $brandId,
+            'instructions' => 'Draft a concise, helpful WhatsApp reply to this customer message.',
+            'draft' => (string) ($latestInbound ?? ''),
+            'variants' => 2,
+            'provider' => (string) $data['provider'],
+            'billing_mode' => (string) $data['billing_mode'],
+        ], (string) Str::uuid7());
+
+        return new JsonResponse(['data' => ['generation_id' => $job->id]], 202);
+    }
+
     // --- Templates ---
 
     public function templates(WorkspaceContext $ctx): JsonResponse
@@ -430,6 +535,12 @@ final class WhatsAppController
         return $request->validate([
             'phone_number_id' => [$r, 'uuid'], 'name' => [$r, 'string', 'max:120'], 'keywords' => [$r, 'array', 'max:20'], 'keywords.*' => ['string', 'max:40'],
             'steps' => [$r, 'array', 'max:20'], 'steps.*.type' => ['required', 'string'], 'steps.*.text' => ['nullable', 'string', 'max:1024'], 'steps.*.field' => ['nullable', 'string', 'max:40'],
+            'business_hours' => ['sometimes', 'nullable', 'array'],
+            'business_hours.start' => ['required_with:business_hours', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            'business_hours.end' => ['required_with:business_hours', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            'business_hours.timezone' => ['required_with:business_hours', 'timezone:all'],
+            'business_hours.days' => ['required_with:business_hours', 'array', 'min:1', 'max:7'],
+            'business_hours.days.*' => ['integer', 'min:1', 'max:7'],
         ]);
     }
 }

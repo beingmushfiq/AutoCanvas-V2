@@ -2627,6 +2627,62 @@ paths:
       responses:
         "200": {$ref: "#/components/responses/WhiteLabel"}
         "409": {$ref: "#/components/responses/Conflict"}
+  /workspaces/{workspaceId}/ugc/rights/expiring:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 365, default: 30}}
+    get:
+      tags: [UGC]
+      summary: List active creator licences expiring soon or already expired
+      description: Requires ugc.manage.
+      operationId: listExpiringUgcRights
+      responses:
+        "200":
+          description: Expiring licences
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/UgcExpiringLicence"}}
+  /workspaces/{workspaceId}/ugc/library/videos:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [UGC]
+      summary: List approved UGC video deliverables with active rights
+      description: Requires ugc.manage.
+      operationId: listUgcLibraryVideos
+      responses:
+        "200":
+          description: Approved video deliverables
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {type: object, additionalProperties: true}}
+  /workspaces/{workspaceId}/ugc/deliverables/{deliverableId}/usage:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: deliverableId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [UGC]
+      summary: Track published and scheduled posts using an approved UGC deliverable
+      description: Requires ugc.manage.
+      operationId: getUgcDeliverableUsage
+      responses:
+        "200":
+          description: Usage records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/UgcUsageRecord"}}
   /workspaces/{workspaceId}/ugc/catalog:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -3354,6 +3410,137 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/whatsapp/saved-replies:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [WhatsApp]
+      summary: List WhatsApp saved replies
+      description: Requires inbox.moderate or whatsapp.manage.
+      operationId: listWhatsAppSavedReplies
+      responses:
+        "200":
+          description: Saved replies
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/InboxSavedReply"}}
+    post:
+      tags: [WhatsApp]
+      summary: Create a WhatsApp saved reply
+      description: Requires inbox.moderate or whatsapp.manage.
+      operationId: createWhatsAppSavedReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title: {type: string, minLength: 1, maxLength: 100}
+                shortcut: {type: [string, "null"], maxLength: 40}
+                body: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        "201":
+          description: Created saved reply
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/InboxSavedReply"}
+  /workspaces/{workspaceId}/whatsapp/saved-replies/{savedReplyId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: savedReplyId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [WhatsApp]
+      summary: Delete a WhatsApp saved reply
+      description: Requires inbox.moderate or whatsapp.manage.
+      operationId: deleteWhatsAppSavedReply
+      responses:
+        "204": {description: Deleted}
+  /workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/notes:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: conversationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [WhatsApp]
+      summary: List internal team notes for a WhatsApp conversation
+      description: Requires inbox.moderate. Notes are never sent to customers.
+      operationId: listWhatsAppNotes
+      responses:
+        "200":
+          description: Internal notes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/WhatsAppInternalNote"}}
+    post:
+      tags: [WhatsApp]
+      summary: Add an internal note to a WhatsApp conversation
+      description: Requires inbox.moderate.
+      operationId: createWhatsAppNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        "201":
+          description: Created note
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/WhatsAppInternalNote"}
+  /workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/suggest:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: conversationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [WhatsApp]
+      summary: Request an AI reply suggestion for a WhatsApp conversation
+      description: Requires inbox.moderate and content.create. Never sends automatically.
+      operationId: suggestWhatsAppReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, billing_mode]
+              properties:
+                provider: {type: string}
+                billing_mode: {type: string, enum: [auto, managed, byok]}
+      responses:
+        "202":
+          description: Queued suggestion
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [generation_id]
+                    properties:
+                      generation_id: {$ref: "#/components/schemas/Id"}
   /workspaces/{workspaceId}/whatsapp/conversations/{conversationId}/messages:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -7796,6 +7983,44 @@ components:
         entity_type: {type: [string, "null"], enum: [content, inbox_conversation, brand, null]}
         entity_id: {type: [string, "null"]}
         due_at: {type: [string, "null"], format: date-time}
+    WhatsAppInternalNote:
+      type: object
+      required: [id, body, author_name, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        body: {type: string}
+        author_name: {type: [string, "null"]}
+        created_at: {type: string, format: date-time}
+    UgcExpiringLicence:
+      type: object
+      required: [id, campaign_id, campaign_name, creator_name, channels, ends_on, days_remaining, status]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        campaign_id: {$ref: "#/components/schemas/Id"}
+        campaign_name: {type: string}
+        creator_name: {type: string}
+        channels: {type: array, items: {type: string}}
+        ends_on: {type: string, format: date}
+        days_remaining: {type: integer}
+        status: {type: string, enum: [expired, expiring_soon, active]}
+    UgcUsageRecord:
+      type: object
+      required: [content_id, title, status, destinations]
+      properties:
+        content_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        status: {type: string}
+        destinations:
+          type: array
+          items:
+            type: object
+            required: [id, provider, status, scheduled_at, published_at]
+            properties:
+              id: {$ref: "#/components/schemas/Id"}
+              provider: {type: string}
+              status: {type: string}
+              scheduled_at: {type: [string, "null"], format: date-time}
+              published_at: {type: [string, "null"], format: date-time}
     InboxSavedReply:
       type: object
       required: [id, title, shortcut, body, created_at]

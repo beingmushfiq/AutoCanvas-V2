@@ -3,6 +3,7 @@ import { Bell, BellOff } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { components } from '@autocanvas/api-client'
 import { EmptyState } from '../../components/states/EmptyState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
@@ -151,6 +152,11 @@ export function NotificationsMenu() {
                 </li>
               ))}
             </ul>
+          </div>
+          <div className="border-t border-border px-4 py-2 text-end">
+            <Link to="/notifications" className="text-xs font-medium text-accent hover:underline">
+              {t('notifications.viewAll')}
+            </Link>
           </div>
         </Popover.Content>
       </Popover.Portal>

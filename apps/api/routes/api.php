@@ -249,6 +249,14 @@ Route::middleware('auth:sanctum')->group(function (): void {
                     Route::patch('contacts/{contact}', [WhatsAppController::class, 'updateContact'])->where('contact', $id)->name('whatsapp.contacts.update');
                     Route::post('contacts/{contact}/consent', [WhatsAppController::class, 'recordConsent'])->where('contact', $id)->name('whatsapp.contacts.consent');
                     Route::post('contacts/{contact}/suppression', [WhatsAppController::class, 'suppress'])->where('contact', $id)->name('whatsapp.contacts.suppress');
+                    Route::get('conversations/{conversation}/notes', [WhatsAppController::class, 'notes'])->where('conversation', $id)->name('whatsapp.notes.index');
+                    Route::post('conversations/{conversation}/notes', [WhatsAppController::class, 'storeNote'])->where('conversation', $id)->name('whatsapp.notes.store');
+                    Route::post('conversations/{conversation}/suggest', [WhatsAppController::class, 'suggest'])->where('conversation', $id)->middleware(['permission:content.create', 'throttle:ai-generations'])->name('whatsapp.conversations.suggest');
+                });
+                Route::middleware('permission:inbox.moderate|whatsapp.manage')->group(function () use ($id): void {
+                    Route::get('saved-replies', [WhatsAppController::class, 'savedReplies'])->name('whatsapp.saved-replies.index');
+                    Route::post('saved-replies', [WhatsAppController::class, 'storeSavedReply'])->name('whatsapp.saved-replies.store');
+                    Route::delete('saved-replies/{savedReply}', [WhatsAppController::class, 'destroySavedReply'])->where('savedReply', $id)->name('whatsapp.saved-replies.destroy');
                 });
                 Route::middleware('permission:connection.manage')->group(function () use ($id): void {
                     Route::post('numbers', [WhatsAppController::class, 'connect'])->name('whatsapp.numbers.store');
@@ -277,6 +285,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 $id = '[0-9a-fA-F-]{36}';
                 Route::get('catalog', [UgcController::class, 'catalog'])->middleware('permission:ugc.manage|ugc.submit')->name('ugc.catalog');
                 Route::middleware('permission:ugc.manage')->group(function () use ($id): void {
+                    Route::get('rights/expiring', [UgcController::class, 'expiringRights'])->name('ugc.rights.expiring');
+                    Route::get('library/videos', [UgcController::class, 'libraryVideos'])->name('ugc.library.videos');
+                    Route::get('deliverables/{deliverable}/usage', [UgcController::class, 'usage'])->where('deliverable', $id)->name('ugc.deliverables.usage');
                     Route::get('creators', [UgcController::class, 'creators'])->name('ugc.creators.index');
                     Route::post('creators', [UgcController::class, 'storeCreator'])->name('ugc.creators.store');
                     Route::patch('creators/{creator}', [UgcController::class, 'updateCreator'])->where('creator', $id)->name('ugc.creators.update');

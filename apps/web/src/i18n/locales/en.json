@@ -317,6 +317,19 @@
   "notifications": {
     "labelUnread": "Notifications, {{count}} unread",
     "markAllRead": "Mark all read",
+    "markRead": "Mark read",
+    "viewAll": "View all",
+    "open": "Open",
+    "centerTitle": "Notification center",
+    "centerDescription": "Approvals, alerts, messages and updates across every enabled service.",
+    "categories": {
+      "all": "All",
+      "unread": "Unread",
+      "approvals": "Approvals",
+      "messaging": "Messaging",
+      "billing": "Billing & AI",
+      "content": "Content & UGC"
+    },
     "unread": "Unread",
     "emptyTitle": "No notifications",
     "emptyBody": "Reviews, publishing problems and team updates will appear here.",
@@ -1743,6 +1756,11 @@
     "description": "Commission creator content with a clear brief, licences you can prove, and honest labels.",
     "offTitle": "UGC isn't switched on here",
     "offBody": "This service is turned on per deployment. Ask your administrator if you need it.",
+    "expiringTitle": "Licences expiring soon or expired",
+    "expiresInDays_one": "Expires in {{count}} day",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expiredDaysAgo_one": "Expired {{count}} day ago",
+    "expiredDaysAgo_other": "Expired {{count}} days ago",
     "tabs": {
       "campaigns": "Campaigns",
       "creators": "Creators",
