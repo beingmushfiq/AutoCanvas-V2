@@ -28,6 +28,7 @@ final class CurrentUserResource extends JsonResource
             'locale' => $user->locale,
             'timezone' => $user->timezone,
             'two_factor_enabled' => $user->hasTwoFactorEnabled(),
+            'is_platform_operator' => $user->isPlatformOperator(),
             'preferences' => ['theme_mode' => $user->preference->theme_mode ?? 'system'],
             'memberships' => $memberships->map(fn (WorkspaceMembership $m): array => [
                 'workspace_id' => $m->workspace_id,

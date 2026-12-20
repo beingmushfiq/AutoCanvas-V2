@@ -28,11 +28,11 @@ cross-service **Growth hub**. Monorepo:
 
 ## 2. Where development is right now
 
-- **Stages 0–16: done, committed, and pushed.** Latest commit on `main`: `5702b13`
-  (`feat(growth-services): Stage 16 carry-over …`).
-- **Stage 17 (bKash + Nagad gateways, BDT + USD billing, Advertising entitlements): implemented in working tree**
-  (awaiting owner approval to commit, plus MySQL 8.4 / Playwright e2e run in CI or Docker host). Decisions **D-198 – D-201**.
-- **Next up: Stage 18** (isolated `/admin` Platform Operator Master Control Panel with mandatory MFA), followed by **Stage 19** (canonical AI-Native CRM Core), and **Track 3: Advertising Management Suite Phases A–K**,
+- **Stages 0–17: done, committed, and pushed.** Latest commit on `main`: `21f6352`
+  (`feat(billing): Stage 17 — bKash & Nagad gateways …`).
+- **Stage 18 (Isolated `/admin` Platform Operator Master Control Panel): implemented in working tree**
+  (awaiting owner approval to commit, plus MySQL 8.4 / Playwright e2e run in CI or Docker host). Decisions **D-202 – D-205**.
+- **Next up: Stage 19** (canonical AI-Native CRM Core with `CrmSyncPort`, unified timeline, identity resolution), followed by **Track 3: Advertising Management Suite Phases A–K**,
   then Stage 17 (bKash/Nagad) → Stage 18 (Platform Operator `/admin`) → Stage 19 (CRM Core)
   → Advertising Management Suite Phases A–K.
 

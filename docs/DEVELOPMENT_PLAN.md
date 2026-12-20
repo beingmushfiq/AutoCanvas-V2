@@ -265,6 +265,10 @@ Website Studio adds workspace-reusable page/section templates (`website_template
 
 Multi-gateway checkout (`USD` → Stripe, `BDT` → bKash Tokenized Checkout or Nagad PGW, `simulated` in dev/test only) with honest unconfigured states (`503 billing.not_configured`) (D-198). Prepaid period billing (`auto_renew = false`) with renewal reminders and `POST /billing/subscription/renew` (D-199). Strict server-to-server redirect callback verification (`execute`/timeout `query` for bKash, RSA + `verify/payment` for Nagad) validating exact amount, BDT currency, and invoice/order reference idempotently (D-200). Explicit placeholder BDT prices and Advertising plan entitlements (`ad_accounts`, `active_ad_campaigns`, `ad_automation_rules`, `ad_ai_optimization`, `ad_history_days`) across all four tiers in `config/plans.php` (D-201).
 
+### Stage 18 — Isolated Platform Operator Master Control Panel — ✅ done 20 Dec 2026
+
+CLI-only `users.is_platform_operator` flag (`artisan operator:grant`/`revoke`), stealth `404` for non-operators, mandatory confirmed TOTP 2FA (`403 mfa.required`) (D-202). Cache-backed `platform_controls` table pre-wired with Track 3 Advertising kill switches and `RequireFeature` runtime overrides, plus append-only `platform_audit_logs` (D-203). Metadata-only tenant overview + time-bounded `support_access_grants` (D-204). Dedicated `/admin` UI visually distinct from tenant workspaces (D-205).
+
 ## 2. Cross-cutting rules applied at every stage
 - Contract first: update `contracts/openapi.yaml`, regenerate the client, then implement.
 - Every workspace endpoint: `permission:<key>` middleware, policy tests, and an entry in the cross-tenant isolation suite (with its positive control).

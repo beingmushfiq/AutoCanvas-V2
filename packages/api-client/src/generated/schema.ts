@@ -4,6 +4,172 @@
  */
 
 export interface paths {
+    "/admin/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Platform operational health and queue status
+         * @description Requires is_platform_operator and confirmed TOTP 2FA. Non-operators receive 404.
+         */
+        get: operations["getAdminHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List global emergency kill switches and feature overrides
+         * @description Requires is_platform_operator and confirmed TOTP 2FA.
+         */
+        get: operations["listAdminControls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/controls/{controlKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                controlKey: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update a runtime kill switch or feature flag override (reason required)
+         * @description Requires is_platform_operator and confirmed TOTP 2FA. Audited in platform_audit_logs.
+         */
+        put: operations["updateAdminControl"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/tenants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Metadata-only tenant and billing overview (no credentials, messages or payloads)
+         * @description Requires is_platform_operator and confirmed TOTP 2FA.
+         */
+        get: operations["listAdminTenants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/tenants/{workspaceId}/support-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant time-bounded, audited support access metadata record
+         * @description Requires is_platform_operator and confirmed TOTP 2FA. Never exposes raw tokens or customer messages.
+         */
+        post: operations["grantSupportAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support-access/{grantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grantId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke an active support access grant
+         * @description Requires is_platform_operator and confirmed TOTP 2FA.
+         */
+        delete: operations["revokeSupportAccess"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readiness status of billing, AI, messaging, hosting, GBP and advertising providers
+         * @description Requires is_platform_operator and confirmed TOTP 2FA.
+         */
+        get: operations["listAdminProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Append-only platform operator audit log
+         * @description Requires is_platform_operator and confirmed TOTP 2FA.
+         */
+        get: operations["listAdminAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -6351,6 +6517,7 @@ export interface components {
                 locale: string;
                 timezone: string;
                 two_factor_enabled: boolean;
+                is_platform_operator?: boolean;
                 preferences: {
                     /** @enum {string} */
                     theme_mode: "system" | "light" | "dark";
@@ -9180,6 +9347,88 @@ export interface components {
                 simulated?: boolean;
             }[];
         };
+        AdminHealth: {
+            env: string;
+            /** @enum {string} */
+            status: "ok" | "degraded";
+            checks: {
+                [key: string]: string;
+            };
+            queue: {
+                connection: string;
+                pending?: number | null;
+            };
+            scheduler: {
+                /** Format: date-time */
+                last_run_at?: string | null;
+                stale: boolean;
+            };
+            failed_jobs: number;
+            counts: {
+                workspaces?: number;
+                users?: number;
+                active_subscriptions?: number;
+                active_support_grants?: number;
+            };
+        };
+        PlatformControl: {
+            key: string;
+            /** @enum {string} */
+            category: "emergency" | "advertising" | "feature";
+            value: boolean;
+            default_value: boolean;
+            description: string;
+            reason?: string | null;
+            updated_by?: string | null;
+            /** Format: date-time */
+            updated_at?: string | null;
+        };
+        AdminTenant: {
+            id: components["schemas"]["Id"];
+            name: string;
+            type: string;
+            plan_key: string;
+            subscription_status: string | null;
+            subscription_currency?: string | null;
+            member_count: number;
+            brand_count: number;
+            social_account_count: number;
+            active_support_grant?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        SupportAccessGrant: {
+            id: components["schemas"]["Id"];
+            workspace_id: components["schemas"]["Id"];
+            operator_id: components["schemas"]["Id"];
+            reason: string;
+            scope: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            revoked_at?: string | null;
+        };
+        AdminProviderStatus: {
+            group: string;
+            key: string;
+            label: string;
+            /** @enum {string} */
+            status: "configured" | "simulated" | "awaiting_credentials" | "policy_gated" | "awaiting_implementation";
+            detail?: string | null;
+        };
+        PlatformAuditEntry: {
+            id: components["schemas"]["Id"];
+            operator_name?: string | null;
+            action: string;
+            target_type?: string | null;
+            target_id?: string | null;
+            reason?: string | null;
+            request_id?: string | null;
+            /** Format: date-time */
+            occurred_at: string;
+        };
     };
     responses: {
         /** @description Service map */
@@ -10160,6 +10409,219 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getAdminHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Health snapshot */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminHealth"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdminControls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Controls list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PlatformControl"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAdminControl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                controlKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    value: boolean;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated control */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PlatformControl"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listAdminTenants: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tenants metadata list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminTenant"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    grantSupportAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                    /** @enum {string} */
+                    scope?: "diagnostics" | "billing_status";
+                    duration_minutes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Support access grant created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupportAccessGrant"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    revokeSupportAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grantId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdminProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Provider readiness list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminProviderStatus"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdminAuditLogs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audit log entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PlatformAuditEntry"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     getHealthLive: {
         parameters: {
             query?: never;

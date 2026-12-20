@@ -25,6 +25,7 @@ use App\Modules\Identity\Http\Controllers\SessionController;
 use App\Modules\Inbox\Http\Controllers\InboxController;
 use App\Modules\LocalPresence\Http\Controllers\LocalPresenceController;
 use App\Modules\Media\Http\Controllers\MediaController;
+use App\Modules\PlatformAdmin\Http\Controllers\PlatformAdminController;
 use App\Modules\SocialConnections\Http\Controllers\ConnectionController;
 use App\Modules\Tenancy\Http\Controllers\InvitationAcceptanceController;
 use App\Modules\Tenancy\Http\Controllers\InvitationController;
@@ -85,6 +86,18 @@ Route::middleware(['feature:whatsapp', 'throttle:600,1'])->group(function (): vo
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('me', [CurrentUserController::class, 'show'])->name('me.show');
     Route::patch('me', [CurrentUserController::class, 'update'])->name('me.update');
+
+    // Isolated Platform Operator Master Control Panel: 404 for non-operators, 403 mfa.required without 2FA.
+    Route::prefix('admin')->middleware('platform.operator')->group(function (): void {
+        Route::get('health', [PlatformAdminController::class, 'health'])->name('admin.health');
+        Route::get('controls', [PlatformAdminController::class, 'controls'])->name('admin.controls.index');
+        Route::put('controls/{controlKey}', [PlatformAdminController::class, 'updateControl'])->where('controlKey', '[a-z0-9._-]{2,80}')->name('admin.controls.update');
+        Route::get('tenants', [PlatformAdminController::class, 'tenants'])->name('admin.tenants.index');
+        Route::post('tenants/{workspaceId}/support-access', [PlatformAdminController::class, 'grantSupportAccess'])->whereUuid('workspaceId')->name('admin.support-access.store');
+        Route::delete('support-access/{grantId}', [PlatformAdminController::class, 'revokeSupportAccess'])->whereUuid('grantId')->name('admin.support-access.destroy');
+        Route::get('providers', [PlatformAdminController::class, 'providers'])->name('admin.providers.index');
+        Route::get('audit-logs', [PlatformAdminController::class, 'auditLogs'])->name('admin.audit-logs.index');
+    });
 
     Route::get('me/sessions', [SessionController::class, 'index'])->name('me.sessions.index');
     Route::delete('me/sessions', [SessionController::class, 'destroyOthers'])->name('me.sessions.destroy-others');

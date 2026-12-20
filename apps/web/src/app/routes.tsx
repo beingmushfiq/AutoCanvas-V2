@@ -13,6 +13,7 @@ import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPa
 import { CampaignPage } from '../features/ugc/CampaignPage.tsx'
 import { DeliverablePage } from '../features/ugc/DeliverablePage.tsx'
 import { NotificationsPage } from '../features/notifications/NotificationsPage.tsx'
+import { AdminPage } from '../features/admin/AdminPage.tsx'
 import { UgcStudioPage } from '../features/ugc/UgcStudioPage.tsx'
 import { GrowthPage } from '../features/growth/GrowthPage.tsx'
 import { LocalPresencePage } from '../features/local/LocalPresencePage.tsx'
@@ -58,6 +59,17 @@ export const routes: RouteObject[] = [
   {
     path: 'dev/test-network/consent',
     element: <TestNetworkConsentPage />,
+    errorElement: <RouteErrorPage />,
+  },
+
+  // Isolated Platform Operator Master Control Panel (own layout, stealth 404 for non-operators, mandatory 2FA).
+  {
+    path: 'admin',
+    element: (
+      <RequireAuth>
+        <AdminPage />
+      </RequireAuth>
+    ),
     errorElement: <RouteErrorPage />,
   },
 

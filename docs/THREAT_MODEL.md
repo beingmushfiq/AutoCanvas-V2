@@ -221,8 +221,14 @@ Trust boundaries:
       with exact minor-unit amount, `BDT` currency, and invoice/order ID checks under row lock;
       timeouts reconcile via bKash status query; webhooks verify HMAC signatures; duplicate events
       no-op idempotently; unconfigured providers fail closed with `503 billing.not_configured`.
-      Still open: re-model before Platform Operator `/admin` boundary (Stage 18), CRM core (Stage
-      19), and Advertising write mutations (Track 3).
+      Still open: re-model before CRM core (Stage 19) and Advertising write mutations (Track 3).
+- [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
+      missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
+      (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;
+      `RequirePlatformOperator` returns stealth `404` to non-operators and `403 mfa.required`
+      without confirmed TOTP 2FA; `/admin/tenants` is metadata-only (no tokens, keys, messages, or
+      payloads); every control toggle and support grant requires a reason and writes to append-only
+      `platform_audit_logs` (updates/deletes throw).
 - [ ] Consider per-workspace **data-residency / encryption-key** separation if enterprise tenants
       require it.
 - [ ] Penetration test / external review before a production launch.

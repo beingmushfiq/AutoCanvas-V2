@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Features;
 
+use App\Modules\PlatformAdmin\Application\PlatformControls;
 use App\Shared\Http\Errors\ApiException;
 use Closure;
 use Illuminate\Http\Request;
@@ -23,6 +24,11 @@ final class RequireFeature
 
     public static function enabled(string $feature): bool
     {
+        $override = PlatformControls::featureOverride($feature);
+        if ($override !== null) {
+            return $override;
+        }
+
         return (bool) config("features.{$feature}", false);
     }
 

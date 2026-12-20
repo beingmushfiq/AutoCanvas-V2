@@ -28,6 +28,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $locale
  * @property string $timezone
  * @property string $status
+ * @property bool $is_platform_operator
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $two_factor_secret
@@ -42,7 +43,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens, HasFactory, HasUuids, Notifiable, TwoFactorAuthenticatable;
 
     /** Mirrors the column defaults so new, unsaved-then-saved models carry them in memory. */
-    protected $attributes = ['locale' => 'en', 'timezone' => 'UTC', 'status' => 'active'];
+    protected $attributes = ['locale' => 'en', 'timezone' => 'UTC', 'status' => 'active', 'is_platform_operator' => false];
 
     protected function casts(): array
     {
@@ -50,7 +51,13 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
+            'is_platform_operator' => 'boolean',
         ];
+    }
+
+    public function isPlatformOperator(): bool
+    {
+        return $this->is_platform_operator;
     }
 
     public function hasTwoFactorEnabled(): bool

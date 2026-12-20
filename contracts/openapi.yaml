@@ -42,7 +42,175 @@ tags:
   - name: UGC
   - name: Growth
     description: Cross-service plans, maps, metrics and costs.
+  - name: PlatformAdmin
+    description: Isolated platform operator console. Non-operators receive 404; confirmed TOTP 2FA is mandatory.
 paths:
+  /admin/health:
+    get:
+      tags: [PlatformAdmin]
+      summary: Platform operational health and queue status
+      description: Requires is_platform_operator and confirmed TOTP 2FA. Non-operators receive 404.
+      operationId: getAdminHealth
+      responses:
+        "200":
+          description: Health snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/AdminHealth"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /admin/controls:
+    get:
+      tags: [PlatformAdmin]
+      summary: List global emergency kill switches and feature overrides
+      description: Requires is_platform_operator and confirmed TOTP 2FA.
+      operationId: listAdminControls
+      responses:
+        "200":
+          description: Controls list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/PlatformControl"}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /admin/controls/{controlKey}:
+    parameters:
+      - {name: controlKey, in: path, required: true, schema: {type: string}}
+    put:
+      tags: [PlatformAdmin]
+      summary: Update a runtime kill switch or feature flag override (reason required)
+      description: Requires is_platform_operator and confirmed TOTP 2FA. Audited in platform_audit_logs.
+      operationId: updateAdminControl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value, reason]
+              properties:
+                value: {type: boolean}
+                reason: {type: string, minLength: 5, maxLength: 500}
+      responses:
+        "200":
+          description: Updated control
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/PlatformControl"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /admin/tenants:
+    get:
+      tags: [PlatformAdmin]
+      summary: Metadata-only tenant and billing overview (no credentials, messages or payloads)
+      description: Requires is_platform_operator and confirmed TOTP 2FA.
+      operationId: listAdminTenants
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Tenants metadata list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AdminTenant"}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /admin/tenants/{workspaceId}/support-access:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [PlatformAdmin]
+      summary: Grant time-bounded, audited support access metadata record
+      description: Requires is_platform_operator and confirmed TOTP 2FA. Never exposes raw tokens or customer messages.
+      operationId: grantSupportAccess
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason, duration_minutes]
+              properties:
+                reason: {type: string, minLength: 5, maxLength: 500}
+                scope: {type: string, enum: [diagnostics, billing_status]}
+                duration_minutes: {type: integer, minimum: 15, maximum: 480}
+      responses:
+        "201":
+          description: Support access grant created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/SupportAccessGrant"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /admin/support-access/{grantId}:
+    parameters:
+      - {name: grantId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [PlatformAdmin]
+      summary: Revoke an active support access grant
+      description: Requires is_platform_operator and confirmed TOTP 2FA.
+      operationId: revokeSupportAccess
+      responses:
+        "204": {description: Revoked}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /admin/providers:
+    get:
+      tags: [PlatformAdmin]
+      summary: Readiness status of billing, AI, messaging, hosting, GBP and advertising providers
+      description: Requires is_platform_operator and confirmed TOTP 2FA.
+      operationId: listAdminProviders
+      responses:
+        "200":
+          description: Provider readiness list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AdminProviderStatus"}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /admin/audit-logs:
+    get:
+      tags: [PlatformAdmin]
+      summary: Append-only platform operator audit log
+      description: Requires is_platform_operator and confirmed TOTP 2FA.
+      operationId: listAdminAuditLogs
+      responses:
+        "200":
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/PlatformAuditEntry"}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /health/live:
     get:
       tags: [Health]
@@ -7017,6 +7185,7 @@ components:
             locale: {type: string}
             timezone: {type: string}
             two_factor_enabled: {type: boolean}
+            is_platform_operator: {type: boolean}
             preferences:
               type: object
               required: [theme_mode]
@@ -10182,4 +10351,90 @@ components:
               quantity: {type: integer}
               total_micros: {type: integer}
               simulated: {type: boolean}
+    AdminHealth:
+      type: object
+      required: [env, status, checks, queue, scheduler, failed_jobs, counts]
+      properties:
+        env: {type: string}
+        status: {type: string, enum: [ok, degraded]}
+        checks: {type: object, additionalProperties: {type: string}}
+        queue:
+          type: object
+          required: [connection]
+          properties:
+            connection: {type: string}
+            pending: {type: integer, nullable: true}
+        scheduler:
+          type: object
+          required: [stale]
+          properties:
+            last_run_at: {type: string, format: date-time, nullable: true}
+            stale: {type: boolean}
+        failed_jobs: {type: integer}
+        counts:
+          type: object
+          properties:
+            workspaces: {type: integer}
+            users: {type: integer}
+            active_subscriptions: {type: integer}
+            active_support_grants: {type: integer}
+    PlatformControl:
+      type: object
+      required: [key, category, value, default_value, description]
+      properties:
+        key: {type: string}
+        category: {type: string, enum: [emergency, advertising, feature]}
+        value: {type: boolean}
+        default_value: {type: boolean}
+        description: {type: string}
+        reason: {type: string, nullable: true}
+        updated_by: {type: string, nullable: true}
+        updated_at: {type: string, format: date-time, nullable: true}
+    AdminTenant:
+      type: object
+      required: [id, name, type, plan_key, subscription_status, member_count, brand_count, social_account_count, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        type: {type: string}
+        plan_key: {type: string}
+        subscription_status: {type: string, nullable: true}
+        subscription_currency: {type: string, nullable: true}
+        member_count: {type: integer}
+        brand_count: {type: integer}
+        social_account_count: {type: integer}
+        active_support_grant: {type: object, nullable: true, additionalProperties: true}
+        created_at: {type: string, format: date-time}
+    SupportAccessGrant:
+      type: object
+      required: [id, workspace_id, operator_id, reason, scope, expires_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        workspace_id: {$ref: "#/components/schemas/Id"}
+        operator_id: {$ref: "#/components/schemas/Id"}
+        reason: {type: string}
+        scope: {type: string}
+        expires_at: {type: string, format: date-time}
+        revoked_at: {type: string, format: date-time, nullable: true}
+    AdminProviderStatus:
+      type: object
+      required: [group, key, label, status]
+      properties:
+        group: {type: string}
+        key: {type: string}
+        label: {type: string}
+        status: {type: string, enum: [configured, simulated, awaiting_credentials, policy_gated, awaiting_implementation]}
+        detail: {type: string, nullable: true}
+    PlatformAuditEntry:
+      type: object
+      required: [id, action, occurred_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        operator_name: {type: string, nullable: true}
+        action: {type: string}
+        target_type: {type: string, nullable: true}
+        target_id: {type: string, nullable: true}
+        reason: {type: string, nullable: true}
+        request_id: {type: string, nullable: true}
+        occurred_at: {type: string, format: date-time}
 

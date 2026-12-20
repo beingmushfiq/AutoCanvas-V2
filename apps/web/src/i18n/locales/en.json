@@ -3049,5 +3049,65 @@
       "period": "Cost period",
       "periodTotal": "Estimated total ({{days}} days)"
     }
+  },
+  "admin": {
+    "title": "Platform Operator Console",
+    "badge": "Operator Only",
+    "backToApp": "Back to workspace",
+    "mfaTitle": "Two-factor authentication required",
+    "mfaBody": "You must enable and confirm TOTP two-factor authentication before accessing global platform controls.",
+    "mfaAction": "Set up two-factor authentication",
+    "tabs": {
+      "health": "System Health",
+      "controls": "Emergency Controls",
+      "tenants": "Tenants & Billing",
+      "providers": "Providers",
+      "audit": "Audit Log"
+    },
+    "health": {
+      "status": "Readiness status",
+      "operations": "Operations",
+      "queue": "Queue",
+      "failedJobs": "Failed jobs",
+      "scheduler": "Scheduler",
+      "stale": "Stale",
+      "healthy": "Healthy",
+      "workspaces": "Workspaces",
+      "activeSubscriptions": "Active subscriptions"
+    },
+    "controls": {
+      "note": "Every change requires a reason, invalidates the cache immediately, and is recorded in the append-only operator audit log.",
+      "reason": "Change reason (min 5 characters)",
+      "reasonPlaceholder": "Describe why this control or flag is being changed",
+      "on": "Active",
+      "off": "Off",
+      "turnOn": "Enable",
+      "turnOff": "Disable",
+      "lastReason": "Last change: {{reason}}"
+    },
+    "tenants": {
+      "note": "Metadata-only tenant visibility. Customer tokens, API keys, messages, and ad payloads are never exposed here.",
+      "search": "Search workspaces",
+      "grantReason": "Support grant reason (min 5 chars)",
+      "scope": "Grant scope",
+      "workspace": "Workspace",
+      "plan": "Plan",
+      "counts": "Counts",
+      "support": "Support access",
+      "grant": "Grant 60m",
+      "revoke": "Revoke"
+    },
+    "providers": {
+      "status": {
+        "configured": "Configured",
+        "simulated": "Simulated",
+        "awaiting_credentials": "Awaiting credentials",
+        "policy_gated": "Policy gated",
+        "awaiting_implementation": "Awaiting Track 3"
+      }
+    },
+    "audit": {
+      "empty": "No operator actions recorded yet."
+    }
   }
 }

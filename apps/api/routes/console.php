@@ -17,9 +17,11 @@ use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSave;
 use App\Modules\Feed\Domain\FeedSource;
 use App\Modules\Feed\Jobs\SyncFeedSource;
+use App\Modules\Identity\Domain\User;
 use App\Modules\Inbox\Application\InboxSyncer;
 use App\Modules\Inbox\Jobs\SyncAccountStream;
 use App\Modules\LocalPresence\Application\LocalPresence;
+use App\Modules\PlatformAdmin\Application\PlatformAudit;
 use App\Modules\Publishing\Domain\PublishingDestination;
 use App\Modules\Publishing\Jobs\PublishDestination;
 use App\Modules\Publishing\Jobs\ReconcileDestination;
@@ -223,3 +225,28 @@ Artisan::command('gbp:purge-expired', function (): void {
 })->purpose('Delete Business Profile content past its retention expiry');
 
 Schedule::command('gbp:purge-expired')->hourly()->withoutOverlapping();
+
+// Platform Operator management: CLI-only, never assignable through HTTP or mass assignment.
+Artisan::command('operator:grant {email}', function (string $email): void {
+    $user = User::query()->where('email', $email)->first();
+    if ($user === null) {
+        $this->error("No user found with email {$email}.");
+
+        return;
+    }
+    $user->forceFill(['is_platform_operator' => true])->save();
+    PlatformAudit::record(null, 'operator.granted', 'User', $user->id, 'Granted via CLI');
+    $this->info("Granted platform operator access to {$email}. Confirmed TOTP 2FA is still required to access /admin.");
+})->purpose('Grant platform operator access to a user (CLI-only)');
+
+Artisan::command('operator:revoke {email}', function (string $email): void {
+    $user = User::query()->where('email', $email)->first();
+    if ($user === null) {
+        $this->error("No user found with email {$email}.");
+
+        return;
+    }
+    $user->forceFill(['is_platform_operator' => false])->save();
+    PlatformAudit::record(null, 'operator.revoked', 'User', $user->id, 'Revoked via CLI');
+    $this->info("Revoked platform operator access from {$email}.");
+})->purpose('Revoke platform operator access from a user (CLI-only)');

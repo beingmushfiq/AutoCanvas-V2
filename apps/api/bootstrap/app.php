@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Identity\Http\Middleware\EnsureEmailIsVerified;
 use App\Modules\Identity\Http\Middleware\RequirePasswordConfirmation;
+use App\Modules\PlatformAdmin\Http\Middleware\RequirePlatformOperator;
 use App\Modules\Tenancy\Http\Middleware\RequireWorkspacePermission;
 use App\Modules\Tenancy\Http\Middleware\ResolveWorkspace;
 use App\Shared\Features\RequireFeature;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => RequireWorkspacePermission::class,
             'feature' => RequireFeature::class,
             'verified.email' => EnsureEmailIsVerified::class,
+            'platform.operator' => RequirePlatformOperator::class,
             // Used by Fortify's two-factor routes; answers 423 in the standard error envelope.
             'password.confirm' => RequirePasswordConfirmation::class,
         ]);
