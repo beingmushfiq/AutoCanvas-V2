@@ -472,6 +472,148 @@ paths:
       responses:
         "200": {description: Estimated previews, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdCreativePreview"}}}}}}}
         "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/audiences:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List advertising audiences scoped strictly to this workspace
+      description: Requires ads.audiences.view.
+      operationId: listAdvertisingAudiences
+      responses:
+        "200": {description: Audiences list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdAudience"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Advertising]
+      summary: Create a tenant-isolated advertising audience
+      description: Requires ads.audiences.manage. Enforces consent_basis on customer_list audiences and Meta v27.0 lookalike_spec restrictions.
+      operationId: createAdvertisingAudience
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdAudienceCreateInput"}
+      responses:
+        "201": {description: Created audience, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdAudience"}}}}}}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/tracking:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List conversion tracking integrations (Pixels, Tags, CAPI, Data Manager API)
+      description: Requires ads.conversions.view.
+      operationId: listAdvertisingTracking
+      responses:
+        "200": {description: Tracking integrations, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdTrackingIntegration"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Advertising]
+      summary: Configure a conversion tracking integration
+      description: Requires ads.conversions.manage.
+      operationId: createAdvertisingTracking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdTrackingCreateInput"}
+      responses:
+        "201": {description: Created tracking integration, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdTrackingIntegration"}}}}}}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/tracking/events:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Advertising]
+      summary: Record a deduplicated conversion event (PII hashed with SHA-256 before storage)
+      description: Requires ads.conversions.manage. Raw email/phone are never stored or transmitted.
+      operationId: recordAdvertisingConversionEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdConversionEventInput"}
+      responses:
+        "201": {description: Hashed conversion event stored, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdConversionEvent"}}}}}}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/tracking/utm:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Advertising]
+      summary: Generate a tagged destination URL without modifying stored campaigns
+      description: Requires ads.conversions.view.
+      operationId: buildAdvertisingUtmUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base_url, utm_source, utm_medium, utm_campaign]
+              properties:
+                base_url: {type: string, maxLength: 500}
+                utm_source: {type: string, maxLength: 100}
+                utm_medium: {type: string, maxLength: 100}
+                utm_campaign: {type: string, maxLength: 150}
+                utm_content: {type: string, maxLength: 150, nullable: true}
+                utm_term: {type: string, maxLength: 150, nullable: true}
+      responses:
+        "200": {description: Tagged URL, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: object, required: [url], properties: {url: {type: string}}}}}}}}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/leads:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List advertising leads with pipeline status and CRM link status
+      description: Requires ads.leads.view. Never returns fabricated leads; LinkedIn Lead Sync stays gated until approved.
+      operationId: listAdvertisingLeads
+      parameters:
+        - {name: provider, in: query, schema: {type: string, enum: [meta, google, tiktok, linkedin]}}
+        - {name: status, in: query, schema: {type: string}}
+      responses:
+        "200": {description: Leads list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdLead"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/leads/{leadId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: leadId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Advertising]
+      summary: Update lead pipeline status or notes
+      description: Requires ads.leads.manage.
+      operationId: updateAdvertisingLead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: {type: string, enum: [new, contacted, qualified, unqualified, converted, lost, archived]}
+                notes: {type: string, maxLength: 2000, nullable: true}
+      responses:
+        "200": {description: Updated lead, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdLead"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/leads/{leadId}/sync-crm:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: leadId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Sync an advertising lead into canonical CRM via CrmSyncPort
+      description: Requires ads.leads.manage. Preserves deterministic identity conflict detection (409 crm.identity_conflict).
+      operationId: syncAdvertisingLeadToCrm
+      responses:
+        "200": {description: Lead linked to CRM contact, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdLead"}}}}}}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/advertising/fx-rates:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -11530,4 +11672,93 @@ components:
         description: {type: string, nullable: true}
         cta: {type: string, nullable: true}
         destination_url: {type: string, nullable: true}
+    AdAudience:
+      type: object
+      required: [id, provider, name, audience_type, status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        account_id: {type: string, format: uuid, nullable: true}
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        name: {type: string}
+        audience_type: {type: string}
+        consent_basis: {type: string, nullable: true}
+        status: {type: string}
+        lookalike_spec: {type: object, additionalProperties: true, nullable: true}
+        created_at: {type: string, format: date-time}
+    AdAudienceCreateInput:
+      type: object
+      required: [provider, name, audience_type]
+      properties:
+        account_id: {type: string, format: uuid, nullable: true}
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        name: {type: string, minLength: 1, maxLength: 160}
+        audience_type: {type: string, enum: [saved, custom, lookalike, matched, exclusion, retargeting, customer_list]}
+        consent_basis: {type: string, maxLength: 300, nullable: true}
+        lookalike_spec: {type: object, additionalProperties: true, nullable: true}
+    AdTrackingIntegration:
+      type: object
+      required: [id, provider, integration_type, external_tag_id, status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        integration_type: {type: string}
+        external_tag_id: {type: string}
+        domain: {type: string, nullable: true}
+        attribution_window: {type: string, nullable: true}
+        consent_required: {type: boolean}
+        status: {type: string}
+        created_at: {type: string, format: date-time}
+    AdTrackingCreateInput:
+      type: object
+      required: [provider, integration_type, external_tag_id]
+      properties:
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        integration_type: {type: string, enum: [meta_pixel_capi, google_data_manager, tiktok_events_api, linkedin_insight_capi]}
+        external_tag_id: {type: string, maxLength: 160}
+        domain: {type: string, maxLength: 200, nullable: true}
+        attribution_window: {type: string, maxLength: 40, nullable: true}
+        consent_required: {type: boolean}
+    AdConversionEventInput:
+      type: object
+      required: [provider, event_id, event_name]
+      properties:
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        tracking_id: {type: string, format: uuid, nullable: true}
+        event_id: {type: string, maxLength: 160}
+        event_name: {type: string, maxLength: 80}
+        value_minor: {type: integer, nullable: true, minimum: 0}
+        currency: {type: string, minLength: 3, maxLength: 3, nullable: true}
+        email: {type: string, maxLength: 254, nullable: true}
+        phone: {type: string, maxLength: 40, nullable: true}
+        consent_granted: {type: boolean}
+    AdConversionEvent:
+      type: object
+      required: [id, provider, event_id, event_name, consent_granted, occurred_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        provider: {type: string}
+        event_id: {type: string}
+        event_name: {type: string}
+        value_minor: {type: integer, nullable: true}
+        currency: {type: string, nullable: true}
+        email_sha256: {type: string, nullable: true}
+        phone_sha256: {type: string, nullable: true}
+        consent_granted: {type: boolean}
+        occurred_at: {type: string, format: date-time}
+    AdLead:
+      type: object
+      required: [id, provider, external_lead_id, full_name, status, submitted_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        campaign_id: {type: string, format: uuid, nullable: true}
+        crm_contact_id: {type: string, format: uuid, nullable: true}
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        external_lead_id: {type: string}
+        full_name: {type: string}
+        email: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        form_name: {type: string, nullable: true}
+        status: {type: string, enum: [new, contacted, qualified, unqualified, converted, lost, archived]}
+        notes: {type: string, nullable: true}
+        submitted_at: {type: string, format: date-time}
 

@@ -547,6 +547,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/advertising/audiences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List advertising audiences scoped strictly to this workspace
+         * @description Requires ads.audiences.view.
+         */
+        get: operations["listAdvertisingAudiences"];
+        put?: never;
+        /**
+         * Create a tenant-isolated advertising audience
+         * @description Requires ads.audiences.manage. Enforces consent_basis on customer_list audiences and Meta v27.0 lookalike_spec restrictions.
+         */
+        post: operations["createAdvertisingAudience"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List conversion tracking integrations (Pixels, Tags, CAPI, Data Manager API)
+         * @description Requires ads.conversions.view.
+         */
+        get: operations["listAdvertisingTracking"];
+        put?: never;
+        /**
+         * Configure a conversion tracking integration
+         * @description Requires ads.conversions.manage.
+         */
+        post: operations["createAdvertisingTracking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/tracking/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a deduplicated conversion event (PII hashed with SHA-256 before storage)
+         * @description Requires ads.conversions.manage. Raw email/phone are never stored or transmitted.
+         */
+        post: operations["recordAdvertisingConversionEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/tracking/utm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate a tagged destination URL without modifying stored campaigns
+         * @description Requires ads.conversions.view.
+         */
+        post: operations["buildAdvertisingUtmUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List advertising leads with pipeline status and CRM link status
+         * @description Requires ads.leads.view. Never returns fabricated leads; LinkedIn Lead Sync stays gated until approved.
+         */
+        get: operations["listAdvertisingLeads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/leads/{leadId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                leadId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update lead pipeline status or notes
+         * @description Requires ads.leads.manage.
+         */
+        patch: operations["updateAdvertisingLead"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/leads/{leadId}/sync-crm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                leadId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync an advertising lead into canonical CRM via CrmSyncPort
+         * @description Requires ads.leads.manage. Preserves deterministic identity conflict detection (409 crm.identity_conflict).
+         */
+        post: operations["syncAdvertisingLeadToCrm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/advertising/fx-rates": {
         parameters: {
             query?: never;
@@ -10627,6 +10791,103 @@ export interface components {
             cta?: string | null;
             destination_url?: string | null;
         };
+        AdAudience: {
+            id: components["schemas"]["Id"];
+            /** Format: uuid */
+            account_id?: string | null;
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            name: string;
+            audience_type: string;
+            consent_basis?: string | null;
+            status: string;
+            lookalike_spec?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdAudienceCreateInput: {
+            /** Format: uuid */
+            account_id?: string | null;
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            name: string;
+            /** @enum {string} */
+            audience_type: "saved" | "custom" | "lookalike" | "matched" | "exclusion" | "retargeting" | "customer_list";
+            consent_basis?: string | null;
+            lookalike_spec?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        AdTrackingIntegration: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            integration_type: string;
+            external_tag_id: string;
+            domain?: string | null;
+            attribution_window?: string | null;
+            consent_required?: boolean;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdTrackingCreateInput: {
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            /** @enum {string} */
+            integration_type: "meta_pixel_capi" | "google_data_manager" | "tiktok_events_api" | "linkedin_insight_capi";
+            external_tag_id: string;
+            domain?: string | null;
+            attribution_window?: string | null;
+            consent_required?: boolean;
+        };
+        AdConversionEventInput: {
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            /** Format: uuid */
+            tracking_id?: string | null;
+            event_id: string;
+            event_name: string;
+            value_minor?: number | null;
+            currency?: string | null;
+            email?: string | null;
+            phone?: string | null;
+            consent_granted?: boolean;
+        };
+        AdConversionEvent: {
+            id: components["schemas"]["Id"];
+            provider: string;
+            event_id: string;
+            event_name: string;
+            value_minor?: number | null;
+            currency?: string | null;
+            email_sha256?: string | null;
+            phone_sha256?: string | null;
+            consent_granted: boolean;
+            /** Format: date-time */
+            occurred_at: string;
+        };
+        AdLead: {
+            id: components["schemas"]["Id"];
+            /** Format: uuid */
+            campaign_id?: string | null;
+            /** Format: uuid */
+            crm_contact_id?: string | null;
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            external_lead_id: string;
+            full_name: string;
+            email?: string | null;
+            phone?: string | null;
+            form_name?: string | null;
+            /** @enum {string} */
+            status: "new" | "contacted" | "qualified" | "unqualified" | "converted" | "lost" | "archived";
+            notes?: string | null;
+            /** Format: date-time */
+            submitted_at: string;
+        };
     };
     responses: {
         /** @description Service map */
@@ -12477,6 +12738,275 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    listAdvertisingAudiences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audiences list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdAudience"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdvertisingAudience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdAudienceCreateInput"];
+            };
+        };
+        responses: {
+            /** @description Created audience */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdAudience"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listAdvertisingTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tracking integrations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdTrackingIntegration"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdvertisingTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdTrackingCreateInput"];
+            };
+        };
+        responses: {
+            /** @description Created tracking integration */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdTrackingIntegration"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    recordAdvertisingConversionEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdConversionEventInput"];
+            };
+        };
+        responses: {
+            /** @description Hashed conversion event stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdConversionEvent"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    buildAdvertisingUtmUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    base_url: string;
+                    utm_source: string;
+                    utm_medium: string;
+                    utm_campaign: string;
+                    utm_content?: string | null;
+                    utm_term?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Tagged URL */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listAdvertisingLeads: {
+        parameters: {
+            query?: {
+                provider?: "meta" | "google" | "tiktok" | "linkedin";
+                status?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Leads list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdLead"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAdvertisingLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                leadId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "qualified" | "unqualified" | "converted" | "lost" | "archived";
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated lead */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdLead"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    syncAdvertisingLeadToCrm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                leadId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lead linked to CRM contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdLead"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listAdvertisingFxRates: {

@@ -3304,6 +3304,40 @@
       "emptyBody": "Create an independent dark ad or promote an eligible published organic post.",
       "preview": "Preview",
       "estimatedPreviews": "Estimated placement previews"
+    },
+    "audiences": {
+      "title": "Audiences",
+      "description": "Manage tenant-isolated saved, custom, lookalike, retargeting, and customer-list audiences.",
+      "notice": "Customer-list audiences require an explicit lawful consent basis. Meta v27.0 rejects country/location_spec inside lookalike_spec.",
+      "name": "Audience name",
+      "type": "Audience type",
+      "consentBasis": "Lawful consent basis (required for customer lists)",
+      "create": "Create audience",
+      "emptyTitle": "No audiences yet",
+      "emptyBody": "Create a saved, retargeting, or consented customer-list audience for your advertiser accounts."
+    },
+    "tracking": {
+      "title": "Conversion Tracking",
+      "description": "Configure Meta Pixel/CAPI, Google Data Manager API, TikTok Events API, and LinkedIn Insight Tag/CAPI.",
+      "privacyNotice": "PII safety: email and phone values are normalized and hashed with SHA-256 only when consent is granted. Raw PII is never stored.",
+      "addTitle": "Add tracking integration",
+      "type": "Integration type",
+      "tagId": "Pixel / Tag / Conversion ID",
+      "save": "Save integration",
+      "utmTitle": "UTM URL builder",
+      "baseUrl": "Destination URL",
+      "utmCampaign": "Campaign slug",
+      "buildUtm": "Generate UTM URL",
+      "emptyTitle": "No tracking integrations configured",
+      "emptyBody": "Add your official Pixel, Tag, or Data Manager API configuration."
+    },
+    "leads": {
+      "title": "Ad Leads",
+      "description": "Manage advertising lead-form submissions and sync eligible leads into canonical CRM via CrmSyncPort.",
+      "linkedInNotice": "LinkedIn Lead Sync API requires separate Standard-tier approval (REQUIRES_APPROVAL until granted). Zero fabricated leads are shown.",
+      "syncCrm": "Sync to CRM",
+      "emptyTitle": "No advertising leads yet",
+      "emptyBody": "Real lead-form submissions appear here once authorized provider lead sync is active."
     }
   }
 }

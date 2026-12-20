@@ -246,8 +246,12 @@ Trust boundaries:
       gates Lead Sync API behind `LINKEDIN_LEAD_SYNC_APPROVED`. *Closed for Phases E & F
       (D-219–D-220):* unified briefs never report `published` on partial failure; organic post
       promotion checks workspace ownership + `published` status; previews explicitly labelled
-      `is_estimated: true`; all 9 new routes pass `CrossTenantIsolationTest`. *Still open:*
-      Phases G–K (Conversion Tracking PII hashing, Lead Sync ingestion, AI optimization runner).
+      `is_estimated: true`; all 9 new routes pass `CrossTenantIsolationTest`. *Closed for Phases G & H
+      (D-221–D-223):* `customer_list` requires lawful `consent_basis`; Meta `v27.0`
+      `lookalike_spec` enforced; conversion events hash PII with SHA-256 only with consent and
+      never persist raw email/phone; event deduplication returns `409`; ad leads bridge to CRM via
+      `CrmSyncPort` with deterministic conflict checks. *Still open:* Phases I–K (AI optimization
+      rules & operator hardening).
 - [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
       missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
       (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;

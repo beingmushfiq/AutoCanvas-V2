@@ -77,6 +77,24 @@ export function AdvertisingPage() {
             >
               {t('advertising.creatives.openButton')}
             </Link>
+            <Link
+              to="/advertising/audiences"
+              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
+            >
+              {t('advertising.audiences.title')}
+            </Link>
+            <Link
+              to="/advertising/tracking"
+              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
+            >
+              {t('advertising.tracking.title')}
+            </Link>
+            <Link
+              to="/advertising/leads"
+              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
+            >
+              {t('advertising.leads.title')}
+            </Link>
           </div>
         }
       />

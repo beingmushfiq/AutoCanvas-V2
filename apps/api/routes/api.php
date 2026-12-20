@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Advertising\Http\Controllers\AdvertisingBuilderController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingCampaignController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingController;
+use App\Modules\Advertising\Http\Controllers\AdvertisingGrowthController;
 use App\Modules\Agency\Http\Controllers\AgencyController;
 use App\Modules\Ai\Http\Controllers\AiController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
@@ -191,6 +192,18 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 Route::post('creatives/from-post', [AdvertisingBuilderController::class, 'promotePost'])->middleware('permission:ads.creatives.manage')->name('advertising.creatives.from-post');
                 Route::post('creatives/{creativeId}/validate', [AdvertisingBuilderController::class, 'validateCreative'])->where('creativeId', $id)->middleware('permission:ads.creatives.manage')->name('advertising.creatives.validate');
                 Route::get('creatives/{creativeId}/previews', [AdvertisingBuilderController::class, 'previews'])->where('creativeId', $id)->middleware('permission:ads.campaigns.view|ads.creatives.manage')->name('advertising.creatives.previews');
+
+                Route::get('audiences', [AdvertisingGrowthController::class, 'listAudiences'])->middleware('permission:ads.audiences.view')->name('advertising.audiences.index');
+                Route::post('audiences', [AdvertisingGrowthController::class, 'storeAudience'])->middleware('permission:ads.audiences.manage')->name('advertising.audiences.store');
+
+                Route::get('tracking', [AdvertisingGrowthController::class, 'listTracking'])->middleware('permission:ads.conversions.view')->name('advertising.tracking.index');
+                Route::post('tracking', [AdvertisingGrowthController::class, 'storeTracking'])->middleware('permission:ads.conversions.manage')->name('advertising.tracking.store');
+                Route::post('tracking/events', [AdvertisingGrowthController::class, 'recordEvent'])->middleware('permission:ads.conversions.manage')->name('advertising.tracking.events.store');
+                Route::post('tracking/utm', [AdvertisingGrowthController::class, 'buildUtm'])->middleware('permission:ads.conversions.view')->name('advertising.tracking.utm');
+
+                Route::get('leads', [AdvertisingGrowthController::class, 'listLeads'])->middleware('permission:ads.leads.view')->name('advertising.leads.index');
+                Route::patch('leads/{leadId}', [AdvertisingGrowthController::class, 'updateLead'])->where('leadId', $id)->middleware('permission:ads.leads.manage')->name('advertising.leads.update');
+                Route::post('leads/{leadId}/sync-crm', [AdvertisingGrowthController::class, 'syncLeadToCrm'])->where('leadId', $id)->middleware('permission:ads.leads.manage')->name('advertising.leads.sync-crm');
 
                 Route::get('guardrails', [AdvertisingController::class, 'guardrails'])->middleware('permission:ads.budgets.view')->name('advertising.guardrails.index');
                 Route::put('guardrails', [AdvertisingController::class, 'upsertGuardrail'])->middleware('permission:ads.budgets.manage')->name('advertising.guardrails.upsert');
