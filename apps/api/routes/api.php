@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Advertising\Http\Controllers\AdvertisingAutomationController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingBuilderController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingCampaignController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingController;
@@ -107,6 +108,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('tenants/{workspaceId}/support-access', [PlatformAdminController::class, 'grantSupportAccess'])->whereUuid('workspaceId')->name('admin.support-access.store');
         Route::delete('support-access/{grantId}', [PlatformAdminController::class, 'revokeSupportAccess'])->whereUuid('grantId')->name('admin.support-access.destroy');
         Route::get('providers', [PlatformAdminController::class, 'providers'])->name('admin.providers.index');
+        Route::get('advertising/readiness', [AdvertisingAutomationController::class, 'adminReadiness'])->name('admin.advertising.readiness');
         Route::get('audit-logs', [PlatformAdminController::class, 'auditLogs'])->name('admin.audit-logs.index');
     });
 
@@ -204,6 +206,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 Route::get('leads', [AdvertisingGrowthController::class, 'listLeads'])->middleware('permission:ads.leads.view')->name('advertising.leads.index');
                 Route::patch('leads/{leadId}', [AdvertisingGrowthController::class, 'updateLead'])->where('leadId', $id)->middleware('permission:ads.leads.manage')->name('advertising.leads.update');
                 Route::post('leads/{leadId}/sync-crm', [AdvertisingGrowthController::class, 'syncLeadToCrm'])->where('leadId', $id)->middleware('permission:ads.leads.manage')->name('advertising.leads.sync-crm');
+
+                Route::get('rules', [AdvertisingAutomationController::class, 'listRules'])->middleware('permission:ads.automation.view')->name('advertising.rules.index');
+                Route::post('rules', [AdvertisingAutomationController::class, 'storeRule'])->middleware('permission:ads.automation.manage')->name('advertising.rules.store');
+                Route::post('rules/{ruleId}/dry-run', [AdvertisingAutomationController::class, 'dryRunRule'])->where('ruleId', $id)->middleware('permission:ads.automation.view')->name('advertising.rules.dry-run');
+
+                Route::get('recommendations', [AdvertisingAutomationController::class, 'listRecommendations'])->middleware('permission:ads.optimization.view')->name('advertising.recommendations.index');
+                Route::post('recommendations/{recommendationId}/execute', [AdvertisingAutomationController::class, 'executeRecommendation'])->where('recommendationId', $id)->middleware('permission:ads.optimization.execute')->name('advertising.recommendations.execute');
 
                 Route::get('guardrails', [AdvertisingController::class, 'guardrails'])->middleware('permission:ads.budgets.view')->name('advertising.guardrails.index');
                 Route::put('guardrails', [AdvertisingController::class, 'upsertGuardrail'])->middleware('permission:ads.budgets.manage')->name('advertising.guardrails.upsert');

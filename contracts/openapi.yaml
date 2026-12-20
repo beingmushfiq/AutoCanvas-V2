@@ -614,6 +614,79 @@ paths:
         "200": {description: Lead linked to CRM contact, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdLead"}}}}}}
         "409": {$ref: "#/components/responses/Conflict"}
         "404": {$ref: "#/components/responses/NotFound"}
+  /admin/advertising/readiness:
+    get:
+      tags: [PlatformAdmin]
+      summary: Honest 8-point production verification matrix and kill switch state for all 4 advertising providers
+      description: Requires platform operator flag and confirmed TOTP 2FA (404 otherwise). Never marks unconfigured integrations live.
+      operationId: getAdminAdvertisingReadiness
+      responses:
+        "200": {description: Provider readiness matrix, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdReadinessRow"}}}}}}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/rules:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List automated advertising rules
+      description: Requires ads.automation.view.
+      operationId: listAdvertisingRules
+      responses:
+        "200": {description: Rules list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdRule"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Advertising]
+      summary: Create an automated advertising rule (dry-run default; spend increases force requires_approval=true)
+      description: Requires ads.automation.manage. Enforces ad_automation_rules entitlement.
+      operationId: createAdvertisingRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdRuleCreateInput"}
+      responses:
+        "201": {description: Created rule, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdRule"}}}}}}
+        "402": {description: Plan limit reached}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/rules/{ruleId}/dry-run:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: ruleId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Preview a rule execution without mutating any campaign or spend
+      description: Requires ads.automation.view.
+      operationId: dryRunAdvertisingRule
+      responses:
+        "200": {description: Dry-run outcome, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: object, required: [rule_id, would_execute, dry_run, summary], properties: {rule_id: {$ref: "#/components/schemas/Id"}, would_execute: {type: boolean}, dry_run: {type: boolean}, summary: {type: string}}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/recommendations:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List evidence-grounded AI advertising optimization recommendations
+      description: Requires ads.optimization.view.
+      operationId: listAdvertisingRecommendations
+      responses:
+        "200": {description: Recommendations list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdRecommendation"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/recommendations/{recommendationId}/execute:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: recommendationId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Execute a pre-authorized non-spend-increasing recommendation (hard-blocks AI budget increases at all levels 1-4)
+      description: Requires ads.optimization.execute. Respects ads.pause_automation kill switch.
+      operationId: executeAdvertisingRecommendation
+      responses:
+        "200": {description: Executed recommendation, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdRecommendation"}}}}}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "503": {description: Automation kill switch active}
   /workspaces/{workspaceId}/advertising/fx-rates:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -11761,4 +11834,57 @@ components:
         status: {type: string, enum: [new, contacted, qualified, unqualified, converted, lost, archived]}
         notes: {type: string, nullable: true}
         submitted_at: {type: string, format: date-time}
+    AdRule:
+      type: object
+      required: [id, name, scope, trigger, action, dry_run, enabled, requires_approval, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        name: {type: string}
+        scope: {type: string}
+        trigger: {type: string}
+        action: {type: string}
+        dry_run: {type: boolean}
+        enabled: {type: boolean}
+        requires_approval: {type: boolean}
+        conditions: {type: object, additionalProperties: true, nullable: true}
+        created_at: {type: string, format: date-time}
+    AdRuleCreateInput:
+      type: object
+      required: [name, scope, trigger, action]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 160}
+        scope: {type: string, enum: [workspace, account, campaign]}
+        trigger: {type: string, enum: [spend_threshold, cpa_spike, campaign_rejected, tracking_failed, ad_fatigue]}
+        action: {type: string, enum: [notify, pause_campaign, request_creative, increase_budget]}
+        dry_run: {type: boolean}
+        enabled: {type: boolean}
+        conditions: {type: object, additionalProperties: true, nullable: true}
+    AdRecommendation:
+      type: object
+      required: [id, provider, action_type, title, evidence, confidence, risk, status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        campaign_id: {type: string, format: uuid, nullable: true}
+        provider: {type: string}
+        action_type: {type: string}
+        title: {type: string}
+        evidence: {type: string}
+        confidence: {type: string, enum: [low, medium, high]}
+        risk: {type: string, enum: [low, medium, high]}
+        status: {type: string, enum: [pending, approved, executed, rejected, blocked]}
+        created_at: {type: string, format: date-time}
+    AdReadinessRow:
+      type: object
+      required: [provider, api_version, code_implemented, unit_tested, contract_tested, test_account_verified, credentials_configured, provider_approved, live_account_verified, production_verified]
+      properties:
+        provider: {type: string}
+        api_version: {type: string}
+        code_implemented: {type: boolean}
+        unit_tested: {type: boolean}
+        contract_tested: {type: boolean}
+        test_account_verified: {type: boolean}
+        credentials_configured: {type: boolean}
+        provider_approved: {type: boolean}
+        live_account_verified: {type: boolean}
+        production_verified: {type: boolean}
 

@@ -24,6 +24,7 @@ import { WebsitesPage } from '../features/websites/WebsitesPage.tsx'
 import { WhatsAppPage } from '../features/whatsapp/WhatsAppPage.tsx'
 import { LandingRedirect } from './pages/LandingRedirect.tsx'
 import { AdvertisingPage } from '../features/advertising/AdvertisingPage.tsx'
+import { AutomationRulesPage } from '../features/advertising/AutomationRulesPage.tsx'
 import { CreativeStudioPage } from '../features/advertising/CreativeStudioPage.tsx'
 import {
   AdLeadsPage,
@@ -126,6 +127,7 @@ export const routes: RouteObject[] = [
           { path: 'advertising/audiences', element: <AudiencesPage /> },
           { path: 'advertising/tracking', element: <ConversionTrackingPage /> },
           { path: 'advertising/leads', element: <AdLeadsPage /> },
+          { path: 'advertising/automation', element: <AutomationRulesPage /> },
           { path: 'advertising/meta', element: <PlatformWorkspacePage provider="meta" /> },
           { path: 'advertising/google', element: <PlatformWorkspacePage provider="google" /> },
           { path: 'advertising/tiktok', element: <PlatformWorkspacePage provider="tiktok" /> },

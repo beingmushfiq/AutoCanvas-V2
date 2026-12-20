@@ -3338,6 +3338,22 @@
       "syncCrm": "Sync to CRM",
       "emptyTitle": "No advertising leads yet",
       "emptyBody": "Real lead-form submissions appear here once authorized provider lead sync is active."
+    },
+    "automation": {
+      "title": "Rules & AI",
+      "description": "Configure dry-run-first automated rules and inspect evidence-grounded AI optimization recommendations.",
+      "formTitle": "New rule",
+      "name": "Rule name",
+      "trigger": "Trigger",
+      "action": "Action",
+      "create": "Create rule (dry-run)",
+      "dryRun": "Dry run",
+      "rulesTitle": "Automated rules",
+      "emptyRulesTitle": "No rules configured",
+      "emptyRulesBody": "Create dry-run safety rules for spend spikes, rejections, or tracking failures.",
+      "recsTitle": "AI recommendations",
+      "emptyRecsTitle": "No AI recommendations yet",
+      "emptyRecsBody": "Evidence-grounded recommendations appear once real campaign performance data is synced."
     }
   }
 }

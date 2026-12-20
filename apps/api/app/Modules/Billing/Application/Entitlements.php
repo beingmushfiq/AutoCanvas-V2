@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Application;
 
 use App\Modules\Advertising\Domain\AdvertisingAccount;
+use App\Modules\Advertising\Domain\AdvertisingRule;
 use App\Modules\Automation\Domain\Workflow;
 use App\Modules\Billing\Domain\Subscription;
 use App\Modules\Brands\Domain\Brand;
@@ -132,6 +133,7 @@ final class Entitlements
             'brands' => Brand::query()->where('workspace_id', $ws)->where('status', 'active')->count(),
             'social_accounts' => SocialAccount::query()->where('workspace_id', $ws)->where('status', 'active')->count(),
             'ad_accounts' => AdvertisingAccount::query()->where('workspace_id', $ws)->where('status', '!=', 'disconnected')->count(),
+            'ad_automation_rules' => AdvertisingRule::query()->where('workspace_id', $ws)->count(),
             'posts_per_month' => PublishingDestination::query()->where('workspace_id', $ws)->where('status', '!=', PublishingDestination::CANCELLED)
                 ->whereBetween('scheduled_at', [($month ?? now())->copy()->startOfMonth(), ($month ?? now())->copy()->endOfMonth()])->count(),
             'active_workflows' => Workflow::query()->where('workspace_id', $ws)->where('status', 'active')->count(),

@@ -250,8 +250,12 @@ Trust boundaries:
       (D-221–D-223):* `customer_list` requires lawful `consent_basis`; Meta `v27.0`
       `lookalike_spec` enforced; conversion events hash PII with SHA-256 only with consent and
       never persist raw email/phone; event deduplication returns `409`; ad leads bridge to CRM via
-      `CrmSyncPort` with deterministic conflict checks. *Still open:* Phases I–K (AI optimization
-      rules & operator hardening).
+      `CrmSyncPort` with deterministic conflict checks. *Closed for Phases I–K (D-224–D-226):*
+      rules default to `dry_run` and force approval on spend actions; AI recommendation execution
+      hard-blocks `increase_budget`/`remove_limit` at all levels (1–4) and obeys
+      `ads.pause_automation`; `/admin/advertising/readiness` is MFA-gated behind stealth `404`
+      and reports honest `production_verified: false`. *Track 3 threat review complete for code
+      scope; re-verify once live provider credentials and webhooks are enabled.*
 - [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
       missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
       (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;

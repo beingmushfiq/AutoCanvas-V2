@@ -224,8 +224,8 @@ project expects:
 
 | You want… | Go to |
 |---|---|
-| Current state & next steps | this file + `docs/DEVELOPMENT_PLAN.md §1b` (Track 3 Phase A–H done; Phases I–K next) |
-| Every decision + rationale | `docs/DECISIONS.md` (latest: Track 3 Phase G & H = D-221 – D-223) |
+| Current state & next steps | this file + `docs/DEVELOPMENT_PLAN.md §1b` (**Track 1, 2 & 3 code complete!** Live credentials, MySQL/Playwright CI & browser QA remain) |
+| Every decision + rationale | `docs/DECISIONS.md` (latest: Track 3 Phase I–K = D-224 – D-226) |
 | Task-level backlog | `docs/IMPLEMENTATION_BACKLOG.md` |
 | The API contract | `contracts/openapi.yaml` |
 | Permission keys & roles | `apps/api/app/Modules/Tenancy/Application/PermissionCatalog.php` |

@@ -711,6 +711,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/advertising/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Honest 8-point production verification matrix and kill switch state for all 4 advertising providers
+         * @description Requires platform operator flag and confirmed TOTP 2FA (404 otherwise). Never marks unconfigured integrations live.
+         */
+        get: operations["getAdminAdvertisingReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List automated advertising rules
+         * @description Requires ads.automation.view.
+         */
+        get: operations["listAdvertisingRules"];
+        put?: never;
+        /**
+         * Create an automated advertising rule (dry-run default; spend increases force requires_approval=true)
+         * @description Requires ads.automation.manage. Enforces ad_automation_rules entitlement.
+         */
+        post: operations["createAdvertisingRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/rules/{ruleId}/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                ruleId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a rule execution without mutating any campaign or spend
+         * @description Requires ads.automation.view.
+         */
+        post: operations["dryRunAdvertisingRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List evidence-grounded AI advertising optimization recommendations
+         * @description Requires ads.optimization.view.
+         */
+        get: operations["listAdvertisingRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/recommendations/{recommendationId}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                recommendationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Execute a pre-authorized non-spend-increasing recommendation (hard-blocks AI budget increases at all levels 1-4)
+         * @description Requires ads.optimization.execute. Respects ads.pause_automation kill switch.
+         */
+        post: operations["executeAdvertisingRecommendation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/advertising/fx-rates": {
         parameters: {
             query?: never;
@@ -10888,6 +11002,64 @@ export interface components {
             /** Format: date-time */
             submitted_at: string;
         };
+        AdRule: {
+            id: components["schemas"]["Id"];
+            name: string;
+            scope: string;
+            trigger: string;
+            action: string;
+            dry_run: boolean;
+            enabled: boolean;
+            requires_approval: boolean;
+            conditions?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdRuleCreateInput: {
+            name: string;
+            /** @enum {string} */
+            scope: "workspace" | "account" | "campaign";
+            /** @enum {string} */
+            trigger: "spend_threshold" | "cpa_spike" | "campaign_rejected" | "tracking_failed" | "ad_fatigue";
+            /** @enum {string} */
+            action: "notify" | "pause_campaign" | "request_creative" | "increase_budget";
+            dry_run?: boolean;
+            enabled?: boolean;
+            conditions?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        AdRecommendation: {
+            id: components["schemas"]["Id"];
+            /** Format: uuid */
+            campaign_id?: string | null;
+            provider: string;
+            action_type: string;
+            title: string;
+            evidence: string;
+            /** @enum {string} */
+            confidence: "low" | "medium" | "high";
+            /** @enum {string} */
+            risk: "low" | "medium" | "high";
+            /** @enum {string} */
+            status: "pending" | "approved" | "executed" | "rejected" | "blocked";
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdReadinessRow: {
+            provider: string;
+            api_version: string;
+            code_implemented: boolean;
+            unit_tested: boolean;
+            contract_tested: boolean;
+            test_account_verified: boolean;
+            credentials_configured: boolean;
+            provider_approved: boolean;
+            live_account_verified: boolean;
+            production_verified: boolean;
+        };
     };
     responses: {
         /** @description Service map */
@@ -13007,6 +13179,182 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getAdminAdvertisingReadiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Provider readiness matrix */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdReadinessRow"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdvertisingRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rules list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdRule"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdvertisingRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdRuleCreateInput"];
+            };
+        };
+        responses: {
+            /** @description Created rule */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdRule"];
+                    };
+                };
+            };
+            /** @description Plan limit reached */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    dryRunAdvertisingRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                ruleId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dry-run outcome */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            rule_id: components["schemas"]["Id"];
+                            would_execute: boolean;
+                            dry_run: boolean;
+                            summary: string;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdvertisingRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recommendations list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdRecommendation"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    executeAdvertisingRecommendation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                recommendationId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Executed recommendation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdRecommendation"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description Automation kill switch active */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     listAdvertisingFxRates: {

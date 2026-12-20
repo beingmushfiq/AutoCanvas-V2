@@ -95,6 +95,12 @@ export function AdvertisingPage() {
             >
               {t('advertising.leads.title')}
             </Link>
+            <Link
+              to="/advertising/automation"
+              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
+            >
+              {t('advertising.automation.title')}
+            </Link>
           </div>
         }
       />
