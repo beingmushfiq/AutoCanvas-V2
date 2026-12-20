@@ -6,6 +6,7 @@ namespace App\Modules\Advertising\Http\Controllers;
 
 use App\Modules\Advertising\Application\AdvertisingAudit;
 use App\Modules\Advertising\Application\AdvertisingCapabilityGuard;
+use App\Modules\Advertising\Application\AdvertisingOAuthService;
 use App\Modules\Advertising\Application\AdvertisingProviderRegistry;
 use App\Modules\Advertising\Application\FinancialGuardrailsService;
 use App\Modules\Advertising\Domain\AdvertisingAccount;
@@ -20,7 +21,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class AdvertisingController extends Controller
@@ -29,6 +29,7 @@ final class AdvertisingController extends Controller
         private readonly AdvertisingProviderRegistry $providers,
         private readonly AdvertisingCapabilityGuard $guard,
         private readonly FinancialGuardrailsService $guardrails,
+        private readonly AdvertisingOAuthService $oauth,
     ) {}
 
     public function providers(Workspace $workspace): JsonResponse
@@ -65,37 +66,11 @@ final class AdvertisingController extends Controller
         $this->guard->ensureKillSwitchAllows('connect');
         $this->guard->ensureCanConnectAccount($workspace);
 
-        $descriptor = $this->providers->descriptor($data['provider']);
-        $adapter = $this->providers->adapter($data['provider']);
-
-        if (! (bool) $descriptor['configured'] || $adapter === null || ! $adapter->isConfigured()) {
-            /** @var list<string> $required */
-            $required = is_array($descriptor['required_env'] ?? null) ? $descriptor['required_env'] : [];
-            throw new ApiException(
-                'advertising.not_configured',
-                "{$descriptor['name']} credentials are not configured on this environment. AutoCanvas never simulates advertiser connections.",
-                503,
-                ['provider' => $data['provider'], 'status' => $descriptor['status'], 'required_env' => $required],
-            );
-        }
-
-        if ($descriptor['status'] === 'awaiting_approval') {
-            throw new ApiException(
-                'advertising.awaiting_approval',
-                "{$descriptor['name']} API production approval is pending.",
-                503,
-                ['provider' => $data['provider'], 'status' => 'awaiting_approval'],
-            );
-        }
-
-        $state = Str::random(40);
-        $url = $adapter->buildAuthorizationUrl($workspace, $state);
-
-        /** @var User|null $actor */
+        /** @var User $actor */
         $actor = $request->user();
-        AdvertisingAudit::record($workspace, $actor, 'advertising.oauth_initiated', 'AdvertisingProvider', $data['provider'], ['brand_id' => $data['brand_id'] ?? null]);
+        $result = $this->oauth->initiate($workspace, $actor, $data['provider'], $data['brand_id'] ?? null);
 
-        return response()->json(['data' => ['url' => $url, 'provider' => $data['provider']]]);
+        return response()->json(['data' => $result]);
     }
 
     public function showAccount(Workspace $workspace, string $accountId): JsonResponse

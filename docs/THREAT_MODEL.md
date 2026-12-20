@@ -236,8 +236,12 @@ Trust boundaries:
       autonomy levels (1–4) with `403`; currency mismatches reject with `422`; `PlatformControls`
       kill switches block mutations with `503` while reads stay live; 32 `ads.*` permissions enforce
       separation of duties; `AdvertisingAuditLog` is append-only; all 10 routes pass
-      `CrossTenantIsolationTest`. *Still open:* re-model OAuth callback/token storage & provider
-      write mutations as Phase C/D adapters land.
+      `CrossTenantIsolationTest`. *Closed for Phase C (D-214–D-216):* single-use cache-backed
+      OAuth state (`Cache::pull()`, 10 min TTL) + PKCE `S256` prevents CSRF/replay; all new
+      campaigns created `PAUSED` requiring explicit `confirm_launch: true`; ambiguous network
+      timeouts transition to `unknown_outcome` blocking blind retries until reconciled; Google Ads
+      uses Cloud Project-level access (no deprecated developer token). *Still open:* Phase D
+      TikTok Smart+ & LinkedIn `202611` adapters & Lead Sync API approval boundaries.
 - [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
       missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
       (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;

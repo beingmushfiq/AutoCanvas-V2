@@ -175,6 +175,165 @@ paths:
       responses:
         "200": {description: Audit logs, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdAuditLog"}}}}}}}
         "404": {$ref: "#/components/responses/NotFound"}
+  /advertising/oauth/{provider}/callback:
+    parameters:
+      - {name: provider, in: path, required: true, schema: {type: string, enum: [meta, google, tiktok, linkedin]}}
+    get:
+      tags: [Advertising]
+      summary: Official OAuth callback for advertiser account connection
+      description: Validates single-use cache-backed state and PKCE verifier, exchanges authorization code, discovers real advertiser accounts and capabilities.
+      operationId: advertisingOAuthCallback
+      parameters:
+        - {name: code, in: query, schema: {type: string}}
+        - {name: state, in: query, required: true, schema: {type: string}}
+        - {name: error, in: query, schema: {type: string}}
+      responses:
+        "302": {description: Redirect back to AutoCanvas Advertising UI}
+        "400": {description: Invalid or expired OAuth state}
+        "503": {description: Provider unconfigured}
+  /workspaces/{workspaceId}/advertising/accounts/{accountId}/sync:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: accountId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Sync account metadata, capabilities, campaigns, native children, and insights
+      description: Requires ads.accounts.manage. Respects ads.pause_sync kill switch.
+      operationId: syncAdvertisingAccount
+      responses:
+        "200": {description: Sync summary, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdSyncResult"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "503": {description: Provider unconfigured or sync kill switch active}
+  /workspaces/{workspaceId}/advertising/campaigns:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List advertising campaigns preserving native provider hierarchy metadata
+      description: Requires ads.campaigns.view.
+      operationId: listAdvertisingCampaigns
+      parameters:
+        - {name: provider, in: query, schema: {type: string, enum: [meta, google, tiktok, linkedin]}}
+        - {name: account_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+        - {name: status, in: query, schema: {type: string}}
+      responses:
+        "200": {description: Campaigns list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdCampaign"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Advertising]
+      summary: Create a campaign draft (always PAUSED by default)
+      description: Requires ads.campaigns.create. Enforces kill switches, guardrails, native currency, and idempotency.
+      operationId: createAdvertisingCampaign
+      parameters:
+        - {name: Idempotency-Key, in: header, schema: {type: string, maxLength: 128}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdCampaignCreateInput"}
+      responses:
+        "201": {description: Created campaign (PAUSED), content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaign"}}}}}}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "503": {description: Kill switch active or provider unconfigured}
+  /workspaces/{workspaceId}/advertising/campaigns/{campaignId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Advertising]
+      summary: Get campaign detail with native Meta ad sets or Google ad groups / asset groups
+      description: Requires ads.campaigns.view.
+      operationId: getAdvertisingCampaign
+      responses:
+        "200": {description: Campaign detail, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaignDetail"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [Advertising]
+      summary: Update campaign draft or budget (enforces financial guardrails and native currency)
+      description: Requires ads.campaigns.edit.
+      operationId: updateAdvertisingCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdCampaignUpdateInput"}
+      responses:
+        "200": {description: Updated campaign, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaign"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/advertising/campaigns/{campaignId}/validate:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Run provider-side preflight validation without activating delivery
+      description: Requires ads.campaigns.edit.
+      operationId: validateAdvertisingCampaign
+      responses:
+        "200": {description: Preflight validation result, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdValidationResult"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "503": {description: Provider unconfigured}
+  /workspaces/{workspaceId}/advertising/campaigns/{campaignId}/publish:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Explicitly confirm and launch/publish a PAUSED campaign
+      description: Requires ads.campaigns.publish and confirm_launch=true. Ambiguous network timeouts transition to unknown_outcome and never auto-retry.
+      operationId: publishAdvertisingCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm_launch]
+              properties:
+                confirm_launch: {type: boolean}
+      responses:
+        "200": {description: Published or reconciled campaign, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaign"}}}}}}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "503": {description: Kill switch active or provider unconfigured}
+  /workspaces/{workspaceId}/advertising/campaigns/{campaignId}/pause:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Pause an active campaign
+      description: Requires ads.campaigns.pause.
+      operationId: pauseAdvertisingCampaign
+      responses:
+        "200": {description: Paused campaign, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaign"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/campaigns/{campaignId}/resume:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Resume a paused campaign after checking kill switches and guardrails
+      description: Requires ads.campaigns.publish.
+      operationId: resumeAdvertisingCampaign
+      responses:
+        "200": {description: Resumed campaign, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaign"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/campaigns/{campaignId}/reconcile:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Reconcile an unknown_outcome campaign against the provider before retrying
+      description: Requires ads.campaigns.publish.
+      operationId: reconcileAdvertisingCampaign
+      responses:
+        "200": {description: Reconciled campaign, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaign"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/advertising/fx-rates:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -11034,4 +11193,85 @@ components:
         rate_decimal: {type: string}
         source: {type: string}
         as_of_at: {type: string, format: date-time}
+    AdSyncResult:
+      type: object
+      required: [account_id, campaigns_synced, capabilities_synced, synced_at]
+      properties:
+        account_id: {$ref: "#/components/schemas/Id"}
+        campaigns_synced: {type: integer}
+        capabilities_synced: {type: integer}
+        synced_at: {type: string, format: date-time}
+    AdCampaign:
+      type: object
+      required: [id, account_id, provider, name, campaign_type, objective, status, currency, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        account_id: {$ref: "#/components/schemas/Id"}
+        brand_id: {type: string, format: uuid, nullable: true}
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        external_campaign_id: {type: string, nullable: true}
+        name: {type: string}
+        campaign_type: {type: string}
+        objective: {type: string}
+        status: {type: string, enum: [draft, paused, active, in_review, rejected, archived, unknown_outcome, failed]}
+        provider_status: {type: string, nullable: true}
+        currency: {type: string}
+        daily_budget_minor: {type: integer, nullable: true}
+        lifetime_budget_minor: {type: integer, nullable: true}
+        special_ad_categories: {type: array, items: {type: string}}
+        start_at: {type: string, format: date-time, nullable: true}
+        end_at: {type: string, format: date-time, nullable: true}
+        last_error: {type: string, nullable: true}
+        native_metadata: {type: object, additionalProperties: true, nullable: true}
+        last_synced_at: {type: string, format: date-time, nullable: true}
+        created_at: {type: string, format: date-time}
+    AdChildResource:
+      type: object
+      required: [id, name, status]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        external_id: {type: string, nullable: true}
+        name: {type: string}
+        status: {type: string}
+        daily_budget_minor: {type: integer, nullable: true}
+        native_metadata: {type: object, additionalProperties: true, nullable: true}
+    AdCampaignDetail:
+      allOf:
+        - {$ref: "#/components/schemas/AdCampaign"}
+        - type: object
+          properties:
+            ad_sets: {type: array, items: {$ref: "#/components/schemas/AdChildResource"}}
+            ad_groups: {type: array, items: {$ref: "#/components/schemas/AdChildResource"}}
+            asset_groups: {type: array, items: {$ref: "#/components/schemas/AdChildResource"}}
+    AdCampaignCreateInput:
+      type: object
+      required: [account_id, name, campaign_type, objective]
+      properties:
+        account_id: {$ref: "#/components/schemas/Id"}
+        brand_id: {type: string, format: uuid, nullable: true}
+        name: {type: string, minLength: 1, maxLength: 200}
+        campaign_type: {type: string, maxLength: 64}
+        objective: {type: string, maxLength: 64}
+        daily_budget_minor: {type: integer, nullable: true, minimum: 0}
+        lifetime_budget_minor: {type: integer, nullable: true, minimum: 0}
+        special_ad_categories: {type: array, items: {type: string}}
+        start_at: {type: string, format: date-time, nullable: true}
+        end_at: {type: string, format: date-time, nullable: true}
+        native_metadata: {type: object, additionalProperties: true}
+    AdCampaignUpdateInput:
+      type: object
+      properties:
+        name: {type: string, minLength: 1, maxLength: 200}
+        daily_budget_minor: {type: integer, nullable: true, minimum: 0}
+        lifetime_budget_minor: {type: integer, nullable: true, minimum: 0}
+        special_ad_categories: {type: array, items: {type: string}}
+        native_metadata: {type: object, additionalProperties: true}
+    AdValidationResult:
+      type: object
+      required: [valid, provider, errors]
+      properties:
+        valid: {type: boolean}
+        provider: {type: string}
+        errors: {type: array, items: {type: string}}
+        warnings: {type: array, items: {type: string}}
 

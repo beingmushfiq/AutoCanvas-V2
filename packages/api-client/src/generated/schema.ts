@@ -168,6 +168,219 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/advertising/oauth/{provider}/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "meta" | "google" | "tiktok" | "linkedin";
+            };
+            cookie?: never;
+        };
+        /**
+         * Official OAuth callback for advertiser account connection
+         * @description Validates single-use cache-backed state and PKCE verifier, exchanges authorization code, discovers real advertiser accounts and capabilities.
+         */
+        get: operations["advertisingOAuthCallback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/accounts/{accountId}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync account metadata, capabilities, campaigns, native children, and insights
+         * @description Requires ads.accounts.manage. Respects ads.pause_sync kill switch.
+         */
+        post: operations["syncAdvertisingAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List advertising campaigns preserving native provider hierarchy metadata
+         * @description Requires ads.campaigns.view.
+         */
+        get: operations["listAdvertisingCampaigns"];
+        put?: never;
+        /**
+         * Create a campaign draft (always PAUSED by default)
+         * @description Requires ads.campaigns.create. Enforces kill switches, guardrails, native currency, and idempotency.
+         */
+        post: operations["createAdvertisingCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get campaign detail with native Meta ad sets or Google ad groups / asset groups
+         * @description Requires ads.campaigns.view.
+         */
+        get: operations["getAdvertisingCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update campaign draft or budget (enforces financial guardrails and native currency)
+         * @description Requires ads.campaigns.edit.
+         */
+        patch: operations["updateAdvertisingCampaign"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/campaigns/{campaignId}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run provider-side preflight validation without activating delivery
+         * @description Requires ads.campaigns.edit.
+         */
+        post: operations["validateAdvertisingCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/campaigns/{campaignId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly confirm and launch/publish a PAUSED campaign
+         * @description Requires ads.campaigns.publish and confirm_launch=true. Ambiguous network timeouts transition to unknown_outcome and never auto-retry.
+         */
+        post: operations["publishAdvertisingCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/campaigns/{campaignId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause an active campaign
+         * @description Requires ads.campaigns.pause.
+         */
+        post: operations["pauseAdvertisingCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/campaigns/{campaignId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume a paused campaign after checking kill switches and guardrails
+         * @description Requires ads.campaigns.publish.
+         */
+        post: operations["resumeAdvertisingCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/campaigns/{campaignId}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reconcile an unknown_outcome campaign against the provider before retrying
+         * @description Requires ads.campaigns.publish.
+         */
+        post: operations["reconcileAdvertisingCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/advertising/fx-rates": {
         parameters: {
             query?: never;
@@ -10053,6 +10266,92 @@ export interface components {
             /** Format: date-time */
             as_of_at: string;
         };
+        AdSyncResult: {
+            account_id: components["schemas"]["Id"];
+            campaigns_synced: number;
+            capabilities_synced: number;
+            /** Format: date-time */
+            synced_at: string;
+        };
+        AdCampaign: {
+            id: components["schemas"]["Id"];
+            account_id: components["schemas"]["Id"];
+            /** Format: uuid */
+            brand_id?: string | null;
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            external_campaign_id?: string | null;
+            name: string;
+            campaign_type: string;
+            objective: string;
+            /** @enum {string} */
+            status: "draft" | "paused" | "active" | "in_review" | "rejected" | "archived" | "unknown_outcome" | "failed";
+            provider_status?: string | null;
+            currency: string;
+            daily_budget_minor?: number | null;
+            lifetime_budget_minor?: number | null;
+            special_ad_categories?: string[];
+            /** Format: date-time */
+            start_at?: string | null;
+            /** Format: date-time */
+            end_at?: string | null;
+            last_error?: string | null;
+            native_metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            last_synced_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdChildResource: {
+            id: components["schemas"]["Id"];
+            external_id?: string | null;
+            name: string;
+            status: string;
+            daily_budget_minor?: number | null;
+            native_metadata?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        AdCampaignDetail: components["schemas"]["AdCampaign"] & {
+            ad_sets?: components["schemas"]["AdChildResource"][];
+            ad_groups?: components["schemas"]["AdChildResource"][];
+            asset_groups?: components["schemas"]["AdChildResource"][];
+        };
+        AdCampaignCreateInput: {
+            account_id: components["schemas"]["Id"];
+            /** Format: uuid */
+            brand_id?: string | null;
+            name: string;
+            campaign_type: string;
+            objective: string;
+            daily_budget_minor?: number | null;
+            lifetime_budget_minor?: number | null;
+            special_ad_categories?: string[];
+            /** Format: date-time */
+            start_at?: string | null;
+            /** Format: date-time */
+            end_at?: string | null;
+            native_metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        AdCampaignUpdateInput: {
+            name?: string;
+            daily_budget_minor?: number | null;
+            lifetime_budget_minor?: number | null;
+            special_ad_categories?: string[];
+            native_metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        AdValidationResult: {
+            valid: boolean;
+            provider: string;
+            errors: string[];
+            warnings?: string[];
+        };
     };
     responses: {
         /** @description Service map */
@@ -11288,6 +11587,353 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["AdAuditLog"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    advertisingOAuthCallback: {
+        parameters: {
+            query: {
+                code?: string;
+                state: string;
+                error?: string;
+            };
+            header?: never;
+            path: {
+                provider: "meta" | "google" | "tiktok" | "linkedin";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect back to AutoCanvas Advertising UI */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid or expired OAuth state */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Provider unconfigured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    syncAdvertisingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                accountId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sync summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdSyncResult"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /** @description Provider unconfigured or sync kill switch active */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listAdvertisingCampaigns: {
+        parameters: {
+            query?: {
+                provider?: "meta" | "google" | "tiktok" | "linkedin";
+                account_id?: components["schemas"]["Id"];
+                status?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Campaigns list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaign"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdCampaignCreateInput"];
+            };
+        };
+        responses: {
+            /** @description Created campaign (PAUSED) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaign"];
+                    };
+                };
+            };
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            /** @description Kill switch active or provider unconfigured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Campaign detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaignDetail"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdCampaignUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaign"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    validateAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preflight validation result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdValidationResult"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /** @description Provider unconfigured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publishAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confirm_launch: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Published or reconciled campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaign"];
+                    };
+                };
+            };
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            /** @description Kill switch active or provider unconfigured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pauseAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paused campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaign"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    resumeAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumed campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaign"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    reconcileAdvertisingCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reconciled campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCampaign"];
                     };
                 };
             };

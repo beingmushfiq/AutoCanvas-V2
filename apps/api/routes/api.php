@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Advertising\Http\Controllers\AdvertisingCampaignController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingController;
 use App\Modules\Agency\Http\Controllers\AgencyController;
 use App\Modules\Ai\Http\Controllers\AiController;
@@ -68,6 +69,12 @@ Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'looku
 // Payment gateway webhooks & server-verified redirect callbacks: no session; every outcome is verified server-to-server.
 Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'bkash', 'nagad', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
 Route::get('billing/callbacks/{gateway}', [BillingController::class, 'callback'])->whereIn('gateway', ['bkash', 'nagad'])->middleware('throttle:60,1')->name('billing.callbacks');
+
+// Advertising OAuth callback: no session; validates single-use cache-backed state + PKCE code_verifier.
+Route::get('advertising/oauth/{provider}/callback', [AdvertisingCampaignController::class, 'oauthCallback'])
+    ->whereIn('provider', ['meta', 'google', 'tiktok', 'linkedin'])
+    ->middleware(['feature:advertising', 'throttle:oauth-callback'])
+    ->name('advertising.oauth.callback');
 
 // Automation webhooks: no session; verified by HMAC-SHA256 X-AutoCanvas-Signature.
 Route::post('automation/webhooks/{workflow}', [AutomationController::class, 'webhook'])->whereUuid('workflow')->middleware('throttle:120,1')->name('automation.webhooks');
@@ -161,6 +168,17 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 Route::get('accounts/{accountId}', [AdvertisingController::class, 'showAccount'])->where('accountId', $id)->middleware('permission:ads.accounts.view')->name('advertising.accounts.show');
                 Route::delete('accounts/{accountId}', [AdvertisingController::class, 'disconnectAccount'])->where('accountId', $id)->middleware('permission:ads.accounts.disconnect')->name('advertising.accounts.destroy');
                 Route::get('accounts/{accountId}/capabilities', [AdvertisingController::class, 'capabilities'])->where('accountId', $id)->middleware('permission:ads.accounts.view')->name('advertising.accounts.capabilities');
+                Route::post('accounts/{accountId}/sync', [AdvertisingCampaignController::class, 'syncAccount'])->where('accountId', $id)->middleware('permission:ads.accounts.manage')->name('advertising.accounts.sync');
+
+                Route::get('campaigns', [AdvertisingCampaignController::class, 'index'])->middleware('permission:ads.campaigns.view')->name('advertising.campaigns.index');
+                Route::post('campaigns', [AdvertisingCampaignController::class, 'store'])->middleware('permission:ads.campaigns.create')->name('advertising.campaigns.store');
+                Route::get('campaigns/{campaignId}', [AdvertisingCampaignController::class, 'show'])->where('campaignId', $id)->middleware('permission:ads.campaigns.view')->name('advertising.campaigns.show');
+                Route::patch('campaigns/{campaignId}', [AdvertisingCampaignController::class, 'update'])->where('campaignId', $id)->middleware('permission:ads.campaigns.edit')->name('advertising.campaigns.update');
+                Route::post('campaigns/{campaignId}/validate', [AdvertisingCampaignController::class, 'validateCampaign'])->where('campaignId', $id)->middleware('permission:ads.campaigns.edit')->name('advertising.campaigns.validate');
+                Route::post('campaigns/{campaignId}/publish', [AdvertisingCampaignController::class, 'publish'])->where('campaignId', $id)->middleware('permission:ads.campaigns.publish')->name('advertising.campaigns.publish');
+                Route::post('campaigns/{campaignId}/pause', [AdvertisingCampaignController::class, 'pause'])->where('campaignId', $id)->middleware('permission:ads.campaigns.pause')->name('advertising.campaigns.pause');
+                Route::post('campaigns/{campaignId}/resume', [AdvertisingCampaignController::class, 'resume'])->where('campaignId', $id)->middleware('permission:ads.campaigns.publish')->name('advertising.campaigns.resume');
+                Route::post('campaigns/{campaignId}/reconcile', [AdvertisingCampaignController::class, 'reconcile'])->where('campaignId', $id)->middleware('permission:ads.campaigns.publish')->name('advertising.campaigns.reconcile');
 
                 Route::get('guardrails', [AdvertisingController::class, 'guardrails'])->middleware('permission:ads.budgets.view')->name('advertising.guardrails.index');
                 Route::put('guardrails', [AdvertisingController::class, 'upsertGuardrail'])->middleware('permission:ads.budgets.manage')->name('advertising.guardrails.upsert');

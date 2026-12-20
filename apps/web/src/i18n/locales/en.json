@@ -3172,6 +3172,7 @@
       "hierarchy": "Native hierarchy",
       "requiredEnv": "Required environment keys",
       "docs": "Official documentation",
+      "openWorkspace": "Open native workspace",
       "status": {
         "available": "Available",
         "awaiting_credentials": "Awaiting credentials",
@@ -3222,6 +3223,42 @@
     "audit": {
       "emptyTitle": "No advertising audit events yet",
       "emptyBody": "All connection attempts, guardrail updates, and future campaign operations are recorded in this append-only log."
+    },
+    "workspace": {
+      "back": "Back to Advertising",
+      "createTitle": "New campaign draft",
+      "noAccount": "Connect an authorized advertiser account first to create or sync campaigns.",
+      "account": "Advertiser account",
+      "campaignName": "Campaign name",
+      "objective": "Objective",
+      "channelType": "Channel type",
+      "specialCategory": "Special Ad Category",
+      "dailyBudgetMinor": "Daily budget (minor units)",
+      "createPaused": "Create paused draft",
+      "syncAccount": "Sync from provider",
+      "campaignsTitle": "Campaigns",
+      "emptyTitle": "No campaigns yet",
+      "emptyBody": "Sync an authorized account or create a paused draft campaign.",
+      "validate": "Validate",
+      "reconcile": "Reconcile",
+      "pause": "Pause",
+      "launch": "Launch",
+      "noChildren": "No native child resources synced yet.",
+      "validationOk": "Provider preflight validation passed.",
+      "validationFailed": "Provider preflight validation failed.",
+      "meta": {
+        "title": "Meta Ads Workspace",
+        "description": "Native Meta Marketing API v27.0 hierarchy: Campaign → Ad Set → Ad → Creative.",
+        "notice": "All new Meta campaigns are created PAUSED by default. IG Explore Feed, Messenger Stories, and poll_spec were removed in v26.0.",
+        "adSets": "Ad Sets"
+      },
+      "google": {
+        "title": "Google Ads Workspace",
+        "description": "Native Google Ads API v26 using Google Cloud Project-level access (no legacy developer token).",
+        "notice": "Performance Max campaigns use Asset Groups rather than conventional Ad Groups. All new campaigns start PAUSED.",
+        "adGroups": "Ad Groups",
+        "assetGroups": "Asset Groups (Performance Max)"
+      }
     }
   }
 }

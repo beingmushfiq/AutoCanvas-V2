@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Megaphone, ShieldAlert } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { PageHeader } from '../../app/pages/PageHeader.tsx'
 import { EmptyState } from '../../components/states/EmptyState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
@@ -146,6 +147,14 @@ function ProvidersTab() {
               <span className="font-mono">{p.required_env.join(', ')}</span>
             </p>
           )}
+          {p.key === 'meta' || p.key === 'google' ? (
+            <Link
+              to={`/advertising/${p.key}`}
+              className="text-xs font-medium text-accent hover:underline"
+            >
+              {t('advertising.providers.openWorkspace')}
+            </Link>
+          ) : null}
           {p.docs_url && (
             <a
               href={p.docs_url}
