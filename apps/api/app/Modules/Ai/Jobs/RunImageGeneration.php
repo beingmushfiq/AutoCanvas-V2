@@ -9,6 +9,7 @@ use App\Modules\Ai\Domain\AiImageJob;
 use App\Modules\Ai\Providers\ImageRequest;
 use App\Modules\Ai\Providers\ProviderError;
 use App\Modules\Billing\Application\CreditLedger;
+use App\Modules\Growth\Application\ProviderCosts;
 use App\Modules\Media\Application\MediaStorage;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Media\Jobs\ProcessMediaAsset;
@@ -141,6 +142,7 @@ final class RunImageGeneration implements ShouldQueue
             'charged_credits' => $charged,
             'completed_at' => now(),
         ])->save();
+        ProviderCosts::aiImageCompleted($workspace->id, $job->id, $job->provider_key, $job->provider_key === 'simulated');
     }
 
     private function fail(AiImageJob $job, Workspace $workspace, CreditLedger $ledger, string $code, string $message): void

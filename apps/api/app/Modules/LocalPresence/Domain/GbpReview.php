@@ -18,6 +18,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $comment
  * @property Carbon $reviewed_at
  * @property array{comment: string, state: string, policy_reason: string|null, updated_at: string}|null $provider_reply
+ * @property string|null $assigned_to
+ * @property Carbon|null $sla_due_at
+ * @property list<string>|null $themes
  * @property Carbon $retrieved_at
  * @property Carbon $retention_expires_at
  * @property Carbon $created_at
@@ -32,6 +35,6 @@ final class GbpReview extends Model
 
     protected function casts(): array
     {
-        return ['rating' => 'integer', 'reviewed_at' => 'datetime', 'provider_reply' => 'array', 'retrieved_at' => 'datetime', 'retention_expires_at' => 'datetime'];
+        return ['rating' => 'integer', 'reviewed_at' => 'datetime', 'provider_reply' => 'array', 'sla_due_at' => 'datetime', 'themes' => 'array', 'retrieved_at' => 'datetime', 'retention_expires_at' => 'datetime'];
     }
 }

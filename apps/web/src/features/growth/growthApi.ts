@@ -88,13 +88,29 @@ export function useGrowthAssets(ws: string, brand: string | null) {
   })
 }
 
-export function useGrowthActivity(ws: string, service: string) {
+export function useGrowthActivity(ws: string, service: string, brand: string | null) {
   return useQuery({
-    queryKey: growthKeys.part(ws, 'activity', service),
+    queryKey: growthKeys.part(ws, 'activity', service, brand),
     queryFn: async () =>
       unwrap(
         await api.GET('/workspaces/{workspaceId}/growth/activity', {
-          params: { path: { workspaceId: ws }, query: { service: service || undefined } },
+          params: {
+            path: { workspaceId: ws },
+            query: { service: service || undefined, brand: brand ?? undefined },
+          },
+        }),
+      ).data,
+  })
+}
+
+export function useGrowthCosts(ws: string, days: 7 | 30 | 90, enabled: boolean) {
+  return useQuery({
+    queryKey: growthKeys.part(ws, 'costs', days),
+    enabled,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/workspaces/{workspaceId}/growth/costs', {
+          params: { path: { workspaceId: ws }, query: { days } },
         }),
       ).data,
   })

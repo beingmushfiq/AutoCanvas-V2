@@ -19,6 +19,9 @@ final class Catalog
         'post.failed' => ['label' => 'Post failed', 'description' => 'A post couldn\'t be published.', 'conversation' => false],
         'keyword.detected' => ['label' => 'Keyword in the feed', 'description' => 'A followed feed or connected account collects a post containing your keywords.', 'conversation' => false],
         'webhook.received' => ['label' => 'Verified webhook', 'description' => 'An external system posts an HMAC-SHA256 signed event to this workflow.', 'conversation' => false],
+        'website.release_deployed' => ['label' => 'Website release deployed', 'description' => 'A website release went live on its hosting provider.', 'conversation' => false],
+        'website.form_submitted' => ['label' => 'Website form submitted', 'description' => 'A non-spam message arrived through a published website form.', 'conversation' => false],
+        'gbp.review_received' => ['label' => 'Business review received', 'description' => 'A new review arrived for a managed location (read-only trigger; cannot modify profiles or send replies).', 'conversation' => false],
     ];
 
     /** @var array<string, array{label: string}> */

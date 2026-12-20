@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 final class AutomationEvents
 {
     /** Fields an event may carry; everything else is dropped. Values are data, never instructions. */
-    private const FIELDS = ['conversation_id', 'message_id', 'account_id', 'brand_id', 'text', 'content_id', 'destination_id', 'title', 'feed_item_id', 'url'];
+    private const FIELDS = ['conversation_id', 'message_id', 'account_id', 'brand_id', 'text', 'content_id', 'destination_id', 'title', 'feed_item_id', 'url', 'project_id', 'release_id', 'form_id', 'location_id', 'review_id', 'service'];
 
     /**
      * @param  array<string, mixed>  $payload

@@ -4866,6 +4866,71 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/GbpReview'}
         '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Reputation]
+      summary: "Assign a review, set a reply SLA target, or update theme tags"
+      description: "Requires inbox.moderate or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved."
+      operationId: updateBusinessReview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GbpReviewUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/GbpReview'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/campaigns:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Reputation]
+      summary: "List neutral review-request campaigns"
+      description: "Requires location.manage or review.reply. 404 while the gbp feature flag is off. Manual-share only; no review gating or incentives permitted."
+      operationId: listReviewRequestCampaigns
+      responses:
+        '200': {description: Campaigns, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/ReviewRequestCampaign'}}}}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Reputation]
+      summary: "Create a neutral review-request campaign"
+      description: "Requires location.manage or review.reply. Blocks incentivized or gated phrasing."
+      operationId: createReviewRequestCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReviewRequestCampaignInput'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/ReviewRequestCampaign'}}}}}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/local-presence/campaigns/{campaignId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: campaignId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Reputation]
+      summary: "Update a neutral review-request campaign"
+      description: "Requires location.manage or review.reply."
+      operationId: updateReviewRequestCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReviewRequestCampaignInput'}
+      responses:
+        '200': {description: Updated, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/ReviewRequestCampaign'}}}}}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Reputation]
+      summary: "Delete a review-request campaign"
+      description: "Requires location.manage or review.reply."
+      operationId: deleteReviewRequestCampaign
+      responses:
+        '204': {description: Deleted}
+        '404': {$ref: '#/components/responses/NotFound'}
   /workspaces/{workspaceId}/local-presence/reviews/{reviewId}/drafts:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -5090,8 +5155,23 @@ paths:
       operationId: listGrowthActivity
       parameters:
         - {name: service, in: query, schema: {type: string}}
+        - {name: brand, in: query, schema: {$ref: "#/components/schemas/Id"}}
       responses:
         '200': {$ref: '#/components/responses/GrowthActivityList'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/growth/costs:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Growth]
+      summary: "Record-only estimated provider costs (AI, WhatsApp, hosting) for billing managers"
+      description: "Requires billing.manage. 404 while the growth feature flag is off. Costs are estimated from placeholder rate cards and never charged directly."
+      operationId: getGrowthCosts
+      parameters:
+        - {name: days, in: query, schema: {type: integer, enum: [7, 30, 90], default: 30}}
+      responses:
+        '200': {description: Cost summary, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/GrowthCostSummary'}}}}}}
+        '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
   /workspaces/{workspaceId}/growth/metrics:
     parameters:
@@ -5144,6 +5224,43 @@ paths:
         '201': {$ref: '#/components/responses/WebsiteProject'}
         '422': {$ref: '#/components/responses/ValidationError'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/templates:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Websites]
+      summary: "List reusable page and section templates"
+      description: "Requires website.edit or website.publish."
+      operationId: listWebsiteTemplates
+      responses:
+        '200': {description: Templates, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/WebsiteTemplate'}}}}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Websites]
+      summary: "Save a reusable page or section template"
+      description: "Requires website.edit."
+      operationId: createWebsiteTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteTemplateInput'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/WebsiteTemplate'}}}}}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/templates/{templateId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: templateId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    delete:
+      tags: [Websites]
+      summary: "Delete a reusable template"
+      description: "Requires website.edit."
+      operationId: deleteWebsiteTemplate
+      responses:
+        '204': {description: Deleted}
+        '404': {$ref: '#/components/responses/NotFound'}
   /workspaces/{workspaceId}/websites/{projectId}:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -5195,6 +5312,158 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/WebsitePlanResult'}
         '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/pages/from-template:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Websites]
+      summary: "Create a page from a saved reusable template"
+      description: "Requires website.edit."
+      operationId: createWebsitePageFromTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsitePageFromTemplateInput'}
+      responses:
+        '201': {$ref: '#/components/responses/WebsitePage'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/collections:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "List CMS collections (blog, case studies, docs) for a site"
+      description: "Requires website.edit or website.publish."
+      operationId: listWebsiteCollections
+      responses:
+        '200': {description: Collections, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/WebsiteCollection'}}}}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Websites]
+      summary: "Create a CMS collection"
+      description: "Requires website.edit."
+      operationId: createWebsiteCollection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteCollectionInput'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/WebsiteCollection'}}}}}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/collections/{collectionId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: collectionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Websites]
+      summary: "Update a CMS collection"
+      description: "Requires website.edit."
+      operationId: updateWebsiteCollection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteCollectionInput'}
+      responses:
+        '200': {description: Updated, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/WebsiteCollection'}}}}}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Delete a CMS collection and its entries"
+      description: "Requires website.edit."
+      operationId: deleteWebsiteCollection
+      responses:
+        '204': {description: Deleted}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/collections/{collectionId}/entries:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: collectionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "List entries in a CMS collection"
+      description: "Requires website.edit or website.publish."
+      operationId: listWebsiteCollectionEntries
+      responses:
+        '200': {description: Entries, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/WebsiteCollectionEntry'}}}}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Websites]
+      summary: "Create a CMS collection entry (draft, scheduled or published)"
+      description: "Requires website.edit."
+      operationId: createWebsiteCollectionEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteCollectionEntryInput'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/WebsiteCollectionEntry'}}}}}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/collections/{collectionId}/entries/{entryId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: collectionId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+      - {name: entryId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Websites]
+      summary: "Update a CMS collection entry"
+      description: "Requires website.edit."
+      operationId: updateWebsiteCollectionEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WebsiteCollectionEntryInput'}
+      responses:
+        '200': {description: Updated, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/WebsiteCollectionEntry'}}}}}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Websites]
+      summary: "Delete a CMS collection entry"
+      description: "Requires website.edit."
+      operationId: deleteWebsiteCollectionEntry
+      responses:
+        '204': {description: Deleted}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/analytics:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "Privacy-aware first-party pageview aggregates (no cookies, no IP or user-agent stored)"
+      description: "Requires website.edit or website.publish."
+      operationId: getWebsiteAnalytics
+      parameters:
+        - {name: days, in: query, schema: {type: integer, enum: [7, 30, 90], default: 30}}
+      responses:
+        '200': {description: Analytics, content: {application/json: {schema: {type: object, properties: {data: {$ref: '#/components/schemas/WebsiteAnalytics'}}}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workspaces/{workspaceId}/websites/{projectId}/export:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: projectId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Websites]
+      summary: "Download a client handover ZIP (manifest, schema and static HTML; no secrets or form PII)"
+      description: "Requires website.publish."
+      operationId: exportWebsiteHandover
+      responses:
+        '200': {description: Handover archive, content: {application/zip: {schema: {type: string, format: binary}}}}
         '404': {$ref: '#/components/responses/NotFound'}
   /workspaces/{workspaceId}/websites/{projectId}/pages:
     parameters:
@@ -5678,6 +5947,27 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/WebsiteProject'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /website-analytics/{slug}:
+    parameters:
+      - {name: slug, in: path, required: true, schema: {type: string}}
+    post:
+      tags: [Websites]
+      summary: Record one privacy-aware pageview (no cookies, IP or user-agent stored)
+      operationId: ingestWebsiteAnalytic
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: {type: string, maxLength: 200}
+                referrer: {type: string, nullable: true, maxLength: 500}
+      responses:
+        '204': {description: Recorded}
+        '404': {description: Site not found}
   /website-forms/{formId}/submissions:
     parameters:
       - {name: formId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
@@ -9067,6 +9357,11 @@ components:
           oneOf:
             - {$ref: '#/components/schemas/GbpProviderReply'}
             - {type: 'null'}
+        assigned_to: {type: [string, 'null'], format: uuid}
+        assigned_name: {type: [string, 'null']}
+        sla_due_at: {type: [string, 'null'], format: date-time}
+        sla_breached: {type: boolean}
+        themes: {type: array, items: {type: string}}
         retrieved_at: {type: string, format: date-time}
         retention_expires_at: {type: string, format: date-time}
         draft_status: {type: [string, 'null'], enum: [draft, approved, null]}
@@ -9696,4 +9991,129 @@ components:
       type: object
       properties:
         data: {type: array, items: {$ref: '#/components/schemas/SocialAutomationRecipe'}}
+    GbpReviewUpdate:
+      type: object
+      properties:
+        assigned_to: {type: string, format: uuid, nullable: true}
+        sla_due_at: {type: string, format: date-time, nullable: true}
+        themes: {type: array, maxItems: 10, items: {type: string, maxLength: 30}}
+    ReviewRequestCampaign:
+      type: object
+      required: [id, location_id, name, message, review_url, sent_count, status]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        location_id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        message: {type: string}
+        review_url: {type: string}
+        sent_count: {type: integer}
+        status: {type: string, enum: [draft, active, paused]}
+        fixture_only: {type: boolean}
+        created_at: {type: string, format: date-time}
+    ReviewRequestCampaignInput:
+      type: object
+      properties:
+        location_id: {$ref: '#/components/schemas/Id'}
+        name: {type: string, maxLength: 120}
+        message: {type: string, maxLength: 600}
+        review_url: {type: string, maxLength: 500}
+        status: {type: string, enum: [draft, active, paused]}
+        sent_count: {type: integer, minimum: 0}
+    WebsiteTemplate:
+      type: object
+      required: [id, name, kind, sections]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        kind: {type: string, enum: [page, section]}
+        description: {type: string, nullable: true}
+        sections: {type: array, items: {type: object, additionalProperties: true}}
+        created_at: {type: string, format: date-time}
+    WebsiteTemplateInput:
+      type: object
+      required: [name, kind, sections]
+      properties:
+        name: {type: string, maxLength: 120}
+        kind: {type: string, enum: [page, section]}
+        description: {type: string, nullable: true, maxLength: 300}
+        sections: {type: array, items: {type: object, additionalProperties: true}}
+    WebsitePageFromTemplateInput:
+      type: object
+      required: [template_id, path, title]
+      properties:
+        template_id: {$ref: '#/components/schemas/Id'}
+        path: {type: string, maxLength: 160}
+        title: {type: string, maxLength: 200}
+        in_nav: {type: boolean}
+    WebsiteCollection:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        slug: {type: string}
+        description: {type: string, nullable: true}
+        entry_count: {type: integer}
+        created_at: {type: string, format: date-time}
+    WebsiteCollectionInput:
+      type: object
+      properties:
+        name: {type: string, maxLength: 120}
+        slug: {type: string, maxLength: 80}
+        description: {type: string, nullable: true, maxLength: 300}
+    WebsiteCollectionEntry:
+      type: object
+      required: [id, collection_id, slug, title, status]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        collection_id: {$ref: '#/components/schemas/Id'}
+        slug: {type: string}
+        title: {type: string}
+        summary: {type: string, nullable: true}
+        body: {type: string}
+        author_name: {type: string, nullable: true}
+        status: {type: string, enum: [draft, scheduled, published]}
+        publish_at: {type: string, format: date-time, nullable: true}
+        published_at: {type: string, format: date-time, nullable: true}
+        created_at: {type: string, format: date-time}
+    WebsiteCollectionEntryInput:
+      type: object
+      properties:
+        slug: {type: string, maxLength: 120}
+        title: {type: string, maxLength: 200}
+        summary: {type: string, nullable: true, maxLength: 500}
+        body: {type: string, maxLength: 20000}
+        author_name: {type: string, nullable: true, maxLength: 120}
+        status: {type: string, enum: [draft, scheduled, published]}
+        publish_at: {type: string, format: date-time, nullable: true}
+    WebsiteAnalytics:
+      type: object
+      required: [days, total_views, privacy_note, daily, top_paths, top_referrers]
+      properties:
+        days: {type: integer}
+        total_views: {type: integer}
+        privacy_note: {type: string}
+        daily: {type: array, items: {type: object, properties: {day: {type: string}, views: {type: integer}}}}
+        top_paths: {type: array, items: {type: object, properties: {path: {type: string}, views: {type: integer}}}}
+        top_referrers: {type: array, items: {type: object, properties: {host: {type: string}, views: {type: integer}}}}
+    GrowthCostSummary:
+      type: object
+      required: [days, currency, placeholder, estimated, total_micros, lines]
+      properties:
+        days: {type: integer}
+        currency: {type: string}
+        placeholder: {type: boolean}
+        estimated: {type: boolean}
+        total_micros: {type: integer}
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              service: {type: string}
+              provider: {type: string}
+              item: {type: string}
+              quantity: {type: integer}
+              total_micros: {type: integer}
+              simulated: {type: boolean}
 

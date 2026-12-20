@@ -4806,7 +4806,64 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * Assign a review, set a reply SLA target, or update theme tags
+         * @description Requires inbox.moderate or review.reply. 404 while the gbp feature flag is off. Fixture-only while the Google policy gate is unresolved.
+         */
+        patch: operations["updateBusinessReview"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List neutral review-request campaigns
+         * @description Requires location.manage or review.reply. 404 while the gbp feature flag is off. Manual-share only; no review gating or incentives permitted.
+         */
+        get: operations["listReviewRequestCampaigns"];
+        put?: never;
+        /**
+         * Create a neutral review-request campaign
+         * @description Requires location.manage or review.reply. Blocks incentivized or gated phrasing.
+         */
+        post: operations["createReviewRequestCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/local-presence/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a review-request campaign
+         * @description Requires location.manage or review.reply.
+         */
+        delete: operations["deleteReviewRequestCampaign"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a neutral review-request campaign
+         * @description Requires location.manage or review.reply.
+         */
+        patch: operations["updateReviewRequestCampaign"];
         trace?: never;
     };
     "/workspaces/{workspaceId}/local-presence/reviews/{reviewId}/drafts": {
@@ -5115,6 +5172,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/growth/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Record-only estimated provider costs (AI, WhatsApp, hosting) for billing managers
+         * @description Requires billing.manage. 404 while the growth feature flag is off. Costs are estimated from placeholder rate cards and never charged directly.
+         */
+        get: operations["getGrowthCosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/growth/metrics": {
         parameters: {
             query?: never;
@@ -5185,6 +5264,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/websites/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List reusable page and section templates
+         * @description Requires website.edit or website.publish.
+         */
+        get: operations["listWebsiteTemplates"];
+        put?: never;
+        /**
+         * Save a reusable page or section template
+         * @description Requires website.edit.
+         */
+        post: operations["createWebsiteTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a reusable template
+         * @description Requires website.edit.
+         */
+        delete: operations["deleteWebsiteTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/websites/{projectId}": {
         parameters: {
             query?: never;
@@ -5233,6 +5361,187 @@ export interface paths {
          * @description Requires website.edit. 404 while the website feature flag is off.
          */
         post: operations["applyWebsitePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/pages/from-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a page from a saved reusable template
+         * @description Requires website.edit.
+         */
+        post: operations["createWebsitePageFromTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List CMS collections (blog, case studies, docs) for a site
+         * @description Requires website.edit or website.publish.
+         */
+        get: operations["listWebsiteCollections"];
+        put?: never;
+        /**
+         * Create a CMS collection
+         * @description Requires website.edit.
+         */
+        post: operations["createWebsiteCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/collections/{collectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a CMS collection and its entries
+         * @description Requires website.edit.
+         */
+        delete: operations["deleteWebsiteCollection"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a CMS collection
+         * @description Requires website.edit.
+         */
+        patch: operations["updateWebsiteCollection"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/collections/{collectionId}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List entries in a CMS collection
+         * @description Requires website.edit or website.publish.
+         */
+        get: operations["listWebsiteCollectionEntries"];
+        put?: never;
+        /**
+         * Create a CMS collection entry (draft, scheduled or published)
+         * @description Requires website.edit.
+         */
+        post: operations["createWebsiteCollectionEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/collections/{collectionId}/entries/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+                entryId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a CMS collection entry
+         * @description Requires website.edit.
+         */
+        delete: operations["deleteWebsiteCollectionEntry"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a CMS collection entry
+         * @description Requires website.edit.
+         */
+        patch: operations["updateWebsiteCollectionEntry"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Privacy-aware first-party pageview aggregates (no cookies, no IP or user-agent stored)
+         * @description Requires website.edit or website.publish.
+         */
+        get: operations["getWebsiteAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/websites/{projectId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Download a client handover ZIP (manifest, schema and static HTML; no secrets or form PII)
+         * @description Requires website.publish.
+         */
+        get: operations["exportWebsiteHandover"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5852,6 +6161,25 @@ export interface paths {
          * @description Requires website.publish. 404 while the website feature flag is off.
          */
         post: operations["checkWebsiteHealth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/website-analytics/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record one privacy-aware pageview (no cookies, IP or user-agent stored) */
+        post: operations["ingestWebsiteAnalytic"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8089,6 +8417,13 @@ export interface components {
             /** Format: date-time */
             reviewed_at: string;
             provider_reply: components["schemas"]["GbpProviderReply"] | null;
+            /** Format: uuid */
+            assigned_to?: string | null;
+            assigned_name?: string | null;
+            /** Format: date-time */
+            sla_due_at?: string | null;
+            sla_breached?: boolean;
+            themes?: string[];
             /** Format: date-time */
             retrieved_at: string;
             /** Format: date-time */
@@ -8653,6 +8988,136 @@ export interface components {
         };
         SocialAutomationRecipeListResponse: {
             data?: components["schemas"]["SocialAutomationRecipe"][];
+        };
+        GbpReviewUpdate: {
+            /** Format: uuid */
+            assigned_to?: string | null;
+            /** Format: date-time */
+            sla_due_at?: string | null;
+            themes?: string[];
+        };
+        ReviewRequestCampaign: {
+            id: components["schemas"]["Id"];
+            location_id: components["schemas"]["Id"];
+            name: string;
+            message: string;
+            review_url: string;
+            sent_count: number;
+            /** @enum {string} */
+            status: "draft" | "active" | "paused";
+            fixture_only?: boolean;
+            /** Format: date-time */
+            created_at?: string;
+        };
+        ReviewRequestCampaignInput: {
+            location_id?: components["schemas"]["Id"];
+            name?: string;
+            message?: string;
+            review_url?: string;
+            /** @enum {string} */
+            status?: "draft" | "active" | "paused";
+            sent_count?: number;
+        };
+        WebsiteTemplate: {
+            id: components["schemas"]["Id"];
+            name: string;
+            /** @enum {string} */
+            kind: "page" | "section";
+            description?: string | null;
+            sections: {
+                [key: string]: unknown;
+            }[];
+            /** Format: date-time */
+            created_at?: string;
+        };
+        WebsiteTemplateInput: {
+            name: string;
+            /** @enum {string} */
+            kind: "page" | "section";
+            description?: string | null;
+            sections: {
+                [key: string]: unknown;
+            }[];
+        };
+        WebsitePageFromTemplateInput: {
+            template_id: components["schemas"]["Id"];
+            path: string;
+            title: string;
+            in_nav?: boolean;
+        };
+        WebsiteCollection: {
+            id: components["schemas"]["Id"];
+            name: string;
+            slug: string;
+            description?: string | null;
+            entry_count?: number;
+            /** Format: date-time */
+            created_at?: string;
+        };
+        WebsiteCollectionInput: {
+            name?: string;
+            slug?: string;
+            description?: string | null;
+        };
+        WebsiteCollectionEntry: {
+            id: components["schemas"]["Id"];
+            collection_id: components["schemas"]["Id"];
+            slug: string;
+            title: string;
+            summary?: string | null;
+            body?: string;
+            author_name?: string | null;
+            /** @enum {string} */
+            status: "draft" | "scheduled" | "published";
+            /** Format: date-time */
+            publish_at?: string | null;
+            /** Format: date-time */
+            published_at?: string | null;
+            /** Format: date-time */
+            created_at?: string;
+        };
+        WebsiteCollectionEntryInput: {
+            slug?: string;
+            title?: string;
+            summary?: string | null;
+            body?: string;
+            author_name?: string | null;
+            /** @enum {string} */
+            status?: "draft" | "scheduled" | "published";
+            /** Format: date-time */
+            publish_at?: string | null;
+        };
+        WebsiteAnalytics: {
+            days: number;
+            total_views: number;
+            privacy_note: string;
+            daily: {
+                day?: string;
+                views?: number;
+            }[];
+            top_paths: {
+                path?: string;
+                views?: number;
+            }[];
+            top_referrers: {
+                host?: string;
+                views?: number;
+            }[];
+        };
+        GrowthCostSummary: {
+            days: number;
+            currency: string;
+            placeholder: boolean;
+            estimated: boolean;
+            total_micros: number;
+            lines: {
+                service?: string;
+                provider?: string;
+                item?: string;
+                quantity?: number;
+                total_micros?: number;
+                simulated?: boolean;
+            }[];
         };
     };
     responses: {
@@ -16099,6 +16564,135 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    updateBusinessReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                reviewId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GbpReviewUpdate"];
+            };
+        };
+        responses: {
+            200: components["responses"]["GbpReview"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listReviewRequestCampaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Campaigns */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ReviewRequestCampaign"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createReviewRequestCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequestCampaignInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ReviewRequestCampaign"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteReviewRequestCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateReviewRequestCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                campaignId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequestCampaignInput"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ReviewRequestCampaign"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     draftBusinessReviewReply: {
         parameters: {
             query?: never;
@@ -16400,6 +16994,7 @@ export interface operations {
         parameters: {
             query?: {
                 service?: string;
+                brand?: components["schemas"]["Id"];
             };
             header?: never;
             path: {
@@ -16410,6 +17005,34 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["GrowthActivityList"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGrowthCosts: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cost summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GrowthCostSummary"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
@@ -16480,6 +17103,83 @@ export interface operations {
             201: components["responses"]["WebsiteProject"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    listWebsiteTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Templates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteTemplate"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWebsiteTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteTemplate"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteWebsiteTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getWebsiteProject: {
@@ -16560,6 +17260,307 @@ export interface operations {
             200: components["responses"]["WebsitePlanResult"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    createWebsitePageFromTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsitePageFromTemplateInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["WebsitePage"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWebsiteCollections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Collections */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteCollection"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWebsiteCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteCollectionInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteCollection"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteWebsiteCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWebsiteCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteCollectionInput"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteCollection"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listWebsiteCollectionEntries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteCollectionEntry"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createWebsiteCollectionEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteCollectionEntryInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteCollectionEntry"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteWebsiteCollectionEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+                entryId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWebsiteCollectionEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+                collectionId: components["schemas"]["Id"];
+                entryId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteCollectionEntryInput"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteCollectionEntry"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getWebsiteAnalytics: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Analytics */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["WebsiteAnalytics"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    exportWebsiteHandover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Handover archive */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     createWebsitePage: {
@@ -17236,6 +18237,40 @@ export interface operations {
         responses: {
             200: components["responses"]["WebsiteProject"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    ingestWebsiteAnalytic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    path: string;
+                    referrer?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Site not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     submitWebsiteForm: {

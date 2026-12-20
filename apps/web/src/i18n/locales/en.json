@@ -2327,7 +2327,57 @@
       "design": "Design",
       "seo": "SEO",
       "forms": "Forms",
+      "cms": "CMS & Templates",
+      "analytics": "Analytics",
       "publish": "Publish"
+    },
+    "cms": {
+      "collectionsTitle": "CMS collections",
+      "collectionsNote": "Add blogs, case studies or guides. Scheduled entries publish automatically once their date arrives.",
+      "none": "No collections yet.",
+      "name": "Collection name",
+      "slug": "Slug",
+      "description": "Description",
+      "createCollection": "Create collection",
+      "entries": "Entries",
+      "noEntries": "No entries in this collection yet.",
+      "entryTitle": "Title",
+      "entrySummary": "Summary",
+      "entryBody": "Body (plain text)",
+      "entryStatus": "Status",
+      "publishAt": "Publish date (optional)",
+      "addEntry": "Add entry",
+      "delete": "Delete",
+      "publishNow": "Publish now",
+      "statuses": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "published": "Published"
+      }
+    },
+    "templates": {
+      "title": "Reusable templates",
+      "note": "Save a reusable hero or landing structure and stamp new pages across your workspace.",
+      "none": "No saved templates yet.",
+      "name": "Template name",
+      "heading": "Default hero heading",
+      "save": "Save template",
+      "use": "Create page from template",
+      "pagePath": "New page path",
+      "pageTitle": "New page title",
+      "delete": "Delete"
+    },
+    "analytics": {
+      "title": "Privacy-aware analytics",
+      "period": "Period",
+      "days": "Last {{days}} days",
+      "totalViews": "Total views",
+      "topPaths": "Top pages",
+      "topReferrers": "Top referrer hosts",
+      "none": "No pageviews recorded yet.",
+      "exportTitle": "Client handover package",
+      "exportBody": "Download a ZIP containing site schema, CMS collections, redirects, and static HTML. Hosting credentials and form submission personal data are excluded.",
+      "exportButton": "Download handover ZIP"
     },
     "saved": "Saved.",
     "commaHint": "Separate with commas.",
@@ -2684,6 +2734,25 @@
     "available": "available",
     "unavailable": "not available",
     "capabilities": "What AutoCanvas can do",
+    "campaigns": {
+      "title": "Neutral review-request campaigns",
+      "note": "Manual-share templates only (fixture mode). Incentives, discounts, and review gating are blocked to follow platform rules.",
+      "location": "Location",
+      "name": "Campaign name",
+      "message": "Neutral message",
+      "reviewUrl": "Review link (https://)",
+      "create": "Save campaign",
+      "none": "No review-request campaigns yet.",
+      "sentCount": "Shared {{count}}×",
+      "recordShare": "Log share",
+      "delete": "Delete"
+    },
+    "reviewsExtra": {
+      "overdue": "Overdue SLA",
+      "themes": "Themes (comma-separated)",
+      "saveThemes": "Save themes",
+      "slaDue": "Reply SLA due {{date}}"
+    },
     "connect": {
       "title": "Connect a Business Profile account",
       "note": "While Google access is pending, only the sample (fixture) account can be connected, so you can try every step without touching a real profile.",
@@ -2969,7 +3038,9 @@
       "costsNote": "Estimates from placeholder rates, for visibility only. Nothing here is charged to you; providers bill you directly.",
       "noCosts": "No provider costs this month.",
       "simulated": "simulated, no cost",
-      "total": "Estimated total for {{month}}"
+      "total": "Estimated total for {{month}}",
+      "period": "Cost period",
+      "periodTotal": "Estimated total ({{days}} days)"
     }
   }
 }

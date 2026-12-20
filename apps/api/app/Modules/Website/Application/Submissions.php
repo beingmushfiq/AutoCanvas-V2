@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Website\Application;
 
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Website\Domain\WebsiteForm;
 use App\Modules\Website\Domain\WebsiteFormSubmission;
 use App\Modules\Website\Domain\WebsiteProject;
@@ -63,6 +64,14 @@ final class Submissions
         if (! $spam) {
             $project = WebsiteProject::query()->find($form->project_id);
             WebsiteNotification::members($form->workspace_id, 'website.publish', $form->project_id, "New submission on {$form->name} ({$project?->name}).", 'forms');
+            app(AutomationEvents::class)->emit('website.form_submitted', $form->workspace_id, 'website.form:'.hash('sha256', $form->id.':'.microtime(true).':'.json_encode($data)), [
+                'project_id' => $form->project_id,
+                'form_id' => $form->id,
+                'brand_id' => $project?->brand_id,
+                'title' => "Form submission on {$form->name}",
+                'text' => mb_substr(implode(' ', $data), 0, 500),
+                'service' => 'website',
+            ]);
         }
 
         return ['ok' => true, 'errors' => []];

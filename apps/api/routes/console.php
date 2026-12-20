@@ -31,6 +31,7 @@ use App\Modules\SocialConnections\Jobs\RefreshConnectionToken;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Modules\Ugc\Application\RightsService;
 use App\Modules\Website\Application\Releases;
+use App\Modules\Website\Domain\WebsiteCollectionEntry;
 use App\Modules\Website\Domain\WebsiteProject;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -202,6 +203,18 @@ Artisan::command('websites:check-health', function (Releases $releases): void {
 })->purpose('Check live websites and refresh certificate status');
 
 Schedule::command('websites:check-health')->everyFifteenMinutes()->withoutOverlapping();
+
+// Website Studio: publish scheduled CMS collection entries whose time has arrived.
+Artisan::command('websites:publish-scheduled', function (): void {
+    $count = WebsiteCollectionEntry::query()
+        ->where('status', 'scheduled')
+        ->whereNotNull('publish_at')
+        ->where('publish_at', '<=', now())
+        ->update(['status' => 'published', 'published_at' => now()]);
+    $this->info("Published {$count} scheduled collection entry(ies).");
+})->purpose('Publish scheduled website CMS collection entries');
+
+Schedule::command('websites:publish-scheduled')->everyFiveMinutes()->withoutOverlapping();
 
 // Local presence: delete Google-sourced content past its 30-day retention (D-160).
 Artisan::command('gbp:purge-expired', function (): void {

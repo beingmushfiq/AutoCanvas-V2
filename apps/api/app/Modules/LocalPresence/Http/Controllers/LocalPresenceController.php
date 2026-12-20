@@ -14,14 +14,18 @@ use App\Modules\LocalPresence\Domain\GbpEvent;
 use App\Modules\LocalPresence\Domain\GbpLocation;
 use App\Modules\LocalPresence\Domain\GbpReply;
 use App\Modules\LocalPresence\Domain\GbpReview;
+use App\Modules\LocalPresence\Domain\ReviewRequestCampaign;
 use App\Modules\LocalPresence\Providers\FixtureProvider;
 use App\Modules\Tenancy\Application\WorkspaceContext;
+use App\Modules\Tenancy\Domain\MembershipStatus;
 use App\Modules\Tenancy\Domain\Workspace;
+use App\Modules\Tenancy\Domain\WorkspaceMembership;
 use App\Shared\Http\Errors\ApiException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 final class LocalPresenceController
 {
@@ -87,7 +91,13 @@ final class LocalPresenceController
     public function updateLocation(Request $request, WorkspaceContext $ctx, Workspace $workspace, string $location): JsonResponse
     {
         $l = $this->find(GbpLocation::class, $location, $ctx);
-        $data = $request->validate(['managed' => ['sometimes', 'boolean'], 'brand_id' => ['sometimes', 'nullable', 'uuid'], 'group_name' => ['sometimes', 'nullable', 'string', 'max:80'], 'manager_id' => ['sometimes', 'nullable', 'uuid']]);
+        $data = $request->validate([
+            'managed' => ['sometimes', 'boolean'],
+            'brand_id' => ['sometimes', 'nullable', 'uuid'],
+            'group_name' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'manager_id' => ['sometimes', 'nullable', 'uuid'],
+            'reply_sla_hours' => ['sometimes', 'integer', 'min:1', 'max:720'],
+        ]);
 
         return new JsonResponse(['data' => $this->location($this->presence->updateLocation($ctx, $l, $data))]);
     }
@@ -152,6 +162,86 @@ final class LocalPresenceController
         ]]);
     }
 
+    public function updateReview(Request $request, WorkspaceContext $ctx, Workspace $workspace, string $review): JsonResponse
+    {
+        $r = $this->find(GbpReview::class, $review, $ctx);
+        $data = $request->validate([
+            'assigned_to' => ['sometimes', 'nullable', 'uuid'],
+            'sla_due_at' => ['sometimes', 'nullable', 'date'],
+            'themes' => ['sometimes', 'array', 'max:10'],
+            'themes.*' => ['string', 'max:30'],
+        ]);
+        if (array_key_exists('assigned_to', $data) && $data['assigned_to'] !== null
+            && ! WorkspaceMembership::query()->where('workspace_id', $ctx->workspace->id)->where('user_id', $data['assigned_to'])->where('status', MembershipStatus::Active)->exists()) {
+            throw new ApiException('validation_failed', 'Choose an active member of this workspace.', 422, ['fields' => ['assigned_to' => ['Choose an active member of this workspace.']]]);
+        }
+        if (array_key_exists('themes', $data)) {
+            $data['themes'] = array_values(array_unique(array_filter(array_map(fn (string $tag): string => strtolower(trim($tag)), $data['themes']))));
+        }
+        $r->fill($data)->save();
+
+        return new JsonResponse(['data' => $this->review($r->refresh())]);
+    }
+
+    // --- Neutral review-request campaigns (manual-share only; no gating or incentives) ---
+
+    public function campaigns(WorkspaceContext $ctx): JsonResponse
+    {
+        $rows = ReviewRequestCampaign::query()->where('workspace_id', $ctx->workspace->id)->orderByDesc('created_at')->get();
+
+        return new JsonResponse(['data' => $rows->map(fn (ReviewRequestCampaign $c): array => $this->campaign($c))->all()]);
+    }
+
+    public function storeCampaign(Request $request, WorkspaceContext $ctx): JsonResponse
+    {
+        $data = $request->validate([
+            'location_id' => ['required', 'uuid'],
+            'name' => ['required', 'string', 'max:120'],
+            'message' => ['required', 'string', 'max:600'],
+            'review_url' => ['required', 'url:https', 'max:500'],
+            'status' => ['sometimes', Rule::in(['draft', 'active', 'paused'])],
+        ]);
+        $this->find(GbpLocation::class, (string) $data['location_id'], $ctx);
+        $this->assertNeutralMessage((string) $data['message']);
+        $campaign = ReviewRequestCampaign::query()->create([
+            'workspace_id' => $ctx->workspace->id,
+            'location_id' => $data['location_id'],
+            'name' => trim((string) $data['name']),
+            'message' => trim((string) $data['message']),
+            'review_url' => (string) $data['review_url'],
+            'status' => $data['status'] ?? 'draft',
+            'created_by' => $ctx->user->id,
+        ]);
+
+        return new JsonResponse(['data' => $this->campaign($campaign)], 201);
+    }
+
+    public function updateCampaign(Request $request, WorkspaceContext $ctx, Workspace $workspace, string $campaign): JsonResponse
+    {
+        $c = $this->find(ReviewRequestCampaign::class, $campaign, $ctx);
+        $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:120'],
+            'message' => ['sometimes', 'string', 'max:600'],
+            'review_url' => ['sometimes', 'url:https', 'max:500'],
+            'status' => ['sometimes', Rule::in(['draft', 'active', 'paused'])],
+            'sent_count' => ['sometimes', 'integer', 'min:0'],
+        ]);
+        if (isset($data['message'])) {
+            $this->assertNeutralMessage((string) $data['message']);
+            $data['message'] = trim((string) $data['message']);
+        }
+        $c->fill($data)->save();
+
+        return new JsonResponse(['data' => $this->campaign($c->refresh())]);
+    }
+
+    public function destroyCampaign(WorkspaceContext $ctx, Workspace $workspace, string $campaign): Response
+    {
+        $this->find(ReviewRequestCampaign::class, $campaign, $ctx)->delete();
+
+        return new Response(null, 204);
+    }
+
     public function draftReply(Request $request, WorkspaceContext $ctx, Workspace $workspace, string $review): JsonResponse
     {
         $r = $this->find(GbpReview::class, $review, $ctx);
@@ -210,6 +300,7 @@ final class LocalPresenceController
         $data = [
             'id' => $l->id, 'title' => $l->title, 'verified' => $l->verified, 'managed' => $l->managed, 'brand_id' => $l->brand_id, 'group_name' => $l->group_name,
             'manager' => $l->manager_id === null ? null : ['id' => $l->manager_id, 'name' => $this->name($l->manager_id)],
+            'reply_sla_hours' => $l->reply_sla_hours,
             'profile' => $l->profile === null ? null : (object) $l->profile, 'retrieved_at' => $l->retrieved_at?->toIso8601String(), 'retention_expires_at' => $l->retention_expires_at?->toIso8601String(),
             'reviews' => $l->managed && $l->verified ? Reviews::summary([$l->id]) : null,
         ];
@@ -234,8 +325,52 @@ final class LocalPresenceController
     {
         $location = GbpLocation::query()->find($r->location_id);
 
-        return ['id' => $r->id, 'location' => ['id' => $r->location_id, 'title' => $location->title ?? ''], 'reviewer_name' => $r->reviewer_name, 'rating' => $r->rating, 'comment' => $r->comment,
-            'reviewed_at' => $r->reviewed_at->toIso8601String(), 'provider_reply' => $r->provider_reply, 'retrieved_at' => $r->retrieved_at->toIso8601String(), 'retention_expires_at' => $r->retention_expires_at->toIso8601String()];
+        return [
+            'id' => $r->id,
+            'location' => ['id' => $r->location_id, 'title' => $location->title ?? ''],
+            'reviewer_name' => $r->reviewer_name,
+            'rating' => $r->rating,
+            'comment' => $r->comment,
+            'reviewed_at' => $r->reviewed_at->toIso8601String(),
+            'provider_reply' => $r->provider_reply,
+            'assigned_to' => $r->assigned_to,
+            'assigned_name' => $this->name($r->assigned_to),
+            'sla_due_at' => $r->sla_due_at?->toIso8601String(),
+            'sla_breached' => $r->provider_reply === null && $r->sla_due_at !== null && $r->sla_due_at->isPast(),
+            'themes' => $r->themes ?? [],
+            'retrieved_at' => $r->retrieved_at->toIso8601String(),
+            'retention_expires_at' => $r->retention_expires_at->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function campaign(ReviewRequestCampaign $c): array
+    {
+        return [
+            'id' => $c->id,
+            'location_id' => $c->location_id,
+            'name' => $c->name,
+            'message' => $c->message,
+            'review_url' => $c->review_url,
+            'sent_count' => $c->sent_count,
+            'status' => $c->status,
+            'fixture_only' => true,
+            'created_at' => $c->created_at->toIso8601String(),
+        ];
+    }
+
+    /** Block incentives and review-gating language so campaigns stay neutral and policy-safe. */
+    private function assertNeutralMessage(string $message): void
+    {
+        $patterns = [
+            '/\b(discount|coupon|gift card|voucher|cashback|freebie|reward|prize|refund)\b/i' => 'Review requests cannot offer incentives or rewards.',
+            '/\b(five[- ]star|5[- ]star|only if.*happy|if you loved|positive review)\b/i' => 'Review requests must be neutral and cannot ask for a specific rating or gate unhappy customers.',
+        ];
+        foreach ($patterns as $regex => $reason) {
+            if (preg_match($regex, $message) === 1) {
+                throw new ApiException('validation_failed', $reason, 422, ['fields' => ['message' => [$reason]]]);
+            }
+        }
     }
 
     /** @return array<string, mixed> */

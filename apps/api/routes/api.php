@@ -33,6 +33,7 @@ use App\Modules\Tenancy\Http\Controllers\RoleController;
 use App\Modules\Tenancy\Http\Controllers\WorkspaceController;
 use App\Modules\Ugc\Http\Controllers\UgcController;
 use App\Modules\Website\Http\Controllers\WebsiteController;
+use App\Modules\Website\Http\Controllers\WebsiteExtrasController;
 use App\Modules\WhatsApp\Http\Controllers\WhatsAppController;
 use App\Shared\Http\Controllers\HealthController;
 use App\Shared\Http\Controllers\PrivacyController;
@@ -71,6 +72,7 @@ Route::post('automation/webhooks/{workflow}', [AutomationController::class, 'web
 // Website Studio public endpoints: form posts from published sites, and the simulated host.
 Route::middleware('feature:website')->group(function (): void {
     Route::post('website-forms/{form}/submissions', [WebsiteController::class, 'submitForm'])->whereUuid('form')->middleware('throttle:10,1')->name('website.forms.submit');
+    Route::post('website-analytics/{slug}', [WebsiteExtrasController::class, 'ingestAnalytics'])->where('slug', '[a-z0-9-]{1,80}')->middleware('throttle:120,1')->name('website.analytics.ingest');
     Route::get('hosted/{slug}/{path?}', [WebsiteController::class, 'hosted'])->where('slug', '[a-z0-9-]{1,80}')->where('path', '.*')->middleware('throttle:600,1')->name('website.hosted');
 });
 Route::middleware(['feature:whatsapp', 'throttle:600,1'])->group(function (): void {
@@ -144,6 +146,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
                     Route::get('metrics', [GrowthController::class, 'metrics'])->name('growth.metrics');
                     Route::get('usage', [GrowthController::class, 'usage'])->name('growth.usage');
                 });
+                Route::get('costs', [GrowthController::class, 'costs'])->middleware('permission:billing.manage')->name('growth.costs');
                 Route::middleware('permission:growth.manage')->group(function () use ($id): void {
                     Route::get('candidates', [GrowthController::class, 'candidates'])->name('growth.candidates');
                     Route::post('plans', [GrowthController::class, 'storePlan'])->name('growth.plans.store');
@@ -171,6 +174,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
                     Route::post('fixture/reviews', [LocalPresenceController::class, 'fixtureReview'])->name('gbp.fixture.review');
                 });
                 Route::post('reviews/{review}/drafts', [LocalPresenceController::class, 'draftReply'])->where('review', $id)->middleware('permission:inbox.moderate|review.reply')->name('gbp.replies.draft');
+                Route::patch('reviews/{review}', [LocalPresenceController::class, 'updateReview'])->where('review', $id)->middleware('permission:inbox.moderate|review.reply')->name('gbp.reviews.update');
+                Route::middleware('permission:location.manage|review.reply')->group(function () use ($id): void {
+                    Route::get('campaigns', [LocalPresenceController::class, 'campaigns'])->name('gbp.campaigns.index');
+                    Route::post('campaigns', [LocalPresenceController::class, 'storeCampaign'])->name('gbp.campaigns.store');
+                    Route::patch('campaigns/{campaign}', [LocalPresenceController::class, 'updateCampaign'])->where('campaign', $id)->name('gbp.campaigns.update');
+                    Route::delete('campaigns/{campaign}', [LocalPresenceController::class, 'destroyCampaign'])->where('campaign', $id)->name('gbp.campaigns.destroy');
+                });
                 Route::middleware('permission:review.reply')->group(function () use ($id): void {
                     Route::post('replies/{reply}/approve', [LocalPresenceController::class, 'approveReply'])->where('reply', $id)->name('gbp.replies.approve');
                     Route::post('replies/{reply}/send', [LocalPresenceController::class, 'sendReply'])->where('reply', $id)->middleware('throttle:30,1')->name('gbp.replies.send');
@@ -187,7 +197,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 $id = '[0-9a-fA-F-]{36}';
                 Route::middleware('permission:website.edit|website.publish')->group(function () use ($id): void {
                     Route::get('/', [WebsiteController::class, 'index'])->name('websites.index');
+                    Route::get('templates', [WebsiteExtrasController::class, 'templates'])->name('websites.templates.index');
                     Route::get('{project}', [WebsiteController::class, 'show'])->where('project', $id)->name('websites.show');
+                    Route::get('{project}/collections', [WebsiteExtrasController::class, 'collections'])->where('project', $id)->name('websites.collections.index');
+                    Route::get('{project}/collections/{collection}/entries', [WebsiteExtrasController::class, 'entries'])->where(['project' => $id, 'collection' => $id])->name('websites.collections.entries.index');
+                    Route::get('{project}/analytics', [WebsiteExtrasController::class, 'analytics'])->where('project', $id)->name('websites.analytics');
                     Route::get('{project}/pages/{page}', [WebsiteController::class, 'showPage'])->where(['project' => $id, 'page' => $id])->name('websites.pages.show');
                     Route::get('{project}/pages/{page}/preview', [WebsiteController::class, 'preview'])->where(['project' => $id, 'page' => $id])->name('websites.pages.preview');
                     Route::get('{project}/inspection', [WebsiteController::class, 'inspection'])->where('project', $id)->name('websites.inspection');
@@ -195,6 +209,15 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 });
                 Route::middleware('permission:website.edit')->group(function () use ($id): void {
                     Route::post('/', [WebsiteController::class, 'store'])->name('websites.store');
+                    Route::post('templates', [WebsiteExtrasController::class, 'storeTemplate'])->name('websites.templates.store');
+                    Route::delete('templates/{template}', [WebsiteExtrasController::class, 'destroyTemplate'])->where('template', $id)->name('websites.templates.destroy');
+                    Route::post('{project}/pages/from-template', [WebsiteExtrasController::class, 'createPageFromTemplate'])->where('project', $id)->name('websites.pages.from-template');
+                    Route::post('{project}/collections', [WebsiteExtrasController::class, 'storeCollection'])->where('project', $id)->name('websites.collections.store');
+                    Route::patch('{project}/collections/{collection}', [WebsiteExtrasController::class, 'updateCollection'])->where(['project' => $id, 'collection' => $id])->name('websites.collections.update');
+                    Route::delete('{project}/collections/{collection}', [WebsiteExtrasController::class, 'destroyCollection'])->where(['project' => $id, 'collection' => $id])->name('websites.collections.destroy');
+                    Route::post('{project}/collections/{collection}/entries', [WebsiteExtrasController::class, 'storeEntry'])->where(['project' => $id, 'collection' => $id])->name('websites.collections.entries.store');
+                    Route::patch('{project}/collections/{collection}/entries/{entry}', [WebsiteExtrasController::class, 'updateEntry'])->where(['project' => $id, 'collection' => $id, 'entry' => $id])->name('websites.collections.entries.update');
+                    Route::delete('{project}/collections/{collection}/entries/{entry}', [WebsiteExtrasController::class, 'destroyEntry'])->where(['project' => $id, 'collection' => $id, 'entry' => $id])->name('websites.collections.entries.destroy');
                     Route::patch('{project}', [WebsiteController::class, 'update'])->where('project', $id)->name('websites.update');
                     Route::post('{project}/plan', [WebsiteController::class, 'plan'])->where('project', $id)->name('websites.plan');
                     Route::post('{project}/pages', [WebsiteController::class, 'storePage'])->where('project', $id)->name('websites.pages.store');
@@ -214,6 +237,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
                     Route::delete('{project}/milestones/{milestone}', [WebsiteController::class, 'destroyMilestone'])->where(['project' => $id, 'milestone' => $id])->name('websites.milestones.destroy');
                 });
                 Route::middleware('permission:website.publish')->group(function () use ($id): void {
+                    Route::get('{project}/export', [WebsiteExtrasController::class, 'exportHandover'])->where('project', $id)->name('websites.export');
                     Route::delete('{project}', [WebsiteController::class, 'destroy'])->where('project', $id)->name('websites.destroy');
                     Route::post('{project}/pages/{page}/review', [WebsiteController::class, 'review'])->where(['project' => $id, 'page' => $id])->name('websites.pages.review');
                     Route::get('{project}/forms/{form}/submissions', [WebsiteController::class, 'submissions'])->where(['project' => $id, 'form' => $id])->name('websites.submissions.index');

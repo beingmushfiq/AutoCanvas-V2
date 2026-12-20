@@ -1,6 +1,6 @@
 # AutoCanvas — handover to continue on another device (Antigravity)
 
-Last updated: 17 December 2026. Repository: https://github.com/beingmushfiq/AutoCanvas-V2 (branch `main`).
+Last updated: 20 December 2026. Repository: https://github.com/beingmushfiq/AutoCanvas-V2 (branch `main`).
 
 This guide takes a fresh machine to the exact point development stopped and sets up
 **Google Antigravity** (or any agentic IDE) to continue the work the same way. For the
@@ -28,11 +28,11 @@ cross-service **Growth hub**. Monorepo:
 
 ## 2. Where development is right now
 
-- **Stages 0–14: done, committed, and pushed.** Latest commit on `main`: `45b6818`
-  (`feat(collab): Stage 14 carry-over …`).
-- **Stage 15 (Messaging, UGC & unified notifications): implemented in working tree**
-  (awaiting owner approval to commit, plus MySQL run in CI / Docker host). Decisions **D-192 – D-194**.
-- **Next up: Stage 16** (Websites CMS collections/templates/analytics/export, Reviews assignment/SLA/themes/request campaigns, Growth hub cross-service triggers/brand filters),
+- **Stages 0–15: done, committed, and pushed.** Latest commit on `main`: `0d8bbde`
+  (`feat(growth-services): Stage 15 carry-over …`).
+- **Stage 16 (Websites CMS/templates/analytics/export, Reviews assignment/SLA/themes/neutral campaigns, Growth brand filters/costs/cross-service triggers): implemented in working tree**
+  (awaiting owner approval to commit, plus MySQL 8.4 / Playwright e2e run in CI or Docker host). Decisions **D-195 – D-197**.
+- **Next up: Stage 17** (bKash Tokenized Checkout + Nagad PGW gateways alongside Stripe, BDT + USD billing, Advertising plan entitlements), followed by **Stage 18** (isolated `/admin` Platform Operator Master Control Panel), **Stage 19** (canonical AI-Native CRM Core), and **Track 3: Advertising Management Suite Phases A–K**,
   then Stage 17 (bKash/Nagad) → Stage 18 (Platform Operator `/admin`) → Stage 19 (CRM Core)
   → Advertising Management Suite Phases A–K.
 

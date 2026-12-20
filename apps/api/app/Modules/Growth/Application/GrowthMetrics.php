@@ -132,4 +132,34 @@ final class GrowthMetrics
         return ['month' => $month->format('Y-m'), 'currency' => (string) config('growth.costs.currency'), 'placeholder' => (bool) config('growth.costs.placeholder'),
             'total_micros' => array_sum(array_column($lines, 'total_micros')), 'lines' => $lines];
     }
+
+    /** @return array{days: int, currency: string, placeholder: bool, estimated: bool, total_micros: int, lines: list<array{service: string, provider: string, item: string, quantity: int, total_micros: int, simulated: bool}>} */
+    public function costsForPeriod(string $workspaceId, int $days): array
+    {
+        $rows = ProviderCost::query()->where('workspace_id', $workspaceId)->where('occurred_at', '>=', now()->subDays($days)->startOfDay())->get();
+        $lines = [];
+        foreach ($rows->groupBy(fn (ProviderCost $c): string => "{$c->service}|{$c->provider}|{$c->item}|".($c->simulated ? '1' : '0')) as $group) {
+            $first = $group->first();
+            if ($first === null) {
+                continue;
+            }
+            $lines[] = [
+                'service' => $first->service,
+                'provider' => $first->provider,
+                'item' => $first->item,
+                'quantity' => (int) $group->sum('quantity'),
+                'total_micros' => (int) $group->sum(fn (ProviderCost $c): int => $c->quantity * $c->unit_cost_micros),
+                'simulated' => $first->simulated,
+            ];
+        }
+
+        return [
+            'days' => $days,
+            'currency' => (string) config('growth.costs.currency'),
+            'placeholder' => (bool) config('growth.costs.placeholder'),
+            'estimated' => true,
+            'total_micros' => array_sum(array_column($lines, 'total_micros')),
+            'lines' => $lines,
+        ];
+    }
 }

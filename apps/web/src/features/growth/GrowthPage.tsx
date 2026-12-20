@@ -26,6 +26,7 @@ import {
   useGrowthActivity,
   useGrowthAssets,
   useGrowthCandidates,
+  useGrowthCosts,
   useGrowthMap,
   useGrowthMetrics,
   useGrowthPlan,
@@ -88,7 +89,7 @@ export function GrowthPage() {
             ) : k === 'assets' ? (
               <Assets brand={b} />
             ) : k === 'activity' ? (
-              <Activity />
+              <Activity brand={b} />
             ) : (
               <Usage />
             ),
@@ -653,11 +654,11 @@ function Assets({ brand }: { brand: string | null }) {
   )
 }
 
-function Activity() {
+function Activity({ brand }: { brand: string | null }) {
   const { t, i18n } = useTranslation()
   const { active } = useWorkspace()
   const [service, setService] = useState('')
-  const activity = useGrowthActivity(active.id, service)
+  const activity = useGrowthActivity(active.id, service, brand)
   return (
     <div className="flex flex-col gap-3">
       <div className="w-56">
@@ -704,10 +705,17 @@ function Activity() {
 function Usage() {
   const { t, i18n } = useTranslation()
   const { active } = useWorkspace()
+  const [costDays, setCostDays] = useState<7 | 30 | 90>(30)
   const usage = useGrowthUsage(active.id)
+  const costs = useGrowthCosts(
+    active.id,
+    costDays,
+    usage.data?.costs !== null && usage.data !== undefined,
+  )
   if (usage.isPending) return <LoadingState />
   if (!usage.data) return <FormAlert error={usage.error} />
   const u = usage.data
+  const activeCosts = costs.data ?? null
   const money = (micros: number, currency: string) =>
     (micros / 1_000_000).toLocaleString(i18n.language, { style: 'currency', currency })
   return (
@@ -738,31 +746,54 @@ function Usage() {
         ) : (
           <div className="flex flex-col gap-2 text-sm">
             <Notice tone="warning">{t('growth.usage.costsNote')}</Notice>
-            {u.costs.lines.length === 0 ? (
+            <div className="w-44">
+              <NativeSelect
+                label={t('growth.usage.period')}
+                value={String(costDays)}
+                onChange={(e) => setCostDays(Number(e.target.value) as 7 | 30 | 90)}
+                options={[7, 30, 90].map((d) => ({
+                  value: String(d),
+                  label: t('site.analytics.days', { days: d }),
+                }))}
+              />
+            </div>
+            {(activeCosts?.lines ?? u.costs.lines).length === 0 ? (
               <p className="text-fg-muted">{t('growth.usage.noCosts')}</p>
             ) : (
               <ul className="flex flex-col gap-1">
-                {u.costs.lines.map((l) => (
+                {(activeCosts?.lines ?? u.costs.lines).map((l) => (
                   <li
-                    key={`${l.service}-${l.item}-${l.simulated}`}
+                    key={`${l.service}-${l.provider}-${l.item}-${l.simulated}`}
                     className="flex justify-between gap-3"
                   >
                     <span>
-                      {l.item} × {l.quantity.toLocaleString(i18n.language)}
+                      {l.service} · {l.item} × {(l.quantity ?? 0).toLocaleString(i18n.language)}
                       {l.simulated && (
                         <span className="text-fg-muted"> · {t('growth.usage.simulated')}</span>
                       )}
                     </span>
                     <span className="tabular-nums">
-                      {money(l.total_micros, u.costs?.currency ?? 'USD')}
+                      {money(
+                        l.total_micros ?? 0,
+                        activeCosts?.currency ?? u.costs?.currency ?? 'USD',
+                      )}
                     </span>
                   </li>
                 ))}
               </ul>
             )}
             <p className="flex justify-between border-t border-border pt-2 font-medium">
-              <span>{t('growth.usage.total', { month: u.costs.month })}</span>
-              <span className="tabular-nums">{money(u.costs.total_micros, u.costs.currency)}</span>
+              <span>
+                {activeCosts
+                  ? t('growth.usage.periodTotal', { days: costDays })
+                  : t('growth.usage.total', { month: u.costs.month })}
+              </span>
+              <span className="tabular-nums">
+                {money(
+                  activeCosts?.total_micros ?? u.costs.total_micros,
+                  activeCosts?.currency ?? u.costs.currency,
+                )}
+              </span>
             </p>
           </div>
         )}

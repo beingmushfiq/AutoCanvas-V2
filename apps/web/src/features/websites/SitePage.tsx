@@ -9,7 +9,9 @@ import { Notice } from '../../components/ui/Notice.tsx'
 import { Tabs } from '../../components/ui/Tabs.tsx'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
+import { SiteAnalytics } from './SiteAnalytics.tsx'
 import { SiteBrief } from './SiteBrief.tsx'
+import { SiteCms } from './SiteCms.tsx'
 import { SiteDesign } from './SiteDesign.tsx'
 import { SiteForms } from './SiteForms.tsx'
 import { SitePages } from './SitePages.tsx'
@@ -17,7 +19,7 @@ import { SitePublish } from './SitePublish.tsx'
 import { SiteSeo } from './SiteSeo.tsx'
 import { useSite } from './webApi.ts'
 
-const TABS = ['pages', 'brief', 'design', 'seo', 'forms', 'publish'] as const
+const TABS = ['pages', 'brief', 'design', 'seo', 'forms', 'cms', 'analytics', 'publish'] as const
 
 /** One site: brief and plan, pages and revisions, theme, SEO, forms and publishing. */
 export function SitePage() {
@@ -110,6 +112,10 @@ export function SitePage() {
               <SiteSeo site={s} />
             ) : k === 'forms' ? (
               <SiteForms site={s} />
+            ) : k === 'cms' ? (
+              <SiteCms site={s} />
+            ) : k === 'analytics' ? (
+              <SiteAnalytics site={s} />
             ) : (
               <SitePublish site={s} />
             ),

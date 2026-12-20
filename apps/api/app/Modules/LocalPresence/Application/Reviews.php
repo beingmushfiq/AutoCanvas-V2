@@ -103,18 +103,26 @@ final class Reviews
      * managed locations; nothing is shown for locations without data.
      *
      * @param  list<string>  $locationIds
-     * @return array{count: int, average: float|null, by_rating: array<int, int>, replied: int, reply_rate: float|null, median_reply_hours: float|null}
+     * @return array{count: int, average: float|null, by_rating: array<int, int>, replied: int, reply_rate: float|null, median_reply_hours: float|null, overdue_count: int, themes: array<string, int>}
      */
     public static function summary(array $locationIds): array
     {
         $reviews = GbpReview::query()->whereIn('location_id', $locationIds)->get();
         $count = $reviews->count();
         $hours = [];
+        $overdue = 0;
+        $themes = [];
         foreach ($reviews as $r) {
             if ($r->provider_reply !== null) {
                 $hours[] = max(0.0, $r->reviewed_at->diffInMinutes(Carbon::parse($r->provider_reply['updated_at'])) / 60);
+            } elseif ($r->sla_due_at !== null && $r->sla_due_at->isPast()) {
+                $overdue++;
+            }
+            foreach ($r->themes ?? [] as $tag) {
+                $themes[$tag] = ($themes[$tag] ?? 0) + 1;
             }
         }
+        arsort($themes);
         sort($hours);
         $mid = intdiv(count($hours), 2);
         $median = $hours === [] ? null : (count($hours) % 2 === 1 ? $hours[$mid] : ($hours[$mid - 1] + $hours[$mid]) / 2);
@@ -131,6 +139,8 @@ final class Reviews
             'replied' => $replied,
             'reply_rate' => $count > 0 ? round($replied / $count, 3) : null,
             'median_reply_hours' => $median === null ? null : round($median, 1),
+            'overdue_count' => $overdue,
+            'themes' => array_slice($themes, 0, 12, true),
         ];
     }
 

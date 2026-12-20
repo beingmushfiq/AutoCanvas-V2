@@ -13,6 +13,7 @@ use App\Modules\Inbox\Domain\InboxConversation;
 use App\Modules\Inbox\Domain\InboxSavedReply;
 use App\Modules\LocalPresence\Domain\GbpLocation;
 use App\Modules\LocalPresence\Domain\GbpReview;
+use App\Modules\LocalPresence\Domain\ReviewRequestCampaign;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Publishing\Domain\PublishingDestination;
 use App\Modules\SocialConnections\Application\SecretVault;
@@ -22,8 +23,11 @@ use App\Modules\Tenancy\Application\WorkspaceAccess;
 use App\Modules\Tenancy\Application\WorkspaceContext;
 use App\Modules\Tenancy\Domain\Invitation;
 use App\Modules\Ugc\Domain\UgcDeliverable;
+use App\Modules\Website\Domain\WebsiteCollection;
+use App\Modules\Website\Domain\WebsiteCollectionEntry;
 use App\Modules\Website\Domain\WebsiteFormSubmission;
 use App\Modules\Website\Domain\WebsitePage;
+use App\Modules\Website\Domain\WebsiteTemplate;
 use App\Modules\Website\Hosting\TxtResolver;
 use App\Modules\WhatsApp\Domain\WaNumber;
 use App\Modules\WhatsApp\Domain\WaSavedReply;
@@ -123,6 +127,10 @@ beforeEach(function (): void {
     $gr = "/api/v1/workspaces/{$this->beta->id}/growth";
     $this->betaPlan = $this->postJson("{$gr}/plans", ['name' => 'Beta plan'])->assertCreated()->json('data.id');
     $this->betaPlanItem = $this->postJson("{$gr}/plans/{$this->betaPlan}/items", ['service' => 'website', 'ref_id' => $this->betaSite])->assertCreated()->json('data.items.0.id');
+    $this->betaWebTemplate = WebsiteTemplate::query()->create(['workspace_id' => $this->beta->id, 'name' => 'Beta template', 'kind' => 'page', 'sections' => [['type' => 'hero', 'heading' => 'Hi']]])->id;
+    $this->betaWebCollection = WebsiteCollection::query()->create(['workspace_id' => $this->beta->id, 'project_id' => $this->betaSite, 'name' => 'Blog', 'slug' => 'blog'])->id;
+    $this->betaWebEntry = WebsiteCollectionEntry::query()->create(['workspace_id' => $this->beta->id, 'project_id' => $this->betaSite, 'collection_id' => $this->betaWebCollection, 'slug' => 'first', 'title' => 'First', 'body' => 'Body'])->id;
+    $this->betaReviewCampaign = ReviewRequestCampaign::query()->create(['workspace_id' => $this->beta->id, 'location_id' => $this->betaGbpLocation, 'name' => 'Beta ask', 'message' => 'Please share an honest review.', 'review_url' => 'https://g.page/r/beta'])->id;
     config(['features.ugc' => true]);
     $ugc = "/api/v1/workspaces/{$this->beta->id}/ugc";
     $this->betaCreator = $this->actingAs($this->bob)->postJson("{$ugc}/creators", ['name' => 'Bob as creator', 'email' => $this->bob->email])->assertCreated()->json('data.id');
@@ -342,10 +350,29 @@ dataset('workspace endpoints', [
     'roll back website release' => ['POST', '/workspaces/{w}/websites/{H}/releases/{O}/rollback'],
     'website health' => ['POST', '/workspaces/{w}/websites/{H}/health'],
     'connect website hosting' => ['POST', '/workspaces/{w}/websites/{H}/hosting'],
+    'website templates list' => ['GET', '/workspaces/{w}/websites/templates'],
+    'website templates create' => ['POST', '/workspaces/{w}/websites/templates'],
+    'website templates delete' => ['DELETE', '/workspaces/{w}/websites/templates/{wt}'],
+    'website page from template' => ['POST', '/workspaces/{w}/websites/{H}/pages/from-template'],
+    'website collections list' => ['GET', '/workspaces/{w}/websites/{H}/collections'],
+    'website collections create' => ['POST', '/workspaces/{w}/websites/{H}/collections'],
+    'website collections update' => ['PATCH', '/workspaces/{w}/websites/{H}/collections/{wc}'],
+    'website collections delete' => ['DELETE', '/workspaces/{w}/websites/{H}/collections/{wc}'],
+    'website entries list' => ['GET', '/workspaces/{w}/websites/{H}/collections/{wc}/entries'],
+    'website entries create' => ['POST', '/workspaces/{w}/websites/{H}/collections/{wc}/entries'],
+    'website entries update' => ['PATCH', '/workspaces/{w}/websites/{H}/collections/{wc}/entries/{we}'],
+    'website entries delete' => ['DELETE', '/workspaces/{w}/websites/{H}/collections/{wc}/entries/{we}'],
+    'website analytics' => ['GET', '/workspaces/{w}/websites/{H}/analytics'],
+    'website export' => ['GET', '/workspaces/{w}/websites/{H}/export'],
     'local presence overview' => ['GET', '/workspaces/{w}/local-presence'],
     'show business location' => ['GET', '/workspaces/{w}/local-presence/locations/{R}'],
     'business reviews' => ['GET', '/workspaces/{w}/local-presence/reviews'],
     'show business review' => ['GET', '/workspaces/{w}/local-presence/reviews/{S}'],
+    'update business review' => ['PATCH', '/workspaces/{w}/local-presence/reviews/{S}'],
+    'review campaigns list' => ['GET', '/workspaces/{w}/local-presence/campaigns'],
+    'review campaigns create' => ['POST', '/workspaces/{w}/local-presence/campaigns'],
+    'review campaigns update' => ['PATCH', '/workspaces/{w}/local-presence/campaigns/{rc}'],
+    'review campaigns delete' => ['DELETE', '/workspaces/{w}/local-presence/campaigns/{rc}'],
     'sync business profile' => ['POST', '/workspaces/{w}/local-presence/connections/{Q}/sync'],
     'update business location' => ['PATCH', '/workspaces/{w}/local-presence/locations/{R}'],
     'draft profile change' => ['POST', '/workspaces/{w}/local-presence/locations/{R}/changes'],
@@ -365,6 +392,7 @@ dataset('workspace endpoints', [
     'growth activity' => ['GET', '/workspaces/{w}/growth/activity'],
     'growth metrics' => ['GET', '/workspaces/{w}/growth/metrics'],
     'growth usage' => ['GET', '/workspaces/{w}/growth/usage'],
+    'growth costs' => ['GET', '/workspaces/{w}/growth/costs'],
     'growth candidates' => ['GET', '/workspaces/{w}/growth/candidates'],
     'create growth plan' => ['POST', '/workspaces/{w}/growth/plans'],
     'update growth plan' => ['PATCH', '/workspaces/{w}/growth/plans/{V}'],
@@ -433,14 +461,14 @@ $body = ['name' => 'Hacked', 'role_keys' => ['viewer'], 'email' => 'x@example.co
 
 it('lets the workspace owner reach the same endpoint (positive control)', function (string $method, string $path) use ($body): void {
     // Guards against the isolation tests passing vacuously because the route itself 404s.
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{img}' => $this->betaImageJob, '{rk}' => $this->betaCustomRole, '{tk}' => $this->betaTask, '{sr}' => $this->betaSavedReply, '{wsr}' => $this->betaWaSavedReply, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign, '{H}' => $this->betaSite, '{I}' => $this->betaPage, '{J}' => $this->betaRevision, '{K}' => $this->betaRedirect, '{L}' => $this->betaSiteForm, '{M}' => $this->betaSubmission, '{N}' => $this->betaDomain, '{O}' => $this->betaRelease, '{P}' => $this->betaSiteMilestone, '{Q}' => $this->betaGbp, '{R}' => $this->betaGbpLocation, '{S}' => $this->betaGbpReview, '{T}' => $this->betaGbpReply, '{U}' => $this->betaGbpChange, '{V}' => $this->betaPlan, '{W}' => $this->betaPlanItem]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => addMemberForControl($this->beta), '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{img}' => $this->betaImageJob, '{rk}' => $this->betaCustomRole, '{tk}' => $this->betaTask, '{sr}' => $this->betaSavedReply, '{wsr}' => $this->betaWaSavedReply, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign, '{H}' => $this->betaSite, '{I}' => $this->betaPage, '{J}' => $this->betaRevision, '{K}' => $this->betaRedirect, '{L}' => $this->betaSiteForm, '{M}' => $this->betaSubmission, '{N}' => $this->betaDomain, '{O}' => $this->betaRelease, '{P}' => $this->betaSiteMilestone, '{Q}' => $this->betaGbp, '{R}' => $this->betaGbpLocation, '{S}' => $this->betaGbpReview, '{T}' => $this->betaGbpReply, '{U}' => $this->betaGbpChange, '{V}' => $this->betaPlan, '{W}' => $this->betaPlanItem, '{wt}' => $this->betaWebTemplate, '{wc}' => $this->betaWebCollection, '{we}' => $this->betaWebEntry, '{rc}' => $this->betaReviewCampaign]);
 
     $status = $this->actingAs($this->bob)->json($method, $url, $body)->status();
     expect($status)->not->toBe(404)->and($status)->toBeLessThan(500);
 })->with('workspace endpoints');
 
 it('hides another tenant\'s workspace as not found', function (string $method, string $path) use ($body): void {
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{img}' => $this->betaImageJob, '{rk}' => $this->betaCustomRole, '{tk}' => $this->betaTask, '{sr}' => $this->betaSavedReply, '{wsr}' => $this->betaWaSavedReply, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign, '{H}' => $this->betaSite, '{I}' => $this->betaPage, '{J}' => $this->betaRevision, '{K}' => $this->betaRedirect, '{L}' => $this->betaSiteForm, '{M}' => $this->betaSubmission, '{N}' => $this->betaDomain, '{O}' => $this->betaRelease, '{P}' => $this->betaSiteMilestone, '{Q}' => $this->betaGbp, '{R}' => $this->betaGbpLocation, '{S}' => $this->betaGbpReview, '{T}' => $this->betaGbpReply, '{U}' => $this->betaGbpChange, '{V}' => $this->betaPlan, '{W}' => $this->betaPlanItem]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->beta->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{img}' => $this->betaImageJob, '{rk}' => $this->betaCustomRole, '{tk}' => $this->betaTask, '{sr}' => $this->betaSavedReply, '{wsr}' => $this->betaWaSavedReply, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign, '{H}' => $this->betaSite, '{I}' => $this->betaPage, '{J}' => $this->betaRevision, '{K}' => $this->betaRedirect, '{L}' => $this->betaSiteForm, '{M}' => $this->betaSubmission, '{N}' => $this->betaDomain, '{O}' => $this->betaRelease, '{P}' => $this->betaSiteMilestone, '{Q}' => $this->betaGbp, '{R}' => $this->betaGbpLocation, '{S}' => $this->betaGbpReview, '{T}' => $this->betaGbpReply, '{U}' => $this->betaGbpChange, '{V}' => $this->betaPlan, '{W}' => $this->betaPlanItem, '{wt}' => $this->betaWebTemplate, '{wc}' => $this->betaWebCollection, '{we}' => $this->betaWebEntry, '{rc}' => $this->betaReviewCampaign]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)
         ->assertNotFound()
@@ -448,12 +476,12 @@ it('hides another tenant\'s workspace as not found', function (string $method, s
 })->with('workspace endpoints');
 
 it('does not resolve another tenant\'s child IDs under one\'s own workspace', function (string $method, string $path) use ($body): void {
-    if (! preg_match('/\{[mibacsndfrvgkxyzqloehjptuEABCDFGHIJKLMNOPQRSTUVW]\}/', $path)) {
+    if (! preg_match('/\{[mibacsndfrvgkxyzqloehjptuEABCDFGHIJKLMNOPQRSTUVW]\}|\{(wt|wc|we|rc)\}/', $path)) {
         expect(true)->toBeTrue(); // only child-resource routes apply
 
         return;
     }
-    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{img}' => $this->betaImageJob, '{rk}' => $this->betaCustomRole, '{tk}' => $this->betaTask, '{sr}' => $this->betaSavedReply, '{wsr}' => $this->betaWaSavedReply, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign, '{H}' => $this->betaSite, '{I}' => $this->betaPage, '{J}' => $this->betaRevision, '{K}' => $this->betaRedirect, '{L}' => $this->betaSiteForm, '{M}' => $this->betaSubmission, '{N}' => $this->betaDomain, '{O}' => $this->betaRelease, '{P}' => $this->betaSiteMilestone, '{Q}' => $this->betaGbp, '{R}' => $this->betaGbpLocation, '{S}' => $this->betaGbpReview, '{T}' => $this->betaGbpReply, '{U}' => $this->betaGbpChange, '{V}' => $this->betaPlan, '{W}' => $this->betaPlanItem]);
+    $url = '/api/v1'.strtr($path, ['{w}' => $this->alpha->id, '{m}' => $this->betaMember->id, '{i}' => $this->betaInvite->id, '{b}' => $this->betaBrand, '{a}' => $this->betaMedia, '{c}' => $this->betaConnection, '{s}' => $this->betaAccount, '{n}' => $this->betaContent, '{d}' => $this->betaDestination, '{f}' => $this->betaItem, '{r}' => $this->betaSource, '{v}' => $this->betaView, '{g}' => $this->betaGeneration, '{img}' => $this->betaImageJob, '{rk}' => $this->betaCustomRole, '{tk}' => $this->betaTask, '{sr}' => $this->betaSavedReply, '{wsr}' => $this->betaWaSavedReply, '{k}' => $this->betaComment, '{x}' => $this->betaConversation, '{y}' => $this->betaWorkflow, '{z}' => $this->betaRun, '{q}' => $this->betaStep, '{l}' => $this->betaClient, '{o}' => $this->betaCheckout, '{e}' => $this->betaCreator, '{h}' => $this->betaCampaign, '{j}' => $this->betaParticipant, '{p}' => $this->betaGrant, '{t}' => $this->betaMilestone, '{u}' => $this->betaDeliverable, '{E}' => $this->betaFile, '{A}' => $this->betaWaNumber, '{B}' => $this->betaWaContact, '{C}' => $this->betaWaConversation, '{D}' => $this->betaWaTemplate, '{F}' => $this->betaWaFlow, '{G}' => $this->betaWaCampaign, '{H}' => $this->betaSite, '{I}' => $this->betaPage, '{J}' => $this->betaRevision, '{K}' => $this->betaRedirect, '{L}' => $this->betaSiteForm, '{M}' => $this->betaSubmission, '{N}' => $this->betaDomain, '{O}' => $this->betaRelease, '{P}' => $this->betaSiteMilestone, '{Q}' => $this->betaGbp, '{R}' => $this->betaGbpLocation, '{S}' => $this->betaGbpReview, '{T}' => $this->betaGbpReply, '{U}' => $this->betaGbpChange, '{V}' => $this->betaPlan, '{W}' => $this->betaPlanItem, '{wt}' => $this->betaWebTemplate, '{wc}' => $this->betaWebCollection, '{we}' => $this->betaWebEntry, '{rc}' => $this->betaReviewCampaign]);
 
     $this->actingAs($this->alice)->json($method, $url, $body)->assertNotFound();
 })->with('workspace endpoints');

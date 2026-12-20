@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\LocalPresence\Application;
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Brands\Domain\Brand;
 use App\Modules\LocalPresence\Domain\GbpChangeRequest;
 use App\Modules\LocalPresence\Domain\GbpConnection;
@@ -80,12 +81,25 @@ final class LocalPresence
                 $review->fill([
                     'reviewer_name' => $r['reviewer'], 'rating' => max(1, min(5, $r['rating'])), 'comment' => $r['comment'], 'reviewed_at' => $r['created_at'],
                     'provider_reply' => $r['reply'], 'retrieved_at' => now(), 'retention_expires_at' => $expires,
-                ])->save();
+                ]);
+                if ($isNew && $review->sla_due_at === null) {
+                    $slaHours = max(1, (int) ($location->reply_sla_hours ?: 24));
+                    $review->sla_due_at = $review->reviewed_at->copy()->addHours($slaHours);
+                }
+                $review->save();
                 $this->reconcile($location, $review);
                 $counts['reviews']++;
                 if ($isNew) {
                     $counts['new_reviews']++;
                     $this->event($location, $r['id'], 'review_received', "A {$review->rating}-star review arrived.", null);
+                    app(AutomationEvents::class)->emit('gbp.review_received', $connection->workspace_id, "gbp.review:{$review->id}", [
+                        'location_id' => $location->id,
+                        'review_id' => $review->id,
+                        'brand_id' => $location->brand_id,
+                        'title' => "{$review->rating}-star review on {$location->title}",
+                        'text' => mb_substr((string) ($review->comment ?? ''), 0, 500),
+                        'service' => 'gbp_location',
+                    ]);
                 }
             }
             // Reviews removed on the provider are removed here too.
@@ -126,7 +140,7 @@ final class LocalPresence
             throw new ApiException('validation_failed', 'Choose a member of this workspace.', 422, ['fields' => ['manager_id' => ['Choose a member of this workspace.']]]);
         }
         $wasManaged = $location->managed;
-        $location->fill(array_intersect_key($data, array_flip(['managed', 'brand_id', 'group_name', 'manager_id'])))->save();
+        $location->fill(array_intersect_key($data, array_flip(['managed', 'brand_id', 'group_name', 'manager_id', 'reply_sla_hours'])))->save();
         $this->audit->record('gbp.location_updated', $ctx->workspace, $location, ['fields' => array_keys($data)], $ctx->user);
         if (! $wasManaged && $location->managed) {
             $this->sync(GbpConnection::query()->findOrFail($location->connection_id));

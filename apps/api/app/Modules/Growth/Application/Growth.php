@@ -11,12 +11,16 @@ use App\Modules\Content\Domain\ContentItem;
 use App\Modules\Content\Domain\ContentVersion;
 use App\Modules\Growth\Domain\GrowthPlan;
 use App\Modules\Growth\Domain\GrowthPlanItem;
+use App\Modules\LocalPresence\Domain\GbpLocation;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\Tenancy\Application\WorkspaceContext;
+use App\Modules\Ugc\Domain\UgcCampaign;
 use App\Modules\Ugc\Domain\UgcDeliverable;
 use App\Modules\Ugc\Domain\UgcRightsGrant;
 use App\Modules\Website\Domain\WebsitePage;
 use App\Modules\Website\Domain\WebsitePageRevision;
+use App\Modules\Website\Domain\WebsiteProject;
+use App\Modules\WhatsApp\Domain\WaNumber;
 use App\Shared\Http\Errors\ApiException;
 use Illuminate\Support\Str;
 
@@ -212,7 +216,7 @@ final class Growth
      *
      * @return list<array{id: string, service: string, action: string, subject_type: string|null, subject_id: string|null, actor: string|null, at: string}>
      */
-    public function activity(WorkspaceContext $ctx, ?string $service, int $limit = 100): array
+    public function activity(WorkspaceContext $ctx, ?string $service, int $limit = 100, ?string $brandId = null): array
     {
         $prefixes = [];
         foreach (self::ACTIVITY as $s => $list) {
@@ -225,12 +229,25 @@ final class Growth
         if ($prefixes === []) {
             return [];
         }
-        $events = AuditEvent::query()->with('actor')->where('workspace_id', $ctx->workspace->id)
+        $query = AuditEvent::query()->with('actor')->where('workspace_id', $ctx->workspace->id)
             ->where(function ($q) use ($prefixes): void {
                 foreach (array_keys($prefixes) as $p) {
                     $q->orWhere('action', 'like', $p.'%');
                 }
-            })->orderByDesc('occurred_at')->limit(min(200, $limit))->get();
+            });
+        if ($brandId !== null) {
+            $ws = $ctx->workspace->id;
+            $ids = array_unique(array_merge(
+                ContentItem::query()->where('workspace_id', $ws)->where('brand_id', $brandId)->pluck('id')->all(),
+                UgcCampaign::query()->where('workspace_id', $ws)->where('brand_id', $brandId)->pluck('id')->all(),
+                WebsiteProject::query()->where('workspace_id', $ws)->where('brand_id', $brandId)->pluck('id')->all(),
+                GbpLocation::query()->where('workspace_id', $ws)->where('brand_id', $brandId)->pluck('id')->all(),
+                WaNumber::query()->where('workspace_id', $ws)->where('brand_id', $brandId)->pluck('id')->all(),
+                [$brandId],
+            ));
+            $query->whereIn('subject_id', $ids);
+        }
+        $events = $query->orderByDesc('occurred_at')->limit(min(200, $limit))->get();
 
         return array_values($events->map(function (AuditEvent $e) use ($prefixes): array {
             $svc = 'content';

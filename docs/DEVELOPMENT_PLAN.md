@@ -253,6 +253,14 @@ Every planned stage is done. What remains comes from three places: the release c
 
 Playwright end-to-end journeys against a real API on its own database with providers simulated: sign-in → Growth hub, WhatsApp reply, website release + rollback, review reply after approval and consent (D-172). An external error reporter on the Sentry protocol, dormant until a DSN is set and sending no PII (D-171). Set-if-absent security response headers (D-173). Readiness probes for database, cache, queue and storage, a token-gated `/metrics` endpoint and a scheduler heartbeat (D-174). Self-serve personal-data export and permission-gated per-record deletion for WhatsApp contacts, form submissions, UGC creators and GBP reviews, each in the cross-tenant isolation suite (D-175). A kill-switch rehearsal test and a MySQL down-migration/rollback drill proving every `down()` reverses on MySQL 8.4, with a backup-and-restore drill script (D-176). A security pass over Stages 11a–11e: `composer audit` clean after patching Symfony to v8.2.2 and Guzzle to 8.8.1, keyboard and screen-reader tests for the shared components, headers and rate limits in place (D-177). A written STRIDE threat model, `docs/THREAT_MODEL.md`, closes the pass (D-178).
 
+### Stages 13–15 — Content/AI, Collab/Automation, Messaging/UGC/Notifications — ✅ done 20 Dec 2026
+
+Committed and pushed (`aec275e`, `45b6818`, `0d8bbde`; decisions D-179 – D-194).
+
+### Stage 16 — Websites, reviews and growth — ✅ done 20 Dec 2026
+
+Website Studio adds workspace-reusable page/section templates (`website_templates`), CMS collections & entries with scheduled publishing (`websites:publish-scheduled` every 5 min, rendered as static script-free HTML during releases), privacy-aware first-party site analytics (daily path + referrer-host aggregates only; no cookies, IP or user-agent), and client handover ZIP export excluding secrets and form submission PII (D-195). Local Presence & Reviews adds review assignment, reply target SLAs (`reply_sla_hours` / `sla_due_at`, `overdue_count`), lowercase theme tags, and manual-share neutral review-request campaigns blocking incentives and gating while staying strictly fixture-only until `GBP_POLICY_GATE` clears (D-196). Growth Hub adds brand filtering on the activity center, period cost ledger queries (`GET /growth/costs`, `billing.manage` only) with AI text/image and non-simulated hosting deploy placeholder estimates, and three verified cross-service automation triggers (`website.release_deployed`, `website.form_submitted`, `gbp.review_received`) (D-197). **Track 1 (Stages 0–16) is complete.**
+
 ## 2. Cross-cutting rules applied at every stage
 - Contract first: update `contracts/openapi.yaml`, regenerate the client, then implement.
 - Every workspace endpoint: `permission:<key>` middleware, policy tests, and an entry in the cross-tenant isolation suite (with its positive control).

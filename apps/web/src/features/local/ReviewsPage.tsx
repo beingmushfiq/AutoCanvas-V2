@@ -19,6 +19,7 @@ import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { aiKeys, useAiGenerations, useAiProviders } from '../ai/aiApi.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 import { PolicyNotice } from './LocalPresencePage.tsx'
+import { ReviewCampaignsCard } from './ReviewCampaignsCard.tsx'
 import {
   moderationTone,
   stars,
@@ -194,7 +195,24 @@ export function ReviewsPage() {
                             : r.draft_status
                               ? t(`gbp.reviews.draftStatus.${r.draft_status}`)
                               : t('gbp.reviews.noReply')}
+                          {r.sla_breached && (
+                            <span className="ml-2 text-danger">
+                              {t('gbp.reviewsExtra.overdue')}
+                            </span>
+                          )}
                         </span>
+                        {(r.themes ?? []).length > 0 && (
+                          <span className="flex flex-wrap gap-1 pt-0.5">
+                            {(r.themes ?? []).map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded bg-surface-subtle px-1.5 py-0.5 text-[11px] text-fg-muted"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </span>
+                        )}
                       </button>
                     </li>
                   ))}
@@ -211,6 +229,9 @@ export function ReviewsPage() {
                 body={t('gbp.reviews.pickBody')}
               />
             )}
+          </div>
+          <div className="mt-6">
+            <ReviewCampaignsCard locations={managed} />
           </div>
         </>
       )}

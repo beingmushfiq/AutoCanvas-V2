@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $brand_id
  * @property string|null $group_name
  * @property string|null $manager_id
+ * @property int $reply_sla_hours
  * @property array<string, mixed>|null $profile
  * @property Carbon|null $retrieved_at
  * @property Carbon|null $retention_expires_at
@@ -32,10 +33,10 @@ final class GbpLocation extends Model
 
     protected $guarded = [];
 
-    protected $attributes = ['verified' => false, 'managed' => false];
+    protected $attributes = ['verified' => false, 'managed' => false, 'reply_sla_hours' => 24];
 
     protected function casts(): array
     {
-        return ['verified' => 'boolean', 'managed' => 'boolean', 'profile' => 'array', 'retrieved_at' => 'datetime', 'retention_expires_at' => 'datetime'];
+        return ['verified' => 'boolean', 'managed' => 'boolean', 'reply_sla_hours' => 'integer', 'profile' => 'array', 'retrieved_at' => 'datetime', 'retention_expires_at' => 'datetime'];
     }
 }

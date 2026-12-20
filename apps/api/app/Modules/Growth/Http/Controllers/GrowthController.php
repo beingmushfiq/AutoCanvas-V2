@@ -97,7 +97,17 @@ final class GrowthController
     {
         $service = $request->query('service');
 
-        return new JsonResponse(['data' => $this->growth->activity($ctx, is_string($service) && $service !== '' ? $service : null)]);
+        return new JsonResponse(['data' => $this->growth->activity($ctx, is_string($service) && $service !== '' ? $service : null, 100, $this->brand($request))]);
+    }
+
+    public function costs(Request $request, WorkspaceContext $ctx): JsonResponse
+    {
+        $days = (int) $request->query('days', '30');
+        if (! in_array($days, (array) config('growth.metric_periods'), true)) {
+            throw new ApiException('validation_failed', 'Choose 7, 30 or 90 days.', 422, ['fields' => ['days' => ['Choose 7, 30 or 90 days.']]]);
+        }
+
+        return new JsonResponse(['data' => $this->metrics->costsForPeriod($ctx->workspace->id, $days)]);
     }
 
     public function metrics(Request $request, WorkspaceContext $ctx): JsonResponse

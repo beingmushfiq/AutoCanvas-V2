@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Modules\Website\Application;
 
 use App\Modules\Audit\Application\AuditLog;
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Feed\Fetching\SafeFetcher;
+use App\Modules\Growth\Application\ProviderCosts;
 use App\Modules\Media\Application\MediaStorage;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\SocialConnections\Application\SecretVault;
 use App\Modules\Tenancy\Application\WorkspaceContext;
+use App\Modules\Website\Domain\WebsiteCollection;
+use App\Modules\Website\Domain\WebsiteCollectionEntry;
 use App\Modules\Website\Domain\WebsiteDomain;
 use App\Modules\Website\Domain\WebsiteForm;
 use App\Modules\Website\Domain\WebsitePage;
@@ -147,6 +151,38 @@ final class Releases
         foreach ($pages as $p) {
             $files[$p['path'] === '/' ? 'index.html' : ltrim($p['path'], '/').'/index.html'] = $this->renderer->page($site, $p);
         }
+        // Render published CMS collection index and entry pages using the same script-free renderer.
+        foreach (WebsiteCollection::query()->where('project_id', $project->id)->orderBy('slug')->get() as $collection) {
+            $entries = WebsiteCollectionEntry::query()->where('collection_id', $collection->id)->where('status', 'published')->orderByDesc('published_at')->get();
+            if ($entries->isEmpty()) {
+                continue;
+            }
+            $files["{$collection->slug}/index.html"] = $this->renderer->page($site, [
+                'path' => "/{$collection->slug}",
+                'title' => $collection->name,
+                'seo' => ['description' => (string) ($collection->description ?? '')],
+                'sections' => [[
+                    'type' => 'features',
+                    'heading' => $collection->name,
+                    'items' => $entries->map(fn (WebsiteCollectionEntry $e): array => [
+                        'title' => $e->title,
+                        'body' => trim(($e->summary ?? '').' '."/{$collection->slug}/{$e->slug}"),
+                    ])->all(),
+                ]],
+            ]);
+            foreach ($entries as $entry) {
+                $files["{$collection->slug}/{$entry->slug}/index.html"] = $this->renderer->page($site, [
+                    'path' => "/{$collection->slug}/{$entry->slug}",
+                    'title' => $entry->title,
+                    'seo' => ['description' => (string) ($entry->summary ?? '')],
+                    'sections' => [[
+                        'type' => 'text',
+                        'heading' => $entry->author_name !== null && $entry->author_name !== '' ? "By {$entry->author_name}" : '',
+                        'body' => $entry->body,
+                    ]],
+                ]);
+            }
+        }
         $files['404.html'] = $this->renderer->notFound($site);
         $files['assets/site.css'] = $this->renderer->css($project->theme);
         $files['sitemap.xml'] = $this->renderer->sitemap($site, $pages);
@@ -235,6 +271,15 @@ final class Releases
             $release->forceFill(['status' => 'ready', 'ready_at' => now(), 'url' => $state['url'] ?? $release->url])->save();
             $project->forceFill(['live_release_id' => $release->id, 'health_status' => null, 'health_error' => null])->save();
             $this->event($release, 'deployed', "Release {$release->number} is live.", $release->created_by);
+            ProviderCosts::websiteReleaseDeployed($release);
+            app(AutomationEvents::class)->emit('website.release_deployed', $project->workspace_id, "website.release:{$release->id}", [
+                'project_id' => $project->id,
+                'release_id' => $release->id,
+                'brand_id' => $project->brand_id,
+                'title' => "{$project->name} release #{$release->number} deployed",
+                'url' => $release->url ?? '',
+                'service' => 'website',
+            ]);
 
             return true;
         }

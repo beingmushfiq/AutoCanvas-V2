@@ -14,6 +14,7 @@ use App\Modules\Ai\Providers\TextRequest;
 use App\Modules\Billing\Application\CreditLedger;
 use App\Modules\Brands\Domain\BrandProfileVersion;
 use App\Modules\Feed\Domain\FeedItem;
+use App\Modules\Growth\Application\ProviderCosts;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Shared\Http\Errors\ApiException;
 use Illuminate\Bus\Queueable;
@@ -96,6 +97,7 @@ final class RunGeneration implements ShouldQueue
             $ledger->recordUsage($workspace, $job->id, $ledgerAttributes); // provider bills the workspace directly
         }
         $job->forceFill(['status' => AiGenerationJob::COMPLETED, 'usage' => $usage + ['cost_usd_micros' => $costMicros], 'charged_credits' => $charged, 'completed_at' => now()])->save();
+        ProviderCosts::aiTextCompleted($workspace->id, $job->id, $job->provider_key, $costMicros, $job->provider_key === 'simulated');
     }
 
     /**

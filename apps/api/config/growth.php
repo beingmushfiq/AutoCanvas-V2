@@ -22,6 +22,15 @@ return [
             'authentication' => 4_000,
             'service' => 0,
         ],
+        'ai' => [
+            // Placeholder unit estimate per completed managed generation/image; never charged directly here.
+            'text_generation' => 5_000,
+            'image_generation' => 40_000,
+        ],
+        'website' => [
+            // Placeholder hosting deploy estimate per non-simulated release.
+            'release_deploy' => 10_000,
+        ],
     ],
 
     // Periods offered for cross-service metrics, in days.
