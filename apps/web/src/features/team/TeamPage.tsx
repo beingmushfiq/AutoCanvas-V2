@@ -19,7 +19,9 @@ import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { meQueryKey } from '../auth/session.ts'
 import { useWorkspace, workspacesQueryKey } from '../workspaces/workspaceStore.ts'
 import { ChangeRoleDialog } from './ChangeRoleDialog.tsx'
+import { CustomRolesCard } from './CustomRolesCard.tsx'
 import { InviteMemberDialog } from './InviteMemberDialog.tsx'
+import { TasksCard } from './TasksCard.tsx'
 import { teamKeys, useInvitations, useMembers, useRoles, type Member } from './teamApi.ts'
 
 export function TeamPage() {
@@ -230,6 +232,8 @@ export function TeamPage() {
             )}
           </Card>
         )}
+        {roles.isSuccess && <CustomRolesCard roles={roles.data} canManage={canManage} />}
+        {members.isSuccess && <TasksCard members={members.data} />}
       </div>
 
       {roles.isSuccess && (

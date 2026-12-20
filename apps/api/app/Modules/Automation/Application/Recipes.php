@@ -56,6 +56,23 @@ final class Recipes
                     ['type' => 'notify', 'config' => ['user_ids' => [], 'message' => 'A new draft is ready for review.']],
                 ], 'guardrails' => ['daily_cap' => 5] + $guard, 'scope' => ['account_ids' => []], 'autopilot_allowlist' => []],
             ],
+            'schedule-post' => [
+                'name' => 'Draft a recurring weekly post',
+                'description' => 'Every Wednesday morning, draft a fresh post for your team to review and schedule.',
+                'definition' => ['trigger' => ['type' => 'schedule', 'config' => ['time' => '09:00', 'timezone' => 'UTC', 'weekdays' => [3]]], 'conditions' => [], 'actions' => [
+                    ['type' => 'draft_post', 'config' => ['brand_id' => null, 'provider' => 'simulated', 'instructions' => 'Write a timely weekly tip in our brand voice.']],
+                    ['type' => 'notify', 'config' => ['user_ids' => [], 'message' => 'Your scheduled draft post is ready to review and schedule.']],
+                ], 'guardrails' => ['daily_cap' => 2] + $guard, 'scope' => ['account_ids' => []], 'autopilot_allowlist' => []],
+            ],
+            'repurpose-top-post' => [
+                'name' => 'Repurpose published posts',
+                'description' => 'After a post publishes, wait a day and draft a follow-up angle for review.',
+                'definition' => ['trigger' => ['type' => 'post.published', 'config' => []], 'conditions' => [], 'actions' => [
+                    ['type' => 'wait', 'config' => ['minutes' => 1440]],
+                    ['type' => 'draft_post', 'config' => ['brand_id' => null, 'provider' => 'simulated', 'instructions' => 'Repurpose the published post into a fresh follow-up angle for a different format.']],
+                    ['type' => 'notify', 'config' => ['user_ids' => [], 'message' => 'A repurposed follow-up draft is ready for review.']],
+                ], 'guardrails' => ['daily_cap' => 5] + $guard, 'scope' => ['account_ids' => []], 'autopilot_allowlist' => []],
+            ],
         ];
     }
 }

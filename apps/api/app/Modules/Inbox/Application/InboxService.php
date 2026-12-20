@@ -54,7 +54,26 @@ final class InboxService
             'workspace_id' => $conversation->workspace_id, 'inbox_conversation_id' => $conversation->id,
             'direction' => 'out', 'status' => 'draft', 'created_by' => $ctx->user->id,
         ]);
-        $draft->forceFill(['body' => $text, 'author_name' => $conversation->account->display_name, 'occurred_at' => now()])->save();
+        $draft->forceFill(['body' => $text, 'status' => 'draft', 'author_name' => $conversation->account->display_name, 'occurred_at' => now()])->save();
+
+        return $draft;
+    }
+
+    /** Contributors draft replies for moderator approval without sending them directly. */
+    public function submitDraftForApproval(WorkspaceContext $ctx, InboxConversation $conversation, string $text): InboxMessage
+    {
+        $draft = $this->pendingDraft($conversation) ?? $this->draft($conversation) ?? new InboxMessage([
+            'workspace_id' => $conversation->workspace_id, 'inbox_conversation_id' => $conversation->id,
+            'direction' => 'out', 'created_by' => $ctx->user->id,
+        ]);
+        $draft->forceFill([
+            'body' => $text,
+            'status' => 'pending_approval',
+            'author_name' => $ctx->user->name,
+            'created_by' => $ctx->user->id,
+            'occurred_at' => now(),
+        ])->save();
+        $this->audit->record('inbox.draft_submitted', $ctx->workspace, $conversation, ['account_id' => $conversation->social_account_id]);
 
         return $draft;
     }
@@ -70,7 +89,7 @@ final class InboxService
 
         // Reuse the draft (and its key) so a retry after an unconfirmed send is the same reply.
         $message = DB::transaction(function () use ($ctx, $conversation, $text): InboxMessage {
-            $message = $this->draft($conversation) ?? InboxMessage::query()->where('inbox_conversation_id', $conversation->id)
+            $message = $this->draft($conversation) ?? $this->pendingDraft($conversation) ?? InboxMessage::query()->where('inbox_conversation_id', $conversation->id)
                 ->where('direction', 'out')->whereIn('status', ['unknown', 'failed'])->latest('updated_at')->first();
             if ($message !== null && $message->status === 'unknown' && $message->body !== $text) {
                 throw new ApiException('inbox.check_first', 'The last reply wasn\'t confirmed. Check the post before sending different text.', 409);
@@ -103,5 +122,10 @@ final class InboxService
     public function draft(InboxConversation $conversation): ?InboxMessage
     {
         return InboxMessage::query()->where('inbox_conversation_id', $conversation->id)->where('direction', 'out')->where('status', 'draft')->first();
+    }
+
+    public function pendingDraft(InboxConversation $conversation): ?InboxMessage
+    {
+        return InboxMessage::query()->where('inbox_conversation_id', $conversation->id)->where('direction', 'out')->where('status', 'pending_approval')->latest('occurred_at')->first();
     }
 }

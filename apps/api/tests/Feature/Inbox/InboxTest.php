@@ -96,9 +96,15 @@ it('drafts replies with AI as suggestions only', function (): void {
         ->and(InboxMessage::query()->where('direction', 'out')->count())->toBe(0); // nothing was sent
 });
 
-it('keeps the inbox to people who can moderate it', function (): void {
+it('keeps the inbox to people who can view/draft or moderate it, and sending to moderators', function (): void {
+    $viewer = addMember($this->s['ws'], ['viewer']);
+    $this->actingAs($viewer)->getJson($this->url)->assertForbidden();
+
     $contributor = addMember($this->s['ws'], ['contributor']);
-    $this->actingAs($contributor)->getJson($this->url)->assertForbidden()->assertJsonPath('error.details.permission', 'inbox.moderate');
+    $this->actingAs($contributor)->getJson($this->url)->assertOk();
+    $conversation = InboxConversation::query()->firstOrFail();
+    $this->actingAs($contributor)->postJson("{$this->url}/{$conversation->id}/reply", ['body' => 'Nope'])
+        ->assertForbidden()->assertJsonPath('error.details.permission', 'inbox.moderate');
 });
 
 it('explains which accounts feed the inbox', function (): void {

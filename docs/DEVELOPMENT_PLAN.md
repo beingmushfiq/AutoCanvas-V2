@@ -23,8 +23,8 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 17 Dec 2026 after 
 | 11d | GBP & Reviews (E13), fixture-only | ✅ Done 19 Dec 2026 | see `git log` | D-158 – D-163 |
 | 11e | Cross-service orchestration (E18) | ✅ Done 20 Dec 2026 | see `git log` | D-164 – D-169 |
 | 12 | Release hardening | ✅ Done 17 Dec 2026 | `2edd00a`, `64967a5` | D-171 – D-178 |
-| 13 | Content and AI carry-over | ✅ Implemented 20 Dec 2026 (pending commit & MySQL run) | pending | D-179 – D-185 |
-| 14 | Team, inbox, analytics and automation carry-over | Planned | — | — |
+| 13 | Content and AI carry-over | ✅ Done 20 Dec 2026 | `aec275e` | D-179 – D-185 |
+| 14 | Team, inbox, analytics and automation carry-over | ✅ Implemented 20 Dec 2026 (pending commit & MySQL run) | pending | D-186 – D-191 |
 | 15 | Messaging, UGC and notifications | Planned | — | — |
 | 16 | Websites, reviews and growth | Planned | — | — |
 | 17 | Billing gateways: bKash & Nagad (BDT + USD) | Approved (Master Plan) | — | D-185 |

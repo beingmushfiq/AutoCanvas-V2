@@ -787,6 +787,144 @@ paths:
                 properties:
                   data: {type: array, items: {$ref: "#/components/schemas/Role"}}
         "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Workspaces]
+      summary: Create a custom role template
+      description: Requires team.manage. Callers may only grant permissions they themselves hold.
+      operationId: createRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, permissions]
+              properties:
+                name: {type: string, minLength: 2, maxLength: 60}
+                description: {type: [string, "null"], maxLength: 200}
+                permissions: {type: array, minItems: 1, items: {type: string}}
+      responses:
+        "201":
+          description: Created role
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/Role"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/roles/{roleKey}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: roleKey, in: path, required: true, schema: {type: string}}
+    patch:
+      tags: [Workspaces]
+      summary: Update a custom role template
+      description: Requires team.manage. System roles cannot be modified.
+      operationId: updateRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, minLength: 2, maxLength: 60}
+                description: {type: [string, "null"], maxLength: 200}
+                permissions: {type: array, minItems: 1, items: {type: string}}
+      responses:
+        "200":
+          description: Updated role
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/Role"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [Workspaces]
+      summary: Delete an unused custom role template
+      description: Requires team.manage. Fails with 409 if assigned to any member.
+      operationId: deleteRole
+      responses:
+        "204": {description: Deleted}
+        "409": {description: Role still in use}
+  /workspaces/{workspaceId}/tasks:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Collaboration]
+      summary: List workspace tasks
+      description: Requires workspace.view.
+      operationId: listTasks
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [open, in_progress, done, all]}}
+        - {name: entity_type, in: query, schema: {type: string}}
+        - {name: entity_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/WorkspaceTask"}}
+    post:
+      tags: [Collaboration]
+      summary: Create a workspace task
+      description: Requires workspace.view.
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/WorkspaceTaskRequest"}
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/WorkspaceTask"}
+  /workspaces/{workspaceId}/tasks/{taskId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: taskId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Collaboration]
+      summary: Update a workspace task
+      description: Requires workspace.view.
+      operationId: updateTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/WorkspaceTaskRequest"}
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/WorkspaceTask"}
+    delete:
+      tags: [Collaboration]
+      summary: Delete a workspace task
+      description: Requires workspace.view.
+      operationId: deleteTask
+      responses:
+        "204": {description: Deleted}
   /workspaces/{workspaceId}/audit-events:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -1882,6 +2020,42 @@ paths:
       operationId: pauseAutomationWorkflow
       responses:
         "200": {$ref: "#/components/responses/Workflow"}
+  /workspaces/{workspaceId}/automation/workflows/{workflowId}/webhook-secret:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: workflowId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Automation]
+      summary: Generate or rotate a workflow webhook secret
+      description: Requires automation.manage. Returns the signing secret once for HMAC verification on webhook.received triggers.
+      operationId: rotateWorkflowWebhookSecret
+      responses:
+        "200":
+          description: Signing secret
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [secret, webhook_url]
+                    properties:
+                      secret: {type: string}
+                      webhook_url: {type: string}
+  /automation/webhooks/{workflowId}:
+    parameters:
+      - {name: workflowId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Automation]
+      summary: Trigger a workflow via HMAC-verified webhook
+      description: Public endpoint verified with X-AutoCanvas-Signature (HMAC-SHA256).
+      operationId: triggerWorkflowWebhook
+      security: []
+      responses:
+        "202": {description: Accepted}
+        "401": {description: Invalid signature}
   /workspaces/{workspaceId}/automation/workflows/{workflowId}/run:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -3661,6 +3835,102 @@ paths:
       responses:
         "200": {$ref: "#/components/responses/InboxConversation"}
         "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/inbox/saved-replies:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Inbox]
+      summary: List saved replies
+      description: Requires inbox.moderate or inbox.draft_reply.
+      operationId: listInboxSavedReplies
+      responses:
+        "200":
+          description: Saved replies
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/InboxSavedReply"}}
+    post:
+      tags: [Inbox]
+      summary: Create a saved reply
+      description: Requires inbox.moderate.
+      operationId: createInboxSavedReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title: {type: string, minLength: 1, maxLength: 100}
+                shortcut: {type: [string, "null"], maxLength: 40}
+                body: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        "201":
+          description: Created saved reply
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/InboxSavedReply"}
+  /workspaces/{workspaceId}/inbox/saved-replies/{savedReplyId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: savedReplyId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    patch:
+      tags: [Inbox]
+      summary: Update a saved reply
+      description: Requires inbox.moderate.
+      operationId: updateInboxSavedReply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {type: string, minLength: 1, maxLength: 100}
+                shortcut: {type: [string, "null"], maxLength: 40}
+                body: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        "200":
+          description: Updated saved reply
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: "#/components/schemas/InboxSavedReply"}
+    delete:
+      tags: [Inbox]
+      summary: Delete a saved reply
+      description: Requires inbox.moderate.
+      operationId: deleteInboxSavedReply
+      responses:
+        "204": {description: Deleted}
+  /workspaces/{workspaceId}/inbox/{conversationId}/submit-draft:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {$ref: "#/components/parameters/ConversationId"}
+    post:
+      tags: [Inbox]
+      summary: Submit a reply draft for moderator approval
+      description: Contributors can draft and submit replies without sending them directly.
+      operationId: submitInboxDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/InboxReplyBody"}
+      responses:
+        "200": {$ref: "#/components/responses/InboxConversation"}
   /workspaces/{workspaceId}/inbox/{conversationId}/draft:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -3793,6 +4063,41 @@ paths:
             text/csv:
               schema: {type: string}
         "403": {$ref: "#/components/responses/Forbidden"}
+  /workspaces/{workspaceId}/analytics/insights:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Analytics]
+      summary: Generate evidence-grounded AI insights from collected analytics
+      description: Requires analytics.view and content.create. Runs through the central AI gateway with exact period numbers and comparability caveats.
+      operationId: createAnalyticsInsights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [brand_id, provider, billing_mode]
+              properties:
+                brand_id: {$ref: "#/components/schemas/Id"}
+                from: {type: string, format: date}
+                to: {type: string, format: date}
+                provider: {type: string}
+                billing_mode: {type: string, enum: [auto, managed, byok]}
+      responses:
+        "202":
+          description: Queued insight generation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [generation_id]
+                    properties:
+                      generation_id: {$ref: "#/components/schemas/Id"}
   /workspaces/{workspaceId}/ai/providers:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -6286,6 +6591,7 @@ components:
             email: {type: string, format: email}
             two_factor_enabled: {type: boolean}
         role_keys: {type: array, items: {type: string}}
+        brand_ids: {type: array, items: {$ref: "#/components/schemas/Id"}, description: Optional brand scope restriction; empty means workspace-wide access.}
         status: {type: string, enum: [active, suspended]}
         joined_at: {type: string, format: date-time}
         is_current_user: {type: boolean}
@@ -7081,6 +7387,16 @@ components:
                   error: {type: [string, "null"]}
                   occurred_at: {type: string, format: date-time}
             draft: {type: [string, "null"]}
+            pending_draft:
+              oneOf:
+                - type: "null"
+                - type: object
+                  required: [id, body, author_name, occurred_at]
+                  properties:
+                    id: {$ref: "#/components/schemas/Id"}
+                    body: {type: string}
+                    author_name: {type: string}
+                    occurred_at: {type: string, format: date-time}
             can_reply: {type: boolean}
             reply_unavailable_reason: {type: [string, "null"]}
     MetricDefinition:
@@ -7180,7 +7496,7 @@ components:
       type: object
       required: [task_type, brand_id, instructions, provider, billing_mode]
       properties:
-        task_type: {type: string, enum: [copy, ideas, rewrite, research, strategy, translation, reply, ugc_script, site_plan, review_reply]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, research, strategy, translation, analytics_insight, reply, ugc_script, site_plan, review_reply]}
         brand_id: {$ref: "#/components/schemas/Id"}
         instructions: {type: string, minLength: 3, maxLength: 4000}
         draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite (the draft), reply (the comment) and translation (the source text).}
@@ -7203,7 +7519,7 @@ components:
       required: [id, task_type, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt_template, instructions, max_length, sources, reserved_credits, charged_credits, usage, error, outputs, requested_by, created_at, completed_at]
       properties:
         id: {$ref: "#/components/schemas/Id"}
-        task_type: {type: string, enum: [copy, ideas, rewrite, research, strategy, translation, reply, ugc_script, site_plan, review_reply]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, research, strategy, translation, analytics_insight, reply, ugc_script, site_plan, review_reply]}
         status: {type: string, enum: [queued, running, completed, failed]}
         brand:
           type: object
@@ -7445,6 +7761,50 @@ components:
       required: [data]
       properties:
         data: {type: array, items: {$ref: "#/components/schemas/AiImageJob"}}
+    WorkspaceTask:
+      type: object
+      required: [id, title, description, status, priority, brand_id, assigned_to, created_by, entity_type, entity_id, due_at, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        description: {type: [string, "null"]}
+        status: {type: string, enum: [open, in_progress, done]}
+        priority: {type: string, enum: [low, normal, high]}
+        brand_id: {type: [string, "null"]}
+        assigned_to:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, name]
+              properties:
+                id: {$ref: "#/components/schemas/Id"}
+                name: {type: string}
+        created_by: {type: [string, "null"]}
+        entity_type: {type: [string, "null"]}
+        entity_id: {type: [string, "null"]}
+        due_at: {type: [string, "null"], format: date-time}
+        created_at: {type: string, format: date-time}
+    WorkspaceTaskRequest:
+      type: object
+      properties:
+        title: {type: string, minLength: 1, maxLength: 200}
+        description: {type: [string, "null"], maxLength: 2000}
+        status: {type: string, enum: [open, in_progress, done]}
+        priority: {type: string, enum: [low, normal, high]}
+        brand_id: {type: [string, "null"]}
+        assigned_to: {type: [string, "null"]}
+        entity_type: {type: [string, "null"], enum: [content, inbox_conversation, brand, null]}
+        entity_id: {type: [string, "null"]}
+        due_at: {type: [string, "null"], format: date-time}
+    InboxSavedReply:
+      type: object
+      required: [id, title, shortcut, body, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+        shortcut: {type: [string, "null"]}
+        body: {type: string}
+        created_at: {type: string, format: date-time}
     WorkflowDefinition:
       type: object
       required: [trigger, actions]
@@ -7453,7 +7813,7 @@ components:
           type: object
           required: [type]
           properties:
-            type: {type: string, enum: [manual, schedule, comment.received, post.published, post.failed, keyword.detected]}
+            type: {type: string, enum: [manual, schedule, comment.received, post.published, post.failed, keyword.detected, webhook.received]}
             config: {type: object, additionalProperties: true, description: "schedule: {time, timezone, weekdays}; keyword.detected: {keywords}"}
         conditions:
           type: array

@@ -17,6 +17,7 @@ final class NotificationPreferences
     public const TYPES = [
         'content.review_requested' => [true, true],
         'content.mentioned' => [true, true],
+        'task.assigned' => [true, true],
         'content.changes_requested' => [true, true],
         'content.approved' => [true, false],
         'publishing.failed' => [true, true],

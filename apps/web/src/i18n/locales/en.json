@@ -387,7 +387,45 @@
     "noPendingTitle": "No pending invitations",
     "noPendingBody": "Invitations you send appear here until they're accepted.",
     "invitedAs": "{{role}} · invited by {{by}} · expires {{date}}",
-    "revoke": "Revoke"
+    "revoke": "Revoke",
+    "roles": {
+      "title": "Role templates",
+      "description": "System roles apply everywhere. Create custom roles with specific permissions you hold.",
+      "system": "System",
+      "custom": "Custom",
+      "create": "Create role",
+      "name": "Role name",
+      "descriptionLabel": "Description",
+      "permissions": "Permissions",
+      "delete": "Delete",
+      "created": "Custom role created.",
+      "deleted": "Custom role deleted.",
+      "permissionsCount_one": "{{count}} permission",
+      "permissionsCount_other": "{{count}} permissions"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "emptyTitle": "No tasks yet",
+      "emptyBody": "Track follow-ups for posts, inbox conversations, and brands.",
+      "add": "Add task",
+      "titleLabel": "Task title",
+      "priority": "Priority",
+      "status": "Status",
+      "assignee": "Assignee",
+      "unassigned": "Unassigned",
+      "delete": "Delete",
+      "created": "Task created.",
+      "priorityLabel": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "statusLabel": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "done": "Done"
+      }
+    }
   },
   "settings": {
     "description": "Your profile and security, and settings for the current workspace.",
@@ -470,6 +508,7 @@
       "types": {
         "content.review_requested": "Someone asks you to review a post",
         "content.mentioned": "Someone mentions you in a comment",
+        "task.assigned": "When a task is assigned to you",
         "content.changes_requested": "A reviewer requests changes to your post",
         "content.approved": "Your post is approved",
         "publishing.failed": "A post fails to publish",
@@ -1135,7 +1174,8 @@
       "reply": "Comment reply",
       "ugc_script": "UGC creator brief",
       "site_plan": "Website plan",
-      "review_reply": "Review reply"
+      "review_reply": "Review reply",
+      "analytics_insight": "Analytics insight"
     },
     "tabs": {
       "text": "Text & strategy",
@@ -1325,7 +1365,24 @@
     "suggest": "Suggest with AI",
     "needBrand": "Assign this account to a brand so replies can use its voice",
     "sent": "Reply sent. The conversation is marked done.",
-    "notSent": "The reply wasn’t confirmed. See the conversation for details."
+    "notSent": "The reply wasn’t confirmed. See the conversation for details.",
+    "submitDraft": "Submit for approval",
+    "draftSubmitted": "Reply draft submitted for moderator approval.",
+    "pendingDraftTitle": "Draft awaiting approval",
+    "pendingDraftBy": "Submitted by {{name}}",
+    "usePendingDraft": "Load into reply",
+    "savedReplies": {
+      "label": "Saved replies",
+      "choose": "Insert a saved reply…",
+      "manage": "Manage saved replies",
+      "title": "Saved replies",
+      "name": "Title",
+      "shortcut": "Shortcut (optional)",
+      "body": "Reply text",
+      "add": "Save reply",
+      "delete": "Delete",
+      "empty": "No saved replies yet."
+    }
   },
   "analytics": {
     "description": "How your connected accounts and published posts are doing.",
@@ -1357,7 +1414,14 @@
     "posts": "Published posts",
     "postsNote": "Totals since each post was published, as its network reports them.",
     "post": "Post",
-    "account": "Account"
+    "account": "Account",
+    "insights": {
+      "button": "AI insights",
+      "title": "Evidence-grounded AI insights",
+      "needBrand": "Select a brand to generate insights",
+      "generating": "Analyzing collected metrics…",
+      "note": "Based strictly on collected metrics in the selected period. Network counts are never added together."
+    }
   },
   "automation": {
     "description": "Workflows that prepare and route work for you. Anything that reaches outside AutoCanvas waits for a person unless you explicitly allow it.",

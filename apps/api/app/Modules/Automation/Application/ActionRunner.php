@@ -50,8 +50,31 @@ final class ActionRunner
             'send_reply' => $this->sendReply($ctx, $run, $step),
             'draft_post' => $this->draftPost($ctx, $run, $step),
             'create_report' => $this->report($run, $step->config['user_ids'] ?? [], $actor),
+            'wait' => $this->waitStep($step),
+            'branch' => $this->branchStep($run, $step),
             default => throw new RuntimeException('Unknown action.'),
         };
+    }
+
+    /** @return array{output: array<string, mixed>, credits: int} */
+    private function waitStep(WorkflowStep $step): array
+    {
+        $minutes = max(1, min(10080, (int) ($step->config['minutes'] ?? 60)));
+
+        return [
+            'output' => ['resume_at' => now()->addMinutes($minutes)->toIso8601String(), 'minutes' => $minutes],
+            'credits' => 0,
+        ];
+    }
+
+    /** @return array{output: array<string, mixed>, credits: int} */
+    private function branchStep(WorkflowRun $run, WorkflowStep $step): array
+    {
+        $values = array_values(array_filter(array_map(fn ($v) => mb_strtolower(trim((string) $v)), is_array($step->config['values'] ?? null) ? $step->config['values'] : [])));
+        $haystack = mb_strtolower(trim(((string) ($run->event['title'] ?? '')).' '.((string) ($run->event['text'] ?? ''))));
+        $matched = $values === [] || array_filter($values, fn (string $w) => str_contains($haystack, $w)) !== [];
+
+        return ['output' => ['matched' => $matched, 'skip_remaining' => ! $matched], 'credits' => 0];
     }
 
     /**

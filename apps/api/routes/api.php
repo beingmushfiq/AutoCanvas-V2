@@ -10,6 +10,7 @@ use App\Modules\Automation\Http\Controllers\AutomationController;
 use App\Modules\Billing\Http\Controllers\BillingController;
 use App\Modules\Brands\Http\Controllers\BrandController;
 use App\Modules\Collaboration\Http\Controllers\CollaborationController;
+use App\Modules\Collaboration\Http\Controllers\TaskController;
 use App\Modules\Content\Http\Controllers\CalendarController;
 use App\Modules\Content\Http\Controllers\ContentController;
 use App\Modules\Feed\Http\Controllers\DiscoverController;
@@ -62,6 +63,9 @@ Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'looku
 
 // Payment gateway webhooks: no session; every request is verified by its signature.
 Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
+
+// Automation webhooks: no session; verified by HMAC-SHA256 X-AutoCanvas-Signature.
+Route::post('automation/webhooks/{workflow}', [AutomationController::class, 'webhook'])->whereUuid('workflow')->middleware('throttle:120,1')->name('automation.webhooks');
 
 // WhatsApp webhooks: no session; verified by signature (and Meta's subscription check).
 // Website Studio public endpoints: form posts from published sites, and the simulated host.
@@ -117,6 +121,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 ->whereUuid('invitation')->middleware('permission:team.manage')->name('invitations.destroy');
 
             Route::get('roles', [RoleController::class, 'index'])->middleware('permission:workspace.view')->name('roles.index');
+            Route::post('roles', [RoleController::class, 'store'])->middleware('permission:team.manage')->name('roles.store');
+            Route::patch('roles/{roleKey}', [RoleController::class, 'update'])->where('roleKey', '[a-z0-9_]{2,64}')->middleware('permission:team.manage')->name('roles.update');
+            Route::delete('roles/{roleKey}', [RoleController::class, 'destroy'])->where('roleKey', '[a-z0-9_]{2,64}')->middleware('permission:team.manage')->name('roles.destroy');
+            Route::get('tasks', [TaskController::class, 'index'])->middleware('permission:workspace.view')->name('tasks.index');
+            Route::post('tasks', [TaskController::class, 'store'])->middleware('permission:workspace.view')->name('tasks.store');
+            Route::patch('tasks/{task}', [TaskController::class, 'update'])->whereUuid('task')->middleware('permission:workspace.view')->name('tasks.update');
+            Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->whereUuid('task')->middleware('permission:workspace.view')->name('tasks.destroy');
             Route::get('audit-events', [AuditEventController::class, 'index'])->middleware('permission:audit.view')->name('audit-events.index');
 
             // Automation: workflows, runs, approvals and stop switches.
@@ -350,6 +361,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 Route::post('pause', [AutomationController::class, 'pause'])->middleware('permission:automation.manage')->name('automation.workflows.pause');
                 Route::post('run', [AutomationController::class, 'run'])->middleware('permission:automation.manage')->name('automation.workflows.run');
                 Route::post('dry-run', [AutomationController::class, 'dryRun'])->middleware('permission:automation.manage')->name('automation.workflows.dry-run');
+                Route::post('webhook-secret', [AutomationController::class, 'rotateWebhookSecret'])->middleware('permission:automation.manage')->name('automation.workflows.webhook-secret');
             });
 
             // Collaboration: comments with mentions, people to mention or assign.
@@ -359,21 +371,27 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::patch('content/{content}/comments/{comment}', [CollaborationController::class, 'update'])->whereUuid(['content', 'comment'])->middleware('permission:brand.view')->name('content.comments.update');
             Route::delete('content/{content}/comments/{comment}', [CollaborationController::class, 'destroy'])->whereUuid(['content', 'comment'])->middleware('permission:brand.view')->name('content.comments.destroy');
 
-            // Inbox: comments on connected accounts' posts.
-            Route::get('inbox', [InboxController::class, 'index'])->middleware('permission:inbox.moderate')->name('inbox.index');
-            Route::get('inbox/sources', [InboxController::class, 'sources'])->middleware('permission:inbox.moderate')->name('inbox.sources');
-            Route::prefix('inbox/{inboxConversation}')->whereUuid('inboxConversation')->middleware('permission:inbox.moderate')->group(function (): void {
-                Route::get('/', [InboxController::class, 'show'])->name('inbox.show');
-                Route::patch('/', [InboxController::class, 'update'])->name('inbox.update');
-                Route::put('draft', [InboxController::class, 'saveDraft'])->name('inbox.draft');
-                Route::post('reply', [InboxController::class, 'send'])->middleware('throttle:inbox-replies')->name('inbox.reply');
-                Route::post('suggest', [InboxController::class, 'suggest'])->middleware(['permission:content.create', 'throttle:ai-generations'])->name('inbox.suggest');
+            // Inbox: comments on connected accounts' posts, saved replies, and contributor draft-then-approve.
+            Route::get('inbox/saved-replies', [InboxController::class, 'savedReplies'])->middleware('permission:inbox.moderate|inbox.draft_reply')->name('inbox.saved-replies.index');
+            Route::post('inbox/saved-replies', [InboxController::class, 'storeSavedReply'])->middleware('permission:inbox.moderate')->name('inbox.saved-replies.store');
+            Route::patch('inbox/saved-replies/{savedReply}', [InboxController::class, 'updateSavedReply'])->whereUuid('savedReply')->middleware('permission:inbox.moderate')->name('inbox.saved-replies.update');
+            Route::delete('inbox/saved-replies/{savedReply}', [InboxController::class, 'destroySavedReply'])->whereUuid('savedReply')->middleware('permission:inbox.moderate')->name('inbox.saved-replies.destroy');
+            Route::get('inbox', [InboxController::class, 'index'])->middleware('permission:inbox.moderate|inbox.draft_reply')->name('inbox.index');
+            Route::get('inbox/sources', [InboxController::class, 'sources'])->middleware('permission:inbox.moderate|inbox.draft_reply')->name('inbox.sources');
+            Route::prefix('inbox/{inboxConversation}')->whereUuid('inboxConversation')->group(function (): void {
+                Route::get('/', [InboxController::class, 'show'])->middleware('permission:inbox.moderate|inbox.draft_reply')->name('inbox.show');
+                Route::patch('/', [InboxController::class, 'update'])->middleware('permission:inbox.moderate')->name('inbox.update');
+                Route::put('draft', [InboxController::class, 'saveDraft'])->middleware('permission:inbox.moderate|inbox.draft_reply')->name('inbox.draft');
+                Route::post('submit-draft', [InboxController::class, 'submitDraft'])->middleware('permission:inbox.moderate|inbox.draft_reply')->name('inbox.submit-draft');
+                Route::post('reply', [InboxController::class, 'send'])->middleware(['permission:inbox.moderate', 'throttle:inbox-replies'])->name('inbox.reply');
+                Route::post('suggest', [InboxController::class, 'suggest'])->middleware(['permission:inbox.moderate', 'permission:content.create', 'throttle:ai-generations'])->name('inbox.suggest');
             });
 
-            // Analytics: metric dictionary, account metrics, post performance, export.
+            // Analytics: metric dictionary, account metrics, post performance, export and AI insights.
             Route::get('analytics/overview', [AnalyticsController::class, 'overview'])->middleware('permission:analytics.view')->name('analytics.overview');
             Route::get('analytics/content', [AnalyticsController::class, 'content'])->middleware('permission:analytics.view')->name('analytics.content');
             Route::get('analytics/export', [AnalyticsController::class, 'export'])->middleware(['permission:analytics.export', 'throttle:analytics-export'])->name('analytics.export');
+            Route::post('analytics/insights', [AnalyticsController::class, 'insights'])->middleware(['permission:analytics.view', 'permission:content.create', 'throttle:ai-generations'])->name('analytics.insights');
 
             // Privacy: data access and erasure for personal data held about third parties
             // (Stage 12, GDPR). Owner/admin only; every erasure is audited. Records are scoped

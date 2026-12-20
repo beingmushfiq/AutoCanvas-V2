@@ -18,6 +18,7 @@ final class Catalog
         'post.published' => ['label' => 'Post published', 'description' => 'AutoCanvas published a post to an account.', 'conversation' => false],
         'post.failed' => ['label' => 'Post failed', 'description' => 'A post couldn\'t be published.', 'conversation' => false],
         'keyword.detected' => ['label' => 'Keyword in the feed', 'description' => 'A followed feed or connected account collects a post containing your keywords.', 'conversation' => false],
+        'webhook.received' => ['label' => 'Verified webhook', 'description' => 'An external system posts an HMAC-SHA256 signed event to this workflow.', 'conversation' => false],
     ];
 
     /** @var array<string, array{label: string}> */
@@ -40,6 +41,8 @@ final class Catalog
         'send_reply' => ['label' => 'Send the drafted reply', 'description' => 'Posts the drafted reply publicly. Needs approval unless the owner allowlists it under Autopilot.', 'external' => true, 'permission' => ['inbox.moderate'], 'capability' => 'comments.reply', 'conversation' => true, 'ai' => false],
         'draft_post' => ['label' => 'Draft a post with AI', 'description' => 'Creates a draft post for a brand. Uses credits; still needs review before publishing.', 'external' => false, 'permission' => ['content.create'], 'capability' => null, 'conversation' => false, 'ai' => true],
         'create_report' => ['label' => 'Send a performance digest', 'description' => 'Notifies chosen people with the last 7 days of published posts and account numbers.', 'external' => false, 'permission' => ['analytics.view'], 'capability' => null, 'conversation' => false, 'ai' => false],
+        'wait' => ['label' => 'Wait before continuing', 'description' => 'Pauses the run for a chosen number of minutes (1 to 10,080) before running the next step.', 'external' => false, 'permission' => ['workspace.view'], 'capability' => null, 'conversation' => false, 'ai' => false],
+        'branch' => ['label' => 'Stop unless text matches', 'description' => 'Checks whether the event text contains any of your chosen words; skips remaining steps if not.', 'external' => false, 'permission' => ['workspace.view'], 'capability' => null, 'conversation' => false, 'ai' => false],
     ];
 
     public const MAX_ACTIONS = 8;

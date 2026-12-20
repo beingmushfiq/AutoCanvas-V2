@@ -10,11 +10,13 @@ use App\Modules\Automation\Domain\Workflow;
 use App\Modules\Automation\Domain\WorkflowRun;
 use App\Modules\Automation\Domain\WorkflowStep;
 use App\Modules\Brands\Domain\Brand;
+use App\Modules\Collaboration\Domain\WorkspaceTask;
 use App\Modules\Content\Domain\ContentItem;
 use App\Modules\Feed\Domain\FeedItem;
 use App\Modules\Feed\Domain\FeedSavedView;
 use App\Modules\Feed\Domain\FeedSource;
 use App\Modules\Inbox\Domain\InboxConversation;
+use App\Modules\Inbox\Domain\InboxSavedReply;
 use App\Modules\Media\Domain\MediaAsset;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\SocialConnections\Domain\SocialConnection;
@@ -171,6 +173,18 @@ class Workspace extends Model
     public function inboxConversations(): HasMany
     {
         return $this->hasMany(InboxConversation::class);
+    }
+
+    /** @return HasMany<InboxSavedReply, $this> */
+    public function savedReplies(): HasMany
+    {
+        return $this->hasMany(InboxSavedReply::class);
+    }
+
+    /** @return HasMany<WorkspaceTask, $this> */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(WorkspaceTask::class);
     }
 
     /** @return HasMany<Workflow, $this> */

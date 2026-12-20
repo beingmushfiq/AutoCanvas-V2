@@ -25,6 +25,30 @@ final class WorkspaceContext
         return in_array($permission, $this->membership->permissionKeys(), true);
     }
 
+    /**
+     * Brand IDs this member is restricted to. Empty array means workspace-wide access to all brands.
+     *
+     * @return list<string>
+     */
+    public function allowedBrandIds(): array
+    {
+        if ($this->isOwner()) {
+            return [];
+        }
+
+        return $this->membership->brandIds();
+    }
+
+    public function canAccessBrand(?string $brandId): bool
+    {
+        $allowed = $this->allowedBrandIds();
+        if ($allowed === [] || $brandId === null) {
+            return true;
+        }
+
+        return in_array($brandId, $allowed, true);
+    }
+
     public function isOwner(): bool
     {
         return $this->membership->hasRole(PermissionCatalog::OWNER);

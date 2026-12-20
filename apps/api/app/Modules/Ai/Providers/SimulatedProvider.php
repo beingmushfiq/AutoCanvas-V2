@@ -33,8 +33,10 @@ final class SimulatedProvider implements AiTextProvider
         $isResearch = str_contains($request->system, 'Task: write') && str_contains($request->system, 'sourced research brief');
         $isStrategy = str_contains($request->system, 'Task: create') && str_contains($request->system, 'campaign strategy outline');
         $isTranslation = str_contains($request->system, 'Task: translate and culturally adapt');
+        $isInsight = str_contains($request->system, 'Task: analyze the collected metrics');
         for ($i = 1; $i <= max(1, (int) ($n[1] ?? 1)); $i++) {
             $variants[] = match (true) {
+                $isInsight => "[Simulated analytics insight {$i}] {$name}: Observations reflect collected metrics only; network counts are not summed across platforms. Consider testing one caption or timing change next week (simulated provider).",
                 $isResearch => "[Simulated research brief {$i}] {$name}: {$topic}.\nConfirmed facts: Based on provided sources only (simulated provider).\nInferences: Not a real AI analysis.",
                 $isStrategy => "[Simulated strategy {$i}] {$name} — {$topic}\nObjective: Awareness\nAudience: Brand target audience\nFormat: Short post + visual\nCTA: Learn more\nMeasurement: Track per-account impressions and clicks (simulated provider).",
                 $isTranslation => (preg_match('/<target_language>(.*?)<\/target_language>/s', $request->user, $lang) === 1

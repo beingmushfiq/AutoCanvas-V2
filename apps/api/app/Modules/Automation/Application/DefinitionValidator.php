@@ -149,6 +149,8 @@ final class DefinitionValidator
                 'provider' => $this->provider($config['provider'] ?? 'simulated', "{$path}.config.provider", $errors),
                 'instructions' => mb_substr(trim((string) ($config['instructions'] ?? '')), 0, 1000) ?: 'Write a post inspired by this.',
             ],
+            'wait' => ['minutes' => $this->int($config['minutes'] ?? 60, 1, 10080, "{$path}.config.minutes", $errors)],
+            'branch' => ['values' => $this->words($config['values'] ?? [], "{$path}.config.values", $errors)],
             default => [],
         };
     }

@@ -29,6 +29,7 @@ final class PermissionCatalog
         'content.publish' => 'Schedule and publish content',
         'connection.manage' => 'Connect and disconnect social and service accounts',
         'inbox.moderate' => 'Reply to and moderate conversations',
+        'inbox.draft_reply' => 'Draft replies for moderator approval in the inbox',
         'analytics.view' => 'View analytics',
         'analytics.export' => 'Export analytics and reports',
         'automation.manage' => 'Create and change automations',
@@ -70,7 +71,7 @@ final class PermissionCatalog
             'permissions' => [
                 'workspace.view', 'workspace.manage', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
-                'connection.manage', 'inbox.moderate', 'analytics.view', 'analytics.export',
+                'connection.manage', 'inbox.moderate', 'inbox.draft_reply', 'analytics.view', 'analytics.export',
                 'automation.manage', 'team.manage', 'audit.view', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
                 'privacy.export', 'privacy.delete',
             ],
@@ -82,14 +83,14 @@ final class PermissionCatalog
             'permissions' => [
                 'workspace.view', 'brand.view', 'brand.manage',
                 'content.create', 'content.edit', 'content.delete', 'content.approve', 'content.publish',
-                'inbox.moderate', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
+                'inbox.moderate', 'inbox.draft_reply', 'analytics.view', 'analytics.export', 'ugc.manage', 'whatsapp.manage', 'website.edit', 'website.publish', 'location.manage', 'review.reply', 'growth.manage',
             ],
         ],
         'contributor' => [
             'name' => 'Contributor',
             'description' => 'Drafts and edits content for review.',
             'rank' => 40,
-            'permissions' => ['workspace.view', 'brand.view', 'content.create', 'content.edit', 'analytics.view', 'website.edit'],
+            'permissions' => ['workspace.view', 'brand.view', 'content.create', 'content.edit', 'inbox.draft_reply', 'analytics.view', 'website.edit'],
         ],
         'viewer' => [
             'name' => 'Viewer',

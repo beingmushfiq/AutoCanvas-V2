@@ -741,11 +741,95 @@ export interface paths {
          */
         get: operations["listRoles"];
         put?: never;
-        post?: never;
+        /**
+         * Create a custom role template
+         * @description Requires team.manage. Callers may only grant permissions they themselves hold.
+         */
+        post: operations["createRole"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/roles/{roleKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                roleKey: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete an unused custom role template
+         * @description Requires team.manage. Fails with 409 if assigned to any member.
+         */
+        delete: operations["deleteRole"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a custom role template
+         * @description Requires team.manage. System roles cannot be modified.
+         */
+        patch: operations["updateRole"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List workspace tasks
+         * @description Requires workspace.view.
+         */
+        get: operations["listTasks"];
+        put?: never;
+        /**
+         * Create a workspace task
+         * @description Requires workspace.view.
+         */
+        post: operations["createTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/tasks/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a workspace task
+         * @description Requires workspace.view.
+         */
+        delete: operations["deleteTask"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a workspace task
+         * @description Requires workspace.view.
+         */
+        patch: operations["updateTask"];
         trace?: never;
     };
     "/workspaces/{workspaceId}/audit-events": {
@@ -1717,6 +1801,51 @@ export interface paths {
         put?: never;
         /** Pause a workflow */
         post: operations["pauseAutomationWorkflow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/automation/workflows/{workflowId}/webhook-secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate or rotate a workflow webhook secret
+         * @description Requires automation.manage. Returns the signing secret once for HMAC verification on webhook.received triggers.
+         */
+        post: operations["rotateWorkflowWebhookSecret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/automation/webhooks/{workflowId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trigger a workflow via HMAC-verified webhook
+         * @description Public endpoint verified with X-AutoCanvas-Signature (HMAC-SHA256).
+         */
+        post: operations["triggerWorkflowWebhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3642,6 +3771,82 @@ export interface paths {
         patch: operations["updateInboxConversation"];
         trace?: never;
     };
+    "/workspaces/{workspaceId}/inbox/saved-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List saved replies
+         * @description Requires inbox.moderate or inbox.draft_reply.
+         */
+        get: operations["listInboxSavedReplies"];
+        put?: never;
+        /**
+         * Create a saved reply
+         * @description Requires inbox.moderate.
+         */
+        post: operations["createInboxSavedReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox/saved-replies/{savedReplyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                savedReplyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a saved reply
+         * @description Requires inbox.moderate.
+         */
+        delete: operations["deleteInboxSavedReply"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a saved reply
+         * @description Requires inbox.moderate.
+         */
+        patch: operations["updateInboxSavedReply"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/inbox/{conversationId}/submit-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a reply draft for moderator approval
+         * @description Contributors can draft and submit replies without sending them directly.
+         */
+        post: operations["submitInboxDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/inbox/{conversationId}/draft": {
         parameters: {
             query?: never;
@@ -3765,6 +3970,28 @@ export interface paths {
         get: operations["exportAnalytics"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/analytics/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate evidence-grounded AI insights from collected analytics
+         * @description Requires analytics.view and content.create. Runs through the central AI gateway with exact period numbers and comparability caveats.
+         */
+        post: operations["createAnalyticsInsights"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5661,6 +5888,8 @@ export interface components {
                 two_factor_enabled: boolean;
             };
             role_keys: string[];
+            /** @description Optional brand scope restriction; empty means workspace-wide access. */
+            brand_ids?: components["schemas"]["Id"][];
             /** @enum {string} */
             status: "active" | "suspended";
             /** Format: date-time */
@@ -6340,6 +6569,13 @@ export interface components {
                 occurred_at: string;
             }[];
             draft: string | null;
+            pending_draft?: null | {
+                id: components["schemas"]["Id"];
+                body: string;
+                author_name: string;
+                /** Format: date-time */
+                occurred_at: string;
+            };
             can_reply: boolean;
             reply_unavailable_reason: string | null;
         };
@@ -6423,7 +6659,7 @@ export interface components {
         };
         AiGenerationRequest: {
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "research" | "strategy" | "translation" | "reply" | "ugc_script" | "site_plan" | "review_reply";
+            task_type: "copy" | "ideas" | "rewrite" | "research" | "strategy" | "translation" | "analytics_insight" | "reply" | "ugc_script" | "site_plan" | "review_reply";
             brand_id: components["schemas"]["Id"];
             instructions: string;
             /** @description Required for rewrite (the draft) */
@@ -6449,7 +6685,7 @@ export interface components {
         AiGeneration: {
             id: components["schemas"]["Id"];
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "research" | "strategy" | "translation" | "reply" | "ugc_script" | "site_plan" | "review_reply";
+            task_type: "copy" | "ideas" | "rewrite" | "research" | "strategy" | "translation" | "analytics_insight" | "reply" | "ugc_script" | "site_plan" | "review_reply";
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
             brand: {
@@ -6639,10 +6875,54 @@ export interface components {
         AiImageJobsResponse: {
             data: components["schemas"]["AiImageJob"][];
         };
+        WorkspaceTask: {
+            id: components["schemas"]["Id"];
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            status: "open" | "in_progress" | "done";
+            /** @enum {string} */
+            priority: "low" | "normal" | "high";
+            brand_id: string | null;
+            assigned_to: null | {
+                id: components["schemas"]["Id"];
+                name: string;
+            };
+            created_by: string | null;
+            entity_type: string | null;
+            entity_id: string | null;
+            /** Format: date-time */
+            due_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        WorkspaceTaskRequest: {
+            title?: string;
+            description?: string | null;
+            /** @enum {string} */
+            status?: "open" | "in_progress" | "done";
+            /** @enum {string} */
+            priority?: "low" | "normal" | "high";
+            brand_id?: string | null;
+            assigned_to?: string | null;
+            /** @enum {string|null} */
+            entity_type?: "content" | "inbox_conversation" | "brand" | null;
+            entity_id?: string | null;
+            /** Format: date-time */
+            due_at?: string | null;
+        };
+        InboxSavedReply: {
+            id: components["schemas"]["Id"];
+            title: string;
+            shortcut: string | null;
+            body: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         WorkflowDefinition: {
             trigger: {
                 /** @enum {string} */
-                type: "manual" | "schedule" | "comment.received" | "post.published" | "post.failed" | "keyword.detected";
+                type: "manual" | "schedule" | "comment.received" | "post.published" | "post.failed" | "keyword.detected" | "webhook.received";
                 /** @description schedule: {time, timezone, weekdays}; keyword.detected: {keywords} */
                 config?: {
                     [key: string]: unknown;
@@ -10218,6 +10498,207 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    createRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                    permissions: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Created role */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Role"];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                roleKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role still in use */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                roleKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    permissions?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Updated role */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Role"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTasks: {
+        parameters: {
+            query?: {
+                status?: "open" | "in_progress" | "done" | "all";
+                entity_type?: string;
+                entity_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tasks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkspaceTask"][];
+                    };
+                };
+            };
+        };
+    };
+    createTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Created task */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkspaceTask"];
+                    };
+                };
+            };
+        };
+    };
+    deleteTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated task */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkspaceTask"];
+                    };
+                };
+            };
+        };
+    };
     listAuditEvents: {
         parameters: {
             query?: {
@@ -11717,6 +12198,61 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Workflow"];
+        };
+    };
+    rotateWorkflowWebhookSecret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                workflowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signing secret */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            secret: string;
+                            webhook_url: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    triggerWorkflowWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflowId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid signature */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     runAutomationWorkflow: {
@@ -13977,6 +14513,135 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    listInboxSavedReplies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved replies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxSavedReply"][];
+                    };
+                };
+            };
+        };
+    };
+    createInboxSavedReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    shortcut?: string | null;
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created saved reply */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxSavedReply"];
+                    };
+                };
+            };
+        };
+    };
+    deleteInboxSavedReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                savedReplyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateInboxSavedReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                savedReplyId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    shortcut?: string | null;
+                    body?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated saved reply */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboxSavedReply"];
+                    };
+                };
+            };
+        };
+    };
+    submitInboxDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxReplyBody"];
+            };
+        };
+        responses: {
+            200: components["responses"]["InboxConversation"];
+        };
+    };
     saveInboxDraft: {
         parameters: {
             query?: never;
@@ -14146,6 +14811,45 @@ export interface operations {
                 };
             };
             403: components["responses"]["Forbidden"];
+        };
+    };
+    createAnalyticsInsights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    brand_id: components["schemas"]["Id"];
+                    /** Format: date */
+                    from?: string;
+                    /** Format: date */
+                    to?: string;
+                    provider: string;
+                    /** @enum {string} */
+                    billing_mode: "auto" | "managed" | "byok";
+                };
+            };
+        };
+        responses: {
+            /** @description Queued insight generation */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            generation_id: components["schemas"]["Id"];
+                        };
+                    };
+                };
+            };
         };
     };
     listAiProviders: {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Analytics\Http\Controllers;
 
+use App\Modules\Ai\Application\GenerationService;
 use App\Modules\Analytics\Application\AnalyticsSyncer;
 use App\Modules\Analytics\Application\MetricCatalog;
 use App\Modules\Analytics\Domain\MetricObservation;
@@ -19,6 +20,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -148,6 +151,47 @@ final class AnalyticsController
             }
             fclose($out);
         }, 'autocanvas-analytics-'.now()->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Evidence-grounded AI analytics insights through the central AI gateway (E10-06). */
+    public function insights(Request $request, WorkspaceContext $ctx, GenerationService $generations): JsonResponse
+    {
+        $data = $request->validate([
+            'brand_id' => ['required', 'uuid'],
+            'from' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d'],
+            'provider' => ['required', 'string', 'max:40'],
+            'billing_mode' => ['required', Rule::in(['auto', 'managed', 'byok'])],
+        ]);
+        [$from, $to] = $this->period($request);
+        $accounts = $this->accounts($ctx, (string) $data['brand_id']);
+        $observations = MetricObservation::query()->whereIn('social_account_id', $accounts->pluck('id'))
+            ->where('granularity', 'day')->whereBetween('period_key', [$from->toDateString(), $to->toDateString()])
+            ->get();
+        $summaryLines = ["Period (UTC): {$from->toDateString()} to {$to->toDateString()}."];
+        foreach ($accounts as $a) {
+            $pubCount = D::query()->where('social_account_id', $a->id)->where('status', D::PUBLISHED)
+                ->whereBetween('published_at', [$from->startOfDay(), $to->endOfDay()])->count();
+            $summaryLines[] = "Account {$a->display_name} ({$a->provider_key}): posts_published={$pubCount} (AutoCanvas count, comparable).";
+            $byMetric = $observations->where('social_account_id', $a->id)->groupBy('metric_key');
+            foreach ($byMetric as $key => $points) {
+                $def = MetricCatalog::METRICS[$key] ?? null;
+                $total = ($def['kind'] ?? 'flow') === 'stock' ? (int) $points->sortBy('period_key')->last()?->value : (int) $points->sum('value');
+                $sim = $points->contains('is_simulated', true) ? ', simulated' : '';
+                $summaryLines[] = "  - {$key}={$total} (source: network, NOT comparable across networks{$sim})";
+            }
+        }
+        $job = $generations->request($ctx, [
+            'task_type' => 'analytics_insight',
+            'brand_id' => (string) $data['brand_id'],
+            'instructions' => 'Summarize key observations, data gaps, and cautious next experiments.',
+            'draft' => implode("\n", $summaryLines),
+            'variants' => 1,
+            'provider' => (string) $data['provider'],
+            'billing_mode' => (string) $data['billing_mode'],
+        ], (string) Str::uuid7());
+
+        return new JsonResponse(['data' => ['generation_id' => $job->id]], 202);
     }
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable, 2: string|null} */

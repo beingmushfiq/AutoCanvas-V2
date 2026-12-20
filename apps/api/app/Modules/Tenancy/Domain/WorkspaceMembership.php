@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tenancy\Domain;
 
+use App\Modules\Brands\Domain\Brand;
 use App\Modules\Identity\Domain\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property-read Workspace $workspace
  * @property-read User $user
  * @property-read Collection<int, Role> $roles
+ * @property-read Collection<int, Brand> $brands
  */
 #[Fillable(['workspace_id', 'user_id', 'status', 'joined_at'])]
 class WorkspaceMembership extends Model
@@ -49,6 +51,24 @@ class WorkspaceMembership extends Model
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'membership_roles', 'membership_id');
+    }
+
+    /**
+     * Optional brand scope restrictions. Empty means the member can access all brands in the workspace.
+     *
+     * @return BelongsToMany<Brand, $this>
+     */
+    public function brands(): BelongsToMany
+    {
+        return $this->belongsToMany(Brand::class, 'membership_brand_scopes', 'workspace_membership_id', 'brand_id');
+    }
+
+    /** @return list<string> */
+    public function brandIds(): array
+    {
+        $this->loadMissing('brands');
+
+        return array_values($this->brands->pluck('id')->map(fn ($id): string => (string) $id)->sort()->all());
     }
 
     /** @return list<string> */

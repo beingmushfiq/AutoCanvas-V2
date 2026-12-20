@@ -28,18 +28,14 @@ cross-service **Growth hub**. Monorepo:
 
 ## 2. Where development is right now
 
-- **Stages 0–12: done, committed, and pushed.** Latest commit on `main`: `64967a5`
-  (`docs: add STRIDE threat model, closing Stage 12 security pass (D-178)`). Stage 12 itself is
-  `2edd00a`, and the cleaned session history is `6a7b25a`.
-- **Stage 13 (Content and AI carry-over): implemented in working tree** (awaiting owner approval
-  to commit, plus MySQL test verification on a machine with Docker Desktop running). Decisions
-  **D-179 – D-185** record every choice (`docs/DECISIONS.md`).
-- **Approved Master Plan (D-186):** Finish **Stages 13–16 carry-over** → **Stage 17** bKash &
-  Nagad dual-currency billing → **Stage 18** isolated Platform Operator panel (`/admin`) →
-  **Stage 19** canonical AI-native CRM Core → **Advertising Management Suite Phases A–K**
-  (Meta v27.0, Google Ads v26.x / project-level access / Data Manager API, TikTok Smart+
-  post–Jan 1 2027, LinkedIn `202611` + separate Lead Sync API — zero simulated ads in production
-  or runtime UI).
+- **Stages 0–13: done, committed, and pushed.** Latest commit on `main`: `aec275e`
+  (`feat(ai): Stage 13 content and AI carry-over …`).
+- **Stage 14 (Team, inbox, analytics, automation & connector harness): implemented in working tree**
+  (awaiting owner approval to commit, plus MySQL run in CI / Docker host). Decisions **D-186 – D-191**.
+- **Next up: Stage 15** (WhatsApp media/interactive/notes/saved replies/business hours/AI suggestions;
+  UGC video in library/usage tracking/licence-expiry dashboard; unified `/notifications` center),
+  then Stage 16 → Stage 17 (bKash/Nagad) → Stage 18 (Platform Operator `/admin`) → Stage 19 (CRM Core)
+  → Advertising Management Suite Phases A–K.
 
 What Stage 12 delivered (all in the working tree):
 Playwright e2e journeys (sign-in → Growth hub, WhatsApp reply, website release + rollback, review

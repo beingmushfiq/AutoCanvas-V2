@@ -138,6 +138,18 @@ final class RunExecutor
             if (Catalog::ACTIONS[$step->action]['external']) {
                 $this->audit->record('automation.external_action', Workspace::query()->find($run->workspace_id), $step, ['action' => $step->action, 'workflow_id' => $run->workflow_id, 'approved_by' => $approver?->id], $actor);
             }
+            if ($step->action === 'wait' && is_string($result['output']['resume_at'] ?? null)) {
+                $run->forceFill(['status' => 'waiting', 'resume_at' => Carbon::parse($result['output']['resume_at']), 'summary' => 'Waiting before continuing.'])->save();
+
+                return false;
+            }
+            if ($step->action === 'branch' && ($result['output']['skip_remaining'] ?? false) === true) {
+                $run->steps()->where('position', '>', $step->position)->where('status', 'pending')
+                    ->update(['status' => 'skipped', 'finished_at' => now(), 'error' => 'Skipped: branch condition did not match.']);
+                $run->forceFill(['status' => 'completed', 'summary' => 'Finished early: branch condition did not match.', 'finished_at' => now()])->save();
+
+                return false;
+            }
 
             return true;
         } catch (ApiException|RuntimeException $e) {

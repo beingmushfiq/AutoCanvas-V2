@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $activated_permissions
  * @property Carbon|null $activated_at
  * @property Carbon|null $next_run_at
+ * @property string|null $webhook_secret_encrypted
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read WorkflowVersion|null $currentVersion
@@ -32,6 +33,8 @@ final class Workflow extends Model
     use HasUuids;
 
     protected $guarded = [];
+
+    protected $hidden = ['webhook_secret_encrypted'];
 
     protected $attributes = ['status' => 'draft', 'mode' => 'assistant'];
 

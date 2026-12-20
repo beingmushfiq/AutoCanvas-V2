@@ -26,6 +26,7 @@ final class MemberResource extends JsonResource
                 'two_factor_enabled' => $m->user->hasTwoFactorEnabled(),
             ],
             'role_keys' => $m->roleKeys(),
+            'brand_ids' => $m->brandIds(),
             'status' => $m->status->value,
             'joined_at' => $m->joined_at->toIso8601String(),
             'is_current_user' => $m->user_id === $request->user()?->getAuthIdentifier(),

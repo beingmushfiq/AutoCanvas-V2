@@ -179,6 +179,16 @@ function ConversationView({ id, onSent }: { id: string; onSent: () => void }) {
   const { notify } = useToast()
   const people = usePeople(active.id)
   const providers = useAiProviders(active.id, can('content.create'))
+  const savedReplies = useQuery({
+    queryKey: ['workspaces', active.id, 'inbox', 'saved-replies'],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/workspaces/{workspaceId}/inbox/saved-replies', {
+          params: { path: { workspaceId: active.id } },
+        }),
+      ).data,
+  })
+  const canModerate = can('inbox.moderate')
   const path = { params: { path: { workspaceId: active.id, conversationId: id } } }
   const conversation = useQuery({
     queryKey: inboxKeys.detail(active.id, id),
@@ -357,6 +367,40 @@ function ConversationView({ id, onSent }: { id: string; onSent: () => void }) {
       <FormAlert error={act.error ?? suggest.error} />
 
       <div className="flex flex-col gap-2 border-t border-border pt-4">
+        {c.pending_draft && (
+          <Notice tone="info">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <strong>{t('inbox.pendingDraftTitle')}:</strong> {c.pending_draft.body} (
+                {t('inbox.pendingDraftBy', { name: c.pending_draft.author_name })})
+              </span>
+              {canModerate && (
+                <Button size="sm" variant="ghost" onClick={() => setText(c.pending_draft!.body)}>
+                  {t('inbox.usePendingDraft')}
+                </Button>
+              )}
+            </div>
+          </Notice>
+        )}
+        {(savedReplies.data?.length ?? 0) > 0 && (
+          <div className="max-w-xs">
+            <NativeSelect
+              label={t('inbox.savedReplies.label')}
+              value=""
+              onChange={(e) => {
+                const chosen = savedReplies.data?.find((r) => r.id === e.target.value)
+                if (chosen) setText(chosen.body)
+              }}
+              options={[
+                { value: '', label: t('inbox.savedReplies.choose') },
+                ...(savedReplies.data ?? []).map((r) => ({
+                  value: r.id,
+                  label: r.shortcut ? `${r.title} (/${r.shortcut})` : r.title,
+                })),
+              ]}
+            />
+          </div>
+        )}
         <TextArea
           label={t('inbox.reply')}
           rows={3}
@@ -395,43 +439,73 @@ function ConversationView({ id, onSent }: { id: string; onSent: () => void }) {
           <p className="text-sm text-danger">{suggestion.data.error?.message}</p>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="primary"
-            loading={act.isPending}
-            unavailableReason={
-              !c.can_reply
-                ? (c.reply_unavailable_reason ?? t('inbox.cantReply'))
-                : reply.trim() === ''
-                  ? t('inbox.writeFirst')
-                  : undefined
-            }
-            onClick={() =>
-              act.mutate(
-                async () =>
-                  unwrap(
-                    await api.POST('/workspaces/{workspaceId}/inbox/{conversationId}/reply', {
-                      ...path,
-                      body: { body: reply.trim() },
-                    }),
-                  ),
-                {
-                  onSuccess: (data) => {
-                    setText(null)
-                    // Keep it open even though it leaves the Open list, and confirm what happened.
-                    onSent()
-                    const out = data.messages[data.messages.length - 1]
-                    notify(
-                      out?.status === 'sent'
-                        ? { title: t('inbox.sent'), tone: 'success' }
-                        : { title: t('inbox.notSent'), tone: 'danger' },
-                    )
+          {canModerate ? (
+            <Button
+              variant="primary"
+              loading={act.isPending}
+              unavailableReason={
+                !c.can_reply
+                  ? (c.reply_unavailable_reason ?? t('inbox.cantReply'))
+                  : reply.trim() === ''
+                    ? t('inbox.writeFirst')
+                    : undefined
+              }
+              onClick={() =>
+                act.mutate(
+                  async () =>
+                    unwrap(
+                      await api.POST('/workspaces/{workspaceId}/inbox/{conversationId}/reply', {
+                        ...path,
+                        body: { body: reply.trim() },
+                      }),
+                    ),
+                  {
+                    onSuccess: (data) => {
+                      setText(null)
+                      // Keep it open even though it leaves the Open list, and confirm what happened.
+                      onSent()
+                      const out = data.messages[data.messages.length - 1]
+                      notify(
+                        out?.status === 'sent'
+                          ? { title: t('inbox.sent'), tone: 'success' }
+                          : { title: t('inbox.notSent'), tone: 'danger' },
+                      )
+                    },
                   },
-                },
-              )
-            }
-          >
-            {unconfirmed ? t('inbox.retrySame') : t('inbox.send')}
-          </Button>
+                )
+              }
+            >
+              {unconfirmed ? t('inbox.retrySame') : t('inbox.send')}
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              loading={act.isPending}
+              unavailableReason={reply.trim() === '' ? t('inbox.writeFirst') : undefined}
+              onClick={() =>
+                act.mutate(
+                  async () =>
+                    unwrap(
+                      await api.POST(
+                        '/workspaces/{workspaceId}/inbox/{conversationId}/submit-draft',
+                        {
+                          ...path,
+                          body: { body: reply.trim() },
+                        },
+                      ),
+                    ),
+                  {
+                    onSuccess: () => {
+                      setText(null)
+                      notify({ title: t('inbox.draftSubmitted'), tone: 'success' })
+                    },
+                  },
+                )
+              }
+            >
+              {t('inbox.submitDraft')}
+            </Button>
+          )}
           {can('content.create') && (
             <Button
               icon={<Sparkles aria-hidden className="size-4" />}

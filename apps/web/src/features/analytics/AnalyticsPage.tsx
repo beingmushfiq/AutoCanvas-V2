@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { ChartColumn, Download } from 'lucide-react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { ChartColumn, Download, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -15,6 +15,7 @@ import { NativeSelect } from '../../components/ui/NativeSelect.tsx'
 import { Notice } from '../../components/ui/Notice.tsx'
 import { api, ApiError, unwrap } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
+import { useAiProviders } from '../ai/aiApi.ts'
 import { useActiveBrand } from '../brands/activeBrand.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 
@@ -39,9 +40,44 @@ export function AnalyticsPage() {
   const { active: brand } = useActiveBrand()
   const [days, setDays] = useState(30)
   const [period] = useState(() => ({ 7: range(7), 30: range(30), 90: range(90) }))
+  const [insightJobId, setInsightJobId] = useState<string | null>(null)
   const { from, to } = period[days as 7 | 30 | 90]
   const query = { from, to, brand_id: brand?.id }
   const nf = new Intl.NumberFormat(i18n.language)
+  const providers = useAiProviders(active.id, can('content.create'))
+
+  const requestInsights = useMutation({
+    mutationFn: async () => {
+      const provider = providers.data?.find(
+        (p) => p.managed.available || (p.byok.key && p.byok.key.status !== 'invalid'),
+      )
+      return unwrap(
+        await api.POST('/workspaces/{workspaceId}/analytics/insights', {
+          params: { path: { workspaceId: active.id } },
+          body: {
+            brand_id: brand?.id ?? '',
+            from,
+            to,
+            provider: provider?.key ?? 'simulated',
+            billing_mode: 'auto',
+          },
+        }),
+      ).data
+    },
+    onSuccess: (d) => setInsightJobId(d.generation_id),
+  })
+  const insightJob = useQuery({
+    queryKey: ['workspaces', active.id, 'ai', 'generation', insightJobId],
+    enabled: insightJobId !== null,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/workspaces/{workspaceId}/ai/generations/{aiGenerationId}', {
+          params: { path: { workspaceId: active.id, aiGenerationId: insightJobId ?? '' } },
+        }),
+      ).data,
+    refetchInterval: (q) =>
+      q.state.data?.status === 'completed' || q.state.data?.status === 'failed' ? false : 1500,
+  })
 
   const overview = useQuery({
     queryKey: ['workspaces', active.id, 'analytics', 'overview', query],
@@ -88,6 +124,21 @@ export function AnalyticsPage() {
                 }))}
               />
             </div>
+            {can('content.create') && (
+              <Button
+                icon={<Sparkles aria-hidden className="size-4" />}
+                loading={
+                  requestInsights.isPending ||
+                  (insightJobId !== null &&
+                    insightJob.data?.status !== 'completed' &&
+                    insightJob.data?.status !== 'failed')
+                }
+                unavailableReason={!brand ? t('analytics.insights.needBrand') : undefined}
+                onClick={() => requestInsights.mutate()}
+              >
+                {t('analytics.insights.button')}
+              </Button>
+            )}
             {can('analytics.export') ? (
               <Button asChild>
                 <a href={exportUrl} download>
@@ -110,6 +161,27 @@ export function AnalyticsPage() {
       <div className="mb-5">
         <Notice>{t('analytics.basis', { from, to })}</Notice>
       </div>
+
+      {insightJobId && (
+        <div className="mb-5">
+          <Card title={t('analytics.insights.title')}>
+            {insightJob.data?.status === 'completed' ? (
+              <div className="flex flex-col gap-2">
+                {insightJob.data.outputs.map((o) => (
+                  <p key={o.id} className="text-sm whitespace-pre-wrap">
+                    {o.text}
+                  </p>
+                ))}
+                <p className="text-xs text-fg-muted">{t('analytics.insights.note')}</p>
+              </div>
+            ) : insightJob.data?.status === 'failed' ? (
+              <p className="text-sm text-danger">{insightJob.data.error?.message}</p>
+            ) : (
+              <p className="text-sm text-fg-muted">{t('analytics.insights.generating')}</p>
+            )}
+          </Card>
+        </div>
+      )}
 
       {overview.isPending && <LoadingState />}
       {overview.isError && (

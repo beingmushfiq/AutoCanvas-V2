@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Automation\Http\Controllers;
 
+use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Automation\Application\AutomationService;
 use App\Modules\Automation\Application\Catalog;
 use App\Modules\Automation\Application\Recipes;
@@ -11,6 +12,7 @@ use App\Modules\Automation\Application\RunExecutor;
 use App\Modules\Automation\Domain\Workflow;
 use App\Modules\Automation\Domain\WorkflowRun;
 use App\Modules\Automation\Domain\WorkflowStep;
+use App\Modules\SocialConnections\Application\SecretVault;
 use App\Modules\SocialConnections\Domain\SocialAccount;
 use App\Modules\Tenancy\Application\WorkspaceContext;
 use App\Modules\Tenancy\Domain\Workspace;
@@ -18,6 +20,7 @@ use App\Shared\Http\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 final class AutomationController
 {
@@ -157,6 +160,45 @@ final class AutomationController
         $this->automation->setAccountPaused($ctx, $socialAccount, (bool) $request->validate(['paused' => ['required', 'boolean']])['paused']);
 
         return $this->overview($ctx);
+    }
+
+    public function rotateWebhookSecret(Workspace $workspace, Workflow $workflow, SecretVault $vault): JsonResponse
+    {
+        $secret = 'whsec_'.Str::random(32);
+        $workflow->forceFill(['webhook_secret_encrypted' => $vault->encrypt($secret)])->save();
+
+        return new JsonResponse(['data' => [
+            'secret' => $secret,
+            'webhook_url' => url("/api/v1/automation/webhooks/{$workflow->id}"),
+        ]]);
+    }
+
+    /** Public HMAC-SHA256 verified trigger for webhook.received workflows. */
+    public function webhook(Request $request, string $workflowId, SecretVault $vault, AutomationEvents $events): JsonResponse
+    {
+        $workflow = Workflow::query()->whereKey($workflowId)->with('currentVersion')->first();
+        if ($workflow === null || $workflow->status !== 'active' || $workflow->webhook_secret_encrypted === null) {
+            throw new ApiException('not_found', 'Not found.', 404);
+        }
+        $secret = $vault->decrypt($workflow->webhook_secret_encrypted);
+        $raw = (string) $request->getContent();
+        $sig = (string) $request->header('X-AutoCanvas-Signature', '');
+        $expected = hash_hmac('sha256', $raw, $secret);
+        if ($sig === '' || ! hash_equals($expected, $sig)) {
+            return new JsonResponse(['error' => ['code' => 'webhook.invalid_signature', 'message' => 'Invalid webhook signature.']], 401);
+        }
+        $payload = json_decode($raw, true);
+        if (! is_array($payload)) {
+            $payload = [];
+        }
+        $eventKey = (string) ($request->header('X-Webhook-Id') ?: hash('sha256', $raw));
+        // Untrusted webhook payload is stripped to plain text title/text fields only.
+        $events->start($workflow, 'webhook.received', 'webhook:'.$eventKey, [
+            'title' => mb_substr(strip_tags((string) ($payload['title'] ?? 'Webhook event')), 0, 200),
+            'text' => mb_substr(strip_tags((string) ($payload['text'] ?? '')), 0, 2000),
+        ], false);
+
+        return new JsonResponse(['accepted' => true], 202);
     }
 
     private function authorizeDecision(WorkspaceContext $ctx, WorkflowStep $step): void

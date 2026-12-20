@@ -9,6 +9,7 @@ use App\Modules\Inbox\Application\InboxService;
 use App\Modules\Inbox\Application\InboxSyncer;
 use App\Modules\Inbox\Domain\InboxConversation;
 use App\Modules\Inbox\Domain\InboxMessage;
+use App\Modules\Inbox\Domain\InboxSavedReply;
 use App\Modules\Inbox\Jobs\SyncAccountStream;
 use App\Modules\SocialConnections\Application\AccountStreamSync;
 use App\Modules\SocialConnections\Application\CapabilityGuard;
@@ -19,6 +20,7 @@ use App\Shared\Http\CursorPage;
 use App\Shared\Http\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -84,6 +86,55 @@ final class InboxController
         $this->inbox->saveDraft($ctx, $inboxConversation, $text);
 
         return new JsonResponse(['data' => $this->detail($inboxConversation->refresh())]);
+    }
+
+    public function submitDraft(Request $request, WorkspaceContext $ctx, Workspace $workspace, InboxConversation $inboxConversation): JsonResponse
+    {
+        $text = (string) $request->validate(['body' => ['required', 'string', 'min:1', 'max:2000']])['body'];
+        $this->inbox->submitDraftForApproval($ctx, $inboxConversation, trim($text));
+
+        return new JsonResponse(['data' => $this->detail($inboxConversation->refresh())]);
+    }
+
+    public function savedReplies(WorkspaceContext $ctx): JsonResponse
+    {
+        $rows = InboxSavedReply::query()->where('workspace_id', $ctx->workspace->id)->orderBy('title')->get();
+
+        return new JsonResponse(['data' => $rows->map(fn (InboxSavedReply $r) => self::savedReply($r))->all()]);
+    }
+
+    public function storeSavedReply(Request $request, WorkspaceContext $ctx): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:1', 'max:100'],
+            'shortcut' => ['nullable', 'string', 'max:40'],
+            'body' => ['required', 'string', 'min:1', 'max:2000'],
+        ]);
+        $row = InboxSavedReply::query()->create($data + [
+            'workspace_id' => $ctx->workspace->id,
+            'created_by' => $ctx->user->id,
+        ]);
+
+        return new JsonResponse(['data' => self::savedReply($row)], 201);
+    }
+
+    public function updateSavedReply(Request $request, Workspace $workspace, InboxSavedReply $savedReply): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['sometimes', 'string', 'min:1', 'max:100'],
+            'shortcut' => ['sometimes', 'nullable', 'string', 'max:40'],
+            'body' => ['sometimes', 'string', 'min:1', 'max:2000'],
+        ]);
+        $savedReply->fill($data)->save();
+
+        return new JsonResponse(['data' => self::savedReply($savedReply->refresh())]);
+    }
+
+    public function destroySavedReply(Workspace $workspace, InboxSavedReply $savedReply): Response
+    {
+        $savedReply->delete();
+
+        return response()->noContent();
     }
 
     public function send(Request $request, WorkspaceContext $ctx, Workspace $workspace, InboxConversation $inboxConversation): JsonResponse
@@ -165,17 +216,36 @@ final class InboxController
     {
         $c->load(['account', 'assignee', 'messages']);
         $draft = $c->messages->firstWhere('status', 'draft');
+        $pending = $c->messages->where('status', 'pending_approval')->last();
         $replyReason = $this->guard->reason($c->account, 'comments.reply');
 
         return self::summary($c, $c->messages->where('direction', 'in')->last()) + [
             'post' => ['url' => $c->post_url, 'excerpt' => $c->post_excerpt],
-            'messages' => $c->messages->where('status', '!=', 'draft')->values()->map(fn (InboxMessage $m) => [
+            'messages' => $c->messages->whereNotIn('status', ['draft', 'pending_approval'])->values()->map(fn (InboxMessage $m) => [
                 'id' => $m->id, 'direction' => $m->direction, 'author_name' => $m->author_name, 'body' => $m->body,
                 'status' => $m->status, 'error' => $m->error, 'occurred_at' => $m->occurred_at->toIso8601String(),
             ])->all(),
             'draft' => $draft?->body,
+            'pending_draft' => $pending === null ? null : [
+                'id' => $pending->id,
+                'body' => $pending->body,
+                'author_name' => $pending->author_name,
+                'occurred_at' => $pending->occurred_at->toIso8601String(),
+            ],
             'can_reply' => $replyReason === null,
             'reply_unavailable_reason' => $replyReason,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function savedReply(InboxSavedReply $r): array
+    {
+        return [
+            'id' => $r->id,
+            'title' => $r->title,
+            'shortcut' => $r->shortcut,
+            'body' => $r->body,
+            'created_at' => $r->created_at->toIso8601String(),
         ];
     }
 }
