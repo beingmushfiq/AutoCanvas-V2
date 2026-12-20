@@ -64,7 +64,15 @@ function generation(overrides: Partial<AiGeneration> = {}): AiGeneration {
       {
         id: 'o-1',
         text: 'Cold brew is back at Northwind.',
-        issues: [{ code: 'avoided_term', message: 'Uses “cheap”, which the brand avoids.' }],
+        moderation_status: 'warning',
+        issues: [
+          {
+            code: 'avoided_term',
+            message: 'Uses “cheap”, which the brand avoids.',
+            severity: 'warn',
+            category: 'brand_voice',
+          },
+        ],
       },
     ],
     requested_by: 'Test Person',
@@ -82,6 +90,7 @@ const credits = (entries: unknown = null) => ({
       credit_usd: 0.001,
       period: '2026-12',
       resets_at: '2027-01-01T00:00:00Z',
+      low_credit_threshold: null,
       entries,
     },
   },
@@ -102,6 +111,28 @@ const studioRoutes = {
     },
   },
   'GET /workspaces/:id/ai/providers': { body: { data: providers } },
+  'GET /workspaces/:id/ai/image-providers': {
+    body: {
+      data: [
+        {
+          key: 'simulated',
+          name: 'Simulated AI Image',
+          is_simulated: true,
+          model: 'simulated-image-v1',
+          sizes: ['1024x1024', '1024x1536', '1536x1024'],
+          price: {
+            usd_per_image_micros: 40000,
+            source: 'AutoCanvas simulation',
+            verified_at: '2026-12-20',
+          },
+          credits_per_image: 40,
+          managed: { available: true, reason: null },
+          byok: { supported: false, key: null },
+        },
+      ],
+    },
+  },
+  'GET /workspaces/:id/ai/images': { body: { data: [] } },
   'GET /workspaces/:id/ai/credits': credits(),
 }
 
@@ -175,6 +206,39 @@ describe('AI studio', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/content/new'))
     expect(await screen.findByLabelText('Post text')).toHaveValue('Cold brew is back at Northwind.')
     expect(screen.getByLabelText('Internal title')).toHaveValue('AI draft: Announce cold brew')
+  })
+
+  it('shows blocked moderation status and supports switching to images tab', async () => {
+    mockApi({
+      ...studioRoutes,
+      'GET /workspaces/:id/ai/generations': {
+        body: {
+          data: [
+            generation({
+              outputs: [
+                {
+                  id: 'o-b',
+                  text: 'Blocked text example.',
+                  moderation_status: 'blocked',
+                  issues: [
+                    {
+                      code: 'moderation_flagged',
+                      message: 'Flagged by safety moderation.',
+                      severity: 'block',
+                      category: 'moderation',
+                    },
+                  ],
+                },
+              ],
+            }),
+          ],
+        },
+      },
+    })
+    const { user } = renderApp('/ai-studio')
+    expect(await screen.findByText('Blocked by policy')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Images' }))
+    expect(await screen.findByLabelText('Image prompt')).toBeInTheDocument()
   })
 
   it('has no detectable accessibility violations', async () => {

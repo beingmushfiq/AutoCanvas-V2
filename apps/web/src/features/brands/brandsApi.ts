@@ -59,6 +59,9 @@ export function emptyProfile(): Required<ProfileData> {
     mission: '',
     goals: [],
     audience_summary: '',
+    colors: { primary: null, secondary: null, accent: null },
+    fonts: { heading: null, body: null },
+    location: { country: null, region: null, city: null },
     voice: {
       tone: [],
       guidelines: '',

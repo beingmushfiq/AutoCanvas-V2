@@ -476,6 +476,7 @@
         "inbox.assigned": "A conversation is assigned to you",
         "automation.approval_needed": "An automation needs your decision",
         "billing.payment_failed": "Billing problems (failed payments, suspension)",
+        "billing.low_credits": "Low AI credit alerts",
         "ugc.update": "UGC: updates on campaigns you create for",
         "ugc.submission": "UGC: new submissions and creator replies",
         "ugc.rights_expiring": "UGC: licences ending soon",
@@ -604,6 +605,7 @@
       "onePerLine": "One per line.",
       "remove": "Remove {{item}}",
       "sections": {
+        "identity": "Colors, fonts and location",
         "positioning": "Positioning and goals",
         "voice": "Voice and tone",
         "audiences": "Audiences",
@@ -613,6 +615,15 @@
         "competitors": "Competitors and references"
       },
       "positioning": "Positioning",
+      "colorsPrimary": "Primary color (hex)",
+      "colorsSecondary": "Secondary color (hex)",
+      "colorsAccent": "Accent color (hex)",
+      "hexHint": "Format: #RRGGBB",
+      "fontHeading": "Heading font",
+      "fontBody": "Body font",
+      "locationCountry": "Country",
+      "locationRegion": "Region / state",
+      "locationCity": "City",
       "positioningHint": "What the brand offers, for whom, and why it's different.",
       "mission": "Mission",
       "goals": "Goals",
@@ -1079,6 +1090,18 @@
       "learnedBody_other": "You’ve given feedback on {{count}} posts.",
       "reset": "Reset personalization",
       "confirmReset": "Forget your feedback and topics? Hidden posts will come back."
+    },
+    "views": {
+      "label": "Saved views",
+      "none": "Default feed",
+      "save": "Save view",
+      "saveTitle": "Save current filters",
+      "name": "View name",
+      "namePlaceholder": "e.g. Last week articles",
+      "delete": "Delete view",
+      "saved": "Saved view added.",
+      "deleted": "Saved view deleted.",
+      "apply": "Apply"
     }
   },
   "discover": {
@@ -1106,14 +1129,50 @@
       "copy": "Post copy",
       "ideas": "Post ideas",
       "rewrite": "Rewrite a draft",
+      "research": "Research brief",
+      "strategy": "Campaign strategy",
+      "translation": "Translate & adapt",
       "reply": "Comment reply",
       "ugc_script": "UGC creator brief",
       "site_plan": "Website plan",
       "review_reply": "Review reply"
     },
+    "tabs": {
+      "text": "Text & strategy",
+      "images": "Images"
+    },
     "instructions": "Instructions",
     "instructionsHint": "What the post is about, who it’s for, and anything to include or avoid.",
     "draft": "Draft to rewrite",
+    "sourceText": "Text to translate",
+    "targetLanguage": "Target language",
+    "targetLanguageHint": "e.g. Bangla, Banglish, English, Spanish",
+    "needTargetLanguage": "Specify a target language",
+    "moderation": {
+      "clean": "Checks passed",
+      "warning": "Review warnings",
+      "blocked": "Blocked by policy"
+    },
+    "images": {
+      "prompt": "Image prompt",
+      "promptHint": "Describe the subject, style, composition, and brand vibe.",
+      "size": "Size",
+      "generate": "Generate image",
+      "emptyTitle": "No images generated yet",
+      "emptyBody": "Generated images are saved directly to your Media Library with a synthetic disclosure.",
+      "needPrompt": "Write a short image prompt first",
+      "price": "Provider price: ${{usd}} per image (checked {{date}}).",
+      "credits": "Uses AutoCanvas credits: {{count}} credits reserved and charged on success.",
+      "disclosure": "Disclosure",
+      "openLibrary": "Open in Media Library",
+      "processing": "Processing thumbnail…",
+      "status": {
+        "queued": "Queued",
+        "running": "Generating",
+        "completed": "Ready",
+        "failed": "Failed"
+      }
+    },
     "variants": "Options",
     "sources": "Use saved posts as sources (up to 5)",
     "noSaved": "Save posts in the Social Hub to use them as sources.",
@@ -1181,6 +1240,11 @@
     "settings": {
       "credits": "AI credits",
       "creditsNote": "One credit is worth ${{value}}. Trial credits reset on {{date}}; unused credits don’t carry over.",
+      "alertTitle": "Low-credit alert",
+      "alertLabel": "Alert when balance drops to or below",
+      "alertHint": "Sent at most once per calendar month to billing and workspace managers. Leave blank to turn off.",
+      "alertSave": "Save threshold",
+      "alertSaved": "Low-credit alert updated.",
       "ledger": "Credit history",
       "when": "When",
       "entry": "Entry",

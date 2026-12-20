@@ -391,6 +391,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::post('ai/generations', [AiController::class, 'store'])->middleware(['permission:content.create', 'throttle:ai-generations'])->name('ai.generations.store');
             Route::get('ai/generations/{aiGeneration}', [AiController::class, 'show'])->whereUuid('aiGeneration')->middleware('permission:content.create')->name('ai.generations.show');
             Route::get('ai/credits', [AiController::class, 'credits'])->middleware('permission:workspace.view')->name('ai.credits');
+            Route::put('ai/credits/alert', [AiController::class, 'updateCreditAlert'])->middleware('permission:workspace.manage')->name('ai.credits.alert');
+            Route::get('ai/image-providers', [AiController::class, 'imageProviders'])->middleware('permission:content.create')->name('ai.image-providers');
+            Route::get('ai/images', [AiController::class, 'images'])->middleware('permission:content.create')->name('ai.images.index');
+            Route::post('ai/images', [AiController::class, 'storeImage'])->middleware(['permission:content.create', 'throttle:ai-generations'])->name('ai.images.store');
+            Route::get('ai/images/{aiImage}', [AiController::class, 'showImage'])->whereUuid('aiImage')->middleware('permission:content.create')->name('ai.images.show');
             Route::put('ai/keys/{provider}', [AiController::class, 'saveKey'])->where('provider', '[a-z_]{2,40}')->middleware(['permission:connection.manage', 'throttle:ai-keys'])->name('ai.keys.save');
             Route::post('ai/keys/{provider}/test', [AiController::class, 'testKey'])->where('provider', '[a-z_]{2,40}')->middleware(['permission:connection.manage', 'throttle:ai-keys'])->name('ai.keys.test');
             Route::delete('ai/keys/{provider}', [AiController::class, 'deleteKey'])->where('provider', '[a-z_]{2,40}')->middleware('permission:connection.manage')->name('ai.keys.delete');

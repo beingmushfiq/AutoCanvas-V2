@@ -10,7 +10,9 @@ import { Card } from '../../components/ui/Card.tsx'
 import { FormAlert } from '../../components/ui/FormAlert.tsx'
 import { NativeSelect } from '../../components/ui/NativeSelect.tsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
+import { Tabs } from '../../components/ui/Tabs.tsx'
 import { TextArea } from '../../components/ui/TextArea.tsx'
+import { TextField } from '../../components/ui/TextField.tsx'
 import { api, unwrap } from '../../lib/api.ts'
 import { cn } from '../../lib/cn.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
@@ -25,10 +27,13 @@ import {
   useAiProviders,
   type AiGenerationRequest,
 } from './aiApi.ts'
+import { AiImagesPanel } from './AiImagesPanel.tsx'
 import { GenerationResult } from './GenerationResult.tsx'
 
 type Task = AiGenerationRequest['task_type']
 type Mode = AiGenerationRequest['billing_mode']
+
+const STUDIO_TASKS: Task[] = ['copy', 'ideas', 'rewrite', 'research', 'strategy', 'translation']
 
 /** AI Studio (Design.md §4.5): brief on the left, results on the right. */
 export function AiStudioPage() {
@@ -46,8 +51,10 @@ export function AiStudioPage() {
   // Brands load after the page; until someone picks one, follow the active brand.
   const brandId = brandChoice || activeBrand?.id || brands[0]?.id || ''
   const [task, setTask] = useState<Task>('copy')
+  const [studioTab, setStudioTab] = useState<'text' | 'images'>('text')
   const [instructions, setInstructions] = useState('')
   const [draft, setDraft] = useState('')
+  const [targetLanguage, setTargetLanguage] = useState('Bangla')
   const [variants, setVariants] = useState(3)
   const [provider, setProvider] = useState('')
   const [mode, setMode] = useState<Mode>('auto')
@@ -82,7 +89,8 @@ export function AiStudioPage() {
             task_type: task,
             brand_id: brandId,
             instructions,
-            draft: task === 'rewrite' ? draft : null,
+            draft: task === 'rewrite' || task === 'translation' ? draft : null,
+            target_language: task === 'translation' ? targetLanguage.trim() || null : null,
             variants,
             provider: chosen?.key ?? '',
             billing_mode: mode,
@@ -113,11 +121,13 @@ export function AiStudioPage() {
     ? t('content.chooseBrand')
     : instructions.trim().length < 3
       ? t('ai.needInstructions')
-      : task === 'rewrite' && draft.trim() === ''
+      : (task === 'rewrite' || task === 'translation') && draft.trim() === ''
         ? t('ai.needDraft')
-        : !can('content.create')
-          ? t('ai.noPermission')
-          : undefined
+        : task === 'translation' && targetLanguage.trim() === ''
+          ? t('ai.needTargetLanguage')
+          : !can('content.create')
+            ? t('ai.noPermission')
+            : undefined
 
   const toggle = (ids: string[], id: string, max: number) =>
     ids.includes(id) ? ids.filter((x) => x !== id) : ids.length < max ? [...ids, id] : ids
@@ -142,175 +152,206 @@ export function AiStudioPage() {
           ) : undefined
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[24rem_minmax(0,1fr)]">
-        <Card title={t('ai.brief')}>
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <NativeSelect
-              label={t('content.brand')}
-              value={brandId}
-              onChange={(e) => {
-                setBrandId(e.target.value)
-                setDestinations([])
-              }}
-              options={[
-                { value: '', label: t('content.chooseBrand') },
-                ...brands.map((b) => ({ value: b.id, label: b.name })),
-              ]}
-            />
-            <NativeSelect
-              label={t('ai.taskLabel')}
-              value={task}
-              onChange={(e) => setTask(e.target.value as Task)}
-              options={(['copy', 'ideas', 'rewrite'] as const).map((k) => ({
-                value: k,
-                label: t(`ai.task.${k}`),
-              }))}
-            />
-            <TextArea
-              label={t('ai.instructions')}
-              hint={t('ai.instructionsHint')}
-              rows={4}
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              maxLength={4000}
-            />
-            {task === 'rewrite' && (
-              <TextArea
-                label={t('ai.draft')}
-                rows={4}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                maxLength={5000}
-              />
-            )}
-            <NativeSelect
-              label={t('ai.variants')}
-              value={String(variants)}
-              onChange={(e) => setVariants(Number(e.target.value))}
-              options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))}
-            />
-
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-sm font-medium">{t('ai.sources')}</legend>
-              {savedItems.length === 0 ? (
-                <p className="text-xs text-fg-muted">{t('ai.noSaved')}</p>
-              ) : (
-                savedItems.slice(0, 12).map((item) => (
-                  <label key={item.id} className="flex items-start gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 size-4 accent-(--accent)"
-                      checked={sources.includes(item.id)}
-                      onChange={() => setSources((s) => toggle(s, item.id, 5))}
+      <Tabs
+        label={t('nav.modules.aiStudio.label')}
+        value={studioTab}
+        onValueChange={(v) => setStudioTab(v as 'text' | 'images')}
+        tabs={[
+          {
+            value: 'text',
+            label: t('ai.tabs.text'),
+            content: (
+              <div className="grid gap-6 lg:grid-cols-[24rem_minmax(0,1fr)]">
+                <Card title={t('ai.brief')}>
+                  <form onSubmit={submit} className="flex flex-col gap-4">
+                    <NativeSelect
+                      label={t('content.brand')}
+                      value={brandId}
+                      onChange={(e) => {
+                        setBrandId(e.target.value)
+                        setDestinations([])
+                      }}
+                      options={[
+                        { value: '', label: t('content.chooseBrand') },
+                        ...brands.map((b) => ({ value: b.id, label: b.name })),
+                      ]}
                     />
-                    <span className="line-clamp-2">{item.title ?? item.text_excerpt}</span>
-                  </label>
-                ))
-              )}
-            </fieldset>
-
-            {(accounts.data?.length ?? 0) > 0 && (
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1 text-sm font-medium">{t('ai.fitFor')}</legend>
-                {accounts.data?.map((a) => (
-                  <label key={a.id} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-(--accent)"
-                      checked={destinations.includes(a.id)}
-                      onChange={() => setDestinations((d) => toggle(d, a.id, 10))}
+                    <NativeSelect
+                      label={t('ai.taskLabel')}
+                      value={task}
+                      onChange={(e) => setTask(e.target.value as Task)}
+                      options={STUDIO_TASKS.map((k) => ({
+                        value: k,
+                        label: t(`ai.task.${k}`),
+                      }))}
                     />
-                    {a.display_name}
-                  </label>
-                ))}
-              </fieldset>
-            )}
+                    <TextArea
+                      label={t('ai.instructions')}
+                      hint={t('ai.instructionsHint')}
+                      rows={4}
+                      value={instructions}
+                      onChange={(e) => setInstructions(e.target.value)}
+                      maxLength={4000}
+                    />
+                    {(task === 'rewrite' || task === 'translation') && (
+                      <TextArea
+                        label={task === 'translation' ? t('ai.sourceText') : t('ai.draft')}
+                        rows={4}
+                        value={draft}
+                        onChange={(e) => setDraft(e.target.value)}
+                        maxLength={5000}
+                      />
+                    )}
+                    {task === 'translation' && (
+                      <TextField
+                        label={t('ai.targetLanguage')}
+                        hint={t('ai.targetLanguageHint')}
+                        value={targetLanguage}
+                        onChange={(e) => setTargetLanguage(e.target.value)}
+                        maxLength={60}
+                      />
+                    )}
+                    <NativeSelect
+                      label={t('ai.variants')}
+                      value={String(variants)}
+                      onChange={(e) => setVariants(Number(e.target.value))}
+                      options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))}
+                    />
 
-            <NativeSelect
-              label={t('ai.provider')}
-              value={chosen?.key ?? ''}
-              onChange={(e) => setProvider(e.target.value)}
-              options={providerList.map((p) => ({
-                value: p.key,
-                label: p.is_simulated
-                  ? t('ai.simulatedOption', { name: p.name })
-                  : `${p.name}${p.model ? ` · ${p.model}` : ''}`,
-              }))}
-            />
-            <NativeSelect
-              label={t('ai.payWith')}
-              value={mode}
-              onChange={(e) => setMode(e.target.value as Mode)}
-              options={(['auto', 'managed', 'byok'] as const).map((m) => ({
-                value: m,
-                label: t(`ai.mode.${m}`),
-              }))}
-            />
-            {routeNote && <p className="text-xs text-fg-muted">{routeNote}</p>}
-            {chosen?.price && (
-              <p className="text-xs text-fg-muted">
-                {t('ai.price', {
-                  input: chosen.price.input_usd_per_mtok,
-                  output: chosen.price.output_usd_per_mtok,
-                  date: chosen.price.verified_at,
-                })}
-              </p>
-            )}
-            <FormAlert error={generate.error} />
-            <Button
-              type="submit"
-              variant="primary"
-              icon={<Sparkles aria-hidden className="size-4" />}
-              loading={generate.isPending}
-              unavailableReason={reason}
-            >
-              {t('ai.generate')}
-            </Button>
-          </form>
-        </Card>
-
-        <div className="flex min-w-0 flex-col gap-5">
-          {selected ? (
-            <GenerationResult generation={selected} />
-          ) : (
-            <EmptyState icon={Sparkles} title={t('ai.emptyTitle')} body={t('ai.emptyBody')} />
-          )}
-          {list.length > 1 && (
-            <Card title={t('ai.history')}>
-              <ul className="flex flex-col divide-y divide-border">
-                {list.map((g) => (
-                  <li key={g.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(g.id)}
-                      aria-current={g.id === selected?.id ? 'true' : undefined}
-                      className={cn(
-                        'flex w-full items-center justify-between gap-3 py-2 text-start text-sm hover:text-accent',
-                        g.id === selected?.id && 'font-medium',
+                    <fieldset className="flex flex-col gap-2">
+                      <legend className="mb-1 text-sm font-medium">{t('ai.sources')}</legend>
+                      {savedItems.length === 0 ? (
+                        <p className="text-xs text-fg-muted">{t('ai.noSaved')}</p>
+                      ) : (
+                        savedItems.slice(0, 12).map((item) => (
+                          <label key={item.id} className="flex items-start gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              className="mt-0.5 size-4 accent-accent"
+                              checked={sources.includes(item.id)}
+                              onChange={() => setSources((s) => toggle(s, item.id, 5))}
+                            />
+                            <span className="line-clamp-2">{item.title ?? item.text_excerpt}</span>
+                          </label>
+                        ))
                       )}
+                    </fieldset>
+
+                    {(accounts.data?.length ?? 0) > 0 && (
+                      <fieldset className="flex flex-col gap-2">
+                        <legend className="mb-1 text-sm font-medium">{t('ai.fitFor')}</legend>
+                        {accounts.data?.map((a) => (
+                          <label key={a.id} className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              className="size-4 accent-accent"
+                              checked={destinations.includes(a.id)}
+                              onChange={() => setDestinations((d) => toggle(d, a.id, 10))}
+                            />
+                            {a.display_name}
+                          </label>
+                        ))}
+                      </fieldset>
+                    )}
+
+                    <NativeSelect
+                      label={t('ai.provider')}
+                      value={chosen?.key ?? ''}
+                      onChange={(e) => setProvider(e.target.value)}
+                      options={providerList.map((p) => ({
+                        value: p.key,
+                        label: p.is_simulated
+                          ? t('ai.simulatedOption', { name: p.name })
+                          : `${p.name}${p.model ? ` · ${p.model}` : ''}`,
+                      }))}
+                    />
+                    <NativeSelect
+                      label={t('ai.payWith')}
+                      value={mode}
+                      onChange={(e) => setMode(e.target.value as Mode)}
+                      options={(['auto', 'managed', 'byok'] as const).map((m) => ({
+                        value: m,
+                        label: t(`ai.mode.${m}`),
+                      }))}
+                    />
+                    {routeNote && <p className="text-xs text-fg-muted">{routeNote}</p>}
+                    {chosen?.price && (
+                      <p className="text-xs text-fg-muted">
+                        {t('ai.price', {
+                          input: chosen.price.input_usd_per_mtok,
+                          output: chosen.price.output_usd_per_mtok,
+                          date: chosen.price.verified_at,
+                        })}
+                      </p>
+                    )}
+                    <FormAlert error={generate.error} />
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      icon={<Sparkles aria-hidden className="size-4" />}
+                      loading={generate.isPending}
+                      unavailableReason={reason}
                     >
-                      <span className="truncate">
-                        {t(`ai.task.${g.task_type}`)} · {g.instructions}
-                      </span>
-                      <StatusBadge
-                        tone={
-                          g.status === 'completed'
-                            ? 'success'
-                            : g.status === 'failed'
-                              ? 'danger'
-                              : 'pending'
-                        }
-                      >
-                        {t(`ai.status.${g.status}`)}
-                      </StatusBadge>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-        </div>
-      </div>
+                      {t('ai.generate')}
+                    </Button>
+                  </form>
+                </Card>
+
+                <div className="flex min-w-0 flex-col gap-5">
+                  {selected ? (
+                    <GenerationResult generation={selected} />
+                  ) : (
+                    <EmptyState
+                      icon={Sparkles}
+                      title={t('ai.emptyTitle')}
+                      body={t('ai.emptyBody')}
+                    />
+                  )}
+                  {list.length > 1 && (
+                    <Card title={t('ai.history')}>
+                      <ul className="flex flex-col divide-y divide-border">
+                        {list.map((g) => (
+                          <li key={g.id}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedId(g.id)}
+                              aria-current={g.id === selected?.id ? 'true' : undefined}
+                              className={cn(
+                                'flex w-full items-center justify-between gap-3 py-2 text-start text-sm hover:text-accent',
+                                g.id === selected?.id && 'font-medium',
+                              )}
+                            >
+                              <span className="truncate">
+                                {t(`ai.task.${g.task_type}`)} · {g.instructions}
+                              </span>
+                              <StatusBadge
+                                tone={
+                                  g.status === 'completed'
+                                    ? 'success'
+                                    : g.status === 'failed'
+                                      ? 'danger'
+                                      : 'pending'
+                                }
+                              >
+                                {t(`ai.status.${g.status}`)}
+                              </StatusBadge>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </Card>
+                  )}
+                </div>
+              </div>
+            ),
+          },
+          {
+            value: 'images',
+            label: t('ai.tabs.images'),
+            content: <AiImagesPanel />,
+          },
+        ]}
+      />
     </div>
   )
 }

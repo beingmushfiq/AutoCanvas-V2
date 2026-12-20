@@ -6,10 +6,13 @@ namespace App\Providers;
 
 use App\Modules\Agency\Application\DnsTxtResolver;
 use App\Modules\Agency\Application\TxtResolver;
+use App\Modules\Ai\Application\ImageProviderCatalog;
 use App\Modules\Ai\Application\ProviderCatalog;
 use App\Modules\Ai\Providers\AnthropicProvider;
 use App\Modules\Ai\Providers\GeminiProvider;
+use App\Modules\Ai\Providers\OpenAiImageProvider;
 use App\Modules\Ai\Providers\OpenAiProvider;
+use App\Modules\Ai\Providers\SimulatedImageProvider;
 use App\Modules\Ai\Providers\SimulatedProvider;
 use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
 use App\Modules\Feed\Fetching\DnsHostResolver;
@@ -43,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
             'anthropic' => new AnthropicProvider,
             'openai' => new OpenAiProvider,
             'gemini' => new GeminiProvider,
+        ], $app->make(SecretVault::class)));
+        $this->app->singleton(ImageProviderCatalog::class, fn ($app) => new ImageProviderCatalog([
+            'simulated' => new SimulatedImageProvider,
+            'openai' => new OpenAiImageProvider,
         ], $app->make(SecretVault::class)));
         $this->app->singleton(MediaStorage::class, fn () => new DiskMediaStorage((string) config('media.disk')));
 

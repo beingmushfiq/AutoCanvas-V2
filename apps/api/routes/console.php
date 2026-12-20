@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Ai\Domain\AiGenerationJob;
+use App\Modules\Ai\Domain\AiImageJob;
 use App\Modules\Analytics\Application\AnalyticsSyncer;
 use App\Modules\Automation\Application\AutomationEvents;
 use App\Modules\Automation\Application\AutomationService;
@@ -107,7 +108,14 @@ Artisan::command('ai:recover-stuck', function (CreditLedger $ledger): void {
         $ledger->settle($ws, $job->id, $job->reserved_credits, 0, ['ai_generation_job_id' => $job->id, 'note' => 'Released: generation timed out']);
         $job->forceFill(['status' => $J::FAILED, 'error_code' => 'ai.timed_out', 'error_message' => 'The generation took too long and was stopped. No credits were charged.', 'completed_at' => now()])->save();
     }
-    $this->info("Recovered {$stuck->count()} generation(s).");
+    $I = AiImageJob::class;
+    $stuckImages = $I::query()->where('status', $I::RUNNING)->where('started_at', '<', now()->subMinutes(15))->get();
+    foreach ($stuckImages as $job) {
+        $ws = Workspace::query()->findOrFail($job->workspace_id);
+        $ledger->settle($ws, "img:{$job->id}", $job->reserved_credits, 0, ['provider_key' => $job->provider_key, 'billing_route' => $job->billing_route, 'note' => 'Released: image generation timed out']);
+        $job->forceFill(['status' => $I::FAILED, 'error_code' => 'ai.timed_out', 'error_message' => 'The image generation took too long and was stopped. No credits were charged.', 'completed_at' => now()])->save();
+    }
+    $this->info("Recovered {$stuck->count()} generation(s) and {$stuckImages->count()} image job(s).");
 })->purpose('Fail AI generations stuck in running and release their credits');
 
 Schedule::command('ai:recover-stuck')->everyFiveMinutes()->withoutOverlapping();

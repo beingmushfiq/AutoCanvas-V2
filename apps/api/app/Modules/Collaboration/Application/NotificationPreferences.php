@@ -23,6 +23,7 @@ final class NotificationPreferences
         'inbox.assigned' => [true, true],
         'automation.approval_needed' => [true, true],
         'billing.payment_failed' => [true, true],
+        'billing.low_credits' => [true, true],
         'ugc.update' => [true, true],
         'ugc.submission' => [true, false],
         'ugc.rights_expiring' => [true, true],

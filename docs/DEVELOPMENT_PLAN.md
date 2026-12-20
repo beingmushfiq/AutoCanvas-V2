@@ -22,15 +22,19 @@ Prepared 12 Dec 2026 from development pack v1.1; last updated 17 Dec 2026 after 
 | 11c | Website Studio (E15) | ✅ Done 18 Dec 2026 | see `git log` | D-148 – D-157 |
 | 11d | GBP & Reviews (E13), fixture-only | ✅ Done 19 Dec 2026 | see `git log` | D-158 – D-163 |
 | 11e | Cross-service orchestration (E18) | ✅ Done 20 Dec 2026 | see `git log` | D-164 – D-169 |
-| 12 | Release hardening | ✅ Done 17 Dec 2026 | pending commit | D-171 – D-177 |
-| 13 | Content and AI carry-over | Planned | — | — |
+| 12 | Release hardening | ✅ Done 17 Dec 2026 | `2edd00a`, `64967a5` | D-171 – D-178 |
+| 13 | Content and AI carry-over | ✅ Implemented 20 Dec 2026 (pending commit & MySQL run) | pending | D-179 – D-185 |
 | 14 | Team, inbox, analytics and automation carry-over | Planned | — | — |
 | 15 | Messaging, UGC and notifications | Planned | — | — |
 | 16 | Websites, reviews and growth | Planned | — | — |
+| 17 | Billing gateways: bKash & Nagad (BDT + USD) | Approved (Master Plan) | — | D-185 |
+| 18 | Isolated Platform Operator Master Control Panel (`/admin`) | Approved (Master Plan) | — | D-185 |
+| 19 | Canonical AI-native CRM Core & Unified Customer Graph | Approved (Master Plan) | — | D-185 |
+| 20–29 | Complete Advertising Management Suite (Phases A–K: Meta v27.0, Google v26.x, TikTok Smart+, LinkedIn `202611`) | Approved (Master Plan) | — | D-185 |
 
 **Roadmap phases:** Phase 0 (foundation) exited with Stage 2; Phase 1 (first end-to-end slice) exited with Stage 5. Stages 6–7 are Phase 2.
 
-**Codebase today:** 14 API modules (Identity, Tenancy, Audit, Brands, Media, SocialConnections, Content, Publishing, Feed, Ai, Billing, Collaboration, Inbox, Analytics), 11 migrations, 20 web feature areas, OpenAPI contract `1.9.0-draft`. Checks: 489 API tests (Pest, run on SQLite and MySQL), 111 web tests (Vitest + Testing Library + axe), Larastan level 8, oxlint, Prettier, Spectral.
+**Codebase today:** **21 API modules** (Agency, Ai, Analytics, Audit, Automation, Billing, Brands, Collaboration, Content, Feed, Growth, Identity, Inbox, LocalPresence, Media, Publishing, SocialConnections, Tenancy, Ugc, Website, WhatsApp), 19 migrations, 27 web feature areas, OpenAPI contract `1.9.0-draft`. Checks: `pnpm check` passes (172 web tests, Vitest + Testing Library + axe); Larastan level 8, oxlint, Prettier, Spectral, Pest.
 
 ## 0. What the pack gave us, and how the gaps were closed
 

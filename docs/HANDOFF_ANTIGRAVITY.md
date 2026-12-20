@@ -28,15 +28,18 @@ cross-service **Growth hub**. Monorepo:
 
 ## 2. Where development is right now
 
-- **Stages 0–11e: done and committed.** Latest commit on `main`: `b8b3118`
-  (`feat(growth): add Stage 11e Growth hub …`).
-- **Stage 12 (Release hardening): COMPLETE but NOT yet committed.** It sits in the working tree
-  (see `git status`). It must be committed before Stage 13 — see §8 for the exact message and the
-  files involved. Decisions **D-171 – D-178** record every choice (`docs/DECISIONS.md`).
-- **Next up: Stage 13 — Content and AI carry-over** (`docs/DEVELOPMENT_PLAN.md §1b`): brand
-  colours/fonts/location, the saved-view picker, per-network post variants, AI research/strategy/
-  translation tasks, AI output evaluation & moderation, low-credit alerts, and **AI image
-  generation** through the AI gateway (simulated + OpenAI images). Then 14 → 15 → 16.
+- **Stages 0–12: done, committed, and pushed.** Latest commit on `main`: `64967a5`
+  (`docs: add STRIDE threat model, closing Stage 12 security pass (D-178)`). Stage 12 itself is
+  `2edd00a`, and the cleaned session history is `6a7b25a`.
+- **Stage 13 (Content and AI carry-over): implemented in working tree** (awaiting owner approval
+  to commit, plus MySQL test verification on a machine with Docker Desktop running). Decisions
+  **D-179 – D-185** record every choice (`docs/DECISIONS.md`).
+- **Approved Master Plan (D-186):** Finish **Stages 13–16 carry-over** → **Stage 17** bKash &
+  Nagad dual-currency billing → **Stage 18** isolated Platform Operator panel (`/admin`) →
+  **Stage 19** canonical AI-native CRM Core → **Advertising Management Suite Phases A–K**
+  (Meta v27.0, Google Ads v26.x / project-level access / Data Manager API, TikTok Smart+
+  post–Jan 1 2027, LinkedIn `202611` + separate Lead Sync API — zero simulated ads in production
+  or runtime UI).
 
 What Stage 12 delivered (all in the working tree):
 Playwright e2e journeys (sign-in → Growth hub, WhatsApp reply, website release + rollback, review

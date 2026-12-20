@@ -26,12 +26,29 @@ final class BrandProfile
     public static function normalize(array $input): array
     {
         $voice = is_array($input['voice'] ?? null) ? $input['voice'] : [];
+        $colors = is_array($input['colors'] ?? null) ? $input['colors'] : [];
+        $fonts = is_array($input['fonts'] ?? null) ? $input['fonts'] : [];
+        $location = is_array($input['location'] ?? null) ? $input['location'] : [];
 
         return [
             'positioning' => (string) ($input['positioning'] ?? ''),
             'mission' => (string) ($input['mission'] ?? ''),
             'goals' => self::strings($input['goals'] ?? []),
             'audience_summary' => (string) ($input['audience_summary'] ?? ''),
+            'colors' => [
+                'primary' => isset($colors['primary']) && $colors['primary'] !== '' ? (string) $colors['primary'] : null,
+                'secondary' => isset($colors['secondary']) && $colors['secondary'] !== '' ? (string) $colors['secondary'] : null,
+                'accent' => isset($colors['accent']) && $colors['accent'] !== '' ? (string) $colors['accent'] : null,
+            ],
+            'fonts' => [
+                'heading' => isset($fonts['heading']) && $fonts['heading'] !== '' ? (string) $fonts['heading'] : null,
+                'body' => isset($fonts['body']) && $fonts['body'] !== '' ? (string) $fonts['body'] : null,
+            ],
+            'location' => [
+                'country' => isset($location['country']) && $location['country'] !== '' ? (string) $location['country'] : null,
+                'region' => isset($location['region']) && $location['region'] !== '' ? (string) $location['region'] : null,
+                'city' => isset($location['city']) && $location['city'] !== '' ? (string) $location['city'] : null,
+            ],
             'voice' => [
                 'tone' => self::strings($voice['tone'] ?? []),
                 'guidelines' => (string) ($voice['guidelines'] ?? ''),

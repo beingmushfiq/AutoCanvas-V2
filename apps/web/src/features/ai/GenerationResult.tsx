@@ -63,16 +63,29 @@ export function GenerationResult({ generation }: { generation: AiGeneration }) {
             key={o.id}
             className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4"
           >
-            <span className="text-xs font-medium text-fg-muted">
-              {t('ai.option', { number: i + 1 })}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-fg-muted">
+                {t('ai.option', { number: i + 1 })}
+              </span>
+              <StatusBadge
+                tone={
+                  o.moderation_status === 'blocked'
+                    ? 'danger'
+                    : o.moderation_status === 'warning'
+                      ? 'warning'
+                      : 'success'
+                }
+              >
+                {t(`ai.moderation.${o.moderation_status}`)}
+              </StatusBadge>
+            </div>
             <p className="text-sm whitespace-pre-wrap">{o.text}</p>
             {o.issues.length > 0 && (
               <ul className="flex flex-col gap-1">
                 {o.issues.map((issue) => (
                   <li
                     key={issue.code + issue.message}
-                    className="flex items-start gap-1.5 text-xs text-warning"
+                    className={`flex items-start gap-1.5 text-xs ${issue.severity === 'block' ? 'font-medium text-danger' : 'text-warning'}`}
                   >
                     <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                     {issue.message}

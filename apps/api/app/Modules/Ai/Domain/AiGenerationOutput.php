@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $ai_generation_job_id
  * @property int $position
  * @property string $text
- * @property list<array{code: string, message: string}> $issues
+ * @property list<array{code: string, message: string, severity?: string, category?: string}> $issues
  */
 final class AiGenerationOutput extends Model
 {

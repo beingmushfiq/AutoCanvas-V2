@@ -35,7 +35,7 @@ final class GenerationService
     ) {}
 
     /**
-     * @param  array{task_type: string, brand_id: string, instructions: string, draft?: string|null, variants?: int, provider: string, billing_mode: string, source_feed_item_ids?: list<string>, destination_account_ids?: list<string>}  $data
+     * @param  array{task_type: string, brand_id: string, instructions: string, draft?: string|null, target_language?: string|null, variants?: int, provider: string, billing_mode: string, source_feed_item_ids?: list<string>, destination_account_ids?: list<string>}  $data
      */
     public function request(WorkspaceContext $ctx, array $data, string $idempotencyKey): AiGenerationJob
     {
@@ -61,6 +61,7 @@ final class GenerationService
         $input = [
             'instructions' => $data['instructions'],
             'draft' => $data['draft'] ?? null,
+            'target_language' => $data['target_language'] ?? null,
             'variants' => $data['variants'] ?? 3,
             'max_length' => $maxLength,
             'source_feed_item_ids' => $sources->pluck('id')->all(),

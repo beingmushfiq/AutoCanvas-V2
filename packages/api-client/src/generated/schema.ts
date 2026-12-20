@@ -3861,6 +3861,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/ai/credits/alert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set or clear the low-credit alert threshold
+         * @description Requires workspace.manage.
+         */
+        put: operations["updateAiCreditAlert"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/image-providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List AI image providers, prices and availability
+         * @description Requires content.create.
+         */
+        get: operations["listAiImageProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List recent AI image generation jobs
+         * @description Requires content.create.
+         */
+        get: operations["listAiImages"];
+        put?: never;
+        /**
+         * Request an AI image generation job
+         * @description Requires content.create. Generated images land in the private media library labelled synthetic.
+         */
+        post: operations["createAiImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/ai/images/{aiImageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                aiImageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get one AI image generation job
+         * @description Requires content.create.
+         */
+        get: operations["getAiImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/ai/keys/{provider}": {
         parameters: {
             query?: never;
@@ -5716,6 +5809,20 @@ export interface components {
             mission?: string;
             goals?: string[];
             audience_summary?: string;
+            colors?: {
+                primary?: string | null;
+                secondary?: string | null;
+                accent?: string | null;
+            };
+            fonts?: {
+                heading?: string | null;
+                body?: string | null;
+            };
+            location?: {
+                country?: string | null;
+                region?: string | null;
+                city?: string | null;
+            };
             voice?: {
                 tone?: string[];
                 guidelines?: string;
@@ -6316,11 +6423,13 @@ export interface components {
         };
         AiGenerationRequest: {
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan" | "review_reply";
+            task_type: "copy" | "ideas" | "rewrite" | "research" | "strategy" | "translation" | "reply" | "ugc_script" | "site_plan" | "review_reply";
             brand_id: components["schemas"]["Id"];
             instructions: string;
-            /** @description Required for rewrite (the draft) and reply (the comment). */
+            /** @description Required for rewrite (the draft) */
             draft?: string | null;
+            /** @description Target language for translation tasks (e.g. Bangla */
+            target_language?: string | null;
             /** @default 3 */
             variants: number;
             provider: string;
@@ -6331,13 +6440,16 @@ export interface components {
         };
         AiIssue: {
             /** @enum {string} */
-            code: "too_long" | "avoided_term" | "unverified_link" | "truncated";
+            code: "too_long" | "avoided_term" | "unverified_link" | "testimonial_claim" | "prohibited_rule" | "moderation_flagged" | "truncated";
             message: string;
+            /** @enum {string} */
+            severity?: "warn" | "block";
+            category?: string;
         };
         AiGeneration: {
             id: components["schemas"]["Id"];
             /** @enum {string} */
-            task_type: "copy" | "ideas" | "rewrite" | "reply" | "ugc_script" | "site_plan" | "review_reply";
+            task_type: "copy" | "ideas" | "rewrite" | "research" | "strategy" | "translation" | "reply" | "ugc_script" | "site_plan" | "review_reply";
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
             brand: {
@@ -6375,6 +6487,8 @@ export interface components {
             outputs: {
                 id: components["schemas"]["Id"];
                 text: string;
+                /** @enum {string} */
+                moderation_status: "clean" | "warning" | "blocked";
                 issues: components["schemas"]["AiIssue"][];
             }[];
             requested_by: string | null;
@@ -6424,6 +6538,8 @@ export interface components {
                 period: string;
                 /** Format: date-time */
                 resets_at: string;
+                /** @description Workspace alert threshold for low credit balance. */
+                low_credit_threshold: number | null;
                 entries: null | {
                     id: components["schemas"]["Id"];
                     /** @enum {string} */
@@ -6443,6 +6559,85 @@ export interface components {
                     created_at: string;
                 }[];
             };
+        };
+        AiImageProvider: {
+            key: string;
+            name: string;
+            is_simulated: boolean;
+            model: string | null;
+            sizes: string[];
+            price: null | {
+                usd_per_image_micros: number;
+                source: string;
+                verified_at: string;
+            };
+            credits_per_image: number | null;
+            managed: {
+                available: boolean;
+                reason: string | null;
+            };
+            byok: {
+                supported: boolean;
+                key: null | {
+                    hint: string;
+                    /** @enum {string} */
+                    status: "untested" | "valid" | "invalid";
+                    /** Format: date-time */
+                    last_tested_at: string | null;
+                    last_error: string | null;
+                };
+            };
+        };
+        AiImageProvidersResponse: {
+            data: components["schemas"]["AiImageProvider"][];
+        };
+        AiImageJobRequest: {
+            brand_id: components["schemas"]["Id"];
+            prompt: string;
+            /** @enum {string} */
+            size: "1024x1024" | "1024x1536" | "1536x1024";
+            provider: string;
+            /** @enum {string} */
+            billing_mode: "auto" | "managed" | "byok";
+        };
+        AiImageJob: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            status: "queued" | "running" | "completed" | "failed";
+            brand: {
+                id: components["schemas"]["Id"];
+                name: string;
+                profile_version: number | null;
+            };
+            provider: string;
+            provider_name: string;
+            is_simulated: boolean;
+            model: string;
+            /** @enum {string} */
+            billing_route: "managed" | "byok";
+            prompt: string;
+            size: string;
+            disclosure: string;
+            media_asset_id: string | null;
+            media_status: string | null;
+            thumbnail_url: string | null;
+            reserved_credits: number;
+            charged_credits: number;
+            error: null | {
+                code: string;
+                message: string;
+            };
+            requested_by: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            completed_at: string | null;
+        };
+        AiImageJobResponse: {
+            data: components["schemas"]["AiImageJob"];
+        };
+        AiImageJobsResponse: {
+            data: components["schemas"]["AiImageJob"][];
         };
         WorkflowDefinition: {
             trigger: {
@@ -14089,6 +14284,140 @@ export interface operations {
                     "application/json": components["schemas"]["AiCreditsResponse"];
                 };
             };
+        };
+    };
+    updateAiCreditAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    low_credit_threshold: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Credits after updating threshold */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiCreditsResponse"];
+                };
+            };
+        };
+    };
+    listAiImageProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image providers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiImageProvidersResponse"];
+                };
+            };
+        };
+    };
+    listAiImages: {
+        parameters: {
+            query?: {
+                brand_id?: components["schemas"]["Id"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image generation jobs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiImageJobsResponse"];
+                };
+            };
+        };
+    };
+    createAiImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiImageJobRequest"];
+            };
+        };
+        responses: {
+            /** @description Queued image generation */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiImageJobResponse"];
+                };
+            };
+            /** @description Not enough credits */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getAiImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                aiImageId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image generation job */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiImageJobResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     saveAiProviderKey: {

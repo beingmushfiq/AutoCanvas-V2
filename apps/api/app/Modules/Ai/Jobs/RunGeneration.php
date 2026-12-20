@@ -52,7 +52,7 @@ final class RunGeneration implements ShouldQueue
             $route = $catalog->route($workspace, $job->provider_key, $job->billing_route);
             $profile = BrandProfileVersion::query()->findOrFail($job->brand_profile_version_id);
             $sources = FeedItem::query()->where('workspace_id', $workspace->id)->whereIn('id', $job->input['source_feed_item_ids'] ?? [])->get();
-            /** @var array{instructions: string, draft?: string|null, variants: int, max_length?: int|null} $input */
+            /** @var array{instructions: string, draft?: string|null, target_language?: string|null, variants: int, max_length?: int|null} $input */
             $input = $job->input;
             $prompt = $prompts->build($job->task_type, $job->brand, $profile, $input, $sources);
             $result = $catalog->provider($job->provider_key)->generate(

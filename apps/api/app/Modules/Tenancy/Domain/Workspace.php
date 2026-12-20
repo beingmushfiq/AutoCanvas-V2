@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tenancy\Domain;
 
 use App\Modules\Ai\Domain\AiGenerationJob;
+use App\Modules\Ai\Domain\AiImageJob;
 use App\Modules\Automation\Domain\Workflow;
 use App\Modules\Automation\Domain\WorkflowRun;
 use App\Modules\Automation\Domain\WorkflowStep;
@@ -41,6 +42,8 @@ use Illuminate\Support\Carbon;
  * @property string $currency
  * @property bool $mfa_required
  * @property bool $allow_self_approval
+ * @property int|null $low_credit_threshold
+ * @property string|null $low_credit_alerted_period
  * @property Carbon|null $automation_paused_at
  * @property string|null $automation_paused_by
  * @property string|null $parent_workspace_id
@@ -64,6 +67,7 @@ class Workspace extends Model
             'type' => WorkspaceType::class,
             'mfa_required' => 'boolean',
             'allow_self_approval' => 'boolean',
+            'low_credit_threshold' => 'integer',
             'automation_paused_at' => 'datetime',
             'client_limits' => 'array',
         ];
@@ -155,6 +159,12 @@ class Workspace extends Model
     public function aiGenerations(): HasMany
     {
         return $this->hasMany(AiGenerationJob::class);
+    }
+
+    /** @return HasMany<AiImageJob, $this> */
+    public function aiImages(): HasMany
+    {
+        return $this->hasMany(AiImageJob::class);
     }
 
     /** @return HasMany<InboxConversation, $this> */

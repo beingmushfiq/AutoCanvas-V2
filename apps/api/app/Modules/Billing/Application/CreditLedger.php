@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Application;
 
 use App\Modules\Billing\Domain\CreditLedgerEntry;
+use App\Modules\Billing\Notifications\LowCreditsNotification;
+use App\Modules\Identity\Domain\User;
+use App\Modules\Tenancy\Application\PermissionCatalog;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Shared\Http\Errors\ApiException;
 use Closure;
@@ -126,6 +129,45 @@ final class CreditLedger
                 $this->append($workspace, 'charge', -$actual, "charge:{$jobId}", $attributes);
             }
         });
+        if ($actual > 0) {
+            $this->maybeAlertLowCredits($workspace);
+        }
+    }
+
+    /** Sends at most one low-credit alert per calendar month (UTC) to billing/workspace managers. */
+    private function maybeAlertLowCredits(Workspace $workspace): void
+    {
+        $fresh = Workspace::query()->find($workspace->id);
+        $threshold = $fresh?->low_credit_threshold;
+        if ($fresh === null || $threshold === null || $threshold <= 0) {
+            return;
+        }
+        $period = now()->utc()->format('Y-m');
+        if ($fresh->low_credit_alerted_period === $period) {
+            return;
+        }
+        $balance = $this->balance($fresh);
+        if ($balance > $threshold) {
+            return;
+        }
+        $claimed = Workspace::query()
+            ->whereKey($fresh->id)
+            ->where(fn ($q) => $q->whereNull('low_credit_alerted_period')->orWhere('low_credit_alerted_period', '!=', $period))
+            ->update(['low_credit_alerted_period' => $period]);
+        if ($claimed === 0) {
+            return;
+        }
+        $recipients = $fresh->memberships()
+            ->with(['user', 'roles.permissions'])
+            ->where('status', 'active')
+            ->get()
+            ->filter(fn ($m): bool => $m->hasRole(PermissionCatalog::OWNER) || in_array('billing.manage', $m->permissionKeys(), true) || in_array('workspace.manage', $m->permissionKeys(), true))
+            ->pluck('user')
+            ->filter(fn ($u): bool => $u instanceof User)
+            ->unique('id');
+        foreach ($recipients as $user) {
+            $user->notify(new LowCreditsNotification($fresh, $balance, $threshold));
+        }
     }
 
     /**

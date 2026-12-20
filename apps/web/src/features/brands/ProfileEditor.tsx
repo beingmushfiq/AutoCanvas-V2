@@ -1,6 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useFieldArray, useForm, type Control, type UseFormRegister } from 'react-hook-form'
+import {
+  useFieldArray,
+  useForm,
+  useWatch,
+  type Control,
+  type UseFormRegister,
+} from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
@@ -18,10 +24,14 @@ import { AddRowButton, LinesField, RepeatRow } from './profileFields.tsx'
 type Form = ReturnType<typeof emptyProfile>
 
 function toForm(profile: ProfileData | undefined): Form {
+  const empty = emptyProfile()
   return {
-    ...emptyProfile(),
+    ...empty,
     ...(profile ?? {}),
-    voice: { ...emptyProfile().voice, ...(profile?.voice ?? {}) },
+    colors: { ...empty.colors, ...(profile?.colors ?? {}) },
+    fonts: { ...empty.fonts, ...(profile?.fonts ?? {}) },
+    location: { ...empty.location, ...(profile?.location ?? {}) },
+    voice: { ...empty.voice, ...(profile?.voice ?? {}) },
   } as Form
 }
 
@@ -189,6 +199,26 @@ export function ProfileEditor({ brand }: { brand: Brand }) {
       )}
 
       <fieldset disabled={!editable} className="flex flex-col gap-5">
+        <Card title={t('brands.profile.sections.identity')}>
+          <div className="grid gap-4 md:grid-cols-3">
+            {(['primary', 'secondary', 'accent'] as const).map((slot) => (
+              <ColorField key={slot} slot={slot} control={control} register={register} />
+            ))}
+            <TextField label={t('brands.profile.fontHeading')} {...register('fonts.heading')} />
+            <TextField label={t('brands.profile.fontBody')} {...register('fonts.body')} />
+            <div className="hidden md:block" />
+            <TextField
+              label={t('brands.profile.locationCountry')}
+              {...register('location.country')}
+            />
+            <TextField
+              label={t('brands.profile.locationRegion')}
+              {...register('location.region')}
+            />
+            <TextField label={t('brands.profile.locationCity')} {...register('location.city')} />
+          </div>
+        </Card>
+
         <Card title={t('brands.profile.sections.positioning')}>
           <div className="flex flex-col gap-4">
             <TextArea
@@ -256,6 +286,43 @@ export function ProfileEditor({ brand }: { brand: Brand }) {
 }
 
 type SectionProps = { control: Control<Form>; register: UseFormRegister<Form>; editable: boolean }
+
+function ColorField({
+  slot,
+  control,
+  register,
+}: {
+  slot: 'primary' | 'secondary' | 'accent'
+  control: Control<Form>
+  register: UseFormRegister<Form>
+}) {
+  const { t } = useTranslation()
+  const val = useWatch({ control, name: `colors.${slot}` }) ?? ''
+  const validHex = /^#[0-9a-fA-F]{6}$/.test(val)
+  const labelKey =
+    slot === 'primary'
+      ? 'brands.profile.colorsPrimary'
+      : slot === 'secondary'
+        ? 'brands.profile.colorsSecondary'
+        : 'brands.profile.colorsAccent'
+  return (
+    <div className="flex items-end gap-2">
+      <span
+        aria-hidden
+        className="mb-1 size-9 shrink-0 rounded-control border border-border"
+        style={{ backgroundColor: validHex ? val : 'transparent' }}
+      />
+      <div className="min-w-0 flex-1">
+        <TextField
+          label={t(labelKey)}
+          hint={t('brands.profile.hexHint')}
+          placeholder="#2563EB"
+          {...register(`colors.${slot}`)}
+        />
+      </div>
+    </div>
+  )
+}
 
 function AudiencesSection({ control, register, editable }: SectionProps) {
   const { t } = useTranslation()

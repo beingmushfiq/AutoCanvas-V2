@@ -19,6 +19,7 @@ import { ExplanationDialog } from './ExplanationDialog.tsx'
 import { FeedCard } from './FeedCard.tsx'
 import { useFeed, type FeedFilters, type FeedItem, type FeedMode } from './feedApi.ts'
 import { PreferencesDialog } from './PreferencesDialog.tsx'
+import { SavedViewsBar } from './SavedViewsBar.tsx'
 import { SourcesDialog } from './SourcesDialog.tsx'
 
 const MODES: FeedMode[] = ['for_you', 'connected', 'following', 'saved']
@@ -199,6 +200,28 @@ export function SocialHubPage() {
           ]}
         />
       </form>
+
+      <SavedViewsBar
+        filters={filters}
+        onApply={(savedFilters) => {
+          const next = new URLSearchParams()
+          const nextMode = typeof savedFilters.mode === 'string' ? savedFilters.mode : null
+          const nextQ = typeof savedFilters.q === 'string' ? savedFilters.q : ''
+          const nextSince =
+            savedFilters.since_days === 1 ||
+            savedFilters.since_days === 7 ||
+            savedFilters.since_days === 30
+              ? String(savedFilters.since_days)
+              : null
+          const nextFormat = typeof savedFilters.format === 'string' ? savedFilters.format : null
+          if (nextMode && nextMode !== 'for_you') next.set('mode', nextMode)
+          if (nextQ) next.set('q', nextQ)
+          if (nextSince) next.set('since', nextSince)
+          if (nextFormat) next.set('format', nextFormat)
+          setSearch(nextQ)
+          setParams(next, { replace: true })
+        }}
+      />
 
       <Tabs
         label={t('nav.modules.socialHub.label')}

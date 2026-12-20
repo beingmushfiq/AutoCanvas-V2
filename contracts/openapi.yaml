@@ -3895,6 +3895,95 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/AiCreditsResponse"}
+  /workspaces/{workspaceId}/ai/credits/alert:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    put:
+      tags: [AI]
+      summary: Set or clear the low-credit alert threshold
+      description: Requires workspace.manage.
+      operationId: updateAiCreditAlert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [low_credit_threshold]
+              properties:
+                low_credit_threshold: {type: [integer, "null"], minimum: 1, maximum: 1000000}
+      responses:
+        "200":
+          description: Credits after updating threshold
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiCreditsResponse"}
+  /workspaces/{workspaceId}/ai/image-providers:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [AI]
+      summary: List AI image providers, prices and availability
+      description: Requires content.create.
+      operationId: listAiImageProviders
+      responses:
+        "200":
+          description: Image providers
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiImageProvidersResponse"}
+  /workspaces/{workspaceId}/ai/images:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [AI]
+      summary: List recent AI image generation jobs
+      description: Requires content.create.
+      operationId: listAiImages
+      parameters:
+        - {name: brand_id, in: query, schema: {$ref: "#/components/schemas/Id"}}
+      responses:
+        "200":
+          description: Image generation jobs
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiImageJobsResponse"}
+    post:
+      tags: [AI]
+      summary: Request an AI image generation job
+      description: Requires content.create. Generated images land in the private media library labelled synthetic.
+      operationId: createAiImage
+      parameters:
+        - {name: Idempotency-Key, in: header, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AiImageJobRequest"}
+      responses:
+        "202":
+          description: Queued image generation
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiImageJobResponse"}
+        "402": {description: Not enough credits}
+        "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/ai/images/{aiImageId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: aiImageId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [AI]
+      summary: Get one AI image generation job
+      description: Requires content.create.
+      operationId: getAiImage
+      responses:
+        "200":
+          description: Image generation job
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AiImageJobResponse"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/ai/keys/{provider}:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -6351,6 +6440,23 @@ components:
         mission: {type: string, maxLength: 2000}
         goals: {type: array, maxItems: 20, items: {type: string, maxLength: 300}}
         audience_summary: {type: string, maxLength: 2000}
+        colors:
+          type: object
+          properties:
+            primary: {type: [string, "null"], pattern: "^#[0-9a-fA-F]{6}$"}
+            secondary: {type: [string, "null"], pattern: "^#[0-9a-fA-F]{6}$"}
+            accent: {type: [string, "null"], pattern: "^#[0-9a-fA-F]{6}$"}
+        fonts:
+          type: object
+          properties:
+            heading: {type: [string, "null"], maxLength: 100}
+            body: {type: [string, "null"], maxLength: 100}
+        location:
+          type: object
+          properties:
+            country: {type: [string, "null"], maxLength: 120}
+            region: {type: [string, "null"], maxLength: 120}
+            city: {type: [string, "null"], maxLength: 120}
         voice:
           type: object
           properties:
@@ -7074,10 +7180,11 @@ components:
       type: object
       required: [task_type, brand_id, instructions, provider, billing_mode]
       properties:
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan, review_reply]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, research, strategy, translation, reply, ugc_script, site_plan, review_reply]}
         brand_id: {$ref: "#/components/schemas/Id"}
         instructions: {type: string, minLength: 3, maxLength: 4000}
-        draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite (the draft) and reply (the comment).}
+        draft: {type: [string, "null"], maxLength: 5000, description: Required for rewrite (the draft), reply (the comment) and translation (the source text).}
+        target_language: {type: [string, "null"], maxLength: 60, description: Target language for translation tasks (e.g. Bangla, Banglish, English).}
         variants: {type: integer, minimum: 1, maximum: 5, default: 3}
         provider: {type: string}
         billing_mode: {type: string, enum: [auto, managed, byok]}
@@ -7087,14 +7194,16 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: {type: string, enum: [too_long, avoided_term, unverified_link, truncated]}
+        code: {type: string, enum: [too_long, avoided_term, unverified_link, testimonial_claim, prohibited_rule, moderation_flagged, truncated]}
         message: {type: string}
+        severity: {type: string, enum: [warn, block]}
+        category: {type: string}
     AiGeneration:
       type: object
       required: [id, task_type, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt_template, instructions, max_length, sources, reserved_credits, charged_credits, usage, error, outputs, requested_by, created_at, completed_at]
       properties:
         id: {$ref: "#/components/schemas/Id"}
-        task_type: {type: string, enum: [copy, ideas, rewrite, reply, ugc_script, site_plan, review_reply]}
+        task_type: {type: string, enum: [copy, ideas, rewrite, research, strategy, translation, reply, ugc_script, site_plan, review_reply]}
         status: {type: string, enum: [queued, running, completed, failed]}
         brand:
           type: object
@@ -7143,10 +7252,11 @@ components:
           type: array
           items:
             type: object
-            required: [id, text, issues]
+            required: [id, text, issues, moderation_status]
             properties:
               id: {$ref: "#/components/schemas/Id"}
               text: {type: string}
+              moderation_status: {type: string, enum: [clean, warning, blocked]}
               issues: {type: array, items: {$ref: "#/components/schemas/AiIssue"}}
         requested_by: {type: [string, "null"]}
         created_at: {type: string, format: date-time}
@@ -7202,13 +7312,14 @@ components:
       properties:
         data:
           type: object
-          required: [balance, monthly_allowance, credit_usd, period, resets_at, entries]
+          required: [balance, monthly_allowance, credit_usd, period, resets_at, low_credit_threshold, entries]
           properties:
             balance: {type: integer}
             monthly_allowance: {type: integer}
             credit_usd: {type: number, description: Value of one credit in US dollars.}
             period: {type: string}
             resets_at: {type: string, format: date-time}
+            low_credit_threshold: {type: [integer, "null"], description: Workspace alert threshold for low credit balance.}
             entries:
               oneOf:
                 - type: "null"
@@ -7233,6 +7344,107 @@ components:
                       amount_usd_micros: {type: [integer, "null"]}
                       note: {type: [string, "null"]}
                       created_at: {type: string, format: date-time}
+    AiImageProvider:
+      type: object
+      required: [key, name, is_simulated, model, price, credits_per_image, managed, byok, sizes]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        is_simulated: {type: boolean}
+        model: {type: [string, "null"]}
+        sizes: {type: array, items: {type: string}}
+        price:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [usd_per_image_micros, source, verified_at]
+              properties:
+                usd_per_image_micros: {type: integer}
+                source: {type: string}
+                verified_at: {type: string}
+        credits_per_image: {type: [integer, "null"]}
+        managed:
+          type: object
+          required: [available, reason]
+          properties:
+            available: {type: boolean}
+            reason: {type: [string, "null"]}
+        byok:
+          type: object
+          required: [supported, key]
+          properties:
+            supported: {type: boolean}
+            key:
+              oneOf:
+                - type: "null"
+                - type: object
+                  required: [hint, status, last_tested_at, last_error]
+                  properties:
+                    hint: {type: string}
+                    status: {type: string, enum: [untested, valid, invalid]}
+                    last_tested_at: {type: [string, "null"], format: date-time}
+                    last_error: {type: [string, "null"]}
+    AiImageProvidersResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/AiImageProvider"}}
+    AiImageJobRequest:
+      type: object
+      required: [brand_id, prompt, size, provider, billing_mode]
+      properties:
+        brand_id: {$ref: "#/components/schemas/Id"}
+        prompt: {type: string, minLength: 3, maxLength: 2000}
+        size: {type: string, enum: ["1024x1024", "1024x1536", "1536x1024"]}
+        provider: {type: string}
+        billing_mode: {type: string, enum: [auto, managed, byok]}
+    AiImageJob:
+      type: object
+      required: [id, status, brand, provider, provider_name, is_simulated, model, billing_route, prompt, size, disclosure, media_asset_id, media_status, thumbnail_url, reserved_credits, charged_credits, error, requested_by, created_at, completed_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        status: {type: string, enum: [queued, running, completed, failed]}
+        brand:
+          type: object
+          required: [id, name, profile_version]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+            profile_version: {type: [integer, "null"]}
+        provider: {type: string}
+        provider_name: {type: string}
+        is_simulated: {type: boolean}
+        model: {type: string}
+        billing_route: {type: string, enum: [managed, byok]}
+        prompt: {type: string}
+        size: {type: string}
+        disclosure: {type: string}
+        media_asset_id: {type: [string, "null"]}
+        media_status: {type: [string, "null"]}
+        thumbnail_url: {type: [string, "null"]}
+        reserved_credits: {type: integer}
+        charged_credits: {type: integer}
+        error:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [code, message]
+              properties:
+                code: {type: string}
+                message: {type: string}
+        requested_by: {type: [string, "null"]}
+        created_at: {type: string, format: date-time}
+        completed_at: {type: [string, "null"], format: date-time}
+    AiImageJobResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/AiImageJob"}
+    AiImageJobsResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/AiImageJob"}}
     WorkflowDefinition:
       type: object
       required: [trigger, actions]

@@ -66,4 +66,32 @@ return [
     // Output cap per request; reservations are sized from it.
     'max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 4000),
     'request_timeout_seconds' => (int) env('AI_REQUEST_TIMEOUT', 90),
+
+    // Image generation providers (E08-08). Prices are verified configuration in USD micro-dollars per image.
+    'image_providers' => [
+        'simulated' => [
+            'name' => 'Simulated AI Image',
+            'enabled' => (bool) env('AI_SIMULATED_ENABLED', env('APP_ENV') !== 'production'),
+            'model' => 'simulated-image-v1',
+            'managed_key' => 'simulated',
+            'sizes' => ['1024x1024', '1024x1536', '1536x1024'],
+            'price' => [
+                'usd_per_image_micros' => 40000,
+                'source' => 'AutoCanvas simulation; not a real provider price',
+                'verified_at' => '2026-12-20',
+            ],
+        ],
+        'openai' => [
+            'name' => 'OpenAI Images',
+            'enabled' => true,
+            'model' => env('AI_OPENAI_IMAGE_MODEL'),
+            'managed_key' => env('OPENAI_API_KEY'),
+            'sizes' => ['1024x1024', '1024x1536', '1536x1024'],
+            'price' => [
+                'usd_per_image_micros' => env('AI_OPENAI_IMAGE_USD_MICROS'),
+                'source' => 'OpenAI Images API pricing',
+                'verified_at' => env('AI_OPENAI_IMAGE_PRICE_VERIFIED_AT'),
+            ],
+        ],
+    ],
 ];

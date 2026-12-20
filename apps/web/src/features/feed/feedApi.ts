@@ -49,6 +49,18 @@ export function useFeedSources(workspaceId: string) {
   })
 }
 
+export function useFeedViews(workspaceId: string) {
+  return useQuery({
+    queryKey: feedKeys.views(workspaceId),
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/workspaces/{workspaceId}/feed/views', {
+          params: { path: { workspaceId } },
+        }),
+      ).data,
+  })
+}
+
 /** Runs an action, then refreshes the feed and sources. */
 export function useFeedAction(workspaceId: string) {
   const queryClient = useQueryClient()

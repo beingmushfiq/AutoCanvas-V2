@@ -30,8 +30,18 @@ final class SimulatedProvider implements AiTextProvider
         $topic = mb_substr(trim((string) preg_replace('/\s+/', ' ', $ins[1] ?? 'your next post')), 0, 80);
         $name = $brand[1] ?? 'Your brand';
         $variants = [];
+        $isResearch = str_contains($request->system, 'Task: write') && str_contains($request->system, 'sourced research brief');
+        $isStrategy = str_contains($request->system, 'Task: create') && str_contains($request->system, 'campaign strategy outline');
+        $isTranslation = str_contains($request->system, 'Task: translate and culturally adapt');
         for ($i = 1; $i <= max(1, (int) ($n[1] ?? 1)); $i++) {
-            $variants[] = "[Simulated draft {$i}] {$name}: {$topic}. Written by the simulated provider, not a real AI model.";
+            $variants[] = match (true) {
+                $isResearch => "[Simulated research brief {$i}] {$name}: {$topic}.\nConfirmed facts: Based on provided sources only (simulated provider).\nInferences: Not a real AI analysis.",
+                $isStrategy => "[Simulated strategy {$i}] {$name} — {$topic}\nObjective: Awareness\nAudience: Brand target audience\nFormat: Short post + visual\nCTA: Learn more\nMeasurement: Track per-account impressions and clicks (simulated provider).",
+                $isTranslation => (preg_match('/<target_language>(.*?)<\/target_language>/s', $request->user, $lang) === 1
+                    ? "[Simulated {$lang[1]} translation {$i}] "
+                    : "[Simulated translation {$i}] ")."{$name}: {$topic}. Written by the simulated provider, not a real translation model.",
+                default => "[Simulated draft {$i}] {$name}: {$topic}. Written by the simulated provider, not a real AI model.",
+            };
         }
         $text = implode("\n---\n", $variants);
         if (str_contains($request->system, 'Task: plan a small website')) {

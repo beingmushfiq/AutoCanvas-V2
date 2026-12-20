@@ -164,9 +164,13 @@ Trust boundaries:
   A missing/invalid signature is rejected before any state change.
 - **OAuth connect flow:** `oauth-start`/`oauth-callback` limited; tokens encrypted at rest and
   hidden from serialization; state parameter guards CSRF on the callback.
-- **AI gateway (Stage 13, expanding):** untrusted model inputs and outputs; outputs are evaluated
-  and moderated, generations are queued and rate-limited, and image generation (new in Stage 13)
-  must validate provider responses and never render attacker-controlled HTML/SVG inline.
+- **AI gateway (Stage 13, expanded):** untrusted model inputs and outputs; outputs are evaluated
+  for brand rules, avoided terms, unverified links, testimonials, and safety moderation
+  (`OutputChecker::moderationStatus()` → `clean`/`warning`/`blocked`). Generations are queued and
+  rate-limited. AI image generation (`RunImageGeneration`) strictly inspects decoded bytes with
+  `finfo` against `image/png`, `image/jpeg`, `image/webp` (rejecting SVG/HTML/markup), caps images
+  at 40 MP, stores files under opaque tenant-prefixed keys, marks every asset `synthetic` with a
+  disclosure, and releases held credits on failure or timeout (`ai:recover-stuck`).
 - **Multi-tenancy:** the single highest-impact surface; defended in depth by query scoping +
   `WorkspaceContext` + the mandatory `CrossTenantIsolationTest` gate.
 
@@ -209,8 +213,10 @@ Trust boundaries:
       for the SPA** once its asset/connect origins are finalized (the SPA is served separately).
 - [ ] Automated **dependency-audit in CI** (fail the build on new advisories), not just manual runs.
 - [ ] **Secret-rotation** runbook for `APP_KEY`, OAuth app secrets, and webhook signing keys.
-- [ ] Re-run this model for the **Stage 13 AI image pipeline** (prompt-injection, provider response
-      validation, no inline attacker-controlled markup) and before any **real payment** work.
+- [x] Re-run this model for the **Stage 13 AI image pipeline** (prompt-injection, provider response
+      validation, no inline attacker-controlled markup). *Closed in Stage 13 (D-183).* Still open:
+      re-model before bKash/Nagad gateways, Platform Operator `/admin` boundary, CRM core, and
+      Advertising write mutations.
 - [ ] Consider per-workspace **data-residency / encryption-key** separation if enterprise tenants
       require it.
 - [ ] Penetration test / external review before a production launch.

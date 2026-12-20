@@ -6,6 +6,7 @@ import { Card } from '../../components/ui/Card.tsx'
 import { FormAlert } from '../../components/ui/FormAlert.tsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
 import { TextField } from '../../components/ui/TextField.tsx'
+import { useToast } from '../../components/ui/Toast.tsx'
 import { api, unwrap } from '../../lib/api.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 import { aiKeys, useAiCredits, useAiProviders, type AiProvider } from './aiApi.ts'
@@ -17,6 +18,7 @@ export function AiSettings() {
   const credits = useAiCredits(active.id)
   const providers = useAiProviders(active.id, can('content.create') || can('connection.manage'))
   const manageKeys = can('connection.manage')
+  const manageWorkspace = can('workspace.manage')
   const c = credits.data
 
   return (
@@ -92,6 +94,8 @@ export function AiSettings() {
         )}
       </Card>
 
+      <LowCreditAlertCard threshold={c?.low_credit_threshold ?? null} canManage={manageWorkspace} />
+
       <Card title={t('ai.settings.keys')}>
         <p className="mb-4 text-sm text-fg-muted">{t('ai.settings.keysNote')}</p>
         <ul className="flex flex-col divide-y divide-border">
@@ -103,6 +107,67 @@ export function AiSettings() {
         </ul>
       </Card>
     </div>
+  )
+}
+
+function LowCreditAlertCard({
+  threshold,
+  canManage,
+}: {
+  threshold: number | null
+  canManage: boolean
+}) {
+  const { t } = useTranslation()
+  const { active } = useWorkspace()
+  const queryClient = useQueryClient()
+  const { notify } = useToast()
+  const [value, setValue] = useState(threshold === null ? '' : String(threshold))
+  const save = useMutation({
+    mutationFn: async () => {
+      const trimmed = value.trim()
+      const parsed = trimmed === '' ? null : Number(trimmed)
+      return unwrap(
+        await api.PUT('/workspaces/{workspaceId}/ai/credits/alert', {
+          params: { path: { workspaceId: active.id } },
+          body: { low_credit_threshold: parsed },
+        }),
+      ).data
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: aiKeys.credits(active.id) })
+      notify({ title: t('ai.settings.alertSaved'), tone: 'success' })
+    },
+  })
+
+  return (
+    <Card title={t('ai.settings.alertTitle')}>
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save.mutate()
+        }}
+      >
+        <div className="min-w-64 flex-1">
+          <TextField
+            label={t('ai.settings.alertLabel')}
+            hint={t('ai.settings.alertHint')}
+            type="number"
+            min={1}
+            max={1000000}
+            value={value}
+            disabled={!canManage}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </div>
+        {canManage && (
+          <Button type="submit" variant="primary" loading={save.isPending}>
+            {t('ai.settings.alertSave')}
+          </Button>
+        )}
+      </form>
+      <FormAlert error={save.error} />
+    </Card>
   )
 }
 
