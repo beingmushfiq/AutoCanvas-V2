@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property string $workspace_id
+ * @property string|null $brief_id
  * @property string $account_id
  * @property string|null $campaign_group_id
  * @property string|null $brand_id

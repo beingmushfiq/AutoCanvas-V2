@@ -3270,6 +3270,40 @@
         "notice": "LinkedIn does not offer a Billing API (manage billing in Campaign Manager). Lead Sync API requires separate Standard-tier approval.",
         "campaignGroups": "Campaign Groups"
       }
+    },
+    "builder": {
+      "openButton": "Unified Builder",
+      "title": "Unified Campaign Builder",
+      "description": "Create one shared campaign brief that spawns independent, PAUSED native campaigns across selected advertiser accounts.",
+      "notice": "Multi-platform launch supports partial success: overall status becomes published only when EVERY selected provider succeeds.",
+      "formTitle": "New campaign brief",
+      "name": "Brief name",
+      "landingUrl": "Landing page URL",
+      "targets": "Target advertiser accounts",
+      "create": "Create brief & paused drafts",
+      "listTitle": "Campaign briefs",
+      "emptyTitle": "No campaign briefs yet",
+      "emptyBody": "Build a shared brief to orchestrate Meta, Google, TikTok Smart+, and LinkedIn together.",
+      "launch": "Launch all"
+    },
+    "creatives": {
+      "openButton": "Creative Studio",
+      "title": "Ad Creative Studio",
+      "description": "Manage independent dark ads separately from promoted organic posts, with server-side copy/ratio validation.",
+      "disclaimer": "All previews shown here are estimated layout previews — never official provider renders. AutoCanvas never silently crops creative assets.",
+      "createTitle": "New dark ad creative",
+      "provider": "Provider",
+      "format": "Format",
+      "headline": "Headline",
+      "primaryText": "Primary text",
+      "destinationUrl": "Destination URL",
+      "aspectRatio": "Aspect ratio",
+      "save": "Save & validate",
+      "listTitle": "Creatives",
+      "emptyTitle": "No ad creatives yet",
+      "emptyBody": "Create an independent dark ad or promote an eligible published organic post.",
+      "preview": "Preview",
+      "estimatedPreviews": "Estimated placement previews"
     }
   }
 }

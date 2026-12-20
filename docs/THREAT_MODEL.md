@@ -243,9 +243,11 @@ Trust boundaries:
       uses Cloud Project-level access (no deprecated developer token). *Closed for Phase D
       (D-217–D-218):* TikTok non-Search Sales/App/Lead Gen routes strictly to Smart+; LinkedIn
       pins `202611` + `X-Restli-Protocol-Version: 2.0.0`, marks Billing API `UNAVAILABLE`, and
-      gates Lead Sync API behind `LINKEDIN_LEAD_SYNC_APPROVED`. *Still open:* Phases E–K
-      (Unified Campaign Builder, Conversion Tracking PII hashing, Lead Sync ingestion, AI
-      optimization runner).
+      gates Lead Sync API behind `LINKEDIN_LEAD_SYNC_APPROVED`. *Closed for Phases E & F
+      (D-219–D-220):* unified briefs never report `published` on partial failure; organic post
+      promotion checks workspace ownership + `published` status; previews explicitly labelled
+      `is_estimated: true`; all 9 new routes pass `CrossTenantIsolationTest`. *Still open:*
+      Phases G–K (Conversion Tracking PII hashing, Lead Sync ingestion, AI optimization runner).
 - [x] Re-run this model for **Stage 18 Platform Operator `/admin` boundary** (privilege escalation,
       missing MFA, secret exposure, untraceable emergency toggles). *Closed in Stage 18
       (D-202–D-205):* `is_platform_operator` is non-fillable and granted only via CLI;

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Advertising\Http\Controllers\AdvertisingBuilderController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingCampaignController;
 use App\Modules\Advertising\Http\Controllers\AdvertisingController;
 use App\Modules\Agency\Http\Controllers\AgencyController;
@@ -179,6 +180,17 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 Route::post('campaigns/{campaignId}/pause', [AdvertisingCampaignController::class, 'pause'])->where('campaignId', $id)->middleware('permission:ads.campaigns.pause')->name('advertising.campaigns.pause');
                 Route::post('campaigns/{campaignId}/resume', [AdvertisingCampaignController::class, 'resume'])->where('campaignId', $id)->middleware('permission:ads.campaigns.publish')->name('advertising.campaigns.resume');
                 Route::post('campaigns/{campaignId}/reconcile', [AdvertisingCampaignController::class, 'reconcile'])->where('campaignId', $id)->middleware('permission:ads.campaigns.publish')->name('advertising.campaigns.reconcile');
+
+                Route::get('briefs', [AdvertisingBuilderController::class, 'listBriefs'])->middleware('permission:ads.campaigns.view')->name('advertising.briefs.index');
+                Route::post('briefs', [AdvertisingBuilderController::class, 'storeBrief'])->middleware('permission:ads.campaigns.create')->name('advertising.briefs.store');
+                Route::get('briefs/{briefId}', [AdvertisingBuilderController::class, 'showBrief'])->where('briefId', $id)->middleware('permission:ads.campaigns.view')->name('advertising.briefs.show');
+                Route::post('briefs/{briefId}/launch', [AdvertisingBuilderController::class, 'launchBrief'])->where('briefId', $id)->middleware('permission:ads.campaigns.publish')->name('advertising.briefs.launch');
+
+                Route::get('creatives', [AdvertisingBuilderController::class, 'listCreatives'])->middleware('permission:ads.campaigns.view|ads.creatives.manage')->name('advertising.creatives.index');
+                Route::post('creatives', [AdvertisingBuilderController::class, 'storeCreative'])->middleware('permission:ads.creatives.manage')->name('advertising.creatives.store');
+                Route::post('creatives/from-post', [AdvertisingBuilderController::class, 'promotePost'])->middleware('permission:ads.creatives.manage')->name('advertising.creatives.from-post');
+                Route::post('creatives/{creativeId}/validate', [AdvertisingBuilderController::class, 'validateCreative'])->where('creativeId', $id)->middleware('permission:ads.creatives.manage')->name('advertising.creatives.validate');
+                Route::get('creatives/{creativeId}/previews', [AdvertisingBuilderController::class, 'previews'])->where('creativeId', $id)->middleware('permission:ads.campaigns.view|ads.creatives.manage')->name('advertising.creatives.previews');
 
                 Route::get('guardrails', [AdvertisingController::class, 'guardrails'])->middleware('permission:ads.budgets.view')->name('advertising.guardrails.index');
                 Route::put('guardrails', [AdvertisingController::class, 'upsertGuardrail'])->middleware('permission:ads.budgets.manage')->name('advertising.guardrails.upsert');

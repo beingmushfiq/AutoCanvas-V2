@@ -334,6 +334,144 @@ paths:
       responses:
         "200": {description: Reconciled campaign, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCampaign"}}}}}}
         "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/briefs:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List unified campaign briefs with independent per-provider campaign statuses
+      description: Requires ads.campaigns.view.
+      operationId: listAdvertisingBriefs
+      responses:
+        "200": {description: Briefs list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdBrief"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Advertising]
+      summary: Create a unified campaign brief and spawn PAUSED native provider campaigns
+      description: Requires ads.campaigns.create. Preserves native provider structures, account currencies, and surfaces compatibility warnings.
+      operationId: createAdvertisingBrief
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdBriefCreateInput"}
+      responses:
+        "201": {description: Created brief with compatibility warnings and PAUSED campaigns, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdBriefDetail"}}}}}}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/briefs/{briefId}:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: briefId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Advertising]
+      summary: Get a unified campaign brief with per-provider campaigns and warnings
+      description: Requires ads.campaigns.view.
+      operationId: getAdvertisingBrief
+      responses:
+        "200": {description: Brief detail, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdBriefDetail"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/briefs/{briefId}/launch:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: briefId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Launch eligible campaigns in a brief independently (partial success supported)
+      description: Requires ads.campaigns.publish and confirm_launch=true. Overall status is published only when ALL selected campaigns succeed.
+      operationId: launchAdvertisingBrief
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm_launch]
+              properties:
+                confirm_launch: {type: boolean}
+      responses:
+        "200": {description: Launch outcome per provider, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdBriefLaunchResult"}}}}}}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/creatives:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Advertising]
+      summary: List advertising creatives distinguishing dark ads from promoted organic posts
+      description: Requires ads.creatives.manage or ads.campaigns.view.
+      operationId: listAdvertisingCreatives
+      parameters:
+        - {name: provider, in: query, schema: {type: string, enum: [meta, google, tiktok, linkedin]}}
+        - {name: origin, in: query, schema: {type: string, enum: [independent_dark_ad, promoted_organic_post]}}
+      responses:
+        "200": {description: Creatives list, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdCreative"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      tags: [Advertising]
+      summary: Create an independent/dark ad creative with server-side validation
+      description: Requires ads.creatives.manage.
+      operationId: createAdvertisingCreative
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AdCreativeCreateInput"}
+      responses:
+        "201": {description: Created creative, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCreative"}}}}}}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/creatives/from-post:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Advertising]
+      summary: Promote an eligible existing organic post as a paid creative
+      description: Requires ads.creatives.manage. Verifies workspace ownership and eligibility (never promotes drafts or ineligible formats).
+      operationId: promoteOrganicPostToCreative
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content_id, provider, headline]
+              properties:
+                content_id: {$ref: "#/components/schemas/Id"}
+                provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+                campaign_id: {type: string, format: uuid, nullable: true}
+                headline: {type: string, maxLength: 160}
+                primary_text: {type: string, maxLength: 2000, nullable: true}
+                cta: {type: string, maxLength: 40, nullable: true}
+                destination_url: {type: string, maxLength: 500, nullable: true}
+      responses:
+        "201": {description: Promoted creative linked to organic post, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCreative"}}}}}}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/creatives/{creativeId}/validate:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: creativeId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    post:
+      tags: [Advertising]
+      summary: Validate creative copy limits, URL, and aspect ratio without silent cropping
+      description: Requires ads.creatives.manage.
+      operationId: validateAdvertisingCreative
+      responses:
+        "200": {description: Updated creative with validation results, content: {application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdCreative"}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /workspaces/{workspaceId}/advertising/creatives/{creativeId}/previews:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+      - {name: creativeId, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+    get:
+      tags: [Advertising]
+      summary: Return clearly labelled estimated placement previews (not official provider renders)
+      description: Requires ads.campaigns.view or ads.creatives.manage.
+      operationId: getAdvertisingCreativePreviews
+      responses:
+        "200": {description: Estimated previews, content: {application/json: {schema: {type: object, required: [data], properties: {data: {type: array, items: {$ref: "#/components/schemas/AdCreativePreview"}}}}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
   /workspaces/{workspaceId}/advertising/fx-rates:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -11275,4 +11413,121 @@ components:
         provider: {type: string}
         errors: {type: array, items: {type: string}}
         warnings: {type: array, items: {type: string}}
+    AdBrief:
+      type: object
+      required: [id, name, objective, overall_status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        brand_id: {type: string, format: uuid, nullable: true}
+        name: {type: string}
+        objective: {type: string}
+        description: {type: string, nullable: true}
+        target_audience: {type: string, nullable: true}
+        geo_market: {type: string, nullable: true}
+        offer: {type: string, nullable: true}
+        landing_page_url: {type: string, nullable: true}
+        primary_cta: {type: string, nullable: true}
+        conversion_goal: {type: string, nullable: true}
+        overall_status: {type: string, enum: [draft, partial, published, failed, paused]}
+        compatibility_warnings: {type: array, items: {type: string}}
+        created_at: {type: string, format: date-time}
+    AdBriefDetail:
+      allOf:
+        - {$ref: "#/components/schemas/AdBrief"}
+        - type: object
+          required: [campaigns]
+          properties:
+            campaigns: {type: array, items: {$ref: "#/components/schemas/AdCampaign"}}
+    AdBriefCreateInput:
+      type: object
+      required: [name, objective, targets]
+      properties:
+        brand_id: {type: string, format: uuid, nullable: true}
+        name: {type: string, minLength: 1, maxLength: 200}
+        objective: {type: string, maxLength: 64}
+        description: {type: string, maxLength: 2000, nullable: true}
+        target_audience: {type: string, maxLength: 500, nullable: true}
+        geo_market: {type: string, maxLength: 200, nullable: true}
+        offer: {type: string, maxLength: 300, nullable: true}
+        landing_page_url: {type: string, maxLength: 500, nullable: true}
+        primary_cta: {type: string, maxLength: 60, nullable: true}
+        conversion_goal: {type: string, maxLength: 100, nullable: true}
+        targets:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [account_id, campaign_type, objective]
+            properties:
+              account_id: {$ref: "#/components/schemas/Id"}
+              campaign_type: {type: string, maxLength: 64}
+              objective: {type: string, maxLength: 64}
+              daily_budget_minor: {type: integer, nullable: true, minimum: 0}
+              special_ad_categories: {type: array, items: {type: string}}
+    AdBriefLaunchResult:
+      type: object
+      required: [brief_id, overall_status, succeeded, failed, results]
+      properties:
+        brief_id: {$ref: "#/components/schemas/Id"}
+        overall_status: {type: string, enum: [draft, partial, published, failed, paused]}
+        succeeded: {type: integer}
+        failed: {type: integer}
+        results:
+          type: array
+          items:
+            type: object
+            required: [campaign_id, provider, status]
+            properties:
+              campaign_id: {$ref: "#/components/schemas/Id"}
+              provider: {type: string}
+              status: {type: string}
+              error: {type: string, nullable: true}
+    AdCreative:
+      type: object
+      required: [id, provider, origin, format, headline, validation_status, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        campaign_id: {type: string, format: uuid, nullable: true}
+        source_content_id: {type: string, format: uuid, nullable: true}
+        media_asset_id: {type: string, format: uuid, nullable: true}
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        origin: {type: string, enum: [independent_dark_ad, promoted_organic_post]}
+        format: {type: string}
+        headline: {type: string}
+        primary_text: {type: string, nullable: true}
+        description: {type: string, nullable: true}
+        cta: {type: string, nullable: true}
+        destination_url: {type: string, nullable: true}
+        aspect_ratio: {type: string, nullable: true}
+        validation_status: {type: string, enum: [pending, valid, invalid]}
+        validation_errors: {type: array, items: {type: string}}
+        validation_warnings: {type: array, items: {type: string}}
+        created_at: {type: string, format: date-time}
+    AdCreativeCreateInput:
+      type: object
+      required: [provider, format, headline]
+      properties:
+        campaign_id: {type: string, format: uuid, nullable: true}
+        media_asset_id: {type: string, format: uuid, nullable: true}
+        provider: {type: string, enum: [meta, google, tiktok, linkedin]}
+        format: {type: string, enum: [image, video, carousel, search_rsa, document, spark_ad]}
+        headline: {type: string, minLength: 1, maxLength: 200}
+        primary_text: {type: string, maxLength: 2000, nullable: true}
+        description: {type: string, maxLength: 500, nullable: true}
+        cta: {type: string, maxLength: 60, nullable: true}
+        destination_url: {type: string, maxLength: 500, nullable: true}
+        aspect_ratio: {type: string, maxLength: 20, nullable: true}
+    AdCreativePreview:
+      type: object
+      required: [placement, aspect_ratio, is_estimated, disclaimer, headline]
+      properties:
+        placement: {type: string}
+        aspect_ratio: {type: string}
+        is_estimated: {type: boolean}
+        disclaimer: {type: string}
+        headline: {type: string}
+        primary_text: {type: string, nullable: true}
+        description: {type: string, nullable: true}
+        cta: {type: string, nullable: true}
+        destination_url: {type: string, nullable: true}
 

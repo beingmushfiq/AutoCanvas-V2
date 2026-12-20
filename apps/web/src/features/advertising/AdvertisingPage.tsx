@@ -63,6 +63,22 @@ export function AdvertisingPage() {
       <PageHeader
         title={t('nav.modules.advertising.label')}
         description={t('advertising.description')}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/advertising/builder"
+              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
+            >
+              {t('advertising.builder.openButton')}
+            </Link>
+            <Link
+              to="/advertising/creatives"
+              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
+            >
+              {t('advertising.creatives.openButton')}
+            </Link>
+          </div>
+        }
       />
       <div className="mb-4">
         <Notice tone="info">

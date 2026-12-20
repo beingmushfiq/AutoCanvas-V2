@@ -381,6 +381,172 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/advertising/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List unified campaign briefs with independent per-provider campaign statuses
+         * @description Requires ads.campaigns.view.
+         */
+        get: operations["listAdvertisingBriefs"];
+        put?: never;
+        /**
+         * Create a unified campaign brief and spawn PAUSED native provider campaigns
+         * @description Requires ads.campaigns.create. Preserves native provider structures, account currencies, and surfaces compatibility warnings.
+         */
+        post: operations["createAdvertisingBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/briefs/{briefId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                briefId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a unified campaign brief with per-provider campaigns and warnings
+         * @description Requires ads.campaigns.view.
+         */
+        get: operations["getAdvertisingBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/briefs/{briefId}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                briefId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launch eligible campaigns in a brief independently (partial success supported)
+         * @description Requires ads.campaigns.publish and confirm_launch=true. Overall status is published only when ALL selected campaigns succeed.
+         */
+        post: operations["launchAdvertisingBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/creatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List advertising creatives distinguishing dark ads from promoted organic posts
+         * @description Requires ads.creatives.manage or ads.campaigns.view.
+         */
+        get: operations["listAdvertisingCreatives"];
+        put?: never;
+        /**
+         * Create an independent/dark ad creative with server-side validation
+         * @description Requires ads.creatives.manage.
+         */
+        post: operations["createAdvertisingCreative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/creatives/from-post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Promote an eligible existing organic post as a paid creative
+         * @description Requires ads.creatives.manage. Verifies workspace ownership and eligibility (never promotes drafts or ineligible formats).
+         */
+        post: operations["promoteOrganicPostToCreative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/creatives/{creativeId}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                creativeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate creative copy limits, URL, and aspect ratio without silent cropping
+         * @description Requires ads.creatives.manage.
+         */
+        post: operations["validateAdvertisingCreative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/advertising/creatives/{creativeId}/previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                creativeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Return clearly labelled estimated placement previews (not official provider renders)
+         * @description Requires ads.campaigns.view or ads.creatives.manage.
+         */
+        get: operations["getAdvertisingCreativePreviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/advertising/fx-rates": {
         parameters: {
             query?: never;
@@ -10353,6 +10519,114 @@ export interface components {
             errors: string[];
             warnings?: string[];
         };
+        AdBrief: {
+            id: components["schemas"]["Id"];
+            /** Format: uuid */
+            brand_id?: string | null;
+            name: string;
+            objective: string;
+            description?: string | null;
+            target_audience?: string | null;
+            geo_market?: string | null;
+            offer?: string | null;
+            landing_page_url?: string | null;
+            primary_cta?: string | null;
+            conversion_goal?: string | null;
+            /** @enum {string} */
+            overall_status: "draft" | "partial" | "published" | "failed" | "paused";
+            compatibility_warnings?: string[];
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdBriefDetail: components["schemas"]["AdBrief"] & {
+            campaigns: components["schemas"]["AdCampaign"][];
+        };
+        AdBriefCreateInput: {
+            /** Format: uuid */
+            brand_id?: string | null;
+            name: string;
+            objective: string;
+            description?: string | null;
+            target_audience?: string | null;
+            geo_market?: string | null;
+            offer?: string | null;
+            landing_page_url?: string | null;
+            primary_cta?: string | null;
+            conversion_goal?: string | null;
+            targets: {
+                account_id: components["schemas"]["Id"];
+                campaign_type: string;
+                objective: string;
+                daily_budget_minor?: number | null;
+                special_ad_categories?: string[];
+            }[];
+        };
+        AdBriefLaunchResult: {
+            brief_id: components["schemas"]["Id"];
+            /** @enum {string} */
+            overall_status: "draft" | "partial" | "published" | "failed" | "paused";
+            succeeded: number;
+            failed: number;
+            results: {
+                campaign_id: components["schemas"]["Id"];
+                provider: string;
+                status: string;
+                error?: string | null;
+            }[];
+        };
+        AdCreative: {
+            id: components["schemas"]["Id"];
+            /** Format: uuid */
+            campaign_id?: string | null;
+            /** Format: uuid */
+            source_content_id?: string | null;
+            /** Format: uuid */
+            media_asset_id?: string | null;
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            /** @enum {string} */
+            origin: "independent_dark_ad" | "promoted_organic_post";
+            format: string;
+            headline: string;
+            primary_text?: string | null;
+            description?: string | null;
+            cta?: string | null;
+            destination_url?: string | null;
+            aspect_ratio?: string | null;
+            /** @enum {string} */
+            validation_status: "pending" | "valid" | "invalid";
+            validation_errors?: string[];
+            validation_warnings?: string[];
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdCreativeCreateInput: {
+            /** Format: uuid */
+            campaign_id?: string | null;
+            /** Format: uuid */
+            media_asset_id?: string | null;
+            /** @enum {string} */
+            provider: "meta" | "google" | "tiktok" | "linkedin";
+            /** @enum {string} */
+            format: "image" | "video" | "carousel" | "search_rsa" | "document" | "spark_ad";
+            headline: string;
+            primary_text?: string | null;
+            description?: string | null;
+            cta?: string | null;
+            destination_url?: string | null;
+            aspect_ratio?: string | null;
+        };
+        AdCreativePreview: {
+            placement: string;
+            aspect_ratio: string;
+            is_estimated: boolean;
+            disclaimer: string;
+            headline: string;
+            primary_text?: string | null;
+            description?: string | null;
+            cta?: string | null;
+            destination_url?: string | null;
+        };
     };
     responses: {
         /** @description Service map */
@@ -11935,6 +12209,270 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["AdCampaign"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdvertisingBriefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Briefs list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdBrief"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdvertisingBrief: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdBriefCreateInput"];
+            };
+        };
+        responses: {
+            /** @description Created brief with compatibility warnings and PAUSED campaigns */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdBriefDetail"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getAdvertisingBrief: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                briefId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Brief detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdBriefDetail"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    launchAdvertisingBrief: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                briefId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confirm_launch: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Launch outcome per provider */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdBriefLaunchResult"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listAdvertisingCreatives: {
+        parameters: {
+            query?: {
+                provider?: "meta" | "google" | "tiktok" | "linkedin";
+                origin?: "independent_dark_ad" | "promoted_organic_post";
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Creatives list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCreative"][];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdvertisingCreative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdCreativeCreateInput"];
+            };
+        };
+        responses: {
+            /** @description Created creative */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCreative"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    promoteOrganicPostToCreative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    content_id: components["schemas"]["Id"];
+                    /** @enum {string} */
+                    provider: "meta" | "google" | "tiktok" | "linkedin";
+                    /** Format: uuid */
+                    campaign_id?: string | null;
+                    headline: string;
+                    primary_text?: string | null;
+                    cta?: string | null;
+                    destination_url?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Promoted creative linked to organic post */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCreative"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    validateAdvertisingCreative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                creativeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated creative with validation results */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCreative"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAdvertisingCreativePreviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                creativeId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estimated previews */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdCreativePreview"][];
                     };
                 };
             };
