@@ -214,9 +214,15 @@ Trust boundaries:
 - [ ] Automated **dependency-audit in CI** (fail the build on new advisories), not just manual runs.
 - [ ] **Secret-rotation** runbook for `APP_KEY`, OAuth app secrets, and webhook signing keys.
 - [x] Re-run this model for the **Stage 13 AI image pipeline** (prompt-injection, provider response
-      validation, no inline attacker-controlled markup). *Closed in Stage 13 (D-183).* Still open:
-      re-model before bKash/Nagad gateways, Platform Operator `/admin` boundary, CRM core, and
-      Advertising write mutations.
+      validation, no inline attacker-controlled markup). *Closed in Stage 13 (D-183).*
+- [x] Re-run this model for **Stage 17 bKash & Nagad gateways** (redirect tampering, amount/currency
+      spoofing, timeout double-charges, replay, unconfigured fallback). *Closed in Stage 17
+      (D-198–D-201):* redirect query params are never trusted; callbacks execute/verify server-side
+      with exact minor-unit amount, `BDT` currency, and invoice/order ID checks under row lock;
+      timeouts reconcile via bKash status query; webhooks verify HMAC signatures; duplicate events
+      no-op idempotently; unconfigured providers fail closed with `503 billing.not_configured`.
+      Still open: re-model before Platform Operator `/admin` boundary (Stage 18), CRM core (Stage
+      19), and Advertising write mutations (Track 3).
 - [ ] Consider per-workspace **data-residency / encryption-key** separation if enterprise tenants
       require it.
 - [ ] Penetration test / external review before a production launch.

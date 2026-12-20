@@ -68,6 +68,7 @@ export function BillingPage() {
       <div className="mb-4 flex flex-col gap-2 empty:hidden">
         {checkout === 'done' && <Notice tone="success">{t('billing.checkoutDone')}</Notice>}
         {checkout === 'cancelled' && <Notice>{t('billing.checkoutCancelled')}</Notice>}
+        {checkout === 'failed' && <Notice tone="warning">{t('billing.checkoutFailed')}</Notice>}
         {data.managed_by && (
           <Notice>{t('billing.managedBy', { name: data.managed_by.name })}</Notice>
         )}
@@ -143,10 +144,16 @@ function Overview({ data, onChangePlan }: { data: BillingOverview; onChangePlan:
               sub.current_period_end &&
               sub.status !== 'grace_period' && (
                 <p className="text-sm text-fg-muted">
-                  {t('billing.renews', {
-                    date: date(sub.current_period_end),
-                    interval: t(`billing.interval.${sub.interval}`),
-                  })}
+                  {sub.auto_renew === false
+                    ? t('billing.prepaidNotice', {
+                        gateway: sub.gateway,
+                        currency: sub.currency ?? 'BDT',
+                        date: date(sub.current_period_end),
+                      })
+                    : t('billing.renews', {
+                        date: date(sub.current_period_end),
+                        interval: t(`billing.interval.${sub.interval}`),
+                      })}
                 </p>
               )}
             {sub?.cancel_at_period_end && live && (
@@ -165,6 +172,26 @@ function Overview({ data, onChangePlan }: { data: BillingOverview; onChangePlan:
                 <Button variant="primary" onClick={onChangePlan}>
                   {live ? t('billing.changePlan') : t('billing.seePlans')}
                 </Button>
+                {live && sub.auto_renew === false && (
+                  <Button
+                    loading={action.isPending}
+                    onClick={() =>
+                      action.mutate(async () =>
+                        goTo(
+                          unwrap(
+                            await api.POST('/workspaces/{workspaceId}/billing/subscription/renew', {
+                              ...path,
+                              body: {},
+                            }),
+                          ).data.url,
+                          navigate,
+                        ),
+                      )
+                    }
+                  >
+                    {t('billing.renewNow')}
+                  </Button>
+                )}
                 {live && !sub.cancel_at_period_end && (
                   <Button variant="ghost" onClick={() => setConfirmCancel(true)}>
                     {t('billing.cancel')}
@@ -395,12 +422,18 @@ function Plans({ data }: { data: BillingOverview }) {
   const plans = usePlans(active.id)
   const action = useBillingAction(active.id)
   const [interval, setInterval] = useState<'month' | 'year'>(data.subscription?.interval ?? 'month')
+  const [currency, setCurrency] = useState<'USD' | 'BDT'>('USD')
+  const [gatewayKey, setGatewayKey] = useState<string>('')
   const sub = data.subscription
   const live =
     sub !== null && ['trialing', 'active', 'past_due', 'grace_period'].includes(sub.status)
   const path = { params: { path: { workspaceId: active.id } } }
   if (plans.isPending) return <LoadingState />
   const list = plans.data?.plans ?? []
+  const gateways = (plans.data?.gateways ?? []).filter((g) => g.currencies.includes(currency))
+  const selectedGateway =
+    gateways.find((g) => g.key === gatewayKey && g.enabled)?.key ??
+    gateways.find((g) => g.enabled)?.key
   const label = (key: string) => plans.data?.labels.find((l) => l.key === key)?.label ?? key
   const shown = [
     'seats',
@@ -409,11 +442,13 @@ function Plans({ data }: { data: BillingOverview }) {
     'posts_per_month',
     'monthly_ai_credits',
     'active_workflows',
+    'ad_accounts',
+    'active_ad_campaigns',
     'client_workspaces',
   ]
 
   const choose = (planKey: string) =>
-    live
+    live && sub.auto_renew !== false
       ? action.mutate(async () =>
           unwrap(
             await api.POST('/workspaces/{workspaceId}/billing/subscription/change', {
@@ -427,7 +462,14 @@ function Plans({ data }: { data: BillingOverview }) {
             unwrap(
               await api.POST('/workspaces/{workspaceId}/billing/checkout', {
                 ...path,
-                body: { plan: planKey, interval },
+                body: {
+                  plan: planKey,
+                  interval,
+                  currency,
+                  ...(selectedGateway
+                    ? { gateway: selectedGateway as 'stripe' | 'bkash' | 'nagad' | 'simulated' }
+                    : {}),
+                },
               }),
             ).data.url,
             navigate,
@@ -437,39 +479,92 @@ function Plans({ data }: { data: BillingOverview }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <fieldset className="inline-flex rounded-control border border-border p-0.5">
-          <legend className="sr-only">{t('billing.billingInterval')}</legend>
-          {(['month', 'year'] as const).map((v) => (
-            <label
-              key={v}
-              className={cn(
-                'cursor-pointer rounded-[calc(var(--radius-control)-2px)] px-3 py-1.5 text-sm has-focus-visible:outline-2',
-                interval === v ? 'bg-accent text-accent-contrast' : 'text-fg-muted',
-              )}
-            >
-              <input
-                type="radio"
-                name="interval"
-                value={v}
-                checked={interval === v}
-                onChange={() => setInterval(v)}
-                className="sr-only"
-              />
-              {t(`billing.intervalChoice.${v}`)}
-            </label>
-          ))}
-        </fieldset>
+        <div className="flex flex-wrap items-center gap-3">
+          <fieldset className="inline-flex rounded-control border border-border p-0.5">
+            <legend className="sr-only">{t('billing.billingInterval')}</legend>
+            {(['month', 'year'] as const).map((v) => (
+              <label
+                key={v}
+                className={cn(
+                  'cursor-pointer rounded-[calc(var(--radius-control)-2px)] px-3 py-1.5 text-sm has-focus-visible:outline-2',
+                  interval === v ? 'bg-accent text-accent-contrast' : 'text-fg-muted',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="interval"
+                  value={v}
+                  checked={interval === v}
+                  onChange={() => setInterval(v)}
+                  className="sr-only"
+                />
+                {t(`billing.intervalChoice.${v}`)}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset className="inline-flex rounded-control border border-border p-0.5">
+            <legend className="sr-only">{t('billing.currencyLabel')}</legend>
+            {(['USD', 'BDT'] as const).map((c) => (
+              <label
+                key={c}
+                className={cn(
+                  'cursor-pointer rounded-[calc(var(--radius-control)-2px)] px-3 py-1.5 text-sm has-focus-visible:outline-2',
+                  currency === c ? 'bg-accent text-accent-contrast' : 'text-fg-muted',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="currency"
+                  value={c}
+                  checked={currency === c}
+                  onChange={() => {
+                    setCurrency(c)
+                    setGatewayKey('')
+                  }}
+                  className="sr-only"
+                />
+                {c}
+              </label>
+            ))}
+          </fieldset>
+        </div>
         {list.some((p) => p.placeholder) && (
           <p className="text-xs text-fg-muted">{t('billing.placeholderPrices')}</p>
         )}
       </div>
+      {gateways.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-fg-muted">{t('billing.paymentMethod')}:</span>
+          {gateways.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              disabled={!g.enabled}
+              title={g.reason ?? undefined}
+              onClick={() => setGatewayKey(g.key)}
+              className={cn(
+                'rounded-control border px-3 py-1 text-xs font-medium',
+                !g.enabled
+                  ? 'cursor-not-allowed border-border text-fg-muted opacity-60'
+                  : selectedGateway === g.key
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-border hover:bg-surface-subtle',
+              )}
+            >
+              {g.label}
+              {!g.recurring ? ` · ${t('billing.prepaid')}` : ''}
+              {!g.enabled ? ` (${t('billing.notConfigured')})` : ''}
+            </button>
+          ))}
+        </div>
+      )}
       {data.gateway.simulated && data.can_manage && (
         <Notice>{t('billing.simulatedGateway')}</Notice>
       )}
       <FormAlert error={action.error} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {list.map((p) => {
-          const price = p.prices[interval]
+          const price = currency === 'BDT' ? (p.prices_bdt?.[interval] ?? 0) : p.prices[interval]
           const current = live ? sub.plan_key === p.key && sub.interval === interval : p.current
           return (
             <section
@@ -488,7 +583,7 @@ function Plans({ data }: { data: BillingOverview }) {
               </div>
               <p>
                 <span className="text-2xl font-semibold tabular-nums">
-                  {money(price, p.currency, i18n.language)}
+                  {money(price, currency, i18n.language)}
                 </span>
                 <span className="text-sm text-fg-muted"> / {t(`billing.per.${interval}`)}</span>
                 {p.placeholder && price > 0 && (
@@ -510,6 +605,9 @@ function Plans({ data }: { data: BillingOverview }) {
                       <span className="text-fg-muted">{label(k)}</span>
                     </li>
                   ))}
+                {p.entitlements.ad_ai_optimization === true && (
+                  <li className="font-medium">{label('ad_ai_optimization')}</li>
+                )}
                 {p.entitlements.white_label === true && (
                   <li className="font-medium">{label('white_label')}</li>
                 )}

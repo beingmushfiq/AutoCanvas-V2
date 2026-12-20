@@ -233,6 +233,118 @@ final class BillingWebhooks
         return null;
     }
 
+    /**
+     * Settles a bKash/Nagad redirect callback strictly after server-to-server verification.
+     * Validates session existence, exact amount, and currency; writes an invoice and is idempotent.
+     *
+     * @param  array<string, mixed>  $raw
+     * @return string applied | ignored | duplicate | mismatch
+     */
+    public function settleVerifiedRedirect(
+        string $gateway,
+        CheckoutSession $session,
+        string $transactionId,
+        int $amountMinor,
+        string $currency,
+        array $raw,
+    ): string {
+        return DB::transaction(function () use ($gateway, $session, $transactionId, $amountMinor, $currency, $raw): string {
+            $locked = CheckoutSession::query()->whereKey($session->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'completed') {
+                return 'duplicate';
+            }
+            if ($locked->gateway !== $gateway) {
+                return 'ignored';
+            }
+            if (strtoupper($locked->currency) !== strtoupper($currency) || ($locked->amount !== null && $locked->amount !== $amountMinor)) {
+                $this->audit->record('billing.payment_mismatch', $locked->workspace_id ? Workspace::query()->findOrFail($locked->workspace_id) : null, $locked, [
+                    'gateway' => $gateway, 'expected_amount' => $locked->amount, 'received_amount' => $amountMinor,
+                    'expected_currency' => $locked->currency, 'received_currency' => $currency,
+                ]);
+
+                return 'mismatch';
+            }
+
+            $eventId = "redirect:{$transactionId}";
+            if (BillingEvent::query()->where('gateway', $gateway)->where('event_id', $eventId)->exists()) {
+                return 'duplicate';
+            }
+            BillingEvent::query()->create([
+                'gateway' => $gateway, 'event_id' => $eventId, 'type' => 'checkout.completed',
+                'workspace_id' => $locked->workspace_id, 'payload' => $raw, 'occurred_at' => now(),
+                'outcome' => 'applied', 'processed_at' => now(),
+            ]);
+
+            $workspace = Workspace::query()->findOrFail($locked->workspace_id);
+            $locked->forceFill(['status' => 'completed', 'completed_at' => now()])->save();
+
+            $now = now();
+            $periodStart = $now->copy();
+            $periodEnd = null;
+            $description = '';
+
+            if ($locked->kind === 'credits') {
+                $pack = (array) config("plans.credit_packs.{$locked->pack_key}");
+                $credits = (int) ($pack['credits'] ?? 0);
+                $description = (string) ($pack['name'] ?? "{$credits} AI credits");
+                $this->ledger->purchase($workspace, $credits, "purchase:{$locked->id}", "Bought {$description}");
+                $this->audit->record('billing.credits_purchased', $workspace, $locked, ['pack' => $locked->pack_key, 'credits' => $credits, 'gateway' => $gateway, 'currency' => $currency]);
+            } else {
+                $subscription = Subscription::query()->firstOrNew(['workspace_id' => $workspace->id]);
+                $plan = Entitlements::planConfig((string) $locked->plan_key);
+                $interval = $locked->interval === 'year' ? 'year' : 'month';
+                $description = "{$plan['name']} plan (prepaid {$interval})";
+                // Extend from existing period end when renewing early, otherwise start from now.
+                $base = ($locked->kind === 'renewal' && $subscription->exists && $subscription->current_period_end !== null && $subscription->current_period_end->isFuture())
+                    ? $subscription->current_period_end->copy()
+                    : $now->copy();
+                $periodStart = $base->copy();
+                $periodEnd = $interval === 'year' ? $base->copy()->addYear() : $base->copy()->addMonth();
+
+                $subscription->forceFill([
+                    'plan_key' => (string) $locked->plan_key,
+                    'interval' => $interval,
+                    'gateway' => $gateway,
+                    'currency' => strtoupper($currency),
+                    'gateway_subscription_id' => $locked->gateway_session_id ?? $transactionId,
+                    'status' => 'active',
+                    'current_period_start' => $periodStart,
+                    'current_period_end' => $periodEnd,
+                    'cancel_at_period_end' => false,
+                    'auto_renew' => false,
+                    'grace_ends_at' => null,
+                    'renewal_reminded_at' => null,
+                    'ended_at' => null,
+                    'last_event_at' => $now,
+                ])->save();
+                $this->ledger->topUpAllowance($workspace);
+                $this->audit->record($locked->kind === 'renewal' ? 'billing.renewed' : 'billing.subscribed', $workspace, $subscription, [
+                    'plan' => $locked->plan_key, 'interval' => $interval, 'gateway' => $gateway, 'currency' => $currency, 'period_end' => $periodEnd->toIso8601String(),
+                ]);
+            }
+
+            Invoice::query()->firstOrCreate(
+                ['gateway_invoice_id' => "{$gateway}:{$transactionId}"],
+                [
+                    'workspace_id' => $workspace->id,
+                    'gateway' => $gateway,
+                    'number' => strtoupper($gateway).'-'.substr($transactionId, 0, 12),
+                    'status' => 'paid',
+                    'amount_due' => $amountMinor,
+                    'amount_paid' => $amountMinor,
+                    'currency' => strtoupper($currency),
+                    'description' => $description,
+                    'period_start' => $periodStart,
+                    'period_end' => $periodEnd,
+                    'issued_at' => $now,
+                    'paid_at' => $now,
+                ],
+            );
+
+            return 'applied';
+        });
+    }
+
     public function notifyBillingManagers(Workspace $workspace, string $message, string $type = 'billing.payment_failed'): void
     {
         WorkspaceMembership::query()->with('user')->where('workspace_id', $workspace->id)->where('status', MembershipStatus::Active)->get()

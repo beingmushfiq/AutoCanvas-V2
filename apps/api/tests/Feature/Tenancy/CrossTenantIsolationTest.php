@@ -438,6 +438,7 @@ dataset('workspace endpoints', [
     'start checkout' => ['POST', '/workspaces/{w}/billing/checkout'],
     'buy credits' => ['POST', '/workspaces/{w}/billing/credits/checkout'],
     'change plan' => ['POST', '/workspaces/{w}/billing/subscription/change'],
+    'renew subscription' => ['POST', '/workspaces/{w}/billing/subscription/renew'],
     'cancel subscription' => ['POST', '/workspaces/{w}/billing/subscription/cancel'],
     'resume subscription' => ['POST', '/workspaces/{w}/billing/subscription/resume'],
     'billing portal' => ['POST', '/workspaces/{w}/billing/portal'],

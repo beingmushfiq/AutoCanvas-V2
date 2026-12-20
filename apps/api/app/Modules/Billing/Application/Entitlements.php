@@ -31,7 +31,7 @@ final class Entitlements
     /**
      * A plan from config/plans.php, read defensively into a fixed shape.
      *
-     * @return array{key: string, name: string, description: string, public: bool, placeholder: bool, prices: array{month: int, year: int}, stripe_prices: array{month: string|null, year: string|null}, entitlements: array<string, int|bool|null>, client_caps: array<string, int>}
+     * @return array{key: string, name: string, description: string, public: bool, placeholder: bool, prices: array{month: int, year: int}, prices_bdt: array{month: int, year: int}, stripe_prices: array{month: string|null, year: string|null}, entitlements: array<string, int|bool|null>, client_caps: array<string, int>}
      */
     public static function planConfig(string $key): array
     {
@@ -40,6 +40,7 @@ final class Entitlements
             throw new ApiException('billing.unknown_plan', 'That plan does not exist.', 422, ['fields' => ['plan' => ['Choose one of the listed plans.']]]);
         }
         $prices = is_array($plan['prices'] ?? null) ? $plan['prices'] : [];
+        $pricesBdt = is_array($plan['prices_bdt'] ?? null) ? $plan['prices_bdt'] : [];
         $stripe = is_array($plan['stripe_prices'] ?? null) ? $plan['stripe_prices'] : [];
         $limits = [];
         foreach (is_array($plan['entitlements'] ?? null) ? $plan['entitlements'] : [] as $k => $v) {
@@ -57,6 +58,7 @@ final class Entitlements
             'public' => (bool) ($plan['public'] ?? false),
             'placeholder' => (bool) ($plan['placeholder'] ?? true),
             'prices' => ['month' => (int) ($prices['month'] ?? 0), 'year' => (int) ($prices['year'] ?? 0)],
+            'prices_bdt' => ['month' => (int) ($pricesBdt['month'] ?? 0), 'year' => (int) ($pricesBdt['year'] ?? 0)],
             'stripe_prices' => ['month' => is_string($stripe['month'] ?? null) ? $stripe['month'] : null, 'year' => is_string($stripe['year'] ?? null) ? $stripe['year'] : null],
             'entitlements' => $limits,
             'client_caps' => $caps,

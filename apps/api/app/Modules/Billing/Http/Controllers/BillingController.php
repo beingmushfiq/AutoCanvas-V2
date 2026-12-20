@@ -15,6 +15,7 @@ use App\Modules\Tenancy\Application\WorkspaceContext;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Shared\Http\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -35,7 +36,7 @@ final class BillingController
             if ($plan['public']) {
                 $plans[] = [
                     'key' => $key, 'name' => $plan['name'], 'description' => $plan['description'], 'placeholder' => $plan['placeholder'],
-                    'prices' => $plan['prices'], 'currency' => (string) config('plans.currency'), 'entitlements' => $plan['entitlements'],
+                    'prices' => $plan['prices'], 'prices_bdt' => $plan['prices_bdt'], 'currency' => (string) config('plans.currency'), 'entitlements' => $plan['entitlements'],
                     'current' => $entitlements->planKey($ctx->workspace) === $key,
                 ];
             }
@@ -43,28 +44,59 @@ final class BillingController
         $packs = [];
         foreach ((array) config('plans.credit_packs') as $key => $pack) {
             $pack = (array) $pack;
-            $packs[] = ['key' => (string) $key, 'name' => (string) ($pack['name'] ?? $key), 'credits' => (int) ($pack['credits'] ?? 0), 'price' => (int) ($pack['price'] ?? 0), 'placeholder' => (bool) ($pack['placeholder'] ?? true)];
+            $packs[] = ['key' => (string) $key, 'name' => (string) ($pack['name'] ?? $key), 'credits' => (int) ($pack['credits'] ?? 0), 'price' => (int) ($pack['price'] ?? 0), 'price_bdt' => (int) ($pack['price_bdt'] ?? 0), 'placeholder' => (bool) ($pack['placeholder'] ?? true)];
         }
         $labels = [];
         foreach ((array) config('plans.labels') as $key => $meta) {
             $labels[] = ['key' => (string) $key, 'label' => (string) ((array) $meta)['label']];
         }
 
-        return new JsonResponse(['data' => ['plans' => $plans, 'credit_packs' => $packs, 'labels' => $labels, 'currency' => (string) config('plans.currency')]]);
+        return new JsonResponse(['data' => [
+            'plans' => $plans,
+            'credit_packs' => $packs,
+            'labels' => $labels,
+            'currency' => (string) config('plans.currency'),
+            'currencies' => (array) config('plans.currencies', ['USD', 'BDT']),
+            'gateways' => $this->gateways->available(),
+        ]]);
     }
 
     public function checkout(Request $request, WorkspaceContext $ctx): JsonResponse
     {
-        $data = $request->validate(['plan' => ['required', 'string', 'max:40'], 'interval' => ['required', Rule::in(['month', 'year'])]]);
+        $data = $request->validate([
+            'plan' => ['required', 'string', 'max:40'],
+            'interval' => ['required', Rule::in(['month', 'year'])],
+            'currency' => ['sometimes', Rule::in(['USD', 'BDT'])],
+            'gateway' => ['sometimes', Rule::in(['stripe', 'bkash', 'nagad', 'simulated'])],
+        ]);
 
-        return new JsonResponse(['data' => ['url' => $this->billing->checkout($ctx, (string) $data['plan'], (string) $data['interval'])]]);
+        return new JsonResponse(['data' => $this->billing->checkout(
+            $ctx, (string) $data['plan'], (string) $data['interval'],
+            isset($data['gateway']) ? (string) $data['gateway'] : null,
+            isset($data['currency']) ? (string) $data['currency'] : null,
+        )]);
     }
 
     public function buyCredits(Request $request, WorkspaceContext $ctx): JsonResponse
     {
-        $data = $request->validate(['pack' => ['required', 'string', 'max:40']]);
+        $data = $request->validate([
+            'pack' => ['required', 'string', 'max:40'],
+            'currency' => ['sometimes', Rule::in(['USD', 'BDT'])],
+            'gateway' => ['sometimes', Rule::in(['stripe', 'bkash', 'nagad', 'simulated'])],
+        ]);
 
-        return new JsonResponse(['data' => ['url' => $this->billing->buyCredits($ctx, (string) $data['pack'])]]);
+        return new JsonResponse(['data' => $this->billing->buyCredits(
+            $ctx, (string) $data['pack'],
+            isset($data['gateway']) ? (string) $data['gateway'] : null,
+            isset($data['currency']) ? (string) $data['currency'] : null,
+        )]);
+    }
+
+    public function renewPrepaid(Request $request, WorkspaceContext $ctx): JsonResponse
+    {
+        $data = $request->validate(['gateway' => ['sometimes', Rule::in(['bkash', 'nagad', 'simulated'])]]);
+
+        return new JsonResponse(['data' => $this->billing->renewPrepaid($ctx, isset($data['gateway']) ? (string) $data['gateway'] : null)]);
     }
 
     public function changePlan(Request $request, WorkspaceContext $ctx): JsonResponse
@@ -147,6 +179,42 @@ final class BillingController
         $this->gateways->simulated()->renew($subscription, $data['outcome'] === 'paid');
 
         return $this->overview($ctx);
+    }
+
+    // --- Server-verified redirect callbacks for bKash / Nagad (query params are never trusted) ---
+
+    public function callback(Request $request, BillingWebhooks $webhooks, string $gateway): RedirectResponse
+    {
+        $webUrl = rtrim((string) config('app.web_url'), '/').'/billing';
+        $paymentRef = $gateway === 'bkash' ? (string) $request->query('paymentID', '') : (string) $request->query('payment_ref_id', '');
+        if ($paymentRef === '') {
+            return new RedirectResponse("{$webUrl}?checkout=cancelled");
+        }
+        $session = CheckoutSession::query()->where('gateway', $gateway)->where('gateway_session_id', $paymentRef)->first();
+        if ($session === null) {
+            return new RedirectResponse("{$webUrl}?checkout=failed");
+        }
+
+        if ($gateway === 'bkash') {
+            $verified = $this->gateways->bkash()->verifyPayment($paymentRef);
+            $expectedRef = $session->id;
+            $actualRef = $verified['invoice_number'];
+        } else {
+            $verified = $this->gateways->nagad()->verifyPayment($paymentRef);
+            $expectedRef = (string) ($session->gateway_reference ?? '');
+            $actualRef = $verified['order_id'];
+        }
+
+        if (! $verified['paid']) {
+            return new RedirectResponse("{$webUrl}?checkout=failed");
+        }
+        if ($expectedRef !== '' && $actualRef !== '' && ! hash_equals($expectedRef, $actualRef)) {
+            return new RedirectResponse("{$webUrl}?checkout=failed");
+        }
+
+        $outcome = $webhooks->settleVerifiedRedirect($gateway, $session, $verified['transaction_id'], $verified['amount'], $verified['currency'], $verified['raw']);
+
+        return new RedirectResponse("{$webUrl}?checkout=".(in_array($outcome, ['applied', 'duplicate'], true) ? 'done' : 'failed'));
     }
 
     // --- Webhooks (public, verified by signature) ---

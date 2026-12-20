@@ -118,6 +118,7 @@ describe('billing', () => {
       expect(api.calls.find((c) => c.route.endsWith('/billing/checkout'))?.body).toEqual({
         plan: 'pro',
         interval: 'year',
+        currency: 'USD',
       }),
     )
 

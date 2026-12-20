@@ -27,8 +27,8 @@ final class BillingService
         private readonly AuditLog $audit,
     ) {}
 
-    /** @return string the gateway page to send the person to */
-    public function checkout(WorkspaceContext $ctx, string $planKey, string $interval): string
+    /** @return array{url: string, gateway: string, currency: string, session_id: string} */
+    public function checkout(WorkspaceContext $ctx, string $planKey, string $interval, ?string $gatewayKey = null, ?string $currency = null): array
     {
         $this->ensureSelfBilled($ctx->workspace);
         $plan = Entitlements::planConfig($planKey);
@@ -39,15 +39,19 @@ final class BillingService
         if ($current !== null && $current->isLive()) {
             throw new ApiException('billing.already_subscribed', 'This workspace already has a subscription. Change its plan instead.', 409);
         }
-        $amount = $plan['prices'][$interval === 'year' ? 'year' : 'month'];
+        $resolved = $this->gateways->resolve($gatewayKey, $currency);
+        $period = $interval === 'year' ? 'year' : 'month';
+        $amount = $resolved['currency'] === 'BDT' ? $plan['prices_bdt'][$period] : $plan['prices'][$period];
 
         return $this->startCheckout($ctx, 'subscription', ['plan_key' => $planKey, 'interval' => $interval], new CheckoutDetails(
-            $plan['stripe_prices'][$interval === 'year' ? 'year' : 'month'], $this->returnUrl('done'), $this->returnUrl('cancelled'),
-            $current?->gateway_customer_id, $ctx->user->email, "{$plan['name']} plan", $amount, (string) config('plans.currency'),
-        ));
+            $resolved['currency'] === 'USD' ? $plan['stripe_prices'][$period] : null,
+            $this->returnUrl('done'), $this->returnUrl('cancelled'),
+            $current?->gateway_customer_id, $ctx->user->email, "{$plan['name']} plan", $amount, $resolved['currency'],
+        ), $resolved['gateway']->key());
     }
 
-    public function buyCredits(WorkspaceContext $ctx, string $packKey): string
+    /** @return array{url: string, gateway: string, currency: string, session_id: string} */
+    public function buyCredits(WorkspaceContext $ctx, string $packKey, ?string $gatewayKey = null, ?string $currency = null): array
     {
         $this->ensureSelfBilled($ctx->workspace);
         $pack = config("plans.credit_packs.{$packKey}");
@@ -55,11 +59,37 @@ final class BillingService
             throw new ApiException('billing.unknown_pack', 'That credit pack doesn\'t exist.', 422, ['fields' => ['pack' => ['Choose one of the listed packs.']]]);
         }
         $current = $this->entitlements->subscription($ctx->workspace);
+        $resolved = $this->gateways->resolve($gatewayKey, $currency);
+        $amount = $resolved['currency'] === 'BDT' ? (int) ($pack['price_bdt'] ?? 0) : (int) ($pack['price'] ?? 0);
 
         return $this->startCheckout($ctx, 'credits', ['pack_key' => $packKey], new CheckoutDetails(
-            is_string($pack['stripe_price'] ?? null) ? $pack['stripe_price'] : null, $this->returnUrl('done'), $this->returnUrl('cancelled'),
-            $current?->gateway_customer_id, $ctx->user->email, (string) ($pack['name'] ?? $packKey), (int) ($pack['price'] ?? 0), (string) config('plans.currency'),
-        ));
+            $resolved['currency'] === 'USD' && is_string($pack['stripe_price'] ?? null) ? $pack['stripe_price'] : null,
+            $this->returnUrl('done'), $this->returnUrl('cancelled'),
+            $current?->gateway_customer_id, $ctx->user->email, (string) ($pack['name'] ?? $packKey), $amount, $resolved['currency'],
+        ), $resolved['gateway']->key());
+    }
+
+    /**
+     * Prepaid renewal checkout for non-auto-renewing gateways (bKash, Nagad).
+     *
+     * @return array{url: string, gateway: string, currency: string, session_id: string}
+     */
+    public function renewPrepaid(WorkspaceContext $ctx, ?string $gatewayKey = null): array
+    {
+        $this->ensureSelfBilled($ctx->workspace);
+        $subscription = $this->liveSubscription($ctx->workspace);
+        if ($subscription->auto_renew) {
+            throw new ApiException('billing.auto_renew_enabled', 'This subscription renews automatically.', 409);
+        }
+        $plan = Entitlements::planConfig($subscription->plan_key);
+        $period = $subscription->interval === 'year' ? 'year' : 'month';
+        $resolved = $this->gateways->resolve($gatewayKey ?? $subscription->gateway, $subscription->currency);
+        $amount = $resolved['currency'] === 'BDT' ? $plan['prices_bdt'][$period] : $plan['prices'][$period];
+
+        return $this->startCheckout($ctx, 'renewal', ['plan_key' => $subscription->plan_key, 'interval' => $subscription->interval], new CheckoutDetails(
+            null, $this->returnUrl('done'), $this->returnUrl('cancelled'),
+            $subscription->gateway_customer_id, $ctx->user->email, "{$plan['name']} plan renewal", $amount, $resolved['currency'],
+        ), $resolved['gateway']->key());
     }
 
     public function changePlan(WorkspaceContext $ctx, string $planKey, string $interval): Subscription
@@ -122,6 +152,25 @@ final class BillingService
             $this->webhooks->notifyBillingManagers($s->workspace, "The {$s->workspace->name} subscription is suspended because payment didn't go through. The workspace now has free-plan limits; nothing was deleted.");
         });
 
+        // Prepaid (bKash/Nagad) renewal reminders and expiry handling.
+        $remindBefore = now()->addDays(max(1, (int) config('billing.renewal_reminder_days', 5)));
+        Subscription::query()->where('auto_renew', false)->where('status', 'active')
+            ->whereNotNull('current_period_end')->where('current_period_end', '>', now())->where('current_period_end', '<=', $remindBefore)
+            ->whereNull('renewal_reminded_at')->get()
+            ->each(function (Subscription $s): void {
+                $s->forceFill(['renewal_reminded_at' => now()])->save();
+                $this->webhooks->notifyBillingManagers($s->workspace, "Your {$s->workspace->name} prepaid subscription ends on {$s->current_period_end?->toFormattedDateString()}. Renew via bKash or Nagad before then to avoid interruption.", 'billing.renewal_due');
+            });
+
+        Subscription::query()->where('auto_renew', false)->where('status', 'active')
+            ->whereNotNull('current_period_end')->where('current_period_end', '<=', now())->get()
+            ->each(function (Subscription $s): void {
+                $graceEnds = now()->addDays((int) config('plans.grace_days'));
+                $s->forceFill(['status' => 'grace_period', 'grace_ends_at' => $graceEnds])->save();
+                $this->audit->record('billing.prepaid_expired', $s->workspace, $s, ['grace_ends_at' => $graceEnds->toIso8601String()]);
+                $this->webhooks->notifyBillingManagers($s->workspace, "Your {$s->workspace->name} prepaid period ended. Renew before {$graceEnds->toFormattedDateString()} to keep your plan.");
+            });
+
         if (config('billing.gateway') !== 'simulated') {
             return;
         }
@@ -163,6 +212,7 @@ final class BillingService
                 'status' => $subscription->status, 'plan_key' => $subscription->plan_key, 'interval' => $subscription->interval,
                 'current_period_end' => $subscription->current_period_end?->toIso8601String(), 'cancel_at_period_end' => $subscription->cancel_at_period_end,
                 'grace_ends_at' => $subscription->grace_ends_at?->toIso8601String(), 'gateway' => $subscription->gateway,
+                'currency' => $subscription->currency, 'auto_renew' => $subscription->auto_renew,
             ] : null,
             'entitlements' => $rows,
             'credits' => [
@@ -171,23 +221,26 @@ final class BillingService
             ],
             'can_manage' => $manage && $parent === null,
             'gateway' => ['key' => $this->gateways->default()->key(), 'simulated' => $this->gateways->default()->isSimulated()],
+            'available_gateways' => $this->gateways->available(),
         ];
     }
 
     /**
      * @param  array<string, string>  $attributes
+     * @return array{url: string, gateway: string, currency: string, session_id: string}
      */
-    private function startCheckout(WorkspaceContext $ctx, string $kind, array $attributes, CheckoutDetails $details): string
+    private function startCheckout(WorkspaceContext $ctx, string $kind, array $attributes, CheckoutDetails $details, ?string $gatewayKey = null): array
     {
-        $gateway = $this->gateways->default();
+        $gateway = $gatewayKey !== null ? $this->gateways->for($gatewayKey) : $this->gateways->default();
         $session = CheckoutSession::query()->create($attributes + [
-            'workspace_id' => $ctx->workspace->id, 'gateway' => $gateway->key(), 'kind' => $kind, 'created_by' => $ctx->user->id,
+            'workspace_id' => $ctx->workspace->id, 'gateway' => $gateway->key(), 'kind' => $kind,
+            'currency' => strtoupper($details->currency), 'amount' => $details->amount, 'created_by' => $ctx->user->id,
         ]);
         $result = $gateway->createCheckout($session, $details);
         $session->forceFill(['gateway_session_id' => $result->sessionId, 'url' => $result->url, 'expires_at' => $result->expiresAt])->save();
-        $this->audit->record('billing.checkout_started', $ctx->workspace, $session, $attributes + ['kind' => $kind, 'gateway' => $gateway->key()], $ctx->user);
+        $this->audit->record('billing.checkout_started', $ctx->workspace, $session, $attributes + ['kind' => $kind, 'gateway' => $gateway->key(), 'currency' => strtoupper($details->currency)], $ctx->user);
 
-        return $result->url;
+        return ['url' => $result->url, 'gateway' => $gateway->key(), 'currency' => strtoupper($details->currency), 'session_id' => $session->id];
     }
 
     private function liveSubscription(Workspace $workspace): Subscription

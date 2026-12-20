@@ -2180,15 +2180,15 @@ paths:
         "403": {$ref: "#/components/responses/Forbidden"}
   /billing/webhooks/{gateway}:
     parameters:
-      - {name: gateway, in: path, required: true, schema: {type: string, enum: [stripe, simulated]}}
+      - {name: gateway, in: path, required: true, schema: {type: string, enum: [stripe, bkash, nagad, simulated]}}
     post:
       tags: [Billing]
       summary: Payment gateway webhook
       description: >-
-        No session. Each request is verified by the gateway's signature (Stripe-Signature, or the
-        simulated gateway's own), stored once per event id, and applied idempotently. Older state
-        changes than one already applied are ignored. Checkout outcomes are only accepted for
-        sessions AutoCanvas started.
+        No session. Each request is verified by the gateway's signature (Stripe-Signature, bKash/Nagad
+        HMAC signature, or the simulated gateway's own), stored once per event id, and applied
+        idempotently. Older state changes than one already applied are ignored. Checkout outcomes
+        are only accepted for sessions AutoCanvas started.
       operationId: receiveBillingWebhook
       security: []
       requestBody:
@@ -2208,6 +2208,20 @@ paths:
                   received: {type: boolean}
                   outcome: {type: string, enum: [applied, ignored, stale, duplicate]}
         "400": {description: Signature or payload could not be verified}
+  /billing/callbacks/{gateway}:
+    parameters:
+      - {name: gateway, in: path, required: true, schema: {type: string, enum: [bkash, nagad]}}
+    get:
+      tags: [Billing]
+      summary: Server-verified payment redirect callback for bKash and Nagad
+      description: >-
+        Public browser return endpoint. Redirect query parameters are never trusted: AutoCanvas
+        calls bKash execute/query or Nagad verify/payment server-to-server, validates amount, BDT
+        currency and invoice/order reference, settles idempotently, and redirects to /billing.
+      operationId: handleBillingCallback
+      security: []
+      responses:
+        "302": {description: Redirects back to the web billing page with checkout status}
   /workspaces/{workspaceId}/billing:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -2239,6 +2253,8 @@ paths:
                     required: [plans, credit_packs, labels, currency]
                     properties:
                       currency: {type: string}
+                      currencies: {type: array, items: {type: string, enum: [USD, BDT]}}
+                      gateways: {type: array, items: {$ref: "#/components/schemas/BillingGatewayInfo"}}
                       plans: {type: array, items: {$ref: "#/components/schemas/Plan"}}
                       credit_packs:
                         type: array
@@ -2249,7 +2265,8 @@ paths:
                             key: {type: string}
                             name: {type: string}
                             credits: {type: integer}
-                            price: {type: integer, description: Minor currency units.}
+                            price: {type: integer, description: Minor USD currency units.}
+                            price_bdt: {type: integer, description: Minor BDT currency units (paisa).}
                             placeholder: {type: boolean}
                       labels:
                         type: array
@@ -2277,6 +2294,8 @@ paths:
               properties:
                 plan: {type: string}
                 interval: {type: string, enum: [month, year]}
+                currency: {type: string, enum: [USD, BDT]}
+                gateway: {type: string, enum: [stripe, bkash, nagad, simulated]}
       responses:
         "200": {$ref: "#/components/responses/RedirectUrl"}
         "409": {$ref: "#/components/responses/Conflict"}
@@ -2288,6 +2307,7 @@ paths:
     post:
       tags: [Billing]
       summary: Start a hosted checkout for a credit pack
+      description: Requires billing.manage. Supports USD (Stripe) and BDT (bKash/Nagad) or simulated gateway in non-production.
       operationId: startCreditCheckout
       requestBody:
         required: true
@@ -2298,10 +2318,33 @@ paths:
               required: [pack]
               properties:
                 pack: {type: string}
+                currency: {type: string, enum: [USD, BDT]}
+                gateway: {type: string, enum: [stripe, bkash, nagad, simulated]}
       responses:
         "200": {$ref: "#/components/responses/RedirectUrl"}
         "409": {$ref: "#/components/responses/Conflict"}
         "422": {$ref: "#/components/responses/ValidationError"}
+  /workspaces/{workspaceId}/billing/subscription/renew:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    post:
+      tags: [Billing]
+      summary: Start a prepaid renewal checkout for a non-auto-renewing subscription (bKash/Nagad)
+      description: Requires billing.manage. Extends the current subscription period after verified server-side confirmation.
+      operationId: startSubscriptionRenewal
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                gateway: {type: string, enum: [bkash, nagad, simulated]}
+      responses:
+        "200": {$ref: "#/components/responses/RedirectUrl"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "503": {description: The gateway isn't configured for this option (`billing.not_configured`)}
   /workspaces/{workspaceId}/billing/subscription/change:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -6474,6 +6517,8 @@ components:
                       cancel_at_period_end: {type: boolean}
                       grace_ends_at: {type: [string, 'null'], format: date-time}
                       gateway: {type: string}
+                      currency: {type: string}
+                      auto_renew: {type: boolean}
                   entitlements: {type: array, items: {$ref: '#/components/schemas/Entitlement'}}
                   credits:
                     type: object
@@ -6490,6 +6535,7 @@ components:
                     properties:
                       key: {type: string}
                       simulated: {type: boolean}
+                  available_gateways: {type: array, items: {$ref: '#/components/schemas/BillingGatewayInfo'}}
     RedirectUrl:
       description: Where to send the person
       content:
@@ -6503,6 +6549,9 @@ components:
                 required: [url]
                 properties:
                   url: {type: string}
+                  gateway: {type: string}
+                  currency: {type: string}
+                  session_id: {type: string}
     WhiteLabel:
       description: White-label settings
       content:
@@ -8524,11 +8573,28 @@ components:
           type: object
           required: [month, year]
           properties:
-            month: {type: integer, description: Minor currency units.}
+            month: {type: integer, description: Minor USD currency units.}
+            year: {type: integer}
+        prices_bdt:
+          type: object
+          required: [month, year]
+          properties:
+            month: {type: integer, description: Minor BDT currency units (paisa).}
             year: {type: integer}
         currency: {type: string}
         entitlements: {type: object, additionalProperties: {type: [integer, boolean, "null"]}, description: "null means unlimited."}
         current: {type: boolean}
+    BillingGatewayInfo:
+      type: object
+      required: [key, label, currencies, enabled, simulated, recurring]
+      properties:
+        key: {type: string}
+        label: {type: string}
+        currencies: {type: array, items: {type: string, enum: [USD, BDT]}}
+        enabled: {type: boolean}
+        simulated: {type: boolean}
+        recurring: {type: boolean}
+        reason: {type: [string, 'null']}
     Entitlement:
       type: object
       required: [key, label, limit, used]

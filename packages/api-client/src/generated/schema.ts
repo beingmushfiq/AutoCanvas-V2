@@ -1998,7 +1998,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                gateway: "stripe" | "simulated";
+                gateway: "stripe" | "bkash" | "nagad" | "simulated";
             };
             cookie?: never;
         };
@@ -2006,9 +2006,31 @@ export interface paths {
         put?: never;
         /**
          * Payment gateway webhook
-         * @description No session. Each request is verified by the gateway's signature (Stripe-Signature, or the simulated gateway's own), stored once per event id, and applied idempotently. Older state changes than one already applied are ignored. Checkout outcomes are only accepted for sessions AutoCanvas started.
+         * @description No session. Each request is verified by the gateway's signature (Stripe-Signature, bKash/Nagad HMAC signature, or the simulated gateway's own), stored once per event id, and applied idempotently. Older state changes than one already applied are ignored. Checkout outcomes are only accepted for sessions AutoCanvas started.
          */
         post: operations["receiveBillingWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/callbacks/{gateway}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gateway: "bkash" | "nagad";
+            };
+            cookie?: never;
+        };
+        /**
+         * Server-verified payment redirect callback for bKash and Nagad
+         * @description Public browser return endpoint. Redirect query parameters are never trusted: AutoCanvas calls bKash execute/query or Nagad verify/payment server-to-server, validates amount, BDT currency and invoice/order reference, settles idempotently, and redirects to /billing.
+         */
+        get: operations["handleBillingCallback"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2089,8 +2111,33 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start a hosted checkout for a credit pack */
+        /**
+         * Start a hosted checkout for a credit pack
+         * @description Requires billing.manage. Supports USD (Stripe) and BDT (bKash/Nagad) or simulated gateway in non-production.
+         */
         post: operations["startCreditCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/billing/subscription/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a prepaid renewal checkout for a non-auto-renewing subscription (bKash/Nagad)
+         * @description Requires billing.manage. Extends the current subscription period after verified server-side confirmation.
+         */
+        post: operations["startSubscriptionRenewal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7614,7 +7661,12 @@ export interface components {
             /** @description Prices are placeholders until commercial validation. */
             placeholder: boolean;
             prices: {
-                /** @description Minor currency units. */
+                /** @description Minor USD currency units. */
+                month: number;
+                year: number;
+            };
+            prices_bdt?: {
+                /** @description Minor BDT currency units (paisa). */
                 month: number;
                 year: number;
             };
@@ -7624,6 +7676,15 @@ export interface components {
                 [key: string]: number | boolean | null;
             };
             current: boolean;
+        };
+        BillingGatewayInfo: {
+            key: string;
+            label: string;
+            currencies: ("USD" | "BDT")[];
+            enabled: boolean;
+            simulated: boolean;
+            recurring: boolean;
+            reason?: string | null;
         };
         Entitlement: {
             key: string;
@@ -9577,6 +9638,8 @@ export interface components {
                             /** Format: date-time */
                             grace_ends_at: string | null;
                             gateway: string;
+                            currency?: string;
+                            auto_renew?: boolean;
                         } | null;
                         entitlements: components["schemas"]["Entitlement"][];
                         credits: {
@@ -9591,6 +9654,7 @@ export interface components {
                             key: string;
                             simulated: boolean;
                         };
+                        available_gateways?: components["schemas"]["BillingGatewayInfo"][];
                     };
                 };
             };
@@ -9604,6 +9668,9 @@ export interface components {
                 "application/json": {
                     data: {
                         url: string;
+                        gateway?: string;
+                        currency?: string;
+                        session_id?: string;
                     };
                 };
             };
@@ -13081,7 +13148,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                gateway: "stripe" | "simulated";
+                gateway: "stripe" | "bkash" | "nagad" | "simulated";
             };
             cookie?: never;
         };
@@ -13108,6 +13175,26 @@ export interface operations {
             };
             /** @description Signature or payload could not be verified */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    handleBillingCallback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gateway: "bkash" | "nagad";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirects back to the web billing page with checkout status */
+            302: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13149,13 +13236,17 @@ export interface operations {
                     "application/json": {
                         data: {
                             currency: string;
+                            currencies?: ("USD" | "BDT")[];
+                            gateways?: components["schemas"]["BillingGatewayInfo"][];
                             plans: components["schemas"]["Plan"][];
                             credit_packs: {
                                 key: string;
                                 name: string;
                                 credits: number;
-                                /** @description Minor currency units. */
+                                /** @description Minor USD currency units. */
                                 price: number;
+                                /** @description Minor BDT currency units (paisa). */
+                                price_bdt?: number;
                                 placeholder: boolean;
                             }[];
                             labels: {
@@ -13183,6 +13274,10 @@ export interface operations {
                     plan: string;
                     /** @enum {string} */
                     interval: "month" | "year";
+                    /** @enum {string} */
+                    currency?: "USD" | "BDT";
+                    /** @enum {string} */
+                    gateway?: "stripe" | "bkash" | "nagad" | "simulated";
                 };
             };
         };
@@ -13212,6 +13307,10 @@ export interface operations {
             content: {
                 "application/json": {
                     pack: string;
+                    /** @enum {string} */
+                    currency?: "USD" | "BDT";
+                    /** @enum {string} */
+                    gateway?: "stripe" | "bkash" | "nagad" | "simulated";
                 };
             };
         };
@@ -13219,6 +13318,36 @@ export interface operations {
             200: components["responses"]["RedirectUrl"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    startSubscriptionRenewal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    gateway?: "bkash" | "nagad" | "simulated";
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["RedirectUrl"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            /** @description The gateway isn't configured for this option (`billing.not_configured`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     changeBillingPlan: {

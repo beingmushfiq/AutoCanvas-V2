@@ -62,8 +62,9 @@ Route::prefix('auth')->group(function (): void {
 Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'lookup'])
     ->middleware('throttle:invitation-lookup')->name('invitations.lookup');
 
-// Payment gateway webhooks: no session; every request is verified by its signature.
-Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
+// Payment gateway webhooks & server-verified redirect callbacks: no session; every outcome is verified server-to-server.
+Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'bkash', 'nagad', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
+Route::get('billing/callbacks/{gateway}', [BillingController::class, 'callback'])->whereIn('gateway', ['bkash', 'nagad'])->middleware('throttle:60,1')->name('billing.callbacks');
 
 // Automation webhooks: no session; verified by HMAC-SHA256 X-AutoCanvas-Signature.
 Route::post('automation/webhooks/{workflow}', [AutomationController::class, 'webhook'])->whereUuid('workflow')->middleware('throttle:120,1')->name('automation.webhooks');
@@ -356,6 +357,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 Route::post('billing/checkout', [BillingController::class, 'checkout'])->middleware('throttle:20,1')->name('billing.checkout');
                 Route::post('billing/credits/checkout', [BillingController::class, 'buyCredits'])->middleware('throttle:20,1')->name('billing.credits.checkout');
                 Route::post('billing/subscription/change', [BillingController::class, 'changePlan'])->name('billing.subscription.change');
+                Route::post('billing/subscription/renew', [BillingController::class, 'renewPrepaid'])->middleware('throttle:20,1')->name('billing.subscription.renew');
                 Route::post('billing/subscription/cancel', [BillingController::class, 'cancel'])->name('billing.subscription.cancel');
                 Route::post('billing/subscription/resume', [BillingController::class, 'resume'])->name('billing.subscription.resume');
                 Route::post('billing/portal', [BillingController::class, 'portal'])->name('billing.portal');

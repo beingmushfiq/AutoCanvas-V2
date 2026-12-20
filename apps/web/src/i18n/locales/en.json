@@ -1589,6 +1589,13 @@
     },
     "checkoutDone": "Thanks. The plan updates as soon as the payment provider confirms the payment, usually within a few seconds.",
     "checkoutCancelled": "Checkout was cancelled. Nothing changed.",
+    "checkoutFailed": "Payment could not be verified or was declined. Nothing was charged or changed.",
+    "currencyLabel": "Currency",
+    "paymentMethod": "Payment method",
+    "prepaidNotice": "Prepaid via {{gateway}} ({{currency}}) until {{date}}. Does not auto-renew.",
+    "renewNow": "Renew now",
+    "notConfigured": "Not configured yet",
+    "prepaid": "Prepaid",
     "managedBy": "This client workspace is managed and billed by {{name}}. Its limits are set by the agency.",
     "currentPlan": "Current plan",
     "status": {
