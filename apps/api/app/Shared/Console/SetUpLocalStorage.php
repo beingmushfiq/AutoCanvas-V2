@@ -27,9 +27,24 @@ final class SetUpLocalStorage extends Command
             return self::FAILURE;
         }
 
-        $disk = Storage::disk((string) config('media.disk'));
+        $diskName = (string) config('media.disk');
+        $driver = (string) config("filesystems.disks.{$diskName}.driver");
+
+        if ($driver === 'local') {
+            $root = (string) config("filesystems.disks.{$diskName}.root", storage_path('app/private'));
+            if (! is_dir($root) && ! mkdir($root, 0750, true) && ! is_dir($root)) {
+                $this->error("Could not create local media directory: {$root}");
+
+                return self::FAILURE;
+            }
+            $this->info("Local private media disk '{$diskName}' ready at {$root} (signed URLs enabled).");
+
+            return self::SUCCESS;
+        }
+
+        $disk = Storage::disk($diskName);
         if (! $disk instanceof AwsS3V3Adapter) {
-            $this->error('The media disk is not S3-compatible.');
+            $this->error("The media disk '{$diskName}' uses unsupported driver '{$driver}'.");
 
             return self::FAILURE;
         }

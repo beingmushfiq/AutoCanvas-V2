@@ -38,7 +38,7 @@ return new class extends Migration
             $table->string('risk', 16)->default('low');
             $table->string('status', 24)->default('pending');
             $table->timestamps();
-            $table->index(['workspace_id', 'status']);
+            $table->index(['workspace_id', 'status'], 'ad_opt_recs_ws_status_idx');
         });
     }
 

@@ -25,6 +25,7 @@ use App\Modules\Crm\Contracts\CrmSyncPort;
 use App\Modules\Feed\Fetching\DnsHostResolver;
 use App\Modules\Feed\Fetching\HostResolver;
 use App\Modules\Media\Application\DiskMediaStorage;
+use App\Modules\Media\Application\LocalSignedMediaStorage;
 use App\Modules\Media\Application\MediaStorage;
 use App\Modules\SocialConnections\Application\LocalSecretVault;
 use App\Modules\SocialConnections\Application\SecretVault;
@@ -59,7 +60,14 @@ class AppServiceProvider extends ServiceProvider
             'simulated' => new SimulatedImageProvider,
             'openai' => new OpenAiImageProvider,
         ], $app->make(SecretVault::class)));
-        $this->app->singleton(MediaStorage::class, fn () => new DiskMediaStorage((string) config('media.disk')));
+        $this->app->singleton(MediaStorage::class, function (): MediaStorage {
+            $disk = (string) config('media.disk');
+            $driver = (string) config("filesystems.disks.{$disk}.driver");
+
+            return $driver === 'local'
+                ? new LocalSignedMediaStorage($disk)
+                : new DiskMediaStorage($disk);
+        });
         $this->app->singleton(AdvertisingProviderRegistry::class, function (): AdvertisingProviderRegistry {
             $registry = new AdvertisingProviderRegistry;
             $registry->registerAdapter(new MetaAdsAdapter);

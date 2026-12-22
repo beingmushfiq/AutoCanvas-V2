@@ -30,6 +30,7 @@ use App\Modules\Identity\Http\Controllers\RegisterController;
 use App\Modules\Identity\Http\Controllers\SessionController;
 use App\Modules\Inbox\Http\Controllers\InboxController;
 use App\Modules\LocalPresence\Http\Controllers\LocalPresenceController;
+use App\Modules\Media\Http\Controllers\LocalMediaSignedController;
 use App\Modules\Media\Http\Controllers\MediaController;
 use App\Modules\PlatformAdmin\Http\Controllers\PlatformAdminController;
 use App\Modules\SocialConnections\Http\Controllers\ConnectionController;
@@ -78,6 +79,13 @@ Route::get('advertising/oauth/{provider}/callback', [AdvertisingCampaignControll
     ->whereIn('provider', ['meta', 'google', 'tiktok', 'linkedin'])
     ->middleware(['feature:advertising', 'throttle:oauth-callback'])
     ->name('advertising.oauth.callback');
+
+// Signed local private-disk media URLs (used when MEDIA_DISK=local on Laragon; staging/prod use S3).
+Route::prefix('media/signed')->middleware('throttle:120,1')->group(function (): void {
+    Route::options('upload', [LocalMediaSignedController::class, 'preflight']);
+    Route::put('upload', [LocalMediaSignedController::class, 'upload'])->name('media.signed.upload');
+    Route::get('download', [LocalMediaSignedController::class, 'download'])->name('media.signed.download');
+});
 
 // Automation webhooks: no session; verified by HMAC-SHA256 X-AutoCanvas-Signature.
 Route::post('automation/webhooks/{workflow}', [AutomationController::class, 'webhook'])->whereUuid('workflow')->middleware('throttle:120,1')->name('automation.webhooks');

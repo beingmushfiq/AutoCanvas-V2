@@ -1,9 +1,0 @@
-{
-  "identities": [
-    {
-      "name": "autocanvas-local",
-      "credentials": [{ "accessKey": "autocanvas_local", "secretKey": "autocanvas_local_only_secret" }],
-      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
-    }
-  ]
-}

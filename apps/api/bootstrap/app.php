@@ -30,8 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // First-party SPA requests (SANCTUM_STATEFUL_DOMAINS) get session cookies and CSRF checks.
         $middleware->statefulApi();
-        // Website form posts and HMAC-verified automation webhooks carry no session and need no CSRF token.
-        $middleware->validateCsrfTokens(except: ['api/v1/website-forms/*', 'api/v1/automation/webhooks/*']);
+        // Website form posts, HMAC-verified automation webhooks, and signed local media uploads authenticate without CSRF cookies.
+        $middleware->validateCsrfTokens(except: ['api/v1/website-forms/*', 'api/v1/automation/webhooks/*', 'api/v1/media/signed/*']);
         $middleware->throttleApi();
 
         // Baseline security headers on every API response (set-if-absent, so HTML

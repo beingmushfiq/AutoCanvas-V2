@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 /**
  * End-to-end journeys (D-172) against a real API on its own database (autocanvas_e2e), with the
- * queue running inline and every external provider simulated. Start Docker first (MySQL, Redis,
- * object storage); `pnpm e2e` starts the API and web servers itself.
+ * queue running inline and every external provider simulated. Start Laragon first (MySQL, Redis,
+ * Mailpit) with MEDIA_DISK=local; `pnpm e2e` starts the API and web servers itself.
  */
 const API_PORT = 8010
 const WEB_PORT = 5183
@@ -54,7 +54,7 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: `npx vite --port ${WEB_PORT} --strictPort`,
+      command: `pnpm exec vite --port ${WEB_PORT} --strictPort`,
       url: `http://localhost:${WEB_PORT}`,
       env: { API_PROXY_TARGET: `http://127.0.0.1:${API_PORT}` },
       reuseExistingServer: false,
