@@ -19,12 +19,19 @@ export function Card({
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
     <section
-      className={cn('rounded-card border border-border bg-surface p-5', className)}
+      className={cn(
+        'rounded-card border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-200',
+        className,
+      )}
       {...rest}
     >
       {(title || actions) && (
         <header className="mb-4 flex items-center justify-between gap-3">
-          {title && <Heading className="text-sm font-semibold text-fg">{title}</Heading>}
+          {title && (
+            <Heading className="text-[13px] font-semibold tracking-[-0.01em] text-fg">
+              {title}
+            </Heading>
+          )}
           {actions}
         </header>
       )}

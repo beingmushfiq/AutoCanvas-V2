@@ -113,8 +113,9 @@ export function SocialHubPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-8 md:py-8">
+    <div className="mx-auto w-full max-w-4xl px-4 py-7 md:px-8 md:py-9">
       <PageHeader
+        eyebrow={t('nav.groups.discover')}
         title={t('nav.modules.socialHub.label')}
         description={
           brand ? t('feed.descriptionBrand', { brand: brand.name }) : t('feed.description')
@@ -140,7 +141,7 @@ export function SocialHubPage() {
       />
 
       {coverage && coverage.sources > 0 && (
-        <p className="mb-3 text-sm text-fg-muted">
+        <p className="mb-3 font-mono text-xs text-fg-muted tabular">
           {t('feed.coverage', {
             count: coverage.sources,
             connected: coverage.connected,

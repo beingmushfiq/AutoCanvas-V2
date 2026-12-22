@@ -103,8 +103,9 @@ export function AnalyticsPage() {
   const exportUrl = `/api/v1/workspaces/${active.id}/analytics/export?${new URLSearchParams({ from, to, ...(brand ? { brand_id: brand.id } : {}) }).toString()}`
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
       <PageHeader
+        eyebrow={t('nav.groups.growth')}
         title={t('nav.modules.analytics.label')}
         description={
           brand
@@ -333,9 +334,9 @@ function MetricTile({
         </span>
       </div>
       {metric.status === 'available' && metric.summary !== null ? (
-        <p className="text-2xl font-semibold tabular">
+        <p className="font-mono text-2xl font-semibold tracking-tight text-fg tabular">
           {format(metric.summary)}
-          <span className="ms-1 text-xs font-normal text-fg-muted">
+          <span className="ms-1.5 font-sans text-xs font-normal text-fg-muted">
             {def.kind === 'stock' ? t('analytics.latest') : t('analytics.total')}
           </span>
         </p>

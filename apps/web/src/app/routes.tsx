@@ -1,86 +1,224 @@
+/* eslint-disable react/only-export-components */
+import { lazy, Suspense, type ReactNode } from 'react'
 import { type RouteObject } from 'react-router'
-import { TestNetworkConsentPage } from '../features/connections/TestNetworkConsentPage.tsx'
-import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.tsx'
 import { RequireAuth } from '../features/auth/RequireAuth.tsx'
-import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.tsx'
-import { SignInPage } from '../features/auth/SignInPage.tsx'
-import { SignUpPage } from '../features/auth/SignUpPage.tsx'
-import { VerifyEmailPage } from '../features/auth/VerifyEmailPage.tsx'
-import { BrandDetailPage } from '../features/brands/BrandDetailPage.tsx'
-import { BrandsPage } from '../features/brands/BrandsPage.tsx'
-import { HomePage } from '../features/home/HomePage.tsx'
-import { AcceptInvitationPage } from '../features/invitations/AcceptInvitationPage.tsx'
-import { CampaignPage } from '../features/ugc/CampaignPage.tsx'
-import { DeliverablePage } from '../features/ugc/DeliverablePage.tsx'
-import { NotificationsPage } from '../features/notifications/NotificationsPage.tsx'
-import { AdminPage } from '../features/admin/AdminPage.tsx'
-import { UgcStudioPage } from '../features/ugc/UgcStudioPage.tsx'
-import { GrowthPage } from '../features/growth/GrowthPage.tsx'
-import { CrmPage } from '../features/crm/CrmPage.tsx'
-import { LocalPresencePage } from '../features/local/LocalPresencePage.tsx'
-import { ReviewsPage } from '../features/local/ReviewsPage.tsx'
-import { SitePage } from '../features/websites/SitePage.tsx'
-import { WebsitesPage } from '../features/websites/WebsitesPage.tsx'
-import { WhatsAppPage } from '../features/whatsapp/WhatsAppPage.tsx'
-import { LandingRedirect } from './pages/LandingRedirect.tsx'
-import { AdvertisingPage } from '../features/advertising/AdvertisingPage.tsx'
-import { AutomationRulesPage } from '../features/advertising/AutomationRulesPage.tsx'
-import { CreativeStudioPage } from '../features/advertising/CreativeStudioPage.tsx'
-import {
-  AdLeadsPage,
-  AudiencesPage,
-  ConversionTrackingPage,
-} from '../features/advertising/GrowthCenterPage.tsx'
-import { PlatformWorkspacePage } from '../features/advertising/PlatformWorkspacePage.tsx'
-import { UnifiedBuilderPage } from '../features/advertising/UnifiedBuilderPage.tsx'
-import { AgencyPage } from '../features/agency/AgencyPage.tsx'
-import { BillingPage } from '../features/billing/BillingPage.tsx'
-import { SimulatedCheckoutPage } from '../features/billing/SimulatedCheckoutPage.tsx'
-import { AutomationPage } from '../features/automation/AutomationPage.tsx'
-import { WorkflowEditorPage } from '../features/automation/WorkflowEditorPage.tsx'
-import { AnalyticsPage } from '../features/analytics/AnalyticsPage.tsx'
-import { InboxPage } from '../features/inbox/InboxPage.tsx'
-import { AiStudioPage } from '../features/ai/AiStudioPage.tsx'
-import { CalendarPage } from '../features/calendar/CalendarPage.tsx'
-import { ComposerPage } from '../features/content/ComposerPage.tsx'
-import { LibraryPage } from '../features/content/LibraryPage.tsx'
-import { DiscoverPage } from '../features/feed/DiscoverPage.tsx'
-import { SocialHubPage } from '../features/feed/SocialHubPage.tsx'
-import { ModulePlaceholderPage } from '../features/placeholder/ModulePlaceholderPage.tsx'
-import { SettingsPage } from '../features/settings/SettingsPage.tsx'
-import { TeamPage } from '../features/team/TeamPage.tsx'
 import { allModules } from './navigation.ts'
+import { LandingRedirect } from './pages/LandingRedirect.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { RouteErrorPage } from './pages/RouteErrorPage.tsx'
+import { RouteFallback } from './RouteFallback.tsx'
 import { AppShell } from './shell/AppShell.tsx'
+
+// Route-level code splitting for fast initial PWA load.
+const SignInPage = lazy(() =>
+  import('../features/auth/SignInPage.tsx').then((m) => ({ default: m.SignInPage })),
+)
+const SignUpPage = lazy(() =>
+  import('../features/auth/SignUpPage.tsx').then((m) => ({ default: m.SignUpPage })),
+)
+const VerifyEmailPage = lazy(() =>
+  import('../features/auth/VerifyEmailPage.tsx').then((m) => ({ default: m.VerifyEmailPage })),
+)
+const ForgotPasswordPage = lazy(() =>
+  import('../features/auth/ForgotPasswordPage.tsx').then((m) => ({
+    default: m.ForgotPasswordPage,
+  })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('../features/auth/ResetPasswordPage.tsx').then((m) => ({ default: m.ResetPasswordPage })),
+)
+const AcceptInvitationPage = lazy(() =>
+  import('../features/invitations/AcceptInvitationPage.tsx').then((m) => ({
+    default: m.AcceptInvitationPage,
+  })),
+)
+const TestNetworkConsentPage = lazy(() =>
+  import('../features/connections/TestNetworkConsentPage.tsx').then((m) => ({
+    default: m.TestNetworkConsentPage,
+  })),
+)
+const AdminPage = lazy(() =>
+  import('../features/admin/AdminPage.tsx').then((m) => ({ default: m.AdminPage })),
+)
+const HomePage = lazy(() =>
+  import('../features/home/HomePage.tsx').then((m) => ({ default: m.HomePage })),
+)
+const TeamPage = lazy(() =>
+  import('../features/team/TeamPage.tsx').then((m) => ({ default: m.TeamPage })),
+)
+const BrandsPage = lazy(() =>
+  import('../features/brands/BrandsPage.tsx').then((m) => ({ default: m.BrandsPage })),
+)
+const BrandDetailPage = lazy(() =>
+  import('../features/brands/BrandDetailPage.tsx').then((m) => ({ default: m.BrandDetailPage })),
+)
+const LibraryPage = lazy(() =>
+  import('../features/content/LibraryPage.tsx').then((m) => ({ default: m.LibraryPage })),
+)
+const ComposerPage = lazy(() =>
+  import('../features/content/ComposerPage.tsx').then((m) => ({ default: m.ComposerPage })),
+)
+const CalendarPage = lazy(() =>
+  import('../features/calendar/CalendarPage.tsx').then((m) => ({ default: m.CalendarPage })),
+)
+const SocialHubPage = lazy(() =>
+  import('../features/feed/SocialHubPage.tsx').then((m) => ({ default: m.SocialHubPage })),
+)
+const DiscoverPage = lazy(() =>
+  import('../features/feed/DiscoverPage.tsx').then((m) => ({ default: m.DiscoverPage })),
+)
+const AiStudioPage = lazy(() =>
+  import('../features/ai/AiStudioPage.tsx').then((m) => ({ default: m.AiStudioPage })),
+)
+const InboxPage = lazy(() =>
+  import('../features/inbox/InboxPage.tsx').then((m) => ({ default: m.InboxPage })),
+)
+const AnalyticsPage = lazy(() =>
+  import('../features/analytics/AnalyticsPage.tsx').then((m) => ({ default: m.AnalyticsPage })),
+)
+const AutomationPage = lazy(() =>
+  import('../features/automation/AutomationPage.tsx').then((m) => ({ default: m.AutomationPage })),
+)
+const WorkflowEditorPage = lazy(() =>
+  import('../features/automation/WorkflowEditorPage.tsx').then((m) => ({
+    default: m.WorkflowEditorPage,
+  })),
+)
+const BillingPage = lazy(() =>
+  import('../features/billing/BillingPage.tsx').then((m) => ({ default: m.BillingPage })),
+)
+const SimulatedCheckoutPage = lazy(() =>
+  import('../features/billing/SimulatedCheckoutPage.tsx').then((m) => ({
+    default: m.SimulatedCheckoutPage,
+  })),
+)
+const AgencyPage = lazy(() =>
+  import('../features/agency/AgencyPage.tsx').then((m) => ({ default: m.AgencyPage })),
+)
+const UgcStudioPage = lazy(() =>
+  import('../features/ugc/UgcStudioPage.tsx').then((m) => ({ default: m.UgcStudioPage })),
+)
+const CampaignPage = lazy(() =>
+  import('../features/ugc/CampaignPage.tsx').then((m) => ({ default: m.CampaignPage })),
+)
+const DeliverablePage = lazy(() =>
+  import('../features/ugc/DeliverablePage.tsx').then((m) => ({ default: m.DeliverablePage })),
+)
+const WhatsAppPage = lazy(() =>
+  import('../features/whatsapp/WhatsAppPage.tsx').then((m) => ({ default: m.WhatsAppPage })),
+)
+const WebsitesPage = lazy(() =>
+  import('../features/websites/WebsitesPage.tsx').then((m) => ({ default: m.WebsitesPage })),
+)
+const SitePage = lazy(() =>
+  import('../features/websites/SitePage.tsx').then((m) => ({ default: m.SitePage })),
+)
+const LocalPresencePage = lazy(() =>
+  import('../features/local/LocalPresencePage.tsx').then((m) => ({
+    default: m.LocalPresencePage,
+  })),
+)
+const ReviewsPage = lazy(() =>
+  import('../features/local/ReviewsPage.tsx').then((m) => ({ default: m.ReviewsPage })),
+)
+const GrowthPage = lazy(() =>
+  import('../features/growth/GrowthPage.tsx').then((m) => ({ default: m.GrowthPage })),
+)
+const CrmPage = lazy(() =>
+  import('../features/crm/CrmPage.tsx').then((m) => ({ default: m.CrmPage })),
+)
+const AdvertisingPage = lazy(() =>
+  import('../features/advertising/AdvertisingPage.tsx').then((m) => ({
+    default: m.AdvertisingPage,
+  })),
+)
+const UnifiedBuilderPage = lazy(() =>
+  import('../features/advertising/UnifiedBuilderPage.tsx').then((m) => ({
+    default: m.UnifiedBuilderPage,
+  })),
+)
+const CreativeStudioPage = lazy(() =>
+  import('../features/advertising/CreativeStudioPage.tsx').then((m) => ({
+    default: m.CreativeStudioPage,
+  })),
+)
+const AudiencesPage = lazy(() =>
+  import('../features/advertising/GrowthCenterPage.tsx').then((m) => ({
+    default: m.AudiencesPage,
+  })),
+)
+const ConversionTrackingPage = lazy(() =>
+  import('../features/advertising/GrowthCenterPage.tsx').then((m) => ({
+    default: m.ConversionTrackingPage,
+  })),
+)
+const AdLeadsPage = lazy(() =>
+  import('../features/advertising/GrowthCenterPage.tsx').then((m) => ({
+    default: m.AdLeadsPage,
+  })),
+)
+const AutomationRulesPage = lazy(() =>
+  import('../features/advertising/AutomationRulesPage.tsx').then((m) => ({
+    default: m.AutomationRulesPage,
+  })),
+)
+const PlatformWorkspacePage = lazy(() =>
+  import('../features/advertising/PlatformWorkspacePage.tsx').then((m) => ({
+    default: m.PlatformWorkspacePage,
+  })),
+)
+const NotificationsPage = lazy(() =>
+  import('../features/notifications/NotificationsPage.tsx').then((m) => ({
+    default: m.NotificationsPage,
+  })),
+)
+const SettingsPage = lazy(() =>
+  import('../features/settings/SettingsPage.tsx').then((m) => ({ default: m.SettingsPage })),
+)
+const ModulePlaceholderPage = lazy(() =>
+  import('../features/placeholder/ModulePlaceholderPage.tsx').then((m) => ({
+    default: m.ModulePlaceholderPage,
+  })),
+)
+
+function withSuspense(node: ReactNode) {
+  return <Suspense fallback={<RouteFallback />}>{node}</Suspense>
+}
 
 export const routes: RouteObject[] = [
   // Public pages (own layout, no app shell).
-  { path: 'sign-in', element: <SignInPage />, errorElement: <RouteErrorPage /> },
-  { path: 'sign-up', element: <SignUpPage />, errorElement: <RouteErrorPage /> },
-  { path: 'verify-email', element: <VerifyEmailPage />, errorElement: <RouteErrorPage /> },
-  { path: 'forgot-password', element: <ForgotPasswordPage />, errorElement: <RouteErrorPage /> },
-  { path: 'reset-password', element: <ResetPasswordPage />, errorElement: <RouteErrorPage /> },
+  { path: 'sign-in', element: withSuspense(<SignInPage />), errorElement: <RouteErrorPage /> },
+  { path: 'sign-up', element: withSuspense(<SignUpPage />), errorElement: <RouteErrorPage /> },
   {
-    path: 'invitations/accept',
-    element: <AcceptInvitationPage />,
+    path: 'verify-email',
+    element: withSuspense(<VerifyEmailPage />),
     errorElement: <RouteErrorPage />,
   },
-  // Consent screen of the development-only AutoCanvas Test Network (not a real provider).
+  {
+    path: 'forgot-password',
+    element: withSuspense(<ForgotPasswordPage />),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: 'reset-password',
+    element: withSuspense(<ResetPasswordPage />),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: 'invitations/accept',
+    element: withSuspense(<AcceptInvitationPage />),
+    errorElement: <RouteErrorPage />,
+  },
   {
     path: 'dev/test-network/consent',
-    element: <TestNetworkConsentPage />,
+    element: withSuspense(<TestNetworkConsentPage />),
     errorElement: <RouteErrorPage />,
   },
 
-  // Isolated Platform Operator Master Control Panel (own layout, stealth 404 for non-operators, mandatory 2FA).
+  // Isolated Platform Operator Master Control Panel.
   {
     path: 'admin',
-    element: (
-      <RequireAuth>
-        <AdminPage />
-      </RequireAuth>
-    ),
+    element: <RequireAuth>{withSuspense(<AdminPage />)}</RequireAuth>,
     errorElement: <RouteErrorPage />,
   },
 
@@ -97,53 +235,68 @@ export const routes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { index: true, element: <LandingRedirect /> },
-          { path: 'home', element: <HomePage /> },
-          { path: 'team', element: <TeamPage /> },
-          { path: 'brands', element: <BrandsPage /> },
-          { path: 'brands/:brandId', element: <BrandDetailPage /> },
-          { path: 'library', element: <LibraryPage /> },
-          { path: 'content/new', element: <ComposerPage /> },
-          { path: 'content/:contentId', element: <ComposerPage /> },
-          { path: 'calendar', element: <CalendarPage /> },
-          { path: 'social-hub', element: <SocialHubPage /> },
-          { path: 'discover', element: <DiscoverPage /> },
-          { path: 'ai-studio', element: <AiStudioPage /> },
-          { path: 'inbox', element: <InboxPage /> },
-          { path: 'analytics', element: <AnalyticsPage /> },
-          { path: 'automation', element: <AutomationPage /> },
-          { path: 'billing', element: <BillingPage /> },
-          { path: 'billing/checkout/:sessionId', element: <SimulatedCheckoutPage /> },
-          { path: 'clients', element: <AgencyPage /> },
-          { path: 'ugc-studio', element: <UgcStudioPage /> },
-          { path: 'whatsapp', element: <WhatsAppPage /> },
-          { path: 'websites', element: <WebsitesPage /> },
-          { path: 'local-presence', element: <LocalPresencePage /> },
-          { path: 'reviews', element: <ReviewsPage /> },
-          { path: 'growth', element: <GrowthPage /> },
-          { path: 'crm', element: <CrmPage /> },
-          { path: 'advertising', element: <AdvertisingPage /> },
-          { path: 'advertising/builder', element: <UnifiedBuilderPage /> },
-          { path: 'advertising/creatives', element: <CreativeStudioPage /> },
-          { path: 'advertising/audiences', element: <AudiencesPage /> },
-          { path: 'advertising/tracking', element: <ConversionTrackingPage /> },
-          { path: 'advertising/leads', element: <AdLeadsPage /> },
-          { path: 'advertising/automation', element: <AutomationRulesPage /> },
-          { path: 'advertising/meta', element: <PlatformWorkspacePage provider="meta" /> },
-          { path: 'advertising/google', element: <PlatformWorkspacePage provider="google" /> },
-          { path: 'advertising/tiktok', element: <PlatformWorkspacePage provider="tiktok" /> },
-          { path: 'advertising/linkedin', element: <PlatformWorkspacePage provider="linkedin" /> },
-          { path: 'websites/:projectId', element: <SitePage /> },
-          { path: 'ugc-studio/campaigns/:campaignId', element: <CampaignPage /> },
-          { path: 'ugc-studio/deliverables/:deliverableId', element: <DeliverablePage /> },
-          { path: 'automation/new', element: <WorkflowEditorPage /> },
-          { path: 'automation/:workflowId', element: <WorkflowEditorPage /> },
-          { path: 'notifications', element: <NotificationsPage /> },
-          { path: 'settings', element: <SettingsPage /> },
+          { path: 'home', element: withSuspense(<HomePage />) },
+          { path: 'team', element: withSuspense(<TeamPage />) },
+          { path: 'brands', element: withSuspense(<BrandsPage />) },
+          { path: 'brands/:brandId', element: withSuspense(<BrandDetailPage />) },
+          { path: 'library', element: withSuspense(<LibraryPage />) },
+          { path: 'content/new', element: withSuspense(<ComposerPage />) },
+          { path: 'content/:contentId', element: withSuspense(<ComposerPage />) },
+          { path: 'calendar', element: withSuspense(<CalendarPage />) },
+          { path: 'social-hub', element: withSuspense(<SocialHubPage />) },
+          { path: 'discover', element: withSuspense(<DiscoverPage />) },
+          { path: 'ai-studio', element: withSuspense(<AiStudioPage />) },
+          { path: 'inbox', element: withSuspense(<InboxPage />) },
+          { path: 'analytics', element: withSuspense(<AnalyticsPage />) },
+          { path: 'automation', element: withSuspense(<AutomationPage />) },
+          { path: 'billing', element: withSuspense(<BillingPage />) },
+          { path: 'billing/checkout/:sessionId', element: withSuspense(<SimulatedCheckoutPage />) },
+          { path: 'clients', element: withSuspense(<AgencyPage />) },
+          { path: 'ugc-studio', element: withSuspense(<UgcStudioPage />) },
+          { path: 'whatsapp', element: withSuspense(<WhatsAppPage />) },
+          { path: 'websites', element: withSuspense(<WebsitesPage />) },
+          { path: 'local-presence', element: withSuspense(<LocalPresencePage />) },
+          { path: 'reviews', element: withSuspense(<ReviewsPage />) },
+          { path: 'growth', element: withSuspense(<GrowthPage />) },
+          { path: 'crm', element: withSuspense(<CrmPage />) },
+          { path: 'advertising', element: withSuspense(<AdvertisingPage />) },
+          { path: 'advertising/builder', element: withSuspense(<UnifiedBuilderPage />) },
+          { path: 'advertising/creatives', element: withSuspense(<CreativeStudioPage />) },
+          { path: 'advertising/audiences', element: withSuspense(<AudiencesPage />) },
+          { path: 'advertising/tracking', element: withSuspense(<ConversionTrackingPage />) },
+          { path: 'advertising/leads', element: withSuspense(<AdLeadsPage />) },
+          { path: 'advertising/automation', element: withSuspense(<AutomationRulesPage />) },
+          {
+            path: 'advertising/meta',
+            element: withSuspense(<PlatformWorkspacePage provider="meta" />),
+          },
+          {
+            path: 'advertising/google',
+            element: withSuspense(<PlatformWorkspacePage provider="google" />),
+          },
+          {
+            path: 'advertising/tiktok',
+            element: withSuspense(<PlatformWorkspacePage provider="tiktok" />),
+          },
+          {
+            path: 'advertising/linkedin',
+            element: withSuspense(<PlatformWorkspacePage provider="linkedin" />),
+          },
+          { path: 'websites/:projectId', element: withSuspense(<SitePage />) },
+          { path: 'ugc-studio/campaigns/:campaignId', element: withSuspense(<CampaignPage />) },
+          {
+            path: 'ugc-studio/deliverables/:deliverableId',
+            element: withSuspense(<DeliverablePage />),
+          },
+          { path: 'automation/new', element: withSuspense(<WorkflowEditorPage />) },
+          { path: 'automation/:workflowId', element: withSuspense(<WorkflowEditorPage />) },
+          { path: 'notifications', element: withSuspense(<NotificationsPage />) },
+          { path: 'settings', element: withSuspense(<SettingsPage />) },
           ...allModules
             .filter((module) => module.plannedStage !== null)
             .map((module) => ({
               path: module.path.slice(1),
-              element: <ModulePlaceholderPage module={module} />,
+              element: withSuspense(<ModulePlaceholderPage module={module} />),
             })),
           { path: '*', element: <NotFoundPage /> },
         ],

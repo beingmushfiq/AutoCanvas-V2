@@ -1,4 +1,4 @@
-import { Menu as MenuIcon, Plus, Search } from 'lucide-react'
+import { Keyboard, Menu as MenuIcon, Plus, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { useWorkspace } from '../../features/workspaces/workspaceStore.ts'
 import { useTranslation } from 'react-i18next'
@@ -13,19 +13,20 @@ import { ThemeToggle } from '../theme/ThemeToggle.tsx'
 interface TopBarProps {
   onOpenMobileNav: () => void
   onOpenCommandPalette: () => void
+  onOpenShortcuts: () => void
 }
 
 /**
- * Workspace switcher, brand selector, search, create, notifications, theme and account.
- * Controls for modules not built yet explain when they arrive instead of pretending to work.
+ * Frosted Editorial Studio top bar with workspace/brand breadcrumbs, tactile Cmd+K trigger,
+ * quick-create ink CTA, keyboard shortcuts guide, notifications, theme toggle and account menu.
  */
-export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
+export function TopBar({ onOpenMobileNav, onOpenCommandPalette, onOpenShortcuts }: TopBarProps) {
   const { t } = useTranslation()
   const { can } = useWorkspace()
   const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-3 md:px-4">
+    <header className="surface-glass sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border/80 px-3 md:px-5">
       <IconButton
         className="md:hidden"
         label={t('nav.openMenu')}
@@ -33,10 +34,9 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
         onClick={onOpenMobileNav}
       />
 
-      {/* Fixed width: the search box is the part that gives way on narrow screens. */}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1.5">
         <WorkspaceSwitcher />
-        <span aria-hidden className="hidden text-fg-muted sm:inline">
+        <span aria-hidden className="hidden text-border sm:inline">
           /
         </span>
         {can('brand.view') && (
@@ -51,11 +51,14 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
           type="button"
           onClick={onOpenCommandPalette}
           aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-          className="flex h-9 w-full max-w-md min-w-0 items-center gap-2 overflow-hidden rounded-control border border-border bg-surface-muted px-3 text-sm text-fg-muted hover:text-fg"
+          className="group flex h-8.5 w-full max-w-md min-w-0 items-center gap-2 overflow-hidden rounded-control border border-border/90 bg-surface/80 px-3 text-[13px] text-fg-muted shadow-card transition-colors hover:border-fg/25 hover:text-fg"
         >
-          <Search aria-hidden className="size-4 shrink-0" />
+          <Search
+            aria-hidden
+            className="size-3.5 shrink-0 text-fg-muted transition-colors group-hover:text-accent"
+          />
           <span className="hidden flex-1 truncate text-start xl:inline">{t('topBar.search')}</span>
-          <kbd className="hidden rounded border border-border bg-surface px-1.5 font-sans text-xs sm:inline">
+          <kbd className="hidden rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-muted sm:inline">
             {isMac ? '⌘K' : 'Ctrl K'}
           </kbd>
           <span className="sr-only xl:hidden">{t('topBar.search')}</span>
@@ -66,7 +69,7 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
         {can('content.create') ? (
           <Button asChild variant="primary" size="sm" className="hidden sm:inline-flex">
             <Link to="/content/new">
-              <Plus aria-hidden className="size-4" />
+              <Plus aria-hidden className="size-3.5" />
               {t('topBar.create')}
             </Link>
           </Button>
@@ -74,7 +77,7 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
           <Button
             variant="primary"
             size="sm"
-            icon={<Plus aria-hidden className="size-4" />}
+            icon={<Plus aria-hidden className="size-3.5" />}
             unavailableReason={t('topBar.createNoPermission')}
             hintAlign="end"
             className="hidden sm:inline-flex"
@@ -82,6 +85,13 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette }: TopBarProps) {
             {t('topBar.create')}
           </Button>
         )}
+        <IconButton
+          size="sm"
+          label={t('shortcuts.openHint')}
+          icon={<Keyboard aria-hidden className="size-4" />}
+          onClick={onOpenShortcuts}
+          className="hidden lg:inline-flex"
+        />
         <NotificationsMenu />
         <div className="hidden sm:block">
           <ThemeToggle />

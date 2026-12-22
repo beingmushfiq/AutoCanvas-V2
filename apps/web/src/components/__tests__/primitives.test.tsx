@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { expectNoA11yViolations } from '../../test/axe.ts'
@@ -160,7 +160,7 @@ describe('Toast', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Draft saved')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
-    expect(screen.queryByText('Draft saved')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Draft saved')).not.toBeInTheDocument())
   })
 })
 

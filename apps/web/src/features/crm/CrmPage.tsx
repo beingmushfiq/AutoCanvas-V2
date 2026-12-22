@@ -35,14 +35,15 @@ export function CrmPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
       <PageHeader
+        eyebrow={t('nav.groups.growth')}
         title={t('nav.modules.crm.label')}
         description={t('crm.description')}
         actions={
           <a
             href={`/api/v1/workspaces/${active.id}/crm/contacts/export`}
-            className="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface-subtle px-3 py-1.5 text-sm font-medium hover:bg-border/40"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-control border border-border bg-surface px-3 text-[13px] font-medium text-fg shadow-card transition-colors hover:border-fg/25 hover:bg-surface-muted"
           >
             <Download aria-hidden className="size-4" />
             {t('crm.exportCsv')}
@@ -248,7 +249,7 @@ function ContactsTab() {
                 </Button>
               </div>
               {brief && (
-                <div className="mt-3 rounded-control border border-border bg-surface-subtle p-3 text-sm">
+                <div className="mt-3 rounded-control border border-border bg-surface-muted/70 p-3 text-sm">
                   <Notice>{t('crm.contacts.piiRedacted')}</Notice>
                   <p className="mt-2 font-medium">{brief.next_action}</p>
                   <p className="mt-1 text-xs text-fg-muted">{brief.summary}</p>
@@ -258,7 +259,7 @@ function ContactsTab() {
                 {detail.data.identities.map((id) => (
                   <span
                     key={id.id}
-                    className="rounded bg-surface-subtle px-2 py-0.5 text-xs text-fg-muted"
+                    className="rounded bg-surface-muted px-2 py-0.5 font-mono text-xs text-fg-muted"
                   >
                     {id.channel}: {id.external_id}
                   </span>

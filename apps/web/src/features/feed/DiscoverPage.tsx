@@ -35,8 +35,12 @@ export function DiscoverPage() {
   })
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8 md:py-8">
-      <PageHeader title={t('nav.modules.discover.label')} description={t('discover.description')} />
+    <div className="mx-auto w-full max-w-5xl px-4 py-7 md:px-8 md:py-9">
+      <PageHeader
+        eyebrow={t('nav.groups.discover')}
+        title={t('nav.modules.discover.label')}
+        description={t('discover.description')}
+      />
       <form
         role="search"
         className="mb-5"

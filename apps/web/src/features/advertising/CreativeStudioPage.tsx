@@ -16,6 +16,7 @@ import { TextField } from '../../components/ui/TextField.tsx'
 import { api, unwrap } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
+import { AdPlacementBezel } from './AdPlacementBezel.tsx'
 
 /**
  * Ad Creative Studio (/advertising/creatives).
@@ -240,22 +241,17 @@ export function CreativeStudioPage() {
               <h3 className="mb-3 text-sm font-semibold">
                 {t('advertising.creatives.estimatedPreviews')}
               </h3>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
                 {previewsQuery.data.map((pv) => (
-                  <div
+                  <AdPlacementBezel
                     key={pv.placement}
-                    className="rounded-control border border-border p-3 text-sm"
-                  >
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                      <span className="font-semibold">{pv.placement}</span>
-                      <span className="text-xs text-fg-muted">{pv.aspect_ratio}</span>
-                    </div>
-                    <p className="text-xs text-warning">{pv.disclaimer}</p>
-                    <p className="mt-2 font-medium">{pv.headline}</p>
-                    {pv.primary_text ? (
-                      <p className="text-xs text-fg-muted">{pv.primary_text}</p>
-                    ) : null}
-                  </div>
+                    provider={provider}
+                    placement={pv.placement}
+                    aspectRatio={pv.aspect_ratio}
+                    headline={pv.headline}
+                    primaryText={pv.primary_text}
+                    disclaimer={pv.disclaimer}
+                  />
                 ))}
               </div>
             </Card>

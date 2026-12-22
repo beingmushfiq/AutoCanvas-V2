@@ -59,8 +59,12 @@ export function GrowthPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
-      <PageHeader title={t('nav.modules.growthHub.label')} description={t('growth.description')} />
+    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
+      <PageHeader
+        eyebrow={t('nav.groups.growth')}
+        title={t('nav.modules.growthHub.label')}
+        description={t('growth.description')}
+      />
       <div className="mb-4 w-64">
         <NativeSelect
           label={t('growth.brand')}

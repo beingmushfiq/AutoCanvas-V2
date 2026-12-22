@@ -14,9 +14,11 @@ import { Notice } from '../../components/ui/Notice.tsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
 import { Tabs } from '../../components/ui/Tabs.tsx'
 import { TextField } from '../../components/ui/TextField.tsx'
+import { DataTable, type StudioColumn } from '../../components/ui/DataTable.tsx'
 import { api, unwrap } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
+import { AiAutonomyGauge } from './AiAutonomyGauge.tsx'
 
 const TABS = ['providers', 'accounts', 'guardrails', 'fx', 'audit'] as const
 
@@ -59,48 +61,29 @@ export function AdvertisingPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
       <PageHeader
+        eyebrow={t('nav.groups.growth')}
         title={t('nav.modules.advertising.label')}
         description={t('advertising.description')}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link
-              to="/advertising/builder"
-              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
-            >
-              {t('advertising.builder.openButton')}
-            </Link>
-            <Link
-              to="/advertising/creatives"
-              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
-            >
-              {t('advertising.creatives.openButton')}
-            </Link>
-            <Link
-              to="/advertising/audiences"
-              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
-            >
-              {t('advertising.audiences.title')}
-            </Link>
-            <Link
-              to="/advertising/tracking"
-              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
-            >
-              {t('advertising.tracking.title')}
-            </Link>
-            <Link
-              to="/advertising/leads"
-              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
-            >
-              {t('advertising.leads.title')}
-            </Link>
-            <Link
-              to="/advertising/automation"
-              className="inline-flex items-center rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
-            >
-              {t('advertising.automation.title')}
-            </Link>
+            {[
+              { to: '/advertising/builder', label: t('advertising.builder.openButton') },
+              { to: '/advertising/creatives', label: t('advertising.creatives.openButton') },
+              { to: '/advertising/audiences', label: t('advertising.audiences.title') },
+              { to: '/advertising/tracking', label: t('advertising.tracking.title') },
+              { to: '/advertising/leads', label: t('advertising.leads.title') },
+              { to: '/advertising/automation', label: t('advertising.automation.title') },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="inline-flex h-8.5 items-center rounded-control border border-border bg-surface px-3 text-[13px] font-medium text-fg shadow-card transition-colors hover:border-fg/25 hover:bg-surface-muted"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         }
       />
@@ -402,27 +385,25 @@ function GuardrailsTab() {
             inputMode="numeric"
             onChange={(e) => setWarningPct(e.target.value)}
           />
-          <NativeSelect
-            label={t('advertising.guardrails.autonomyLevel')}
-            value={autonomyLevel}
-            onChange={(e) => setAutonomyLevel(e.target.value)}
-            options={[
-              { value: '1', label: t('advertising.guardrails.levels.1') },
-              { value: '2', label: t('advertising.guardrails.levels.2') },
-              { value: '3', label: t('advertising.guardrails.levels.3') },
-              { value: '4', label: t('advertising.guardrails.levels.4') },
-            ]}
-          />
+          <div className="md:col-span-2">
+            <AiAutonomyGauge
+              value={Number.parseInt(autonomyLevel, 10) || 1}
+              onChange={(lvl) => setAutonomyLevel(String(lvl))}
+            />
+          </div>
           <label className="flex items-center gap-2 text-sm md:col-span-2">
             <input
               type="checkbox"
+              className="size-4 accent-(--accent)"
               checked={autoPause}
               onChange={(e) => setAutoPause(e.target.checked)}
             />
             {t('advertising.guardrails.autoPause')}
           </label>
           <div className="md:col-span-2">
-            <Button type="submit">{t('advertising.guardrails.save')}</Button>
+            <Button type="submit" variant="primary">
+              {t('advertising.guardrails.save')}
+            </Button>
           </div>
           {error ? (
             <div className="md:col-span-2">
@@ -465,6 +446,26 @@ function GuardrailsTab() {
   )
 }
 
+interface FxRateRow {
+  base_currency: string
+  quote_currency: string
+  rate_decimal: string
+  source: string
+  as_of_at: string
+}
+
+const renderFxPair = (r: FxRateRow) => (
+  <span className="font-mono text-xs font-medium">
+    {r.base_currency}/{r.quote_currency}
+  </span>
+)
+const renderFxRate = (r: FxRateRow) => (
+  <span className="tabular font-mono text-xs">{r.rate_decimal}</span>
+)
+const renderFxAsOf = (r: FxRateRow) => (
+  <span className="font-mono text-xs text-fg-muted">{new Date(r.as_of_at).toLocaleString()}</span>
+)
+
 function FxRatesTab() {
   const { t } = useTranslation()
   const { active } = useWorkspace()
@@ -490,37 +491,33 @@ function FxRatesTab() {
     )
   }
 
-  return (
-    <Card className="overflow-x-auto p-5">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-border text-xs text-fg-muted">
-          <tr>
-            <th className="py-2 pr-4">{t('advertising.fx.pair')}</th>
-            <th className="py-2 pr-4">{t('advertising.fx.rate')}</th>
-            <th className="py-2 pr-4">{t('advertising.fx.source')}</th>
-            <th className="py-2">{t('advertising.fx.asOf')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {query.data.map((r) => (
-            <tr
-              key={`${r.base_currency}:${r.quote_currency}:${r.as_of_at}`}
-              className="border-b border-border/50"
-            >
-              <td className="py-2 pr-4 font-mono">
-                {r.base_currency}/{r.quote_currency}
-              </td>
-              <td className="py-2 pr-4 font-mono">{r.rate_decimal}</td>
-              <td className="py-2 pr-4">{r.source}</td>
-              <td className="py-2 text-xs text-fg-muted">
-                {new Date(r.as_of_at).toLocaleString()}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  )
+  const columns: StudioColumn<FxRateRow>[] = [
+    {
+      id: 'pair',
+      header: t('advertising.fx.pair'),
+      accessorFn: (r) => `${r.base_currency}/${r.quote_currency}`,
+      cell: renderFxPair,
+    },
+    {
+      id: 'rate',
+      header: t('advertising.fx.rate'),
+      accessorFn: (r) => r.rate_decimal,
+      cell: renderFxRate,
+    },
+    {
+      id: 'source',
+      header: t('advertising.fx.source'),
+      accessorFn: (r) => r.source,
+    },
+    {
+      id: 'asOf',
+      header: t('advertising.fx.asOf'),
+      accessorFn: (r) => r.as_of_at,
+      cell: renderFxAsOf,
+    },
+  ]
+
+  return <DataTable data={query.data} columns={columns} caption={t('advertising.tabs.fx')} />
 }
 
 function AuditTab() {

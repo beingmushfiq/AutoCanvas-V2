@@ -94,7 +94,7 @@ export function SiteAnalytics({ site }: { site: SiteDetail }) {
         <p className="mb-4 text-sm text-fg-muted">{t('site.analytics.exportBody')}</p>
         <a
           href={exportUrl}
-          className="inline-flex items-center gap-2 rounded-control border border-border bg-surface-subtle px-3.5 py-2 text-sm font-medium hover:bg-border/40"
+          className="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3.5 py-2 text-sm font-medium shadow-card transition-colors hover:bg-surface-muted"
         >
           <Download aria-hidden className="size-4" />
           {t('site.analytics.exportButton')}

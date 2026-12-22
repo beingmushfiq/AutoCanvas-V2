@@ -548,7 +548,7 @@ function Plans({ data }: { data: BillingOverview }) {
                   ? 'cursor-not-allowed border-border text-fg-muted opacity-60'
                   : selectedGateway === g.key
                     ? 'border-accent bg-accent/10 text-accent'
-                    : 'border-border hover:bg-surface-subtle',
+                    : 'border-border hover:bg-surface-muted',
               )}
             >
               {g.label}

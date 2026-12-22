@@ -28,6 +28,7 @@ export function BrandsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
       <PageHeader
+        eyebrow={t('nav.groups.create')}
         title={t('nav.modules.brands.label')}
         description={t('brands.description', { workspace: active.name })}
         actions={
@@ -83,7 +84,7 @@ export function BrandsPage() {
             <li key={brand.id}>
               <Link
                 to={`/brands/${brand.id}`}
-                className="flex h-full flex-col gap-3 rounded-card border border-border bg-surface p-5 transition-colors hover:border-accent/50"
+                className="group flex h-full flex-col gap-3 rounded-card border border-border bg-surface p-5 shadow-card transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift"
               >
                 <div className="flex items-center gap-3">
                   <BrandAvatar brand={brand} />

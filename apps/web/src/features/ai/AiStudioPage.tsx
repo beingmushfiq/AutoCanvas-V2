@@ -139,11 +139,16 @@ export function AiStudioPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
       <PageHeader
+        eyebrow={t('nav.groups.create')}
         title={t('nav.modules.aiStudio.label')}
         description={t('ai.description')}
         actions={
           credits.data ? (
-            <Link to="/settings?tab=ai" className="text-sm text-fg-muted hover:text-fg">
+            <Link
+              to="/settings?tab=ai"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-xs text-fg-muted shadow-card transition-colors hover:border-accent/40 hover:text-fg tabular"
+            >
+              <span aria-hidden className="size-1.5 rounded-full bg-accent-anchor" />
               {t('ai.balance', {
                 count: credits.data.balance,
                 allowance: credits.data.monthly_allowance,

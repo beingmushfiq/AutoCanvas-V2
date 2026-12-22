@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference types="vite-plugin-pwa/react" />
 
 interface ImportMetaEnv {
   /** Override the API base URL (defaults to the same-origin /api/v1 proxy). Public value only. */

@@ -36,21 +36,30 @@ export function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg text-fg">
-      <header className="border-b border-warning/40 bg-surface px-4 py-3 md:px-8">
+    <div className="min-h-screen bg-canvas text-fg">
+      <header className="border-b border-[#f59e0b]/40 bg-[#0b0f17] px-4 py-3.5 text-[#f8fafc] md:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-1 text-xs font-semibold text-warning">
-              <ShieldAlert aria-hidden className="size-3.5" />
+            <img
+              src="/brand/symbol-dark.svg"
+              alt=""
+              className="size-6 shrink-0 select-none"
+              width={24}
+              height={24}
+            />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/35 bg-[#f59e0b]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-[#f59e0b] uppercase">
+              <ShieldAlert aria-hidden className="size-3" />
               {t('admin.badge')}
             </span>
-            <h1 className="text-base font-semibold">{t('admin.title')}</h1>
+            <h1 className="text-base font-semibold tracking-tight text-[#f8fafc]">
+              {t('admin.title')}
+            </h1>
           </div>
           <Link
             to="/home"
-            className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg"
+            className="inline-flex items-center gap-1.5 rounded-control border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#e2e8f0] transition-colors hover:bg-white/10"
           >
-            <ArrowLeft aria-hidden className="size-4" />
+            <ArrowLeft aria-hidden className="size-3.5" />
             {t('admin.backToApp')}
           </Link>
         </div>

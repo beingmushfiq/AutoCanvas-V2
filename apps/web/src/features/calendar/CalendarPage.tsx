@@ -146,11 +146,11 @@ export function CalendarPage() {
             >
               <span
                 className={cn(
-                  'px-1 text-xs tabular',
+                  'inline-flex size-6 items-center justify-center rounded-full font-mono text-[11px] tabular',
                   dayKey(d) === today
-                    ? 'font-semibold text-accent'
+                    ? 'bg-accent-anchor font-semibold text-white dark:text-[#0b0f17]'
                     : outside
-                      ? 'text-fg-muted'
+                      ? 'text-fg-muted/70'
                       : 'text-fg',
                 )}
               >

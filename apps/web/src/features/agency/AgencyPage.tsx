@@ -368,7 +368,7 @@ function BrandingForm({
   const { active } = useWorkspace()
   const media = useMediaList(active.id, null)
   const [brandName, setBrandName] = useState(initial.brand_name ?? '')
-  const [accent, setAccent] = useState(initial.accent_color ?? '#385ce5')
+  const [accent, setAccent] = useState(initial.accent_color ?? '#b45309')
   const [email, setEmail] = useState(initial.support_email ?? '')
   const [logo, setLogo] = useState(initial.logo?.id ?? '')
   const save = useMutation({
@@ -431,7 +431,7 @@ function BrandingForm({
           <input
             type="color"
             aria-label={t('agency.wl.pickColour')}
-            value={valid ? accent : '#385ce5'}
+            value={valid ? accent : '#b45309'}
             onChange={(e) => setAccent(e.target.value)}
             className="mt-[1.625rem] h-10 shrink-0 w-12 cursor-pointer rounded-control border border-border bg-surface"
           />

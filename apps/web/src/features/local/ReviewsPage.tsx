@@ -206,7 +206,7 @@ export function ReviewsPage() {
                             {(r.themes ?? []).map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded bg-surface-subtle px-1.5 py-0.5 text-[11px] text-fg-muted"
+                                className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-fg-muted"
                               >
                                 {tag}
                               </span>

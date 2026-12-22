@@ -277,6 +277,18 @@
       "done": "Your password has been changed. Sign in with your new password.",
       "invalidLink": "This reset link is invalid or has expired.",
       "requestNew": "Request a new link"
+    },
+    "showcase": {
+      "eyebrow": "Editorial Studio OS",
+      "headline": "Craft every post, campaign, and reply from one calm canvas.",
+      "subhead": "Organic publishing, paid advertising across Meta, Google, TikTok & LinkedIn, CRM, and permission-checked AI automation — unified with zero clutter.",
+      "items": {
+        "organic": "Unified Social Hub & Publishing Calendar",
+        "paid": "Cross-Platform Ads with Financial Guardrails",
+        "crm": "Canonical CRM, Inbox & WhatsApp Desk",
+        "ai": "AI Studio with Human-Approved Autonomy"
+      },
+      "footer": "Direct API integrations · Tenant-isolated · Built for real teams"
     }
   },
   "roles": {
@@ -3355,5 +3367,43 @@
       "emptyRecsTitle": "No AI recommendations yet",
       "emptyRecsBody": "Evidence-grounded recommendations appear once real campaign performance data is synced."
     }
+  },
+  "mobileNav": {
+    "label": "Primary mobile navigation",
+    "home": "Home",
+    "studio": "Studio",
+    "ads": "Ads",
+    "inbox": "Inbox",
+    "more": "More",
+    "allModules": "All modules"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "Navigate AutoCanvas without leaving the keyboard.",
+    "openHint": "Keyboard shortcuts",
+    "groups": {
+      "navigation": "Navigation",
+      "workspace": "Workspace & view"
+    },
+    "items": {
+      "commandPalette": "Open command palette",
+      "shortcutsModal": "Show keyboard shortcuts",
+      "newContent": "Create new content",
+      "closeDialog": "Close active panel or dialog"
+    }
+  },
+  "pwa": {
+    "updateTitle": "Update available",
+    "updateDescription": "A newer version of AutoCanvas is ready to load.",
+    "reload": "Reload",
+    "offlineReady": "App shell ready for offline launch.",
+    "installTitle": "Install AutoCanvas",
+    "installDescription": "Add the studio to your dock or home screen for instant launch.",
+    "install": "Install"
+  },
+  "dataTable": {
+    "empty": "No matching records",
+    "sortAsc": "Sorted ascending",
+    "sortDesc": "Sorted descending"
   }
 }

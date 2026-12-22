@@ -1,8 +1,7 @@
-import { Toast as RadixToast } from 'radix-ui'
-import { X } from 'lucide-react'
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '../../lib/cn.ts'
+import { Toaster, toast as sonnerToast } from 'sonner'
+import { useTheme } from '../../app/theme/useTheme.ts'
 
 interface ToastMessage {
   id: number
@@ -18,54 +17,46 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null)
 
 /**
- * Transient confirmations. Important workflow events must also be recorded in persistent
- * notifications/activity (Design.md §5), not only toasts.
+ * Editorial Studio toast system powered by Sonner.
+ * Keeps the existing ToastProvider / useToast API while delivering spring-stacked notifications.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
-  const [toasts, setToasts] = useState<ToastMessage[]>([])
+  const { resolved } = useTheme()
 
-  const notify = useCallback((toast: Omit<ToastMessage, 'id'>) => {
-    setToasts((current) => [...current, { ...toast, id: Date.now() + Math.random() }])
+  const notify = useCallback((message: Omit<ToastMessage, 'id'>) => {
+    const opts = { description: message.description }
+    if (message.tone === 'success') {
+      sonnerToast.success(message.title, opts)
+    } else if (message.tone === 'danger') {
+      sonnerToast.error(message.title, opts)
+    } else {
+      sonnerToast(message.title, opts)
+    }
   }, [])
 
   const value = useMemo(() => ({ notify }), [notify])
 
   return (
     <ToastContext.Provider value={value}>
-      <RadixToast.Provider swipeDirection="right" label={t('app.name')}>
-        {children}
-        {toasts.map((toast) => (
-          <RadixToast.Root
-            key={toast.id}
-            onOpenChange={(open) => {
-              if (!open) setToasts((current) => current.filter((item) => item.id !== toast.id))
-            }}
-            className={cn(
-              'flex items-start gap-3 rounded-card border border-border bg-surface-raised p-4 shadow-float',
-              toast.tone === 'danger' && 'border-danger',
-            )}
-          >
-            <div className="flex flex-1 flex-col gap-0.5">
-              <RadixToast.Title className="text-sm font-semibold text-fg">
-                {toast.title}
-              </RadixToast.Title>
-              {toast.description && (
-                <RadixToast.Description className="text-sm text-fg-muted">
-                  {toast.description}
-                </RadixToast.Description>
-              )}
-            </div>
-            <RadixToast.Close
-              aria-label={t('common.dismiss')}
-              className="inline-flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-surface-muted"
-            >
-              <X aria-hidden className="size-4" />
-            </RadixToast.Close>
-          </RadixToast.Root>
-        ))}
-        <RadixToast.Viewport className="fixed end-4 bottom-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 outline-none" />
-      </RadixToast.Provider>
+      {children}
+      <Toaster
+        theme={resolved}
+        position="bottom-right"
+        closeButton
+        toastOptions={{
+          closeButtonAriaLabel: t('common.dismiss'),
+          classNames: {
+            toast:
+              'rounded-card border border-border bg-surface-raised text-fg shadow-float font-sans',
+            title: 'text-sm font-semibold text-fg',
+            description: 'text-xs text-fg-muted',
+            actionButton:
+              'rounded-control bg-ink-btn text-ink-btn-fg text-xs font-medium px-3 py-1.5',
+            closeButton: 'border border-border bg-surface text-fg-muted hover:text-fg',
+          },
+        }}
+      />
     </ToastContext.Provider>
   )
 }
