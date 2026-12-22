@@ -99,6 +99,11 @@ final class Inspector
             }
             if (is_string($p['seo']['og_image_id'] ?? null)) {
                 $media[] = $p['seo']['og_image_id'];
+            } elseif ($p['path'] === '/' && ! ($p['seo']['noindex'] ?? false)) {
+                $add('warning', 'og_image_missing', "{$name} has no social share image (og:image). Add one for richer link previews.", $id);
+            }
+            if (array_filter($p['sections'], fn (array $s): bool => ($s['type'] ?? null) === 'faq') !== []) {
+                $add('info', 'aeo_faq_ready', "{$name} includes an FAQ section — FAQPage JSON-LD schema will be emitted automatically for search and AI engines.", $id);
             }
             if (stripos($text, '[to confirm]') !== false) {
                 $add('error', 'unconfirmed', "{$name} still has [to confirm] placeholders. Replace them with checked facts.", $id);

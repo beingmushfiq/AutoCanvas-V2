@@ -49,6 +49,67 @@ export function SiteSeo({ site }: { site: SiteDetail }) {
         )}
       </div>
       <div className="flex flex-col gap-5">
+        <Card title={t('site.seo.aeo.title')}>
+          <ul className="flex flex-col gap-2 text-xs">
+            <li className="flex items-center justify-between gap-2">
+              <span className="text-fg-muted">{t('site.seo.aeo.llms')}</span>
+              <StatusBadge tone="success">{t('status.ok')}</StatusBadge>
+            </li>
+            <li className="flex items-center justify-between gap-2">
+              <span className="text-fg-muted">{t('site.seo.aeo.crawlers')}</span>
+              <StatusBadge tone="success">{t('status.ok')}</StatusBadge>
+            </li>
+            <li className="flex items-center justify-between gap-2">
+              <span className="text-fg-muted">{t('site.seo.aeo.social')}</span>
+              <StatusBadge tone="success">{t('status.ok')}</StatusBadge>
+            </li>
+            {inspection.data && (
+              <>
+                <li className="flex items-center justify-between gap-2">
+                  <span className="text-fg-muted">
+                    {(() => {
+                      const faqCount = inspection.data.findings.filter(
+                        (f) => f.code === 'aeo_faq_ready',
+                      ).length
+                      return faqCount > 0
+                        ? t('site.seo.aeo.faqFound', { count: faqCount })
+                        : t('site.seo.aeo.faqNone')
+                    })()}
+                  </span>
+                  <StatusBadge
+                    tone={
+                      inspection.data.findings.some((f) => f.code === 'aeo_faq_ready')
+                        ? 'success'
+                        : 'info'
+                    }
+                  >
+                    {inspection.data.findings.some((f) => f.code === 'aeo_faq_ready')
+                      ? t('status.ok')
+                      : t('site.seo.severity.info')}
+                  </StatusBadge>
+                </li>
+                <li className="flex items-center justify-between gap-2">
+                  <span className="text-fg-muted">
+                    {inspection.data.findings.some((f) => f.code === 'og_image_missing')
+                      ? t('site.seo.aeo.ogMissing')
+                      : t('site.seo.aeo.ogOk')}
+                  </span>
+                  <StatusBadge
+                    tone={
+                      inspection.data.findings.some((f) => f.code === 'og_image_missing')
+                        ? 'warning'
+                        : 'success'
+                    }
+                  >
+                    {inspection.data.findings.some((f) => f.code === 'og_image_missing')
+                      ? t('site.seo.severity.warning')
+                      : t('status.ok')}
+                  </StatusBadge>
+                </li>
+              </>
+            )}
+          </ul>
+        </Card>
         <Card title={t('site.seo.sitemap')}>
           {inspection.data && inspection.data.sitemap.length > 0 ? (
             <ul className="flex flex-col gap-1 font-mono text-xs break-all">

@@ -12,7 +12,7 @@ use App\Modules\Website\Domain\WebsiteForm;
  * each page carries a Content Security Policy that forbids scripts and limits form targets.
  *
  * @phpstan-type Site array{site_name: string, locale: string, theme: array<string, string>, base_path: string, base_url: string|null, form_action: string, preview: bool, nav: list<array{path: string, title: string}>, media: array<string, array{src: string, alt: string, width: int|null, height: int|null}>, forms: array<string, WebsiteForm>}
- * @phpstan-type Page array{path: string, title: string, sections: list<array<string, mixed>>, seo: array<string, mixed>, updated_at?: string}
+ * @phpstan-type Page array{path: string, title: string, sections: list<array<string, mixed>>, seo: array<string, mixed>, updated_at?: string, author_name?: string|null, is_article?: bool}
  */
 final class SiteRenderer
 {
@@ -40,14 +40,34 @@ final class SiteRenderer
         if ($seo['noindex'] ?? false) {
             $head[] = '<meta name="robots" content="noindex">';
         }
-        $head[] = '<meta property="og:type" content="website">';
+        $isArticle = ($page['is_article'] ?? false) === true;
+        $head[] = '<meta property="og:type" content="'.($isArticle ? 'article' : 'website').'">';
+        $head[] = '<meta property="og:site_name" content="'.$e($site['site_name']).'">';
+        $head[] = '<meta property="og:locale" content="'.$e(str_replace('-', '_', $site['locale'])).'">';
         $head[] = '<meta property="og:title" content="'.$e($title).'">';
         if ($description !== '') {
             $head[] = '<meta property="og:description" content="'.$e($description).'">';
         }
         $og = is_string($seo['og_image_id'] ?? null) ? ($site['media'][$seo['og_image_id']] ?? null) : null;
-        if ($og !== null && $site['base_url'] !== null && ! $site['preview']) {
-            $head[] = '<meta property="og:image" content="'.$e(rtrim($site['base_url'], '/').'/assets/media/'.basename($og['src'])).'">';
+        $ogUrl = $og !== null && $site['base_url'] !== null && ! $site['preview']
+            ? rtrim($site['base_url'], '/').'/assets/media/'.basename($og['src'])
+            : null;
+        if ($ogUrl !== null) {
+            $head[] = '<meta property="og:image" content="'.$e($ogUrl).'">';
+            if (trim($og['alt']) !== '') {
+                $head[] = '<meta property="og:image:alt" content="'.$e($og['alt']).'">';
+            }
+        }
+        $head[] = '<meta name="twitter:card" content="'.($ogUrl !== null ? 'summary_large_image' : 'summary').'">';
+        $head[] = '<meta name="twitter:title" content="'.$e($title).'">';
+        if ($description !== '') {
+            $head[] = '<meta name="twitter:description" content="'.$e($description).'">';
+        }
+        if ($ogUrl !== null) {
+            $head[] = '<meta name="twitter:image" content="'.$e($ogUrl).'">';
+            if (trim($og['alt']) !== '') {
+                $head[] = '<meta name="twitter:image:alt" content="'.$e($og['alt']).'">';
+            }
         }
         $head[] = $site['preview'] ? '<style>'.$this->css($site['theme']).'</style>' : '<link rel="stylesheet" href="'.$e($site['base_path'].'/assets/site.css').'">';
         foreach ($this->structuredData($site, $page, $canonical) as $data) {
@@ -130,7 +150,83 @@ CSS;
     /** @param array{base_url: string|null} $site */
     public function robots(array $site): string
     {
-        return "User-agent: *\nAllow: /\n".($site['base_url'] !== null ? 'Sitemap: '.rtrim($site['base_url'], '/')."/sitemap.xml\n" : '');
+        $sitemapLine = $site['base_url'] !== null ? 'Sitemap: '.rtrim($site['base_url'], '/')."/sitemap.xml\n" : '';
+
+        return "User-agent: *\nAllow: /\n\n"
+            ."User-agent: GPTBot\nAllow: /\n\n"
+            ."User-agent: OAI-SearchBot\nAllow: /\n\n"
+            ."User-agent: ClaudeBot\nAllow: /\n\n"
+            ."User-agent: PerplexityBot\nAllow: /\n\n"
+            .$sitemapLine;
+    }
+
+    /**
+     * Generates an llmstxt.org-compliant markdown index for AI search & answer engines (GEO/AEO).
+     *
+     * @param  array{site_name: string, base_url: string|null}  $site
+     * @param  list<array{path: string, title: string, sections: list<array<string, mixed>>, seo: array<string, mixed>}>  $pages
+     * @param  list<array{title: string, path: string, summary: string}>  $entries
+     */
+    public function llmsTxt(array $site, array $pages, array $entries = []): string
+    {
+        $base = $site['base_url'] !== null ? rtrim($site['base_url'], '/') : '';
+        $lines = ["# {$site['site_name']}", ''];
+        $home = collect($pages)->firstWhere('path', '/');
+        $homeDesc = trim((string) ($home['seo']['description'] ?? ''));
+        if ($homeDesc !== '') {
+            $lines[] = "> {$homeDesc}";
+            $lines[] = '';
+        }
+
+        $lines[] = '## Pages';
+        foreach ($pages as $p) {
+            if ($p['seo']['noindex'] ?? false) {
+                continue;
+            }
+            $url = $base.($p['path'] === '/' ? '/' : $p['path']);
+            $desc = trim((string) ($p['seo']['description'] ?? ''));
+            $lines[] = "- [{$p['title']}]({$url})".($desc !== '' ? ": {$desc}" : '');
+        }
+
+        if ($entries !== []) {
+            $lines[] = '';
+            $lines[] = '## Articles & Resources';
+            foreach ($entries as $entry) {
+                $url = $base.$entry['path'];
+                $summary = trim($entry['summary']);
+                $lines[] = "- [{$entry['title']}]({$url})".($summary !== '' ? ": {$summary}" : '');
+            }
+        }
+
+        $faqItems = [];
+        foreach ($pages as $p) {
+            if ($p['seo']['noindex'] ?? false) {
+                continue;
+            }
+            foreach ($p['sections'] as $s) {
+                if (($s['type'] ?? null) === 'faq' && is_array($s['items'] ?? null)) {
+                    foreach ($s['items'] as $item) {
+                        $faqItems[] = $item;
+                    }
+                }
+            }
+        }
+        if ($faqItems !== []) {
+            $lines[] = '';
+            $lines[] = '## Frequently Asked Questions';
+            foreach ($faqItems as $item) {
+                $lines[] = "### {$item['question']}";
+                $lines[] = (string) $item['answer'];
+                $lines[] = '';
+            }
+        }
+
+        if ($base !== '') {
+            $lines[] = '';
+            $lines[] = "Sitemap: {$base}/sitemap.xml";
+        }
+
+        return implode("\n", $lines)."\n";
     }
 
     /** @param list<array{from: string, to: string, status: int}> $redirects Netlify's _redirects format */
@@ -177,6 +273,38 @@ CSS;
         $out = [];
         if ($page['path'] === '/' && $site['base_url'] !== null) {
             $out[] = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $site['site_name'], 'url' => rtrim($site['base_url'], '/').'/'];
+        }
+        if ($page['path'] !== '/' && $page['path'] !== '/404' && $site['base_url'] !== null && $canonical !== null) {
+            $out[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => $site['site_name'], 'item' => rtrim($site['base_url'], '/').'/'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $page['title'], 'item' => $canonical],
+                ],
+            ];
+        }
+        if (($page['is_article'] ?? false) === true) {
+            $article = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BlogPosting',
+                'headline' => $page['title'],
+                'publisher' => ['@type' => 'Organization', 'name' => $site['site_name']],
+            ];
+            $desc = trim((string) ($page['seo']['description'] ?? ''));
+            if ($desc !== '') {
+                $article['description'] = $desc;
+            }
+            if ($canonical !== null) {
+                $article['url'] = $canonical;
+            }
+            if (is_string($page['author_name'] ?? null) && trim($page['author_name']) !== '') {
+                $article['author'] = ['@type' => 'Person', 'name' => trim($page['author_name'])];
+            }
+            if (is_string($page['updated_at'] ?? null) && $page['updated_at'] !== '') {
+                $article['dateModified'] = $page['updated_at'];
+            }
+            $out[] = $article;
         }
         $questions = [];
         foreach ($page['sections'] as $s) {

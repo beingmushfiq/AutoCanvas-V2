@@ -152,6 +152,7 @@ final class Releases
             $files[$p['path'] === '/' ? 'index.html' : ltrim($p['path'], '/').'/index.html'] = $this->renderer->page($site, $p);
         }
         // Render published CMS collection index and entry pages using the same script-free renderer.
+        $llmsEntries = [];
         foreach (WebsiteCollection::query()->where('project_id', $project->id)->orderBy('slug')->get() as $collection) {
             $entries = WebsiteCollectionEntry::query()->where('collection_id', $collection->id)->where('status', 'published')->orderByDesc('published_at')->get();
             if ($entries->isEmpty()) {
@@ -171,10 +172,18 @@ final class Releases
                 ]],
             ]);
             foreach ($entries as $entry) {
+                $llmsEntries[] = [
+                    'title' => $entry->title,
+                    'path' => "/{$collection->slug}/{$entry->slug}",
+                    'summary' => (string) ($entry->summary ?? ''),
+                ];
                 $files["{$collection->slug}/{$entry->slug}/index.html"] = $this->renderer->page($site, [
                     'path' => "/{$collection->slug}/{$entry->slug}",
                     'title' => $entry->title,
                     'seo' => ['description' => (string) ($entry->summary ?? '')],
+                    'is_article' => true,
+                    'author_name' => $entry->author_name,
+                    'updated_at' => $entry->updated_at->toIso8601String(),
                     'sections' => [[
                         'type' => 'text',
                         'heading' => $entry->author_name !== null && $entry->author_name !== '' ? "By {$entry->author_name}" : '',
@@ -187,6 +196,7 @@ final class Releases
         $files['assets/site.css'] = $this->renderer->css($project->theme);
         $files['sitemap.xml'] = $this->renderer->sitemap($site, $pages);
         $files['robots.txt'] = $this->renderer->robots($site);
+        $files['llms.txt'] = $this->renderer->llmsTxt($site, $pages, $llmsEntries);
         $redirects = array_values(WebsiteRedirect::query()->where('project_id', $project->id)->orderBy('from_path')->get()
             ->map(fn (WebsiteRedirect $r): array => ['from' => $r->from_path, 'to' => $r->to, 'status' => $r->status_code])->all());
         if ($redirects !== []) {

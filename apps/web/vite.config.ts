@@ -60,7 +60,14 @@ export default defineConfig(({ mode }) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/sanctum\//],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/sanctum\//,
+            /^\/robots\.txt$/,
+            /^\/sitemap\.xml$/,
+            /^\/llms\.txt$/,
+            /^\/llms-full\.txt$/,
+          ],
           runtimeCaching: [
             {
               // Never cache authenticated API payloads or mutations offline.

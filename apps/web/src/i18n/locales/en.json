@@ -2598,6 +2598,16 @@
         "warning": "Consider",
         "info": "Note"
       },
+      "aeo": {
+        "title": "AEO & GEO readiness",
+        "llms": "llms.txt manifest emitted on release",
+        "crawlers": "robots.txt allows AI search crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot)",
+        "social": "OpenGraph & Twitter/X Card tags emitted automatically",
+        "faqFound": "FAQPage JSON-LD ready ({{count}} page(s))",
+        "faqNone": "Add an FAQ section to emit FAQPage JSON-LD",
+        "ogMissing": "Home page is missing a social share image (og:image)",
+        "ogOk": "Home page social share image configured"
+      },
       "redirects": "Redirects",
       "noRedirects": "No redirects.",
       "removeRedirect": "Remove the redirect from {{from}}",
@@ -3405,5 +3415,116 @@
     "empty": "No matching records",
     "sortAsc": "Sorted ascending",
     "sortDesc": "Sorted descending"
+  },
+  "public": {
+    "nav": {
+      "faq": "FAQ",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "signIn": "Sign in",
+      "getStarted": "Create account"
+    },
+    "footer": {
+      "tagline": "Unified Editorial Studio OS — direct official APIs, zero fabricated metrics, strict tenant isolation.",
+      "product": "Product",
+      "resources": "Resources",
+      "github": "GitHub",
+      "llms": "llms.txt",
+      "sitemap": "Sitemap",
+      "updated": "Last updated {{date}}"
+    },
+    "landing": {
+      "eyebrow": "Editorial Studio OS",
+      "headline": "One calm canvas for social, ads, CRM & AI automation.",
+      "subhead": "Operate organic social publishing, paid advertising across Meta, Google, TikTok & LinkedIn, AI Studio, Website Studio, CRM, and Unified Inbox without jumping between disconnected tools.",
+      "primaryCta": "Create free account",
+      "secondaryCta": "Sign in",
+      "tldrLabel": "What is AutoCanvas?",
+      "tldrBody": "AutoCanvas is a multi-tenant operating environment that unifies organic social management, official-API paid advertising with server-side financial guardrails, brand-grounded AI generation, static SEO/AEO/GEO Website Studio, and canonical CRM workflows in a single workspace.",
+      "pillarsTitle": "Built as one connected system",
+      "pillarsLead": "Every module shares the same brands, permissions, audit trail, and AI Gateway.",
+      "pillars": {
+        "social": {
+          "title": "Social Hub & Calendar",
+          "body": "Unified feeds, saved views, approval-gated scheduling, and transparent publishing history across connected accounts."
+        },
+        "ads": {
+          "title": "Advertising Management Suite",
+          "body": "Native workspaces for Meta Ads v27.0, Google Ads v26, TikTok Smart+ v2, and LinkedIn 202611 — plus a unified builder with partial-launch safety."
+        },
+        "ai": {
+          "title": "AI Studio with Guardrails",
+          "body": "Brand-grounded copy, rewrites, translations, and image runs routed through one cost-tracked AI Gateway with human-approved autonomy."
+        },
+        "websites": {
+          "title": "Website Studio (SEO / AEO / GEO)",
+          "body": "Publish static, script-free HTML sites complete with OpenGraph, Twitter cards, canonical links, sitemap.xml, robots.txt, llms.txt, and JSON-LD."
+        },
+        "crm": {
+          "title": "Canonical CRM & Inbox",
+          "body": "Deterministic identity linking, pipelines, evidence-grounded contact briefs, WhatsApp desk, and approval-gated replies."
+        },
+        "local": {
+          "title": "Local Presence & Reviews",
+          "body": "Monitor listing health, route review responses through explicit approval, and track reputation cleanly without fabricated data."
+        }
+      },
+      "principlesTitle": "Non-negotiable engineering guardrails",
+      "principles": {
+        "noWallet": "No ad wallet — Meta, Google, TikTok & LinkedIn bill your own advertiser account directly.",
+        "aiBlock": "Hard-blocked AI spend increases — server-side guardrails prevent autonomous budget raises at Levels 1–4.",
+        "realApis": "Honest capability states — awaiting credentials or provider approvals are shown plainly with zero fake metrics.",
+        "isolation": "Tenant-isolated & encrypted — strict RBAC on every route, encrypted OAuth tokens, and SHA-256 hashed conversion PII."
+      },
+      "faqTitle": "Frequently asked questions",
+      "faqAll": "View full FAQ"
+    },
+    "faq": {
+      "eyebrow": "Answers & Architecture",
+      "title": "Frequently asked questions",
+      "description": "Direct answers about AutoCanvas capabilities, direct advertising billing, AI safety guardrails, Website Studio AEO/GEO output, and data isolation."
+    },
+    "privacy": {
+      "eyebrow": "Data Governance",
+      "title": "Privacy & data handling",
+      "description": "How AutoCanvas protects tenant data, OAuth credentials, advertising leads, and conversion tracking events.",
+      "sections": {
+        "isolation": {
+          "title": "Strict tenant isolation & access control",
+          "body": "Every workspace-scoped endpoint enforces server-side RBAC permission checks and tenant scoping. One organization can never access another organization's brands, advertiser accounts, audiences, leads, or analytics."
+        },
+        "credentials": {
+          "title": "Encrypted credentials & token hygiene",
+          "body": "Social and advertising OAuth tokens are encrypted at rest and never stored in browser local storage or exposed in API responses. PKCE and OAuth state validation guard every supported connection flow."
+        },
+        "conversions": {
+          "title": "Consent-gated conversion tracking",
+          "body": "When customer conversion events are transmitted, email and phone identifiers are normalized and hashed with SHA-256 only when explicit lawful consent is recorded. Raw PII is never passed to unauthorized AI processes."
+        },
+        "deletion": {
+          "title": "Auditability & retention",
+          "body": "Security, permission, and financial guardrail changes are written to immutable workspace audit logs. Disconnecting an integration revokes local token usage immediately."
+        }
+      }
+    },
+    "terms": {
+      "eyebrow": "Platform Terms",
+      "title": "Terms summary",
+      "description": "Clear operational terms covering external advertising spend, SaaS subscriptions, and responsible AI automation.",
+      "sections": {
+        "billing": {
+          "title": "Separate advertising expenditure & SaaS billing",
+          "body": "Customers connect their own Meta, Google, TikTok, and LinkedIn advertiser accounts. Those providers charge advertising spend directly to your advertiser account. AutoCanvas separately charges only for SaaS subscriptions and never holds or pools ad budgets."
+        },
+        "approvals": {
+          "title": "Provider APIs & external approvals",
+          "body": "Certain actions — such as account billing setup, business verification, app review, and provider-specific Lead Sync access — remain governed by each provider. AutoCanvas surfaces these requirements honestly and never bypasses provider restrictions."
+        },
+        "ai": {
+          "title": "Human-in-the-loop AI governance",
+          "body": "Workspace owners configure AI autonomy from Level 1 (recommendations only) to Level 4 (policy-driven). Across all levels, AI agents cannot increase total authorized advertising expenditure or remove spending limits without explicit human approval."
+        }
+      }
+    }
   }
 }

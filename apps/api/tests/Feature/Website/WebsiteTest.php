@@ -355,3 +355,38 @@ it('checks the live site and warns when it goes down', function (): void {
     $this->postJson("{$this->s['url']}/health")->assertOk()->assertJsonPath('data.health.status', 'down');
     Notification::assertSentTo($this->s['owner'], WebsiteNotification::class);
 });
+
+it('emits full SEO, AEO & GEO output including twitter cards, BreadcrumbList, AI robots.txt and llms.txt', function (): void {
+    $home = wsHome($this, $this->s, 'Northwind Studio');
+    $this->patchJson("{$this->s['url']}/pages/{$home}", [
+        'seo' => ['description' => 'Northwind builds calm tools for modern teams.'],
+        'sections' => [
+            ['type' => 'hero', 'heading' => 'Northwind Studio'],
+            ['type' => 'faq', 'heading' => 'FAQ', 'items' => [['question' => 'What does Northwind do?', 'answer' => 'We build calm software.']]],
+        ],
+    ])->assertOk();
+    $this->postJson("{$this->s['url']}/pages/{$home}/review", ['decision' => 'approve'])->assertOk();
+    about($this, $this->s);
+
+    $codes = collect($this->getJson("{$this->s['url']}/inspection?source=release")->assertOk()->json('data.findings'))->pluck('code');
+    expect($codes)->toContain('og_image_missing')->toContain('aeo_faq_ready');
+
+    $releaseId = $this->postJson("{$this->s['url']}/releases")->assertCreated()->json('data.id');
+    $files = releaseFiles($this, $releaseId);
+
+    expect($files)->toHaveKeys(['index.html', 'about/index.html', 'sitemap.xml', 'robots.txt', 'llms.txt']);
+    expect($files['index.html'])
+        ->toContain('og:site_name')
+        ->toContain('og:locale')
+        ->toContain('twitter:card')
+        ->toContain('FAQPage');
+    expect($files['robots.txt'])
+        ->toContain('GPTBot')
+        ->toContain('OAI-SearchBot')
+        ->toContain('ClaudeBot')
+        ->toContain('PerplexityBot');
+    expect($files['llms.txt'])
+        ->toContain('# Northwind')
+        ->toContain('## Pages')
+        ->toContain('What does Northwind do?');
+});

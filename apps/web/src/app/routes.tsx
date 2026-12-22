@@ -3,13 +3,22 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { type RouteObject } from 'react-router'
 import { RequireAuth } from '../features/auth/RequireAuth.tsx'
 import { allModules } from './navigation.ts'
-import { LandingRedirect } from './pages/LandingRedirect.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
+import { RootRoute } from './pages/RootRoute.tsx'
 import { RouteErrorPage } from './pages/RouteErrorPage.tsx'
 import { RouteFallback } from './RouteFallback.tsx'
 import { AppShell } from './shell/AppShell.tsx'
 
 // Route-level code splitting for fast initial PWA load.
+const FaqPage = lazy(() =>
+  import('../features/public/PublicInfoPages.tsx').then((m) => ({ default: m.FaqPage })),
+)
+const PrivacyPage = lazy(() =>
+  import('../features/public/PublicInfoPages.tsx').then((m) => ({ default: m.PrivacyPage })),
+)
+const TermsPage = lazy(() =>
+  import('../features/public/PublicInfoPages.tsx').then((m) => ({ default: m.TermsPage })),
+)
 const SignInPage = lazy(() =>
   import('../features/auth/SignInPage.tsx').then((m) => ({ default: m.SignInPage })),
 )
@@ -186,7 +195,11 @@ function withSuspense(node: ReactNode) {
 }
 
 export const routes: RouteObject[] = [
-  // Public pages (own layout, no app shell).
+  // Public pages (own layout, crawlable by search & AI engines; signed-in `/` redirects to app).
+  { path: '/', element: <RootRoute />, errorElement: <RouteErrorPage /> },
+  { path: 'faq', element: withSuspense(<FaqPage />), errorElement: <RouteErrorPage /> },
+  { path: 'privacy', element: withSuspense(<PrivacyPage />), errorElement: <RouteErrorPage /> },
+  { path: 'terms', element: withSuspense(<TermsPage />), errorElement: <RouteErrorPage /> },
   { path: 'sign-in', element: withSuspense(<SignInPage />), errorElement: <RouteErrorPage /> },
   { path: 'sign-up', element: withSuspense(<SignUpPage />), errorElement: <RouteErrorPage /> },
   {
@@ -234,7 +247,6 @@ export const routes: RouteObject[] = [
       {
         errorElement: <RouteErrorPage />,
         children: [
-          { index: true, element: <LandingRedirect /> },
           { path: 'home', element: withSuspense(<HomePage />) },
           { path: 'team', element: withSuspense(<TeamPage />) },
           { path: 'brands', element: withSuspense(<BrandsPage />) },
