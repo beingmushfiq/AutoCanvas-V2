@@ -69,7 +69,7 @@ export function HomePage() {
   ].filter((s) => s.visible)
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
+    <div className="page-frame">
       {/* Editorial Morning-Desk Header */}
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-6">
         <div className="flex flex-col gap-1.5">
@@ -77,7 +77,7 @@ export function HomePage() {
             <span aria-hidden className="size-1.5 rounded-full bg-accent-anchor" />
             {todayLabel}
           </span>
-          <h1 className="font-editorial text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.08] text-fg">
+          <h1 className="font-semibold tracking-[-0.025em] text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.08] text-fg">
             {t('home.welcomeName', { name: user.name.split(' ')[0] })}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-fg-muted">{t('home.intro')}</p>
@@ -97,7 +97,7 @@ export function HomePage() {
       <StaggerGrid className="grid gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-8">
           <StaggerItem>
-            <Card title={t('home.quickActions')} className="studio-grid">
+            <Card title={t('home.quickActions')}>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {actions.map((action) => {
                   const Icon = action.icon

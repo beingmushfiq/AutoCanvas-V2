@@ -78,7 +78,7 @@ export function TeamPage() {
     !m.is_current_user && canManage && (isOwner || !m.role_keys.includes('owner'))
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader
         title={t('nav.modules.team.label')}
         description={t('team.description', { workspace: active.name })}

@@ -46,7 +46,7 @@ export function AutomationPage() {
   const stopped = overview.data?.emergency_stop ?? null
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader
         title={t('nav.modules.automation.label')}
         description={t('automation.description')}

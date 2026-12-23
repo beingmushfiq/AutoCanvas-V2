@@ -116,7 +116,7 @@ export function AppShell() {
               tabIndex={-1}
               className="min-h-0 flex-1 overflow-y-auto pb-20 outline-none md:pb-0"
             >
-              <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 pt-4 empty:hidden md:px-8">
+              <div className="flex w-full max-w-[1440px] flex-col gap-2 px-4 pt-4 empty:hidden md:px-7 xl:px-9">
                 <AccountBanners />
               </div>
               <PageTransition key={pathname}>

@@ -22,7 +22,7 @@ export function FaqPage() {
             <span aria-hidden className="size-1.5 rounded-full bg-accent-anchor" />
             {t('public.faq.eyebrow')}
           </span>
-          <h1 className="font-editorial mt-3 text-[clamp(2.25rem,4.5vw,3.25rem)] leading-tight text-fg">
+          <h1 className="font-semibold tracking-[-0.025em] mt-3 text-[clamp(2.25rem,4.5vw,3.25rem)] leading-tight text-fg">
             {t('public.faq.title')}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted">
@@ -66,7 +66,7 @@ export function PrivacyPage() {
             <span aria-hidden className="size-1.5 rounded-full bg-accent-anchor" />
             {t('public.privacy.eyebrow')}
           </span>
-          <h1 className="font-editorial mt-3 text-[clamp(2.25rem,4.5vw,3.25rem)] leading-tight text-fg">
+          <h1 className="font-semibold tracking-[-0.025em] mt-3 text-[clamp(2.25rem,4.5vw,3.25rem)] leading-tight text-fg">
             {t('public.privacy.title')}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-fg-muted">
@@ -114,7 +114,7 @@ export function TermsPage() {
             <span aria-hidden className="size-1.5 rounded-full bg-accent-anchor" />
             {t('public.terms.eyebrow')}
           </span>
-          <h1 className="font-editorial mt-3 text-[clamp(2.25rem,4.5vw,3.25rem)] leading-tight text-fg">
+          <h1 className="font-semibold tracking-[-0.025em] mt-3 text-[clamp(2.25rem,4.5vw,3.25rem)] leading-tight text-fg">
             {t('public.terms.title')}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-fg-muted">

@@ -200,7 +200,7 @@ function Composer({ item }: { item: ContentItem | null }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <nav aria-label={t('brands.breadcrumb')} className="mb-4">
         <Link
           to="/library?tab=posts"

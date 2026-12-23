@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Modules\Demo\Application\DemoWorkspaceBuilder;
 use App\Modules\Identity\Domain\User;
 use App\Modules\Tenancy\Application\PermissionCatalog;
 use App\Modules\Tenancy\Application\WorkspaceProvisioner;
@@ -19,13 +20,16 @@ use RuntimeException;
  *   owner@autocanvas.test   / local-demo-password  (owner of "Demo Studio")
  *   editor@autocanvas.test  / local-demo-password  (editor in "Demo Studio")
  *
+ * "Demo Studio" is filled with the fictional Dhaka Roasters brand (DemoWorkspaceBuilder) so every
+ * screen has something to show.
+ *
  * Run with: php artisan db:seed. Refuses to run in production.
  */
 class DatabaseSeeder extends Seeder
 {
     public const DEMO_PASSWORD = 'local-demo-password';
 
-    public function run(WorkspaceProvisioner $provisioner): void
+    public function run(WorkspaceProvisioner $provisioner, DemoWorkspaceBuilder $demo): void
     {
         if (app()->isProduction()) {
             throw new RuntimeException('The demo seeder must never run in production.');
@@ -45,6 +49,8 @@ class DatabaseSeeder extends Seeder
             'joined_at' => now(),
         ]);
         $membership->roles()->attach(Role::query()->whereNull('workspace_id')->where('key', 'editor')->value('id'));
+
+        $demo->build($studio, $owner);
     }
 
     private function demoUser(string $name, string $email, WorkspaceProvisioner $provisioner): User

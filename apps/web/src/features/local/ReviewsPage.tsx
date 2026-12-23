@@ -50,7 +50,7 @@ export function ReviewsPage() {
 
   if (!active.features.includes('gbp')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={Star} title={t('gbp.offTitle')} body={t('gbp.offBody')} />
       </div>
     )
@@ -67,7 +67,7 @@ export function ReviewsPage() {
   const managed = o.locations.filter((l) => l.managed && l.verified)
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader
         title={t('nav.modules.reviews.label')}
         description={t('gbp.reviews.description')}

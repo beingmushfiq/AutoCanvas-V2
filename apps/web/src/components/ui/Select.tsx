@@ -26,7 +26,7 @@ export function Select({ label, options, placeholder, ...rest }: SelectProps) {
       <RadixSelect.Root {...rest}>
         <RadixSelect.Trigger
           aria-labelledby={labelId}
-          className="inline-flex h-10 items-center justify-between gap-2 rounded-control border border-border bg-surface px-3 text-sm text-fg"
+          className="inline-flex h-10 items-center justify-between gap-2 rounded-control border border-border-strong bg-surface px-3 text-sm text-fg"
         >
           <RadixSelect.Value placeholder={placeholder} />
           <RadixSelect.Icon>

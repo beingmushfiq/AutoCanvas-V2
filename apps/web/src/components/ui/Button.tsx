@@ -29,16 +29,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  // Obsidian Ink primary in light, Crisp Ivory in dark — zero generic blue slop.
-  primary:
-    'bg-ink-btn text-ink-btn-fg shadow-card hover:opacity-92 active:scale-[0.98] active:opacity-100',
-  accent:
-    'bg-accent text-accent-contrast shadow-card hover:brightness-108 active:scale-[0.98] active:brightness-95',
+  // Ink primary (one per view); everything else is quieter. No press-shrink: tools don't bounce.
+  primary: 'bg-ink-btn text-ink-btn-fg hover:opacity-90 active:opacity-100',
+  accent: 'bg-accent text-accent-contrast hover:brightness-108 active:brightness-95',
   secondary:
-    'border border-border bg-surface text-fg shadow-card hover:border-fg/20 hover:bg-surface-muted/70 active:scale-[0.98]',
-  ghost: 'text-fg-muted hover:bg-surface-muted hover:text-fg active:scale-[0.98]',
-  danger:
-    'bg-danger text-white shadow-card hover:brightness-108 active:scale-[0.98] dark:text-canvas',
+    'border border-border-strong bg-surface text-fg hover:bg-surface-muted active:bg-surface-muted',
+  ghost: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+  danger: 'bg-danger text-white hover:brightness-108 dark:text-canvas',
 }
 
 const hintAligns = {

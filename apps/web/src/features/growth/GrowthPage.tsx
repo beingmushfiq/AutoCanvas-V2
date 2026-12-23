@@ -52,19 +52,15 @@ export function GrowthPage() {
 
   if (!active.features.includes('growth')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={Rocket} title={t('growth.offTitle')} body={t('growth.offBody')} />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
-      <PageHeader
-        eyebrow={t('nav.groups.growth')}
-        title={t('nav.modules.growthHub.label')}
-        description={t('growth.description')}
-      />
+    <div className="page-frame">
+      <PageHeader title={t('nav.modules.growthHub.label')} description={t('growth.description')} />
       <div className="mb-4 w-64">
         <NativeSelect
           label={t('growth.brand')}

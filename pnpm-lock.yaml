@@ -206,9 +206,6 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/instrument-serif':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@hookform/resolvers':
         specifier: ^7.0.13
         version: 7.0.13(@standard-schema/spec@1.1.0)(ajv-errors@3.0.0(ajv@8.20.0))(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
@@ -890,9 +887,6 @@ packages:
 
   '@fontsource-variable/inter@5.3.1':
     resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
-
-  '@fontsource/instrument-serif@5.3.1':
-    resolution: {integrity: sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==}
 
   '@hookform/resolvers@7.0.13':
     resolution: {integrity: sha512-iENtifcixV7urLY4uH6icSmqafR5s3yrjjGpqJ9lCtM6tJBS3UM/SfIHaUeLW6lAr3CBa6g36laNQHe+wVHzlA==}
@@ -5448,8 +5442,6 @@ snapshots:
   '@fontsource-variable/geist@5.3.1': {}
 
   '@fontsource-variable/inter@5.3.1': {}
-
-  '@fontsource/instrument-serif@5.3.1': {}
 
   '@hookform/resolvers@7.0.13(@standard-schema/spec@1.1.0)(ajv-errors@3.0.0(ajv@8.20.0))(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
     dependencies:

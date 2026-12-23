@@ -48,7 +48,7 @@ export function BrandDetailPage() {
   const value = tabs.some((tab) => tab.value === requested) ? (requested as string) : 'profile'
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame page-frame-narrow">
       <nav aria-label={t('brands.breadcrumb')} className="mb-4">
         <Link
           to="/brands"

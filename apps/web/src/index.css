@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "./design-system/tokens.css";
+@import 'tailwindcss';
+@import './design-system/tokens.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -10,7 +10,9 @@
   --color-surface-muted: var(--surface-muted);
   --color-fg: var(--text-primary);
   --color-fg-muted: var(--text-secondary);
+  --color-fg-subtle: var(--text-subtle);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-anchor: var(--accent-anchor);
   --color-accent-soft: var(--accent-soft);
@@ -29,17 +31,13 @@
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
   --shadow-float: var(--shadow-float);
-  /* Editorial Studio typography triad */
-  --font-sans:
-    "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display:
-    "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
-  --font-mono:
-    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Architectural radii: crisp controls, studio cards, refined dialogs */
-  --radius-control: 9px;
-  --radius-card: 14px;
-  --radius-dialog: 18px;
+  /* One sans family for everything; mono only for code, IDs, keys and aligned figures. */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Tight radii read as a tool: controls, panels, dialogs. */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-dialog: 12px;
 }
 
 @layer base {
@@ -47,7 +45,7 @@
     background: var(--canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -133,10 +131,22 @@
   -webkit-backdrop-filter: blur(14px) saturate(140%);
 }
 
-@utility font-editorial {
-  font-family: var(--font-display);
-  letter-spacing: -0.015em;
-  font-weight: 400;
+/* The one page frame every workspace screen uses: left aligned, fills the main area up to 1440px. */
+@utility page-frame {
+  width: 100%;
+  max-width: 1440px;
+  padding: 1.5rem 1rem;
+  @media (width >= 48rem) {
+    padding: 1.75rem 1.75rem;
+  }
+  @media (width >= 80rem) {
+    padding: 2rem 2.25rem;
+  }
+}
+
+/* Reading-heavy screens (settings, forms): same frame, capped text width. */
+@utility page-frame-narrow {
+  max-width: 64rem;
 }
 
 @utility safe-pb {
@@ -190,7 +200,7 @@
 
 /* A light that sweeps around a frame's edge: a rotating conic gradient on a registered angle. */
 @property --ac-angle {
-  syntax: "<angle>";
+  syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
 }
@@ -224,17 +234,10 @@
   }
 }
 
-/* Bangla: Geist and Instrument Serif carry no Bengali glyphs, so use a Bengali face (Noto Sans
-   Bengali where installed, Nirmala UI on Windows) and keep display type in that sans. */
+/* Bangla: Geist carries no Bengali glyphs, so use a Bengali face (Noto Sans
+   Bengali where installed, Nirmala UI on Windows). */
 :lang(bn) {
-  font-family: "Noto Sans Bengali", "Nirmala UI", "Vrinda", var(--font-sans);
-}
-
-:lang(bn) .font-editorial {
-  font-family: "Noto Sans Bengali", "Nirmala UI", "Vrinda", var(--font-sans);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.22; /* stacked Bengali letterforms need more leading than Latin display type */
+  font-family: 'Noto Sans Bengali', 'Nirmala UI', 'Vrinda', var(--font-sans);
 }
 
 /* Bengali sets wider than Latin at display sizes, and there is no true Bengali italic. */

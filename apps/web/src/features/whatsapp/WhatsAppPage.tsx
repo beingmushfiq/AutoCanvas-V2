@@ -36,7 +36,7 @@ export function WhatsAppPage() {
 
   if (!active.features.includes('whatsapp')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={MessageCircle} title={t('wa.offTitle')} body={t('wa.offBody')} />
       </div>
     )
@@ -54,7 +54,7 @@ export function WhatsAppPage() {
     (o.last_30_days.sent_by_status.delivered ?? 0) + (o.last_30_days.sent_by_status.read ?? 0)
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader title={t('nav.modules.whatsapp.label')} description={t('wa.description')} />
       {o.numbers.some((x) => x.account.simulated) && (
         <div className="mb-4">

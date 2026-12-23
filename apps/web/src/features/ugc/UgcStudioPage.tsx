@@ -35,14 +35,14 @@ export function UgcStudioPage() {
 
   if (!active.features.includes('ugc')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={Clapperboard} title={t('ugc.offTitle')} body={t('ugc.offBody')} />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       {can('ugc.manage') ? (
         <>
           <PageHeader title={t('nav.modules.ugcStudio.label')} description={t('ugc.description')} />

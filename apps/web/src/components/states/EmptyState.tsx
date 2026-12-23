@@ -6,15 +6,20 @@ interface EmptyStateProps {
   icon?: LucideIcon
   title: string
   body?: string
+  /** One primary action, optionally followed by a secondary link or button. */
   action?: ReactNode
   /** Heading level that fits the surrounding page outline. */
   headingLevel?: 2 | 3
+  /** Inside a panel or table: less vertical space. */
+  compact?: boolean
+  /** Icon tone: neutral by default, danger for errors. */
+  tone?: 'neutral' | 'danger'
   className?: string
 }
 
 /**
- * Editorial Studio empty state echoing the overlapping architectural canvas frames
- * and Editorial Amber focal dot from the AutoCanvas brand mark.
+ * The shared empty state (DESIGN_CONTRACT §6): a line icon, a short sans title, one sentence and the
+ * action that fills the space. It sits where the content would be, with no card around it.
  */
 export function EmptyState({
   icon: Icon,
@@ -22,30 +27,37 @@ export function EmptyState({
   body,
   action,
   headingLevel = 2,
+  compact = false,
+  tone = 'neutral',
   className,
 }: EmptyStateProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
     <div
       className={cn(
-        'studio-grid flex flex-col items-center gap-3 rounded-card border border-dashed border-border/90 bg-surface/60 px-6 py-12 text-center',
+        'flex flex-col items-center gap-2 px-6 text-center',
+        compact ? 'py-8' : 'py-16',
         className,
       )}
     >
-      <div aria-hidden className="relative mb-1 flex size-14 items-center justify-center">
-        <span className="absolute top-0 start-0 size-10 rounded-[10px] border border-border bg-surface-muted/70" />
-        <span className="relative flex size-10 translate-x-1.5 translate-y-1.5 items-center justify-center rounded-[10px] border border-border bg-surface text-fg-muted shadow-card">
-          {Icon ? (
-            <Icon className="size-4.5" />
-          ) : (
-            <span className="size-2 rounded-full bg-accent-anchor" />
+      {Icon && (
+        <span
+          aria-hidden
+          className={cn(
+            'mb-1 flex size-9 items-center justify-center rounded-control border',
+            tone === 'danger'
+              ? 'border-danger/25 bg-danger/5 text-danger'
+              : 'border-border bg-surface text-fg-muted',
           )}
+        >
+          <Icon className="size-4" />
         </span>
-        <span className="absolute top-2.5 start-2.5 size-2 rounded-full bg-accent-anchor ring-2 ring-surface" />
-      </div>
-      <Heading className="font-editorial text-[26px] leading-tight text-fg">{title}</Heading>
-      {body && <p className="max-w-md text-sm leading-relaxed text-fg-muted">{body}</p>}
-      {action && <div className="mt-1">{action}</div>}
+      )}
+      <Heading className="text-[15px] leading-6 font-semibold text-fg">{title}</Heading>
+      {body && <p className="max-w-sm text-[13px] leading-5 text-fg-muted">{body}</p>}
+      {action && (
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">{action}</div>
+      )}
     </div>
   )
 }

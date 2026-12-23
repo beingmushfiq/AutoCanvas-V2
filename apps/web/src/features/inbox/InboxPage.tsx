@@ -123,7 +123,7 @@ export function InboxPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader title={t('nav.modules.inbox.label')} description={t('inbox.description')} />
       {blocked.length > 0 && (
         <div className="mb-4">

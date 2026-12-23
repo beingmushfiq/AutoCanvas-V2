@@ -103,9 +103,8 @@ export function AnalyticsPage() {
   const exportUrl = `/api/v1/workspaces/${active.id}/analytics/export?${new URLSearchParams({ from, to, ...(brand ? { brand_id: brand.id } : {}) }).toString()}`
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
+    <div className="page-frame">
       <PageHeader
-        eyebrow={t('nav.groups.growth')}
         title={t('nav.modules.analytics.label')}
         description={
           brand

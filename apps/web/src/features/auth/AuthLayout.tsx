@@ -68,7 +68,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
           transition={{ duration: 0.45, ease: studioEase }}
           className="relative z-10 my-auto max-w-lg py-12"
         >
-          <h2 className="font-editorial text-[clamp(2.5rem,4vw,3.5rem)] leading-[1.05] text-[#f8fafc]">
+          <h2 className="font-semibold tracking-[-0.025em] text-[clamp(2.5rem,4vw,3.5rem)] leading-[1.05] text-[#f8fafc]">
             {t('auth.showcase.headline')}
           </h2>
           <p className="mt-5 text-[15px] leading-relaxed text-[#94a3b8]">
@@ -118,7 +118,9 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
             className="w-full max-w-[420px]"
           >
             <div className="mb-7">
-              <h1 className="font-editorial text-[34px] leading-tight text-fg">{title}</h1>
+              <h1 className="font-semibold tracking-[-0.025em] text-[34px] leading-tight text-fg">
+                {title}
+              </h1>
               {description && <p className="mt-1.5 text-sm text-fg-muted">{description}</p>}
             </div>
 

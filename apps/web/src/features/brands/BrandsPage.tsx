@@ -26,9 +26,8 @@ export function BrandsPage() {
   const setCreating = (open: boolean) => setParams(open ? { create: '1' } : {}, { replace: true })
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader
-        eyebrow={t('nav.groups.create')}
         title={t('nav.modules.brands.label')}
         description={t('brands.description', { workspace: active.name })}
         actions={

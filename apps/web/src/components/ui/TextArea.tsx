@@ -27,7 +27,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         aria-describedby={describedBy}
         className={cn(
           'rounded-control border bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted',
-          error ? 'border-danger' : 'border-border',
+          error ? 'border-danger' : 'border-border-strong',
         )}
         {...rest}
       />

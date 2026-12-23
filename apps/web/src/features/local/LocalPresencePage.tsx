@@ -35,7 +35,7 @@ export function LocalPresencePage() {
 
   if (!active.features.includes('gbp')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={MapPin} title={t('gbp.offTitle')} body={t('gbp.offBody')} />
       </div>
     )
@@ -50,7 +50,7 @@ export function LocalPresencePage() {
   const o = overview.data
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader title={t('nav.modules.localPresence.label')} description={t('gbp.description')} />
       <PolicyNotice overview={o} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">

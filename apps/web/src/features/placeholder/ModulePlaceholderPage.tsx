@@ -19,7 +19,7 @@ export function ModulePlaceholderPage({ module }: { module: AppModule }) {
       : t('placeholder.stage', { number: module.plannedStage })
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader title={label} description={t(`nav.modules.${module.id}.description`)} />
       <div className="rounded-card border border-dashed border-border bg-surface">
         <EmptyState

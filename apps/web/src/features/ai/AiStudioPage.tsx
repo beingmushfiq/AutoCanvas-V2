@@ -137,9 +137,8 @@ export function AiStudioPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader
-        eyebrow={t('nav.groups.create')}
         title={t('nav.modules.aiStudio.label')}
         description={t('ai.description')}
         actions={

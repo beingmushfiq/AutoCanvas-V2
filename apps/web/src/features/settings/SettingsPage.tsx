@@ -41,12 +41,8 @@ export function SettingsPage() {
   const value = tabs.some((tab) => tab.value === requested) ? (requested as string) : 'profile'
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-7 md:px-8 md:py-9">
-      <PageHeader
-        eyebrow={t('nav.groups.admin')}
-        title={t('nav.modules.settings.label')}
-        description={t('settings.description')}
-      />
+    <div className="page-frame">
+      <PageHeader title={t('nav.modules.settings.label')} description={t('settings.description')} />
       <Tabs
         label={t('nav.modules.settings.label')}
         tabs={tabs}

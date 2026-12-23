@@ -195,7 +195,11 @@
     "forbiddenBody": "Ask a workspace owner or admin for the permission you need.",
     "offline": "You're offline. Changes can't be saved until your connection returns.",
     "notFoundTitle": "Page not found",
-    "notFoundBody": "The page you're looking for doesn't exist or you don't have access to it."
+    "notFoundBody": "The page you're looking for doesn't exist or you don't have access to it.",
+    "planGateTitle": "{{feature}} isn't on your plan",
+    "planGateBody": "Upgrade to use it. Your data and settings stay as they are.",
+    "planGateCta": "See plans",
+    "planGateAskOwner": "Ask a workspace owner or billing admin to upgrade."
   },
   "common": {
     "close": "Close",

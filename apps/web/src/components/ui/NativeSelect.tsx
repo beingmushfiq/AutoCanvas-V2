@@ -24,7 +24,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
         aria-invalid={error ? true : undefined}
         className={cn(
           'h-10 rounded-control border bg-surface px-2.5 text-sm text-fg',
-          error ? 'border-danger' : 'border-border',
+          error ? 'border-danger' : 'border-border-strong',
         )}
         {...rest}
       >

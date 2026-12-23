@@ -44,7 +44,7 @@ export function AudiencesPage() {
 
   if (!active.features.includes('advertising')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState
           icon={Megaphone}
           title={t('advertising.offTitle')}
@@ -81,7 +81,7 @@ export function AudiencesPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <div className="mb-3">
         <Link
           to="/advertising"
@@ -208,7 +208,7 @@ export function ConversionTrackingPage() {
 
   if (!active.features.includes('advertising')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState
           icon={Megaphone}
           title={t('advertising.offTitle')}
@@ -265,7 +265,7 @@ export function ConversionTrackingPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <div className="mb-3">
         <Link
           to="/advertising"
@@ -401,7 +401,7 @@ export function AdLeadsPage() {
 
   if (!active.features.includes('advertising')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState
           icon={Megaphone}
           title={t('advertising.offTitle')}
@@ -429,7 +429,7 @@ export function AdLeadsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <div className="mb-3">
         <Link
           to="/advertising"

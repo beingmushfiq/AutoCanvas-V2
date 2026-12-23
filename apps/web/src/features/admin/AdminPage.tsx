@@ -65,7 +65,7 @@ export function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+      <main className="page-frame">
         {!user.two_factor_enabled ? (
           <Card title={t('admin.mfaTitle')}>
             <Notice tone="warning">{t('admin.mfaBody')}</Notice>

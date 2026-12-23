@@ -61,7 +61,7 @@ export function AdPlacementBezel({
               Ad Preview
             </span>
           </div>
-          <div className="studio-grid my-auto flex flex-col items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 py-8 text-center">
+          <div className="my-auto flex flex-col items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 py-8 text-center">
             <span className="mb-2 size-2 rounded-full bg-[#f59e0b]" aria-hidden />
             <p className="text-xs font-medium text-white/80">Creative canvas</p>
             <p className="mt-0.5 font-mono text-[10px] text-white/50">{aspectRatio}</p>
@@ -100,7 +100,7 @@ export function AdPlacementBezel({
           {primaryText && (
             <p className="px-3 pb-2.5 text-xs leading-relaxed text-fg">{primaryText}</p>
           )}
-          <div className="studio-grid flex h-36 items-center justify-center border-y border-border bg-surface-muted/50">
+          <div className="flex h-36 items-center justify-center border-y border-border bg-surface-muted/50">
             <div className="text-center">
               <span className="mx-auto mb-1.5 block size-2 rounded-full bg-accent-anchor" />
               <span className="font-mono text-[10px] text-fg-muted">

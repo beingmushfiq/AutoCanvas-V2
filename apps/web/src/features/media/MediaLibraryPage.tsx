@@ -41,7 +41,7 @@ export function MediaLibraryPage({ embedded = false }: { embedded?: boolean }) {
   }
 
   return (
-    <div className={embedded ? undefined : 'mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8'}>
+    <div className={embedded ? undefined : 'page-frame'}>
       <PageHeader
         title={embedded ? '' : t('nav.modules.library.label')}
         description={

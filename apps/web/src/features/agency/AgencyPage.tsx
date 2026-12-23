@@ -36,7 +36,7 @@ export function AgencyPage() {
   const tab = params.get('tab') === 'white-label' ? 'white-label' : 'clients'
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader title={t('agency.title')} description={t('agency.description')} />
       <Tabs
         label={t('agency.title')}

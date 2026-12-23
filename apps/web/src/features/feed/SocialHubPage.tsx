@@ -113,9 +113,8 @@ export function SocialHubPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-7 md:px-8 md:py-9">
+    <div className="page-frame page-frame-narrow">
       <PageHeader
-        eyebrow={t('nav.groups.discover')}
         title={t('nav.modules.socialHub.label')}
         description={
           brand ? t('feed.descriptionBrand', { brand: brand.name }) : t('feed.description')

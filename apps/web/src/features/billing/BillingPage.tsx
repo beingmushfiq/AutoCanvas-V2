@@ -63,7 +63,7 @@ export function BillingPage() {
   const data = overview.data
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader title={t('billing.title')} description={t('billing.description')} />
       <div className="mb-4 flex flex-col gap-2 empty:hidden">
         {checkout === 'done' && <Notice tone="success">{t('billing.checkoutDone')}</Notice>}

@@ -34,7 +34,7 @@ export function SitePage() {
 
   if (!active.features.includes('website')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={Globe} title={t('site.offTitle')} body={t('site.offBody')} />
       </div>
     )
@@ -49,7 +49,7 @@ export function SitePage() {
   const s = site.data
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <Link
         to="/websites"
         className="mb-3 inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg"

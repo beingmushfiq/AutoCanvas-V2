@@ -56,7 +56,7 @@ function NewCampaign() {
   const { t } = useTranslation()
   useDocumentTitle(t('ugc.newCampaign'))
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame page-frame-narrow flex flex-col gap-5">
       <Back />
       <h1 className="text-2xl font-semibold tracking-tight">{t('ugc.newCampaign')}</h1>
       <CampaignBriefForm campaign={null} />
@@ -86,7 +86,7 @@ function ManagerCampaign({ id }: { id: string }) {
   const path = { params: { path: { workspaceId: active.id, campaignId: c.id } } }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame page-frame-narrow flex flex-col gap-4">
       <Back />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

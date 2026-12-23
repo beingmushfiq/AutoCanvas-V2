@@ -55,7 +55,7 @@ export function DeliverablePage() {
     new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame page-frame-narrow flex flex-col gap-4">
       <Link
         to={`/ugc-studio/campaigns/${d.campaign_id}${manager ? '?tab=submissions' : ''}`}
         className="inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg"

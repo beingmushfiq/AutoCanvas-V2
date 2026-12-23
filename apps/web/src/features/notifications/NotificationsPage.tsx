@@ -136,7 +136,7 @@ export function NotificationsPage() {
   const tabs: Category[] = ['all', 'unread', 'approvals', 'messaging', 'billing', 'content']
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame page-frame-narrow">
       <PageHeader
         title={t('notifications.centerTitle')}
         description={t('notifications.centerDescription')}

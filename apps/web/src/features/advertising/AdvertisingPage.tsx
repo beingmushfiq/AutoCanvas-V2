@@ -50,7 +50,7 @@ export function AdvertisingPage() {
 
   if (!active.features.includes('advertising')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState
           icon={Megaphone}
           title={t('advertising.offTitle')}
@@ -61,9 +61,8 @@ export function AdvertisingPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
+    <div className="page-frame">
       <PageHeader
-        eyebrow={t('nav.groups.growth')}
         title={t('nav.modules.advertising.label')}
         description={t('advertising.description')}
         actions={

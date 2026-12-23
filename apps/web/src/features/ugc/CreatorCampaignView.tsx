@@ -49,7 +49,7 @@ export function CreatorCampaignView({ id }: { id: string }) {
     )
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame page-frame-narrow flex flex-col gap-5">
       <Link
         to="/ugc-studio"
         className="inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg"

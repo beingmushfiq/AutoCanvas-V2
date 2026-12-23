@@ -29,14 +29,14 @@ export function WebsitesPage() {
 
   if (!active.features.includes('website')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={Globe} title={t('site.offTitle')} body={t('site.offBody')} />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+    <div className="page-frame">
       <PageHeader
         title={t('nav.modules.websites.label')}
         description={t('site.description')}

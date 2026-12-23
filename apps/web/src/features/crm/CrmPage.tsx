@@ -28,16 +28,15 @@ export function CrmPage() {
 
   if (!active.features.includes('crm')) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+      <div className="page-frame">
         <EmptyState icon={Users} title={t('crm.offTitle')} body={t('crm.offBody')} />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-9">
+    <div className="page-frame">
       <PageHeader
-        eyebrow={t('nav.groups.growth')}
         title={t('nav.modules.crm.label')}
         description={t('crm.description')}
         actions={
