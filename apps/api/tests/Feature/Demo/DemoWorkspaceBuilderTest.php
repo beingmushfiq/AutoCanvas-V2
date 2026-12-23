@@ -25,6 +25,8 @@ it('fills the workspace with the fictional Dhaka Roasters brand on the pro plan'
         ->and(SocialAccount::query()->where('workspace_id', $ws->id)->where('provider_key', 'test_network')->pluck('display_name')->sort()->values()->all())
         ->toBe(['Dhaka Roasters', 'Dhaka Roasters Café']);
     $this->actingAs($this->owner)->getJson("/api/v1/workspaces/{$ws->id}/billing")->assertOk()->assertJsonPath('data.plan.key', 'pro');
+    // Dhaka Roasters has an approved profile, so AI features have a voice to follow.
+    expect(Brand::query()->where('workspace_id', $ws->id)->where('name', 'Dhaka Roasters')->firstOrFail()->approved_profile_version_id)->not->toBeNull();
 });
 
 it('creates a month of posts: published, scheduled and a draft', function (): void {

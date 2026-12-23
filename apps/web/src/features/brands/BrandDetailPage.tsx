@@ -61,7 +61,9 @@ export function BrandDetailPage() {
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <BrandAvatar brand={b} size="lg" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight text-fg">{b.name}</h1>
+          <h1 className="truncate text-xl leading-7 font-semibold tracking-[-0.01em] text-fg">
+            {b.name}
+          </h1>
           <div className="mt-1">
             <ProfileStatusBadge brand={b} />
           </div>

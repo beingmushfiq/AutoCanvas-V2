@@ -63,6 +63,31 @@ final class DemoWorkspaceBuilder
             'description' => 'Specialty coffee roasted in small batches in Gulshan, with cafés in Gulshan and Dhanmondi.',
             'primary_locale' => 'en', 'timezone' => 'Asia/Dhaka',
         ]);
+        $this->approveProfile($ctx, $roasters, [
+            'positioning' => 'Small-batch specialty coffee roasted in Gulshan, served in our two Dhaka cafés and sold as whole beans.',
+            'mission' => 'Make great coffee an everyday thing in Dhaka, roasted fresh every week.',
+            'goals' => ['Fill the Dhanmondi café on weekday mornings', 'Grow whole-bean sales', 'Win office catering contracts'],
+            'audience_summary' => 'Young professionals and students in Gulshan, Banani and Dhanmondi who care where their coffee comes from.',
+            'colors' => ['primary' => '#3B2416', 'secondary' => '#F4EBDD', 'accent' => '#C8742B'],
+            'fonts' => ['heading' => 'Geist', 'body' => 'Geist'],
+            'location' => ['country' => 'Bangladesh', 'region' => 'Dhaka', 'city' => 'Dhaka'],
+            'voice' => [
+                'tone' => ['Warm', 'Knowledgeable', 'Unpretentious'],
+                'guidelines' => 'Talk like a friendly barista: specific about the coffee, never snobbish. Short sentences. Bangla or English, never mixed in one sentence.',
+                'preferred_terms' => ['roasted this week', 'single origin', 'whole beans'],
+                'avoided_terms' => ['best in Bangladesh', 'guaranteed'],
+                'example_phrases' => ['Roasted on Tuesday, in your cup by Thursday.'],
+            ],
+            'audiences' => [
+                ['name' => 'Morning regulars', 'description' => 'Office workers who stop in before work.', 'needs' => ['Fast service', 'Consistent flat white']],
+                ['name' => 'Home brewers', 'description' => 'People who buy beans and brew at home.', 'needs' => ['Fresh beans', 'Brewing tips']],
+            ],
+            'content_pillars' => [
+                ['name' => 'Behind the roast', 'description' => 'How and when we roast, and where the beans come from.'],
+                ['name' => 'Café life', 'description' => 'Regulars, new menu items and opening hours.'],
+                ['name' => 'Brew at home', 'description' => 'Classes and tips for home brewers.'],
+            ],
+        ]);
         $this->brands->create($ctx, [
             'name' => 'Padma Textiles', 'category' => 'Fashion', 'website_url' => 'https://padmatextiles.example',
             'description' => 'Handwoven jamdani and cotton sarees from Narayanganj.',
@@ -74,6 +99,17 @@ final class DemoWorkspaceBuilder
         $this->inbox($workspace, $roasters, $page);
         $this->customers($workspace, $roasters, $owner);
         $this->news($workspace, $roasters);
+    }
+
+    /**
+     * Saves and approves a brand profile, as an editor would in the brand page.
+     *
+     * @param  array<string, mixed>  $profile
+     */
+    private function approveProfile(WorkspaceContext $ctx, Brand $brand, array $profile): void
+    {
+        $draft = $this->brands->saveDraft($ctx, $brand, 1, $profile, 'First profile');
+        $this->brands->approveDraft($ctx, $brand, $draft->revision);
     }
 
     private function subscribe(Workspace $workspace): void

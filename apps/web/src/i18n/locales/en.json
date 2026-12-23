@@ -145,7 +145,7 @@
   "home": {
     "title": "Home",
     "welcome": "Welcome to AutoCanvas",
-    "intro": "Your command center for brands, content, publishing and growth services.",
+    "intro": "Here's what needs you and what's coming up.",
     "quickActions": "Quick actions",
     "actions": {
       "create": "Create content",
@@ -1202,8 +1202,8 @@
   },
   "ai": {
     "description": "Draft posts and ideas grounded in your approved brand profile. Every draft is a starting point that still goes through review.",
-    "balance_one": "{{count}} of {{allowance}} credit left this month",
-    "balance_other": "{{count}} of {{allowance}} credits left this month",
+    "balance_one": "{{count, number}} of {{allowance, number}} credit left this month",
+    "balance_other": "{{count, number}} of {{allowance, number}} credits left this month",
     "brief": "Brief",
     "taskLabel": "What to write",
     "task": {

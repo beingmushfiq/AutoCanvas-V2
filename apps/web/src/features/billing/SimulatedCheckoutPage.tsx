@@ -51,7 +51,9 @@ export function SimulatedCheckoutPage() {
         <FlaskConical aria-hidden className="size-4" />
         {t('billing.sim.badge')}
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('billing.sim.title')}</h1>
+      <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em]">
+        {t('billing.sim.title')}
+      </h1>
       <FormAlert error={session.error ?? complete.error} />
       {session.data && (
         <div className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">

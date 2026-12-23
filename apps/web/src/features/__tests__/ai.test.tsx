@@ -313,7 +313,7 @@ describe('AI settings', () => {
     })
     const { user } = renderApp('/settings?tab=ai')
 
-    expect(await screen.findByText('2498 of 2500 credits left this month')).toBeInTheDocument()
+    expect(await screen.findByText('2,498 of 2,500 credits left this month')).toBeInTheDocument()
     const ledger = screen.getByRole('table', { name: 'Credit history' })
     expect(within(ledger).getByText('Monthly allowance')).toBeInTheDocument()
     expect(within(ledger).getByText('-2')).toBeInTheDocument()

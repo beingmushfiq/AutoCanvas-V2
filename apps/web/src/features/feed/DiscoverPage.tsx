@@ -8,9 +8,9 @@ import { EmptyState } from '../../components/states/EmptyState.tsx'
 import { ErrorState } from '../../components/states/ErrorState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
 import { Card } from '../../components/ui/Card.tsx'
-import { NativeSelect } from '../../components/ui/NativeSelect.tsx'
-import { Notice } from '../../components/ui/Notice.tsx'
-import { TextField } from '../../components/ui/TextField.tsx'
+import { FilterMenu } from '../../components/ui/FilterMenu.tsx'
+import { SearchInput } from '../../components/ui/SearchInput.tsx'
+import { Toolbar } from '../../components/ui/Toolbar.tsx'
 import { api, ApiError, unwrap } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
@@ -23,7 +23,6 @@ export function DiscoverPage() {
   const navigate = useNavigate()
   const { active } = useWorkspace()
   const [days, setDays] = useState<7 | 30>(7)
-  const [q, setQ] = useState('')
   const topics = useQuery({
     queryKey: feedKeys.topics(active.id, days),
     queryFn: async () =>
@@ -37,41 +36,32 @@ export function DiscoverPage() {
   return (
     <div className="page-frame page-frame-narrow">
       <PageHeader title={t('nav.modules.discover.label')} description={t('discover.description')} />
-      <form
-        role="search"
-        className="mb-5"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (q.trim()) void navigate(`/social-hub?q=${encodeURIComponent(q.trim())}`)
-        }}
-      >
-        <TextField
-          label={t('discover.search')}
-          hint={t('discover.searchHint')}
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-      </form>
-      <div className="mb-5">
-        <Notice>{t('discover.coverageNote')}</Notice>
-      </div>
-      <Card
-        title={t('discover.topics')}
-        actions={
-          <div className="w-36">
-            <NativeSelect
-              label={t('discover.period')}
-              value={String(days)}
-              onChange={(e) => setDays(e.target.value === '30' ? 30 : 7)}
-              options={[
-                { value: '7', label: t('feed.lastWeek') },
-                { value: '30', label: t('feed.lastMonth') },
-              ]}
-            />
-          </div>
+      <Toolbar
+        label={t('discover.topics')}
+        end={
+          <FilterMenu
+            label={t('discover.period')}
+            value={String(days)}
+            onChange={(value) => setDays(value === '30' ? 30 : 7)}
+            options={[
+              { value: '7', label: t('feed.lastWeek') },
+              { value: '30', label: t('feed.lastMonth') },
+            ]}
+          />
         }
       >
+        <SearchInput
+          label={t('discover.search')}
+          clearLabel={t('feed.clearSearch')}
+          value=""
+          onCommit={(q) => {
+            if (q) void navigate(`/social-hub?q=${encodeURIComponent(q)}`)
+          }}
+          className="sm:w-96"
+        />
+      </Toolbar>
+      <p className="mb-4 text-xs text-fg-subtle">{t('discover.coverageNote')}</p>
+      <Card title={t('discover.topics')}>
         {topics.isPending && <LoadingState />}
         {topics.isError && (
           <ErrorState
@@ -89,22 +79,22 @@ export function DiscoverPage() {
         )}
         {topics.data && topics.data.data.length > 0 && (
           <>
-            <p className="mb-3 text-sm text-fg-muted">
+            <p className="mb-2 text-xs text-fg-subtle">
               {t('discover.sample', {
                 items: topics.data.meta.items_examined,
                 sources: t('discover.sources', { count: topics.data.meta.sources }),
                 days: topics.data.meta.days,
               })}
             </p>
-            <ul className="flex flex-col divide-y divide-border">
+            <ul className="-mb-2 flex flex-col divide-y divide-border">
               {topics.data.data.map((row) => (
                 <li key={row.topic}>
                   <Link
                     to={`/social-hub?q=${encodeURIComponent(row.topic)}`}
-                    className="flex items-center justify-between gap-3 py-2 text-sm hover:text-accent"
+                    className="flex items-center justify-between gap-3 py-2.5 text-[13px] hover:text-accent"
                   >
                     <span className="font-medium">#{row.topic}</span>
-                    <span className="text-fg-muted tabular">
+                    <span className="text-xs text-fg-subtle tabular">
                       {t('discover.posts', { count: row.items })} ·{' '}
                       {t('discover.sources', { count: row.sources })}
                     </span>

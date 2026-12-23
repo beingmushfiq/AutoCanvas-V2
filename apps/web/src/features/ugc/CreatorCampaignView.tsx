@@ -58,7 +58,7 @@ export function CreatorCampaignView({ id }: { id: string }) {
         {t('ugc.creator.title')}
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{c.name}</h1>
+        <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em]">{c.name}</h1>
         <p className="text-sm text-fg-muted">
           {c.brand.name}
           {c.deadline &&

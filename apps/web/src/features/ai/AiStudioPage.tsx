@@ -143,11 +143,7 @@ export function AiStudioPage() {
         description={t('ai.description')}
         actions={
           credits.data ? (
-            <Link
-              to="/settings?tab=ai"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-xs text-fg-muted shadow-card transition-colors hover:border-accent/40 hover:text-fg tabular"
-            >
-              <span aria-hidden className="size-1.5 rounded-full bg-accent-anchor" />
+            <Link to="/settings?tab=ai" className="text-[13px] text-fg-muted tabular hover:text-fg">
               {t('ai.balance', {
                 count: credits.data.balance,
                 allowance: credits.data.monthly_allowance,

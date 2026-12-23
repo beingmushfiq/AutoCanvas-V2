@@ -65,7 +65,7 @@ export function DeliverablePage() {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{d.title}</h1>
+          <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em]">{d.title}</h1>
           <p className="text-sm text-fg-muted">
             {d.creator.name} · {t(`ugc.classes.${d.content_class}`)}
             {d.disclosure && ` · ${t('ugc.disclosureIs', { text: d.disclosure })}`}

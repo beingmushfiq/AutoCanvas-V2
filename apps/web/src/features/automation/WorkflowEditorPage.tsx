@@ -194,7 +194,7 @@ function Editor({
         {t('nav.modules.automation.label')}
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em]">
           {id ? t('automation.editor.editTitle') : t('automation.newWorkflow')}
         </h1>
         <Button

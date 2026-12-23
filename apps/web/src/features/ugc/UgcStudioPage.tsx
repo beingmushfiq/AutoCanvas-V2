@@ -45,7 +45,15 @@ export function UgcStudioPage() {
     <div className="page-frame">
       {can('ugc.manage') ? (
         <>
-          <PageHeader title={t('nav.modules.ugcStudio.label')} description={t('ugc.description')} />
+          <PageHeader
+            title={t('nav.modules.ugcStudio.label')}
+            description={t('ugc.description')}
+            actions={
+              <Button asChild variant="primary" size="sm">
+                <Link to="/ugc-studio/campaigns/new">{t('ugc.newCampaign')}</Link>
+              </Button>
+            }
+          />
           <div className="mb-5">
             <RightsExpiryCard />
           </div>
@@ -95,11 +103,6 @@ function CampaignList() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <Button asChild variant="primary">
-          <Link to="/ugc-studio/campaigns/new">{t('ugc.newCampaign')}</Link>
-        </Button>
-      </div>
       {campaigns.data.length === 0 && (
         <EmptyState
           icon={Clapperboard}

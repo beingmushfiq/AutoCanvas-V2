@@ -58,7 +58,7 @@ function NewCampaign() {
   return (
     <div className="page-frame page-frame-narrow flex flex-col gap-5">
       <Back />
-      <h1 className="text-2xl font-semibold tracking-tight">{t('ugc.newCampaign')}</h1>
+      <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em]">{t('ugc.newCampaign')}</h1>
       <CampaignBriefForm campaign={null} />
     </div>
   )
@@ -90,7 +90,7 @@ function ManagerCampaign({ id }: { id: string }) {
       <Back />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{c.name}</h1>
+          <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em]">{c.name}</h1>
           <p className="text-sm text-fg-muted">
             {c.brand.name}
             {c.deadline &&
