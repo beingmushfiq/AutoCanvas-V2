@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\SocialConnections\Connectors;
 
+use App\Modules\Demo\Application\SimulationPolicy;
+use App\Modules\Tenancy\Domain\Workspace;
 use App\Shared\Http\Errors\ApiException;
 
 /** The providers this environment can connect, plus honest status for planned ones. */
@@ -35,10 +37,14 @@ final class ConnectorRegistry
     /**
      * @return list<array{key: string, name: string, description: string, is_test: bool, availability: string, unavailable_reason: string|null, scopes: list<array{scope: string, reason: string}>, capability_keys: list<string>}>
      */
-    public function catalog(): array
+    public function catalog(?Workspace $workspace = null): array
     {
         $items = [];
         foreach ($this->connectors as $c) {
+            // The simulated network shows only where it may be used (D-235).
+            if ($c->isTest() && ! SimulationPolicy::allowsTestNetwork($workspace)) {
+                continue;
+            }
             $items[] = [
                 'key' => $c->key(), 'name' => $c->name(), 'description' => $c->description(), 'is_test' => $c->isTest(),
                 'availability' => 'available', 'unavailable_reason' => null,

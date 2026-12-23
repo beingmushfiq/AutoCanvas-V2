@@ -85,6 +85,7 @@ export function SidebarNav({
                 const link = (
                   <NavLink
                     to={module.path}
+                    data-tour={module.id}
                     onClick={onNavigate}
                     aria-label={expanded ? undefined : label}
                     className={cn(

@@ -522,6 +522,7 @@ dataset('workspace endpoints', [
     'accept licence' => ['POST', '/workspaces/{w}/ugc/licences/{p}/accept'],
     'billing overview' => ['GET', '/workspaces/{w}/billing'],
     'billing plans' => ['GET', '/workspaces/{w}/billing/plans'],
+    'demo progress' => ['GET', '/workspaces/{w}/demo/progress'],
     'start checkout' => ['POST', '/workspaces/{w}/billing/checkout'],
     'buy credits' => ['POST', '/workspaces/{w}/billing/credits/checkout'],
     'change plan' => ['POST', '/workspaces/{w}/billing/subscription/change'],

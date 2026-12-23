@@ -19,6 +19,7 @@ use App\Modules\Collaboration\Http\Controllers\TaskController;
 use App\Modules\Content\Http\Controllers\CalendarController;
 use App\Modules\Content\Http\Controllers\ContentController;
 use App\Modules\Crm\Http\Controllers\CrmController;
+use App\Modules\Demo\Http\Controllers\DemoController;
 use App\Modules\Feed\Http\Controllers\DiscoverController;
 use App\Modules\Feed\Http\Controllers\FeedController;
 use App\Modules\Feed\Http\Controllers\FeedSourceController;
@@ -69,6 +70,10 @@ Route::prefix('auth')->group(function (): void {
 
 Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'lookup'])
     ->middleware('throttle:invitation-lookup')->name('invitations.lookup');
+
+// Live demo (D-235): a bot check, then one click makes a fictional sandbox and signs the visitor in.
+Route::get('demo/challenge', [DemoController::class, 'challenge'])->middleware('throttle:30,1')->name('demo.challenge');
+Route::post('demo/sandboxes', [DemoController::class, 'store'])->middleware('throttle:10,1')->name('demo.sandboxes.store');
 
 // Public plan catalogue for the landing page's pricing section: read-only, no workspace data.
 Route::get('public/plans', [BillingController::class, 'publicPlans'])->middleware('throttle:60,1')->name('public.plans');
@@ -476,6 +481,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
             // Billing: plan, limits and credits for everyone; money matters for billing managers.
             Route::get('billing', [BillingController::class, 'overview'])->middleware('permission:workspace.view')->name('billing.overview');
             Route::get('billing/plans', [BillingController::class, 'plans'])->middleware('permission:workspace.view')->name('billing.plans');
+            Route::get('demo/progress', [DemoController::class, 'progress'])->middleware('permission:workspace.view')->name('demo.progress');
             Route::middleware('permission:billing.manage')->group(function (): void {
                 Route::post('billing/checkout', [BillingController::class, 'checkout'])->middleware('throttle:20,1')->name('billing.checkout');
                 Route::post('billing/credits/checkout', [BillingController::class, 'buyCredits'])->middleware('throttle:20,1')->name('billing.credits.checkout');

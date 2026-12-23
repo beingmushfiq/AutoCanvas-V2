@@ -63,7 +63,13 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette, onOpenShortcuts 
 
       <div className="flex items-center gap-1.5">
         {can('content.create') ? (
-          <Button asChild variant="primary" size="sm" className="hidden sm:inline-flex">
+          <Button
+            asChild
+            variant="primary"
+            size="sm"
+            className="hidden sm:inline-flex"
+            data-tour="create"
+          >
             <Link to="/content/new">
               <Plus aria-hidden className="size-3.5" />
               {t('topBar.create')}

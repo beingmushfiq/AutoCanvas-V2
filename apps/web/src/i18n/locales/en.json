@@ -3726,5 +3726,96 @@
         }
       }
     }
+  },
+  "demo": {
+    "launcher": {
+      "title": "Opening your demo workspace",
+      "body": "A fictional coffee brand, Dhaka Roasters, ready for you to try. It's yours for 24 hours.",
+      "stage": {
+        "check": "Checking you're a person",
+        "build": "Building your workspace",
+        "open": "Opening Dhaka Roasters"
+      },
+      "retry": "Try again",
+      "createAccount": "Create free account",
+      "problem": {
+        "limit": {
+          "title": "You've tried the demo a few times today",
+          "body": "Create a free account to keep going, or come back tomorrow for a fresh demo."
+        },
+        "busy": {
+          "title": "The demo is busy right now",
+          "body": "Lots of people are trying it. Give it a minute and try again."
+        },
+        "signedIn": {
+          "title": "You're already signed in",
+          "body": "Sign out first to open a demo workspace."
+        },
+        "failed": {
+          "title": "The demo didn't open",
+          "body": "Something went wrong on our side. Try again in a moment."
+        }
+      }
+    },
+    "bar": {
+      "label_one": "Demo workspace with sample data · deleted in {{count}} hour",
+      "label_other": "Demo workspace with sample data · deleted in {{count}} hours",
+      "cta": "Create your free account"
+    },
+    "checklist": {
+      "title": "Try these",
+      "count": "{{done}}/{{total}}",
+      "done": "done",
+      "todo": "to do",
+      "tasks": {
+        "draft_ai": {
+          "title": "Draft a post with AI",
+          "hint": "AI Studio writes from the brand's voice."
+        },
+        "approve": {
+          "title": "Approve a post",
+          "hint": "Open the February menu draft and approve it."
+        },
+        "schedule": {
+          "title": "Schedule a post",
+          "hint": "Pick a time; it goes out on the sample network."
+        },
+        "reply": {
+          "title": "Reply to a customer",
+          "hint": "Answer Tanvir's question in the inbox."
+        }
+      }
+    },
+    "nudge": {
+      "title": "Nicely done",
+      "allTitle": "You've tried it all",
+      "body": "Everything here is sample data and goes away in a day. Create a free account to do this for your own brand.",
+      "later": "Keep exploring",
+      "cta": "Create free account"
+    },
+    "tour": {
+      "step": "{{current}} of {{total}}",
+      "skip": "Skip tour",
+      "next": "Next",
+      "done": "Start exploring",
+      "steps": {
+        "checklist": {
+          "title": "Your demo checklist",
+          "body": "Four things to try. Each one ticks off as you do it."
+        },
+        "calendar": {
+          "title": "Plan the week",
+          "body": "Every post for every account, on one calendar."
+        },
+        "create": {
+          "title": "Create a post",
+          "body": "Write it yourself or let AI draft it in the brand's voice."
+        },
+        "inbox": {
+          "title": "Answer customers",
+          "body": "Comments land here. AI can suggest a reply; you send it."
+        }
+      }
+    }
   }
 }

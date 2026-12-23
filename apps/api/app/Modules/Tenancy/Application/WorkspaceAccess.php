@@ -43,6 +43,11 @@ final class WorkspaceAccess
         if ($user->hasTwoFactorEnabled()) {
             return true;
         }
+        // A live demo sandbox (D-235) holds only fictional data, is guarded away from anything real
+        // and is deleted within a day; its throwaway visitor can't set up two-factor.
+        if ($workspace->isDemo()) {
+            return true;
+        }
         if ($workspace->mfa_required) {
             return false;
         }

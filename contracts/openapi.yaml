@@ -35,6 +35,8 @@ tags:
     description: Plans, limits, credits, subscriptions and the payment gateway.
   - name: Agency
     description: Client workspaces and white-label branding.
+  - name: Demo
+    description: Live demo sandboxes for visitors (fictional data, simulated providers only, deleted after 24 hours).
   - name: LocalPresence
   - name: Reputation
   - name: WhatsApp
@@ -3360,6 +3362,70 @@ paths:
       operationId: getBillingOverview
       responses:
         "200": {$ref: "#/components/responses/BillingOverview"}
+  /demo/challenge:
+    get:
+      tags: [Demo]
+      summary: The bot check before a demo sandbox is made
+      description: Turnstile when its keys are configured; otherwise a signed proof-of-work challenge. Find a solution so that sha256(challenge + ":" + solution) starts with `difficulty` zero hex digits.
+      operationId: getDemoChallenge
+      security: []
+      responses:
+        "200":
+          description: The challenge
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [mode]
+                    properties:
+                      mode: {type: string, enum: [turnstile, pow]}
+                      site_key: {type: string}
+                      challenge: {type: string}
+                      difficulty: {type: integer}
+                      expires_at: {type: string, format: date-time}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+  /demo/sandboxes:
+    post:
+      tags: [Demo]
+      summary: Make a live demo sandbox and sign the visitor into it
+      description: One click, no account. A fictional workspace (Dhaka Roasters) in the visitor's language, deleted after 24 hours. Limited per visitor per day and in total; refused while signed in.
+      operationId: createDemoSandbox
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locale: {type: string, enum: [en, bn]}
+                turnstile_token: {type: string}
+                challenge: {type: string}
+                solution: {type: string}
+      responses:
+        "201":
+          description: The sandbox; the response also sets the signed-in session cookie
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [workspace_id, expires_at]
+                    properties:
+                      workspace_id: {$ref: "#/components/schemas/Id"}
+                      expires_at: {type: string, format: date-time}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {description: Already signed in}
+        "422": {$ref: "#/components/responses/ValidationError"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "503": {description: Too many live sandboxes; try again shortly}
   /public/plans:
     get:
       tags: [Billing]
@@ -3383,6 +3449,38 @@ paths:
                       currencies: {type: array, items: {type: string, enum: [USD, BDT]}}
                       plans: {type: array, items: {$ref: "#/components/schemas/PublicPlan"}}
         "429": {$ref: "#/components/responses/TooManyRequests"}
+  /workspaces/{workspaceId}/demo/progress:
+    parameters:
+      - {$ref: "#/components/parameters/WorkspaceId"}
+    get:
+      tags: [Demo]
+      summary: The demo checklist, from what the visitor has done since the sandbox was ready
+      description: Requires workspace.view. 409 for a real workspace.
+      operationId: getDemoProgress
+      responses:
+        "200":
+          description: Checklist
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [tasks, expires_at]
+                    properties:
+                      expires_at: {type: string, format: date-time}
+                      tasks:
+                        type: array
+                        items:
+                          type: object
+                          required: [key, done]
+                          properties:
+                            key: {type: string, enum: [draft_ai, schedule, approve, reply]}
+                            done: {type: boolean}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {description: Not a demo workspace}
   /workspaces/{workspaceId}/billing/plans:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -8202,6 +8300,12 @@ components:
         currency: {type: string, minLength: 3, maxLength: 3}
         mfa_required: {type: boolean, description: Every member must use two-factor authentication.}
         allow_self_approval: {type: boolean, description: Whether authors may approve their own content. On for personal workspaces, off by default for organizations.}
+        demo:
+          type: [object, "null"]
+          description: A live demo sandbox (fictional data, simulated providers only) and when it will be deleted. Null for every real workspace.
+          required: [expires_at]
+          properties:
+            expires_at: {type: string, format: date-time}
         organization:
           type: [object, "null"]
           required: [id, name]

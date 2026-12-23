@@ -22,6 +22,8 @@ use App\Modules\Ai\Providers\SimulatedProvider;
 use App\Modules\Audit\Listeners\RecordAuthenticationEvents;
 use App\Modules\Crm\Application\LocalCrmAdapter;
 use App\Modules\Crm\Contracts\CrmSyncPort;
+use App\Modules\Demo\Application\SimulationPolicy;
+use App\Modules\Demo\Console\PruneDemoSandboxes;
 use App\Modules\Feed\Fetching\DnsHostResolver;
 use App\Modules\Feed\Fetching\HostResolver;
 use App\Modules\Media\Application\DiskMediaStorage;
@@ -87,7 +89,9 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(ConnectorRegistry::class, function (): ConnectorRegistry {
             $registry = new ConnectorRegistry;
-            if (config('connectors.test_network_enabled') && ! $this->app->isProduction()) {
+            // Outside production as before; in production only for live demo sandboxes (D-235), which
+            // SimulationPolicy keeps away from every real workspace.
+            if (SimulationPolicy::registersTestNetwork()) {
                 $registry->register(new TestNetworkConnector((string) config('app.web_url')));
             }
 
@@ -110,7 +114,7 @@ class AppServiceProvider extends ServiceProvider
         })->purpose('Sync the permission registry and system roles');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SetUpLocalStorage::class]);
+            $this->commands([SetUpLocalStorage::class, PruneDemoSandboxes::class]);
         }
     }
 

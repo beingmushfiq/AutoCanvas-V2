@@ -101,6 +101,7 @@ Artisan::command('feeds:prune', function (): void {
 
 Schedule::command('feeds:sync-due')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('feeds:prune')->daily();
+Schedule::command('demo:prune')->hourly()->withoutOverlapping();
 
 // AI: a generation whose worker died is failed and its credits released (nothing was charged).
 Artisan::command('ai:recover-stuck', function (CreditLedger $ledger): void {

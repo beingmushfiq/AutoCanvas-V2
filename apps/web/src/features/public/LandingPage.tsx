@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import {
   SITE_DESCRIPTION_DEFAULT,
   SITE_TITLE_DEFAULT,
   buildOrganizationGraph,
 } from '../../app/seo/seoConfig.ts'
 import { usePageMeta } from '../../lib/hooks/usePageMeta.ts'
+import { DemoLauncher } from '../demo/DemoLauncher.tsx'
 import { AudienceSection } from './landing/AudienceSection.tsx'
 import { FaqSection, FinalCta, IntroStatement } from './landing/ClosingSections.tsx'
 import { HeroSection } from './landing/HeroSection.tsx'
@@ -26,15 +28,12 @@ export function LandingPage() {
     jsonLd: buildOrganizationGraph(),
   })
 
-  // Until the per-visitor demo sandbox is built, the demo button shows how the product works.
-  const showSteps = () =>
-    document
-      .getElementById('studio-scene-title')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const [demoOpen, setDemoOpen] = useState(false)
+  const openDemo = () => setDemoOpen(true)
 
   return (
     <PublicLayout>
-      <HeroSection onDemo={showSteps} />
+      <HeroSection onDemo={openDemo} />
       <StepsSection />
       <div className="border-t border-border">
         <IntroStatement />
@@ -43,7 +42,8 @@ export function LandingPage() {
       <AudienceSection />
       <PricingSection />
       <FaqSection />
-      <FinalCta onDemo={showSteps} />
+      <FinalCta onDemo={openDemo} />
+      <DemoLauncher open={demoOpen} onOpenChange={setDemoOpen} />
     </PublicLayout>
   )
 }

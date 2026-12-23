@@ -173,6 +173,16 @@ Trust boundaries:
   disclosure, and releases held credits on failure or timeout (`ai:recover-stuck`).
 - **Multi-tenancy:** the single highest-impact surface; defended in depth by query scoping +
   `WorkspaceContext` + the mandatory `CrossTenantIsolationTest` gate.
+- **Live demo sandboxes (D-235):** `GET demo/challenge` and `POST demo/sandboxes` are public. Abuse
+  (farming sandboxes, filling the database) is limited by Turnstile when configured or a signed,
+  single-use proof-of-work otherwise, 3 sandboxes per IP-HMAC per day, 200 live in total, and route
+  throttles; every sandbox is deleted after 24 hours (`demo:prune`, hourly). Creation is refused
+  while signed in, so a real session is never swapped. Inside a sandbox the `DemoGuard` middleware
+  blocks billing, invitations and member changes, agency clients, own AI keys, ad-account and
+  real social connections, custom domains and hosting, WhatsApp numbers and sends, and the
+  throwaway user's credential changes. Simulated providers are allowed only in demo workspaces,
+  even in production (`SimulationPolicy`); tests prove a real production workspace can neither
+  see nor connect them. Demo workspaces skip the owner MFA rule because they hold no real data.
 
 ---
 

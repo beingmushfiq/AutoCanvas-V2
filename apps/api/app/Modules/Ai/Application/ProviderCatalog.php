@@ -7,6 +7,7 @@ namespace App\Modules\Ai\Application;
 use App\Modules\Ai\Domain\AiProviderKey;
 use App\Modules\Ai\Providers\AiTextProvider;
 use App\Modules\Billing\Application\CreditLedger;
+use App\Modules\Demo\Application\SimulationPolicy;
 use App\Modules\SocialConnections\Application\SecretVault;
 use App\Modules\Tenancy\Domain\Workspace;
 use App\Shared\Http\Errors\ApiException;
@@ -30,6 +31,21 @@ final class ProviderCatalog
     public function keys(): array
     {
         return array_values(array_filter(array_keys($this->providers), fn (string $k) => (bool) config("ai.providers.{$k}.enabled")));
+    }
+
+    /**
+     * The providers this workspace may use. A live demo sandbox uses only the simulated provider,
+     * even in production, where it is otherwise off (D-235).
+     *
+     * @return list<string>
+     */
+    public function keysFor(Workspace $workspace): array
+    {
+        if ($workspace->isDemo()) {
+            return isset($this->providers['simulated']) && SimulationPolicy::allowsSimulatedAi($workspace) ? ['simulated'] : [];
+        }
+
+        return $this->keys();
     }
 
     public function isSimulated(string $key): bool
@@ -124,7 +140,7 @@ final class ProviderCatalog
     public function describe(Workspace $workspace, int $typicalInputTokens): array
     {
         $out = [];
-        foreach ($this->keys() as $key) {
+        foreach ($this->keysFor($workspace) as $key) {
             $own = $this->workspaceKey($workspace, $key);
             $price = $this->price($key);
             $maxCredits = $price === null ? null : CreditLedger::creditsFor(

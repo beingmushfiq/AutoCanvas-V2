@@ -41,7 +41,7 @@ final class ImageGenerationService
             throw new ApiException('ai.brand_not_approved', 'Approve this brand\'s profile first: AI only uses approved brand facts.', 422);
         }
         $provider = $data['provider'];
-        if (! in_array($provider, $this->catalog->keys(), true)) {
+        if (! in_array($provider, $this->catalog->keysFor($ws), true)) {
             throw self::invalid('provider', 'Choose an available AI image provider.');
         }
         if (! in_array($data['size'], $this->catalog->sizes($provider), true)) {

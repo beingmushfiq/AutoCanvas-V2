@@ -39,6 +39,8 @@ final class WorkspaceResource extends JsonResource
             'locale' => $workspace->locale,
             'currency' => $workspace->currency,
             'mfa_required' => $workspace->mfa_required,
+            // A live demo sandbox (D-235): when it will be deleted. Null for every real workspace.
+            'demo' => $workspace->demo_expires_at === null ? null : ['expires_at' => $workspace->demo_expires_at->toIso8601String()],
             'allow_self_approval' => $workspace->allow_self_approval,
             'organization' => $workspace->organization
                 ? ['id' => $workspace->organization->id, 'name' => $workspace->organization->name]

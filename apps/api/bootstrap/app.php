@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Demo\Http\Middleware\DemoGuard;
 use App\Modules\Identity\Http\Middleware\EnsureEmailIsVerified;
 use App\Modules\Identity\Http\Middleware\RequirePasswordConfirmation;
 use App\Modules\PlatformAdmin\Http\Middleware\RequirePlatformOperator;
@@ -36,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Baseline security headers on every API response (set-if-absent, so HTML
         // routes keep their own scoped CSP).
-        $middleware->api(append: [SecurityHeaders::class]);
+        $middleware->api(append: [SecurityHeaders::class, DemoGuard::class]);
 
         $middleware->alias([
             'workspace' => ResolveWorkspace::class,

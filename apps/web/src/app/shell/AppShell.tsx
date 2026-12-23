@@ -8,6 +8,10 @@ import { OfflineBanner } from '../../components/states/OfflineBanner.tsx'
 import { IconButton } from '../../components/ui/IconButton.tsx'
 import { MobileSheet } from '../../components/ui/MobileSheet.tsx'
 import { AccountBanners } from '../../features/account/AccountBanners.tsx'
+import { DemoBar } from '../../features/demo/DemoBar.tsx'
+import { DemoChecklist } from '../../features/demo/DemoChecklist.tsx'
+import { DemoTour } from '../../features/demo/DemoTour.tsx'
+import { useWorkspace } from '../../features/workspaces/workspaceStore.ts'
 import { cn } from '../../lib/cn.ts'
 import { useMediaQuery } from '../../lib/hooks/useMediaQuery.ts'
 import { readStored, writeStored } from '../../lib/storage.ts'
@@ -42,6 +46,8 @@ export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const expanded = isWide && !collapsed
+  const { active } = useWorkspace()
+  const demo = active.demo ?? null
   useBrandAccent()
 
   const toggleCollapsed = () => {
@@ -61,6 +67,7 @@ export function AppShell() {
           {t('app.skipToContent')}
         </a>
         <OfflineBanner />
+        {demo && <DemoBar expiresAt={demo.expires_at} />}
         <div className="flex min-h-0 flex-1">
           <aside
             className={cn(
@@ -151,6 +158,8 @@ export function AppShell() {
           </div>
         </MobileSheet>
 
+        {demo && <DemoChecklist workspaceId={active.id} />}
+        {demo && <DemoTour workspaceId={active.id} />}
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         <KeyboardShortcutsModal open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
         <PwaStatusPrompt />

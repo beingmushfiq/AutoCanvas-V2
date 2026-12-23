@@ -7,6 +7,7 @@ namespace App\Modules\SocialConnections\Application;
 use App\Modules\Audit\Application\AuditLog;
 use App\Modules\Billing\Application\Entitlements;
 use App\Modules\Brands\Domain\Brand;
+use App\Modules\Demo\Application\SimulationPolicy;
 use App\Modules\Identity\Domain\User;
 use App\Modules\SocialConnections\Connectors\ConnectorException;
 use App\Modules\SocialConnections\Connectors\ConnectorRegistry;
@@ -39,6 +40,7 @@ final class ConnectionAuthorizer
     public function start(WorkspaceContext $ctx, string $providerKey, ?string $brandId): array
     {
         $connector = $this->registry->get($providerKey);
+        self::ensureSimulationAllowed($connector->isTest(), $ctx->workspace);
         if ($brandId !== null && ! Brand::query()->where('workspace_id', $ctx->workspace->id)->whereKey($brandId)->exists()) {
             throw new ApiException('connection.unknown_brand', 'Choose a brand from this workspace.', 422, [
                 'fields' => ['brand_id' => ['Choose a brand from this workspace.']],
@@ -84,6 +86,7 @@ final class ConnectionAuthorizer
         }
         // Permissions may have changed while the user was at the provider.
         $workspace = Workspace::query()->findOrFail($state->workspace_id);
+        self::ensureSimulationAllowed($connector->isTest(), $workspace);
         $membership = $this->access->activeMembership($user, $workspace);
         if (! $membership || ! in_array('connection.manage', $membership->permissionKeys(), true)) {
             throw new AuthorizationFailed('forbidden', $state->workspace_id);
@@ -140,5 +143,13 @@ final class ConnectionAuthorizer
     private function redirectUri(string $providerKey): string
     {
         return rtrim((string) config('connectors.callback_base_url'), '/')."/api/v1/oauth/{$providerKey}/callback";
+    }
+
+    /** The simulated network connects only where SimulationPolicy allows it (D-235). */
+    private static function ensureSimulationAllowed(bool $isTest, Workspace $workspace): void
+    {
+        if ($isTest && ! SimulationPolicy::allowsTestNetwork($workspace)) {
+            throw new ApiException('connection.provider_unavailable', 'This network can\'t be connected yet.', 404);
+        }
     }
 }

@@ -54,7 +54,7 @@ final class GenerationService
         $sources = $this->sources($ctx, $data['source_feed_item_ids'] ?? []);
         $maxLength = $this->maxLength($ctx, $brand, $data['destination_account_ids'] ?? []);
         $provider = $data['provider'];
-        if (! in_array($provider, $this->catalog->keys(), true)) {
+        if (! in_array($provider, $this->catalog->keysFor($ws), true)) {
             throw self::invalid('provider', 'Choose an available AI provider.');
         }
         $route = $this->catalog->route($ws, $provider, $data['billing_mode']);

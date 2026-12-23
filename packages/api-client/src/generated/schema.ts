@@ -3348,6 +3348,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/demo/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bot check before a demo sandbox is made
+         * @description Turnstile when its keys are configured; otherwise a signed proof-of-work challenge. Find a solution so that sha256(challenge + ":" + solution) starts with `difficulty` zero hex digits.
+         */
+        get: operations["getDemoChallenge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demo/sandboxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a live demo sandbox and sign the visitor into it
+         * @description One click, no account. A fictional workspace (Dhaka Roasters) in the visitor's language, deleted after 24 hours. Limited per visitor per day and in total; refused while signed in.
+         */
+        post: operations["createDemoSandbox"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/plans": {
         parameters: {
             query?: never;
@@ -3360,6 +3400,28 @@ export interface paths {
          * @description No sign-in. Returns only the public plans, their prices and entitlements; nothing about any workspace.
          */
         get: operations["listPublicPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/demo/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The demo checklist, from what the visitor has done since the sandbox was ready
+         * @description Requires workspace.view. 409 for a real workspace.
+         */
+        get: operations["getDemoProgress"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7690,6 +7752,11 @@ export interface components {
             mfa_required: boolean;
             /** @description Whether authors may approve their own content. On for personal workspaces */
             allow_self_approval: boolean;
+            /** @description A live demo sandbox (fictional data, simulated providers only) and when it will be deleted. Null for every real workspace. */
+            demo?: {
+                /** Format: date-time */
+                expires_at: string;
+            } | null;
             organization: {
                 id: components["schemas"]["Id"];
                 name: string;
@@ -17280,6 +17347,90 @@ export interface operations {
             200: components["responses"]["BillingOverview"];
         };
     };
+    getDemoChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The challenge */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            mode: "turnstile" | "pow";
+                            site_key?: string;
+                            challenge?: string;
+                            difficulty?: number;
+                            /** Format: date-time */
+                            expires_at?: string;
+                        };
+                    };
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createDemoSandbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    locale?: "en" | "bn";
+                    turnstile_token?: string;
+                    challenge?: string;
+                    solution?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The sandbox; the response also sets the signed-in session cookie */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            workspace_id: components["schemas"]["Id"];
+                            /** Format: date-time */
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /** @description Already signed in */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description Too many live sandboxes; try again shortly */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listPublicPlans: {
         parameters: {
             query?: never;
@@ -17304,6 +17455,46 @@ export interface operations {
                 };
             };
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getDemoProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Checklist */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: date-time */
+                            expires_at: string;
+                            tasks: {
+                                /** @enum {string} */
+                                key: "draft_ai" | "schedule" | "approve" | "reply";
+                                done: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /** @description Not a demo workspace */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     listBillingPlans: {

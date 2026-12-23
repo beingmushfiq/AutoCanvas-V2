@@ -24,9 +24,9 @@ use Illuminate\Http\Response;
 
 final class ConnectionController
 {
-    public function providers(ConnectorRegistry $registry): JsonResponse
+    public function providers(ConnectorRegistry $registry, WorkspaceContext $ctx): JsonResponse
     {
-        return new JsonResponse(['data' => $registry->catalog()]);
+        return new JsonResponse(['data' => $registry->catalog($ctx->workspace)]);
     }
 
     public function authorize(Request $request, WorkspaceContext $ctx, Workspace $workspace, string $provider, ConnectionAuthorizer $authorizer): JsonResponse

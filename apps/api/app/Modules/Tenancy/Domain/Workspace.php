@@ -50,6 +50,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $automation_paused_by
  * @property string|null $parent_workspace_id
  * @property array<string, int>|null $client_limits
+ * @property Carbon|null $demo_expires_at
  * @property-read Workspace|null $parent
  * @property-read Organization|null $organization
  */
@@ -72,7 +73,14 @@ class Workspace extends Model
             'low_credit_threshold' => 'integer',
             'automation_paused_at' => 'datetime',
             'client_limits' => 'array',
+            'demo_expires_at' => 'datetime',
         ];
+    }
+
+    /** A live demo sandbox (D-235): fictional, simulated providers only, deleted when it expires. */
+    public function isDemo(): bool
+    {
+        return $this->demo_expires_at !== null;
     }
 
     public function isOrganization(): bool
