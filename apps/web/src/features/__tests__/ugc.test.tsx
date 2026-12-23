@@ -130,7 +130,8 @@ describe('ugc studio', () => {
     const { router } = renderApp('/')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/ugc-studio'))
-    const nav = screen.getByRole('navigation', { name: /main/i })
+    // The shell is lazy-loaded, so its navigation renders just after the redirect.
+    const nav = await screen.findByRole('navigation', { name: /main/i })
     expect(
       within(nav)
         .getAllByRole('link')
