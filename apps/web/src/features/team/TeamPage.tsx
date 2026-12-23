@@ -195,6 +195,7 @@ export function TeamPage() {
             {invitations.isPending && <LoadingState rows={2} />}
             {invitations.isSuccess && invitations.data.length === 0 && (
               <EmptyState
+                compact
                 headingLevel={3}
                 icon={Users}
                 title={t('team.noPendingTitle')}

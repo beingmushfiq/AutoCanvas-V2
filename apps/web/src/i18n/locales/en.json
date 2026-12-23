@@ -3149,10 +3149,29 @@
         "awaiting_credentials": "Awaiting credentials",
         "policy_gated": "Policy gated",
         "awaiting_implementation": "Awaiting Track 3"
-      }
+      },
+      "groups": {}
     },
     "audit": {
       "empty": "No operator actions recorded yet."
+    },
+    "readiness": {
+      "title": "Ad network readiness",
+      "note": "What has been verified for each advertising network. The keys each network needs are listed in docs/advertising/EXTERNAL_CREDENTIALS_CHECKLIST.md.",
+      "network": "Network",
+      "apiVersion": "API version",
+      "yes": "Done",
+      "no": "Not yet",
+      "checks": {
+        "code_implemented": "Built",
+        "unit_tested": "Unit tests",
+        "contract_tested": "Contract tests",
+        "test_account_verified": "Test account",
+        "credentials_configured": "Credentials",
+        "provider_approved": "Network approval",
+        "live_account_verified": "Live account",
+        "production_verified": "Production"
+      }
     }
   },
   "crm": {

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CircleCheck, Minus, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -47,7 +47,7 @@ export function AdminPage() {
               width={24}
               height={24}
             />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/35 bg-[#f59e0b]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-[#f59e0b] uppercase">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/35 bg-[#f59e0b]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#f59e0b]">
               <ShieldAlert aria-hidden className="size-3" />
               {t('admin.badge')}
             </span>
@@ -366,21 +366,46 @@ function TenantsTab() {
   )
 }
 
+const READINESS_CHECKS = [
+  'code_implemented',
+  'unit_tested',
+  'contract_tested',
+  'test_account_verified',
+  'credentials_configured',
+  'provider_approved',
+  'live_account_verified',
+  'production_verified',
+] as const
+
 function ProvidersTab() {
   const { t } = useTranslation()
   const providers = useQuery({
     queryKey: ['admin', 'providers'],
     queryFn: async () => unwrap(await api.GET('/admin/providers')).data,
   })
+  // The technical detail customers no longer see (API versions, credentials, approvals) lives here.
+  const readiness = useQuery({
+    queryKey: ['admin', 'advertising', 'readiness'],
+    queryFn: async () => unwrap(await api.GET('/admin/advertising/readiness')).data,
+  })
   if (providers.isPending) return <LoadingState />
   if (!providers.data) return <FormAlert error={providers.error} />
 
   return (
-    <div className="grid gap-3 md:grid-cols-2">
-      {providers.data.map((p) => (
-        <Card key={`${p.group}-${p.key}`} title={p.label}>
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <span className="text-xs text-fg-muted uppercase">{p.group}</span>
+    <div className="flex flex-col gap-8">
+      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
+        {providers.data.map((p) => (
+          <li
+            key={`${p.group}-${p.key}`}
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-[13px]"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium text-fg">{p.label}</span>
+              <span className="block text-xs text-fg-subtle">
+                {t(`admin.providers.groups.${p.group}`, { defaultValue: p.group })}
+                {p.detail ? ` · ${p.detail}` : ''}
+              </span>
+            </span>
             <StatusBadge
               tone={
                 p.status === 'configured'
@@ -392,10 +417,66 @@ function ProvidersTab() {
             >
               {t(`admin.providers.status.${p.status}`)}
             </StatusBadge>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="ad-readiness">
+        <h2 id="ad-readiness" className="text-[15px] font-semibold text-fg">
+          {t('admin.readiness.title')}
+        </h2>
+        <p className="mt-1 mb-3 text-xs text-fg-subtle">{t('admin.readiness.note')}</p>
+        {readiness.isPending ? (
+          <LoadingState rows={4} />
+        ) : !readiness.data ? (
+          <FormAlert error={readiness.error} />
+        ) : (
+          <div className="overflow-x-auto rounded-card border border-border bg-surface">
+            <table className="w-full text-[13px]">
+              <caption className="sr-only">{t('admin.readiness.title')}</caption>
+              <thead className="border-b border-border bg-canvas text-xs text-fg-subtle">
+                <tr>
+                  <th scope="col" className="px-4 py-2 text-start font-medium">
+                    {t('admin.readiness.network')}
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-start font-medium">
+                    {t('admin.readiness.apiVersion')}
+                  </th>
+                  {READINESS_CHECKS.map((check) => (
+                    <th key={check} scope="col" className="px-3 py-2 text-center font-medium">
+                      {t(`admin.readiness.checks.${check}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {readiness.data.map((row) => (
+                  <tr key={row.provider}>
+                    <th scope="row" className="px-4 py-2.5 text-start font-medium text-fg">
+                      {t(`advertising.networks.${row.provider}`, { defaultValue: row.provider })}
+                    </th>
+                    <td className="px-4 py-2.5 font-mono text-xs text-fg-muted">
+                      {row.api_version}
+                    </td>
+                    {READINESS_CHECKS.map((check) => (
+                      <td key={check} className="px-3 py-2.5 text-center">
+                        {row[check] ? (
+                          <CircleCheck aria-hidden className="mx-auto size-4 text-success" />
+                        ) : (
+                          <Minus aria-hidden className="mx-auto size-4 text-fg-subtle" />
+                        )}
+                        <span className="sr-only">
+                          {row[check] ? t('admin.readiness.yes') : t('admin.readiness.no')}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          {p.detail && <p className="mt-2 text-xs text-fg-muted">{p.detail}</p>}
-        </Card>
-      ))}
+        )}
+      </section>
     </div>
   )
 }

@@ -41,7 +41,7 @@ export function SettingsPage() {
   const value = tabs.some((tab) => tab.value === requested) ? (requested as string) : 'profile'
 
   return (
-    <div className="page-frame">
+    <div className="page-frame page-frame-narrow">
       <PageHeader title={t('nav.modules.settings.label')} description={t('settings.description')} />
       <Tabs
         label={t('nav.modules.settings.label')}
