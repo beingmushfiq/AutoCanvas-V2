@@ -186,9 +186,13 @@ export function PublishingPanel({
   const { t, i18n } = useTranslation()
   const { active } = useWorkspace()
   const action = useContentAction(item)
-  const [tz, setTz] = useState(defaultTimezone)
+  // Rescheduling starts from the current schedule; a new schedule from an hour from now.
+  const scheduled = item.destinations.find((d) => d.status === 'scheduled')
+  const [tz, setTz] = useState(scheduled?.timezone ?? defaultTimezone)
   const [local, setLocal] = useState(() =>
-    utcToZonedLocal(new Date(Date.now() + 60 * 60 * 1000), defaultTimezone),
+    scheduled
+      ? utcToZonedLocal(new Date(scheduled.scheduled_at), scheduled.timezone)
+      : utcToZonedLocal(new Date(Date.now() + 60 * 60 * 1000), defaultTimezone),
   )
   const [confirmNow, setConfirmNow] = useState(false)
   const path = { params: { path: { workspaceId: active.id, contentId: item.id } } }

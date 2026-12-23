@@ -14,6 +14,9 @@ use App\Modules\Crm\Application\CrmService;
 use App\Modules\Crm\Domain\CrmContact;
 use App\Modules\Crm\Domain\CrmDeal;
 use App\Modules\Crm\Domain\CrmTimelineEvent;
+use App\Modules\Feed\Application\FeedEntry;
+use App\Modules\Feed\Application\FeedIngestor;
+use App\Modules\Feed\Domain\FeedSource;
 use App\Modules\Identity\Domain\User;
 use App\Modules\Inbox\Domain\InboxConversation;
 use App\Modules\Inbox\Domain\InboxMessage;
@@ -31,7 +34,7 @@ use RuntimeException;
 /**
  * Fills a workspace with a fictional coffee brand, "Dhaka Roasters", so the product can be shown with
  * something in it: two brands, a simulated (test network) connection, a month of posts, open inbox
- * conversations, CRM contacts and a deal. Everything goes through the same services the API uses, so
+ * conversations, CRM contacts and deals, and a followed news source for Social Hub. Everything goes through the same services the API uses, so
  * the records obey the app's own rules; only past publishing outcomes are written directly, because
  * nothing can be scheduled in the past.
  *
@@ -46,6 +49,7 @@ final class DemoWorkspaceBuilder
         private readonly PublishingService $publishing,
         private readonly ConnectionAuthorizer $connections,
         private readonly CrmService $crm,
+        private readonly FeedIngestor $feeds,
     ) {}
 
     public function build(Workspace $workspace, User $owner): void
@@ -69,6 +73,7 @@ final class DemoWorkspaceBuilder
         $this->posts($ctx, $roasters, $page, $profile);
         $this->inbox($workspace, $roasters, $page);
         $this->customers($workspace, $roasters, $owner);
+        $this->news($workspace, $roasters);
     }
 
     private function subscribe(Workspace $workspace): void
@@ -254,5 +259,34 @@ final class DemoWorkspaceBuilder
             'owner_id' => $owner->id, 'title' => 'Gulshan office catering trial', 'stage_key' => 'qualified',
             'amount_minor' => 1800000, 'currency' => 'BDT', 'status' => 'open', 'expected_close_on' => $now->addDays(21)->toDateString(),
         ]);
+    }
+
+    /** A followed (fictional) trade publication with stored items, so Social Hub has something to read. */
+    private function news(Workspace $workspace, Brand $brand): void
+    {
+        $source = FeedSource::query()->create([
+            'workspace_id' => $workspace->id, 'kind' => 'rss', 'brand_id' => $brand->id,
+            'url' => 'https://dhaka-cafe-journal.example/feed.xml', 'url_hash' => hash('sha256', 'demo-dhaka-cafe-journal-'.$workspace->id),
+            'title' => 'Dhaka Café Journal', 'last_fetched_at' => now(), 'last_success_at' => now(), 'next_fetch_at' => now()->addHour(),
+        ]);
+        // [title, text, hours ago, topics]
+        $stories = [
+            ['Specialty coffee shops double in Gulshan and Banani', 'A walk through the new cafés opening along Gulshan Avenue, and why their owners are betting on single-origin beans.', 3, ['Cafés']],
+            ['Bandarban growers try lighter roasts for export', 'Hill farmers are working with Dhaka roasters on lighter profiles that bring out the beans\' floral notes.', 9, ['Sourcing']],
+            ['Winter menus: what Dhaka cafés are serving this season', 'Jaggery lattes, date syrups and spiced cold brew lead this year\'s winter specials.', 27, ['Menus']],
+            ['Compostable cups reach Bangladeshi suppliers', 'Two Narayanganj packaging firms now make plant-based cups at prices small cafés can manage.', 52, ['Packaging']],
+            ['Why cafés are moving their orders to WhatsApp', 'Owners say customers prefer messaging to calling, and pre-orders cut morning queues.', 75, ['Business']],
+            ['Barista championship heats announced for February', 'Regional heats run in Dhaka, Chattogram and Sylhet before the national final in March.', 120, ['Events']],
+        ];
+        $entries = [];
+        foreach ($stories as $n => [$title, $text, $hoursAgo, $topics]) {
+            $entries[] = new FeedEntry(
+                externalId: 'demo-dcj-'.$n,
+                url: 'https://dhaka-cafe-journal.example/stories/'.Str::slug($title),
+                title: $title, text: $text, author: 'Dhaka Café Journal',
+                publishedAt: now()->subHours($hoursAgo), topics: $topics,
+            );
+        }
+        $this->feeds->store($source, $entries);
     }
 }

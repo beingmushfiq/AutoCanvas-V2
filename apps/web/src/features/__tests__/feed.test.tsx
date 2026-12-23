@@ -88,7 +88,7 @@ describe('social hub', () => {
       'noopener noreferrer',
     )
     expect(
-      screen.getByText('Collecting from 2 sources (1 connected, 1 followed).'),
+      screen.getByText(/Collecting from 2 sources \(1 connected, 1 followed\)\./),
     ).toBeInTheDocument()
 
     const connected = screen.getByRole('article', { name: /Behind the counter/ })

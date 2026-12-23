@@ -1,7 +1,5 @@
-import { motion } from 'motion/react'
 import { Tabs as RadixTabs } from 'radix-ui'
-import { useId, useState, type ReactNode } from 'react'
-import { studioSpring } from '../motion/motionTokens.ts'
+import { useState, type ReactNode } from 'react'
 
 interface TabsProps {
   label: string
@@ -14,7 +12,6 @@ interface TabsProps {
 
 /** Arrow-key navigable tabs with a spring-animated Editorial Amber underline indicator. */
 export function Tabs({ label, tabs, defaultValue, value, onValueChange }: TabsProps) {
-  const instanceId = useId()
   const [internalValue, setInternalValue] = useState(defaultValue ?? tabs[0]?.value ?? '')
   const activeValue = value !== undefined ? value : internalValue
 
@@ -35,15 +32,13 @@ export function Tabs({ label, tabs, defaultValue, value, onValueChange }: TabsPr
             <RadixTabs.Trigger
               key={tab.value}
               value={tab.value}
-              className="relative -mb-px px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-fg-muted transition-colors hover:text-fg data-[state=active]:text-fg"
+              className="relative -mb-px px-3 py-2 text-[13px] font-medium whitespace-nowrap text-fg-muted transition-colors hover:text-fg data-[state=active]:text-fg"
             >
               {tab.label}
               {isActive && (
-                <motion.span
-                  layoutId={`tab-underline-${instanceId}`}
-                  transition={studioSpring}
+                <span
                   aria-hidden
-                  className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-accent-anchor"
+                  className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent-anchor"
                 />
               )}
             </RadixTabs.Trigger>
@@ -51,7 +46,7 @@ export function Tabs({ label, tabs, defaultValue, value, onValueChange }: TabsPr
         })}
       </RadixTabs.List>
       {tabs.map((tab) => (
-        <RadixTabs.Content key={tab.value} value={tab.value} className="pt-5 outline-none">
+        <RadixTabs.Content key={tab.value} value={tab.value} className="pt-4 outline-none">
           {tab.content}
         </RadixTabs.Content>
       ))}

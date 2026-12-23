@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, Inbox, Sparkles } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Inbox, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -12,12 +12,14 @@ import { FormAlert } from '../../components/ui/FormAlert.tsx'
 import { NativeSelect } from '../../components/ui/NativeSelect.tsx'
 import { Notice } from '../../components/ui/Notice.tsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
-import { Tabs } from '../../components/ui/Tabs.tsx'
+import { FilterMenu } from '../../components/ui/FilterMenu.tsx'
+import { SegmentedControl } from '../../components/ui/SegmentedControl.tsx'
 import { useToast } from '../../components/ui/Toast.tsx'
 import { TextArea } from '../../components/ui/TextArea.tsx'
 import { api, ApiError, unwrap } from '../../lib/api.ts'
 import { cn } from '../../lib/cn.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
+import { useMediaQuery } from '../../lib/hooks/useMediaQuery.ts'
 import { aiKeys, useAiProviders } from '../ai/aiApi.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 import { inboxKeys, usePeople, type Conversation } from './inboxApi.ts'
@@ -72,22 +74,31 @@ export function InboxPage() {
   const items = list.data?.data ?? []
   const current = selectedId ?? items[0]?.id ?? null
 
+  const wide = useMediaQuery('(min-width: 1024px)')
+  // On narrow screens the list and the conversation take turns; the URL decides which is shown.
+  const showList = wide || !selectedId
+  const showDetail = wide || Boolean(selectedId)
+
   const listView = list.isPending ? (
-    <LoadingState />
+    <div className="p-3">
+      <LoadingState rows={5} />
+    </div>
   ) : list.isError ? (
     <ErrorState
+      compact
       requestId={list.error instanceof ApiError ? list.error.requestId : undefined}
       onRetry={() => void list.refetch()}
     />
   ) : items.length === 0 ? (
     <EmptyState
+      compact
       icon={Inbox}
       headingLevel={3}
       title={t('inbox.emptyTitle')}
       body={t('inbox.emptyBody')}
     />
   ) : (
-    <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-surface">
+    <ul className="flex flex-col divide-y divide-border">
       {items.map((c) => (
         <li key={c.id}>
           <button
@@ -95,26 +106,48 @@ export function InboxPage() {
             onClick={() => set('conversation', c.id)}
             aria-current={c.id === current ? 'true' : undefined}
             className={cn(
-              'flex w-full flex-col gap-0.5 px-3 py-2.5 text-start hover:bg-surface-muted',
-              c.id === current && 'bg-accent/8',
+              'relative flex w-full gap-3 px-4 py-3 text-start transition-colors hover:bg-surface-muted',
+              c.id === current && 'bg-surface-muted',
             )}
           >
-            <span className="flex items-center justify-between gap-2 text-sm">
-              <span className={cn('truncate', c.unread ? 'font-semibold' : 'font-medium')}>
-                {c.unread && <span className="sr-only">{t('notifications.unread')}: </span>}
-                {c.author_name}
-              </span>
-              <time className="shrink-0 text-xs text-fg-muted" dateTime={c.last_message_at}>
-                {new Date(c.last_message_at).toLocaleString(i18n.language, {
-                  dateStyle: 'short',
-                  timeStyle: 'short',
-                })}
-              </time>
+            {c.id === current && (
+              <span
+                aria-hidden
+                className="absolute start-0 top-0 bottom-0 w-0.5 bg-accent-anchor"
+              />
+            )}
+            <span
+              aria-hidden
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-fg-muted ring-1 ring-border"
+            >
+              {initials(c.author_name)}
             </span>
-            <span className="truncate text-sm text-fg-muted">{c.preview}</span>
-            <span className="text-xs text-fg-muted">
-              {c.account.name}
-              {c.assigned_to && ` · ${t('inbox.assignedTo', { name: c.assigned_to.name })}`}
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="flex items-center gap-2 text-[13px]">
+                {c.unread && (
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent-anchor" />
+                )}
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 truncate',
+                    c.unread ? 'font-semibold text-fg' : 'font-medium text-fg',
+                  )}
+                >
+                  {c.unread && <span className="sr-only">{t('notifications.unread')}: </span>}
+                  {c.author_name}
+                </span>
+                <time
+                  className="shrink-0 text-xs text-fg-subtle tabular"
+                  dateTime={c.last_message_at}
+                >
+                  {shortTime(c.last_message_at, i18n.language)}
+                </time>
+              </span>
+              <span className="line-clamp-2 text-[13px] leading-5 text-fg-muted">{c.preview}</span>
+              <span className="truncate text-xs text-fg-subtle">
+                {c.account.name}
+                {c.assigned_to && ` · ${t('inbox.assignedTo', { name: c.assigned_to.name })}`}
+              </span>
             </span>
           </button>
         </li>
@@ -136,40 +169,80 @@ export function InboxPage() {
           </Notice>
         </div>
       )}
-      <div className="grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-3">
-          <NativeSelect
-            label={t('inbox.show')}
-            value={assigned}
-            onChange={(e) => set('assigned', e.target.value === 'all' ? null : e.target.value)}
-            options={(['all', 'me', 'unassigned'] as const).map((a) => ({
-              value: a,
-              label: t(`inbox.assigned.${a}`),
-            }))}
-          />
-          <Tabs
-            label={t('inbox.status')}
-            value={status}
-            onValueChange={(v) => set('status', v === 'open' ? null : v)}
-            tabs={STATUSES.map((s) => ({
-              value: s,
-              label: t(`inbox.statusTab.${s}`),
-              content: s === status ? listView : null,
-            }))}
-          />
-        </div>
-        <div className="min-w-0">
-          {current ? (
-            <ConversationView
-              key={current}
-              id={current}
-              onSent={() => set('conversation', current)}
-            />
-          ) : null}
-        </div>
+      <div className="grid overflow-hidden rounded-card border border-border bg-surface lg:h-[calc(100dvh-13rem)] lg:min-h-[32rem] lg:grid-cols-[22rem_minmax(0,1fr)]">
+        {showList && (
+          <div className="flex min-h-0 min-w-0 flex-col border-border lg:border-e">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2.5">
+              <SegmentedControl<Status>
+                label={t('inbox.status')}
+                value={status}
+                onChange={(v) => set('status', v === 'open' ? null : v)}
+                options={STATUSES.map((s) => ({ value: s, label: t(`inbox.statusTab.${s}`) }))}
+              />
+              <FilterMenu
+                label={t('inbox.show')}
+                value={assigned}
+                onChange={(v) => set('assigned', v === 'all' ? null : v)}
+                options={(['all', 'me', 'unassigned'] as const).map((a) => ({
+                  value: a,
+                  label: t(`inbox.assigned.${a}`),
+                }))}
+              />
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">{listView}</div>
+          </div>
+        )}
+        {showDetail && (
+          <div className="flex min-h-0 min-w-0 flex-col overflow-y-auto">
+            {!wide && (
+              <div className="border-b border-border px-3 py-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />}
+                  onClick={() => set('conversation', null)}
+                >
+                  {t('inbox.backToList')}
+                </Button>
+              </div>
+            )}
+            {current ? (
+              <ConversationView
+                key={current}
+                id={current}
+                onSent={() => set('conversation', current)}
+              />
+            ) : items.length > 0 ? null : (
+              <EmptyState
+                compact
+                icon={Inbox}
+                headingLevel={3}
+                title={t('inbox.nothingSelected')}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
+}
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('')
+
+/** Today: the time. This year: day and month. Older: the full date. */
+function shortTime(iso: string, locale: string): string {
+  const date = new Date(iso)
+  const now = new Date()
+  if (date.toDateString() === now.toDateString())
+    return date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
+  if (date.getFullYear() === now.getFullYear())
+    return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  return date.toLocaleDateString(locale, { dateStyle: 'medium' })
 }
 
 function ConversationView({ id, onSent }: { id: string; onSent: () => void }) {
@@ -256,10 +329,7 @@ function ConversationView({ id, onSent }: { id: string; onSent: () => void }) {
   const unconfirmed = last?.direction === 'out' && last.status === 'unknown'
 
   return (
-    <section
-      aria-labelledby="conversation-title"
-      className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4"
-    >
+    <section aria-labelledby="conversation-title" className="flex flex-col gap-4 p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="conversation-title" className="text-lg font-semibold">
@@ -277,30 +347,29 @@ function ConversationView({ id, onSent }: { id: string; onSent: () => void }) {
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="w-48">
-            <NativeSelect
-              label={t('inbox.assign')}
-              value={c.assigned_to?.id ?? ''}
-              onChange={(e) =>
-                act.mutate(async () =>
-                  unwrap(
-                    await api.PATCH('/workspaces/{workspaceId}/inbox/{conversationId}', {
-                      ...path,
-                      body: { assigned_to: e.target.value || null },
-                    }),
-                  ),
-                )
-              }
-              options={[
-                { value: '', label: t('inbox.nobody') },
-                ...(people.data ?? [])
-                  .filter((p) => p.can_handle_inbox)
-                  .map((p) => ({ value: p.id, label: p.name })),
-              ]}
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterMenu
+            label={t('inbox.assign')}
+            value={c.assigned_to?.id ?? ''}
+            onChange={(value) =>
+              act.mutate(async () =>
+                unwrap(
+                  await api.PATCH('/workspaces/{workspaceId}/inbox/{conversationId}', {
+                    ...path,
+                    body: { assigned_to: value || null },
+                  }),
+                ),
+              )
+            }
+            options={[
+              { value: '', label: t('inbox.nobody') },
+              ...(people.data ?? [])
+                .filter((p) => p.can_handle_inbox)
+                .map((p) => ({ value: p.id, label: p.name })),
+            ]}
+          />
           <Button
+            size="sm"
             onClick={() =>
               act.mutate(async () =>
                 unwrap(

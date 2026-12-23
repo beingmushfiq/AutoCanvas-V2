@@ -918,7 +918,9 @@
     "more_other": "+{{count}} more",
     "emptyTitle": "Nothing scheduled in this period",
     "emptyBody": "Approved posts you schedule will appear here.",
-    "zoneNote": "Times are shown in your time zone ({{zone}})."
+    "zoneNote": "Times are shown in your time zone ({{zone}}).",
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts"
   },
   "content": {
     "create": "Create post",
@@ -1174,8 +1176,14 @@
       "delete": "Delete view",
       "saved": "Saved view added.",
       "deleted": "Saved view deleted.",
-      "apply": "Apply"
-    }
+      "apply": "Apply",
+      "saveCurrent": "Save current view…",
+      "saveHint": "Saves the tab, search and filters you have now, for you only.",
+      "deleteNamed": "Delete “{{name}}”"
+    },
+    "clearSearch": "Clear search",
+    "filtersLabel": "Filter the feed",
+    "clearFilters": "Clear filters"
   },
   "discover": {
     "description": "Topics and posts found by your workspace’s sources.",
@@ -1416,7 +1424,9 @@
       "add": "Save reply",
       "delete": "Delete",
       "empty": "No saved replies yet."
-    }
+    },
+    "backToList": "All conversations",
+    "nothingSelected": "Choose a conversation"
   },
   "analytics": {
     "description": "How your connected accounts and published posts are doing.",

@@ -244,6 +244,27 @@ describe('composer', () => {
     await screen.findByRole('heading', { level: 1, name: 'Launch post' })
     await expectNoA11yViolations(container)
   })
+
+  it('starts a reschedule from the current schedule, not from now', async () => {
+    mockApi({
+      ...brandRoutes,
+      'GET /workspaces/:id/content/:cid': {
+        body: {
+          data: content({
+            status: 'scheduled',
+            destinations: [
+              destination({ scheduled_at: '2026-12-15T03:30:00Z', timezone: 'Asia/Dhaka' }),
+            ],
+            permissions: { ...content().permissions, schedule: true },
+          }),
+        },
+      },
+    })
+    renderApp('/content/c-1')
+    // 03:30 UTC is 09:30 in Dhaka.
+    expect(await screen.findByLabelText('Publish at')).toHaveValue('2026-12-15T09:30')
+    expect(screen.getByLabelText('Time zone')).toHaveValue('Asia/Dhaka')
+  })
 })
 
 describe('library, calendar and home', () => {
@@ -296,9 +317,34 @@ describe('library, calendar and home', () => {
       },
     })
     const { user } = renderApp('/calendar')
-    await user.click(await screen.findByRole('tab', { name: 'List' }))
+    await user.click(await screen.findByRole('radio', { name: 'List' }))
     const entry = await screen.findByRole('link', { name: /Launch post/ })
     expect(entry).toHaveAttribute('href', '/content/c-1')
+  })
+
+  it('shows a post going to two accounts once, naming both accounts', async () => {
+    const soon = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString()
+    const entry = (id: string, accountName: string) => ({
+      destination_id: id,
+      content_id: 'c-1',
+      title: 'Launch post',
+      brand_id: 'b-1',
+      account_name: accountName,
+      provider: 'test_network',
+      status: 'scheduled' as const,
+      scheduled_at: soon,
+      published_at: null,
+    })
+    mockApi({
+      'GET /workspaces/:id/calendar': {
+        body: { data: [entry('d-1', 'Dhaka Roasters'), entry('d-2', 'Dhaka Roasters Café')] },
+      },
+    })
+    const { user } = renderApp('/calendar')
+    await user.click(await screen.findByRole('radio', { name: 'List' }))
+    const links = await screen.findAllByRole('link', { name: /Launch post/ })
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveTextContent('Dhaka Roasters, Dhaka Roasters Café')
   })
 
   it('puts real problems in the home attention queue', async () => {

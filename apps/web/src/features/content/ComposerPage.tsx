@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { CommentsPanel } from '../collaboration/CommentsPanel.tsx'
 import { NotFoundPage } from '../../app/pages/NotFoundPage.tsx'
+import { RouteFallback } from '../../app/RouteFallback.tsx'
 import { ErrorState } from '../../components/states/ErrorState.tsx'
-import { LoadingState } from '../../components/states/LoadingState.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { FormAlert } from '../../components/ui/FormAlert.tsx'
@@ -54,31 +54,23 @@ export function ComposerPage() {
 function NewContent() {
   const { loaded } = useActiveBrand()
   // Wait for brands so the draft starts on the active brand.
-  if (!loaded)
-    return (
-      <div className="p-8">
-        <LoadingState />
-      </div>
-    )
+  if (!loaded) return <RouteFallback />
   return <Composer item={null} />
 }
 
 function ExistingContent({ contentId }: { contentId: string }) {
   const { active } = useWorkspace()
   const query = useContent(active.id, contentId)
-  if (query.isPending)
-    return (
-      <div className="p-8">
-        <LoadingState />
-      </div>
-    )
+  if (query.isPending) return <RouteFallback />
   if (query.error instanceof ApiError && query.error.status === 404) return <NotFoundPage />
   if (query.isError)
     return (
-      <ErrorState
-        requestId={query.error instanceof ApiError ? query.error.requestId : undefined}
-        onRetry={() => void query.refetch()}
-      />
+      <div className="page-frame">
+        <ErrorState
+          requestId={query.error instanceof ApiError ? query.error.requestId : undefined}
+          onRetry={() => void query.refetch()}
+        />
+      </div>
     )
   // Re-mount the editor when a new version arrives, so it never shows stale text.
   return <Composer key={query.data.current_version.id} item={query.data} />
@@ -201,18 +193,18 @@ function Composer({ item }: { item: ContentItem | null }) {
 
   return (
     <div className="page-frame">
-      <nav aria-label={t('brands.breadcrumb')} className="mb-4">
+      <nav aria-label={t('brands.breadcrumb')} className="mb-3">
         <Link
           to="/library?tab=posts"
-          className="inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg"
+          className="inline-flex items-center gap-1 text-[13px] text-fg-muted hover:text-fg"
         >
           <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
           {t('content.posts')}
         </Link>
       </nav>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
+        <div className="flex min-w-0 items-center gap-3">
+          <h1 className="truncate text-xl leading-7 font-semibold tracking-[-0.01em] text-fg">
             {item ? item.title : t('content.newTitle')}
           </h1>
           {item && <ContentStatusBadge status={item.status} />}
@@ -222,6 +214,7 @@ function Composer({ item }: { item: ContentItem | null }) {
             {dirty && <span className="text-sm text-warning">{t('brands.profile.unsaved')}</span>}
             <Button
               variant="primary"
+              size="sm"
               loading={save.isPending}
               unavailableReason={
                 !draft.brandId
@@ -349,16 +342,13 @@ function Composer({ item }: { item: ContentItem | null }) {
                 </Link>
               </p>
             )}
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col divide-y divide-border">
               {accounts.data?.map((account) => {
                 const selected = account.id in draft.destinations
                 const issues = selected ? issuesFor(account.id) : []
                 const preview = (draft.destinations[account.id] || draft.text).trim()
                 return (
-                  <li
-                    key={account.id}
-                    className="flex flex-col gap-3 rounded-control border border-border p-3"
-                  >
+                  <li key={account.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
                     <label className="flex items-center gap-2 text-sm font-medium">
                       <input
                         type="checkbox"

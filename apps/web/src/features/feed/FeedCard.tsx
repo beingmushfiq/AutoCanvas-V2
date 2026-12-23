@@ -74,7 +74,9 @@ export function FeedCard({
             {t('feed.simulated')}
           </span>
         )}
-        {item.author_name && <span className="text-fg-muted">· {item.author_name}</span>}
+        {item.author_name && item.author_name !== item.source.title && (
+          <span className="text-fg-muted">· {item.author_name}</span>
+        )}
         <span className="text-fg-muted">
           ·{' '}
           <time

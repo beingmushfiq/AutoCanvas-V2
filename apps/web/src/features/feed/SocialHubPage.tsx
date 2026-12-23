@@ -7,10 +7,11 @@ import { EmptyState } from '../../components/states/EmptyState.tsx'
 import { ErrorState } from '../../components/states/ErrorState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
 import { Button } from '../../components/ui/Button.tsx'
-import { NativeSelect } from '../../components/ui/NativeSelect.tsx'
+import { FilterMenu } from '../../components/ui/FilterMenu.tsx'
 import { Notice } from '../../components/ui/Notice.tsx'
 import { Tabs } from '../../components/ui/Tabs.tsx'
-import { TextField } from '../../components/ui/TextField.tsx'
+import { SearchInput } from '../../components/ui/SearchInput.tsx'
+import { Toolbar } from '../../components/ui/Toolbar.tsx'
 import { ApiError } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useActiveBrand } from '../brands/activeBrand.ts'
@@ -19,7 +20,7 @@ import { ExplanationDialog } from './ExplanationDialog.tsx'
 import { FeedCard } from './FeedCard.tsx'
 import { useFeed, type FeedFilters, type FeedItem, type FeedMode } from './feedApi.ts'
 import { PreferencesDialog } from './PreferencesDialog.tsx'
-import { SavedViewsBar } from './SavedViewsBar.tsx'
+import { SavedViewsMenu } from './SavedViewsMenu.tsx'
 import { SourcesDialog } from './SourcesDialog.tsx'
 
 const MODES: FeedMode[] = ['for_you', 'connected', 'following', 'saved']
@@ -34,7 +35,6 @@ export function SocialHubPage() {
   const [explaining, setExplaining] = useState<FeedItem | null>(null)
   const [sourcesOpen, setSourcesOpen] = useState(params.get('sources') === '1')
   const [prefsOpen, setPrefsOpen] = useState(false)
-  const [search, setSearch] = useState(params.get('q') ?? '')
 
   const mode = (MODES as string[]).includes(params.get('mode') ?? '')
     ? (params.get('mode') as FeedMode)
@@ -59,6 +59,24 @@ export function SocialHubPage() {
     setParams(next, { replace: true })
   }
 
+  const applyView = (savedFilters: Record<string, unknown>) => {
+    const next = new URLSearchParams()
+    const nextMode = typeof savedFilters.mode === 'string' ? savedFilters.mode : null
+    const nextQ = typeof savedFilters.q === 'string' ? savedFilters.q : ''
+    const nextSince =
+      savedFilters.since_days === 1 ||
+      savedFilters.since_days === 7 ||
+      savedFilters.since_days === 30
+        ? String(savedFilters.since_days)
+        : null
+    const nextFormat = typeof savedFilters.format === 'string' ? savedFilters.format : null
+    if (nextMode && nextMode !== 'for_you') next.set('mode', nextMode)
+    if (nextQ) next.set('q', nextQ)
+    if (nextSince) next.set('since', nextSince)
+    if (nextFormat) next.set('format', nextFormat)
+    setParams(next, { replace: true })
+  }
+
   const items = feed.data?.pages.flatMap((p) => p.data) ?? []
   const coverage = feed.data?.pages[0]?.meta.coverage
 
@@ -76,18 +94,18 @@ export function SocialHubPage() {
         title={t('feed.empty.noSourcesTitle')}
         body={t('feed.empty.noSourcesBody')}
         action={
-          <div className="flex flex-wrap justify-center gap-2">
+          <>
             {can('brand.manage') && (
-              <Button variant="primary" onClick={() => setSourcesOpen(true)}>
+              <Button size="sm" variant="primary" onClick={() => setSourcesOpen(true)}>
                 {t('feed.sources.followFeed')}
               </Button>
             )}
             {can('connection.manage') && (
-              <Button asChild>
+              <Button asChild size="sm">
                 <Link to="/settings?tab=connections">{t('feed.empty.connect')}</Link>
               </Button>
             )}
-          </div>
+          </>
         }
       />
     ) : (
@@ -95,10 +113,17 @@ export function SocialHubPage() {
         icon={Newspaper}
         title={t(`feed.empty.${mode}Title`)}
         body={filters.q ? t('feed.empty.search', { q: filters.q }) : t(`feed.empty.${mode}Body`)}
+        action={
+          filters.q || filters.since_days || filters.format ? (
+            <Button size="sm" onClick={() => update({ q: null, since: null, format: null })}>
+              {t('feed.clearFilters')}
+            </Button>
+          ) : undefined
+        }
       />
     )
   ) : (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       {items.map((item) => (
         <FeedCard key={item.id} item={item} onExplain={setExplaining} />
       ))}
@@ -112,17 +137,62 @@ export function SocialHubPage() {
     </div>
   )
 
+  const toolbar = (
+    <Toolbar
+      label={t('feed.filtersLabel')}
+      end={<SavedViewsMenu filters={filters} onApply={applyView} />}
+    >
+      <SearchInput
+        label={t('feed.search')}
+        clearLabel={t('feed.clearSearch')}
+        value={filters.q ?? ''}
+        onCommit={(q) => update({ q: q || null })}
+      />
+      <FilterMenu
+        label={t('feed.since')}
+        value={since ?? ''}
+        onChange={(value) => update({ since: value || null })}
+        options={[
+          { value: '', label: t('feed.anyTime') },
+          { value: '1', label: t('feed.lastDay') },
+          { value: '7', label: t('feed.lastWeek') },
+          { value: '30', label: t('feed.lastMonth') },
+        ]}
+      />
+      <FilterMenu
+        label={t('feed.format')}
+        value={format ?? ''}
+        onChange={(value) => update({ format: value || null })}
+        options={[
+          { value: '', label: t('feed.anyFormat') },
+          { value: 'post', label: t('feed.formats.post') },
+          { value: 'article', label: t('feed.formats.article') },
+        ]}
+      />
+    </Toolbar>
+  )
+
   return (
     <div className="page-frame page-frame-narrow">
       <PageHeader
         title={t('nav.modules.socialHub.label')}
-        description={
-          brand ? t('feed.descriptionBrand', { brand: brand.name }) : t('feed.description')
-        }
+        description={[
+          brand ? t('feed.descriptionBrand', { brand: brand.name }) : t('feed.description'),
+          coverage && coverage.sources > 0
+            ? t('feed.coverage', {
+                count: coverage.sources,
+                connected: coverage.connected,
+                followed: coverage.followed,
+              })
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         actions={
-          <div className="flex gap-2">
+          <>
             <Button
               size="sm"
+              variant="ghost"
               icon={<SlidersHorizontal aria-hidden className="size-4" />}
               onClick={() => setPrefsOpen(true)}
             >
@@ -135,21 +205,12 @@ export function SocialHubPage() {
             >
               {t('feed.sources.button')}
             </Button>
-          </div>
+          </>
         }
       />
 
-      {coverage && coverage.sources > 0 && (
-        <p className="mb-3 font-mono text-xs text-fg-muted tabular">
-          {t('feed.coverage', {
-            count: coverage.sources,
-            connected: coverage.connected,
-            followed: coverage.followed,
-          })}
-        </p>
-      )}
       {coverage && coverage.failing > 0 && (
-        <div className="mb-3">
+        <div className="mb-4">
           <Notice tone="warning">
             {t('feed.failing', { count: coverage.failing })}{' '}
             <button
@@ -163,66 +224,6 @@ export function SocialHubPage() {
         </div>
       )}
 
-      <form
-        role="search"
-        className="mb-4 grid gap-3 sm:grid-cols-[1fr_9rem_9rem]"
-        onSubmit={(e) => {
-          e.preventDefault()
-          update({ q: search.trim() || null })
-        }}
-      >
-        <TextField
-          label={t('feed.search')}
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onBlur={() => update({ q: search.trim() || null })}
-        />
-        <NativeSelect
-          label={t('feed.since')}
-          value={since ?? ''}
-          onChange={(e) => update({ since: e.target.value || null })}
-          options={[
-            { value: '', label: t('feed.anyTime') },
-            { value: '1', label: t('feed.lastDay') },
-            { value: '7', label: t('feed.lastWeek') },
-            { value: '30', label: t('feed.lastMonth') },
-          ]}
-        />
-        <NativeSelect
-          label={t('feed.format')}
-          value={format ?? ''}
-          onChange={(e) => update({ format: e.target.value || null })}
-          options={[
-            { value: '', label: t('feed.anyFormat') },
-            { value: 'post', label: t('feed.formats.post') },
-            { value: 'article', label: t('feed.formats.article') },
-          ]}
-        />
-      </form>
-
-      <SavedViewsBar
-        filters={filters}
-        onApply={(savedFilters) => {
-          const next = new URLSearchParams()
-          const nextMode = typeof savedFilters.mode === 'string' ? savedFilters.mode : null
-          const nextQ = typeof savedFilters.q === 'string' ? savedFilters.q : ''
-          const nextSince =
-            savedFilters.since_days === 1 ||
-            savedFilters.since_days === 7 ||
-            savedFilters.since_days === 30
-              ? String(savedFilters.since_days)
-              : null
-          const nextFormat = typeof savedFilters.format === 'string' ? savedFilters.format : null
-          if (nextMode && nextMode !== 'for_you') next.set('mode', nextMode)
-          if (nextQ) next.set('q', nextQ)
-          if (nextSince) next.set('since', nextSince)
-          if (nextFormat) next.set('format', nextFormat)
-          setSearch(nextQ)
-          setParams(next, { replace: true })
-        }}
-      />
-
       <Tabs
         label={t('nav.modules.socialHub.label')}
         value={mode}
@@ -230,7 +231,13 @@ export function SocialHubPage() {
         tabs={MODES.map((m) => ({
           value: m,
           label: t(`feed.modes.${m}`),
-          content: m === mode ? list : null,
+          content:
+            m === mode ? (
+              <>
+                {toolbar}
+                {list}
+              </>
+            ) : null,
         }))}
       />
 

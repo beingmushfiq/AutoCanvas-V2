@@ -9,7 +9,8 @@ import { ErrorState } from '../../components/states/ErrorState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { IconButton } from '../../components/ui/IconButton.tsx'
-import { Tabs } from '../../components/ui/Tabs.tsx'
+import { SegmentedControl } from '../../components/ui/SegmentedControl.tsx'
+import { Toolbar } from '../../components/ui/Toolbar.tsx'
 import { api, ApiError, unwrap } from '../../lib/api.ts'
 import { cn } from '../../lib/cn.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
@@ -47,12 +48,70 @@ function range(view: View, anchor: Date): { from: Date; to: Date; days: Date[] }
 const viewerZone = new Intl.DateTimeFormat().resolvedOptions().timeZone
 const when = (e: Entry) => new Date(e.published_at ?? e.scheduled_at)
 
+/** One post at one time, however many accounts it goes to. */
+interface Slot {
+  key: string
+  contentId: string
+  title: string
+  at: Date
+  accounts: string[]
+  status: Entry['status']
+}
+
+// The status a post shows when its accounts differ: the one that needs attention first.
+const STATUS_ORDER: Entry['status'][] = [
+  'failed',
+  'needs_reauthorization',
+  'unknown_outcome',
+  'publishing',
+  'provider_processing',
+  'scheduled',
+  'published',
+  'cancelled',
+]
+const DOT: Record<Entry['status'], string> = {
+  failed: 'bg-danger',
+  needs_reauthorization: 'bg-warning',
+  unknown_outcome: 'bg-warning',
+  publishing: 'bg-info',
+  provider_processing: 'bg-info',
+  scheduled: 'bg-fg-subtle',
+  published: 'bg-success',
+  cancelled: 'bg-border-strong',
+}
+
+function toSlots(entries: Entry[]): Slot[] {
+  const slots = new Map<string, Slot>()
+  for (const e of entries) {
+    const at = when(e)
+    const key = `${e.content_id}:${Math.floor(at.getTime() / 60000)}`
+    const slot = slots.get(key)
+    if (!slot) {
+      slots.set(key, {
+        key,
+        contentId: e.content_id,
+        title: e.title,
+        at,
+        accounts: [e.account_name],
+        status: e.status,
+      })
+      continue
+    }
+    slot.accounts.push(e.account_name)
+    if (STATUS_ORDER.indexOf(e.status) < STATUS_ORDER.indexOf(slot.status)) slot.status = e.status
+  }
+  return [...slots.values()].sort((a, b) => a.at.getTime() - b.at.getTime())
+}
+
 export function CalendarPage() {
   const { t, i18n } = useTranslation()
   useDocumentTitle(t('nav.modules.calendar.label'))
   const { active, can } = useWorkspace()
   const { active: brand } = useActiveBrand()
-  const [view, setView] = useState<View>('month')
+  // Phones open on the list: a seven-column month doesn't fit a 375px screen.
+  const [view, setView] = useState<View>(() =>
+    window.matchMedia('(min-width: 768px)').matches ? 'month' : 'list',
+  )
   const [todayDate] = useState(() => startOfDay(new Date()))
   const [anchor, setAnchor] = useState(todayDate)
   const { from, to, days } = range(view, anchor)
@@ -74,10 +133,10 @@ export function CalendarPage() {
       ).data,
   })
 
-  const byDay = new Map<string, Entry[]>()
-  for (const e of query.data ?? []) {
-    const key = dayKey(when(e))
-    byDay.set(key, [...(byDay.get(key) ?? []), e])
+  const byDay = new Map<string, Slot[]>()
+  for (const slot of toSlots(query.data ?? [])) {
+    const key = dayKey(slot.at)
+    byDay.set(key, [...(byDay.get(key) ?? []), slot])
   }
   const step = (dir: 1 | -1) =>
     setAnchor((a) =>
@@ -89,45 +148,55 @@ export function CalendarPage() {
     view === 'month'
       ? anchor.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' })
       : `${from.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })} – ${addDays(to, -1).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}`
-  const time = (e: Entry) =>
-    when(e).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
+  const time = (slot: Slot) =>
+    slot.at.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })
+  const accountsLabel = (slot: Slot) =>
+    slot.accounts.length === 1
+      ? (slot.accounts[0] ?? '')
+      : t('calendar.accounts', { count: slot.accounts.length })
   const today = dayKey(todayDate)
 
-  const entryLink = (e: Entry, compact: boolean) => (
-    <Link
-      key={e.destination_id}
-      to={`/content/${e.content_id}`}
-      className={cn(
-        'block rounded-control hover:bg-surface-muted',
-        compact
-          ? 'px-1 py-0.5 text-xs'
-          : 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm',
-      )}
-    >
-      {compact ? (
-        <span className="block truncate">
-          <span className="tabular text-fg-muted">{time(e)}</span> {e.title}
+  const entryLink = (slot: Slot, compact: boolean) => {
+    const status = t(`content.destinationStatus.${slot.status}`)
+    return compact ? (
+      <Link
+        key={slot.key}
+        to={`/content/${slot.contentId}`}
+        title={`${slot.title} · ${accountsLabel(slot)} · ${status}`}
+        className="flex items-center gap-1.5 rounded-[4px] px-1 py-0.5 text-xs hover:bg-surface-muted"
+      >
+        <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOT[slot.status])} />
+        <span className="shrink-0 text-fg-subtle tabular">{time(slot)}</span>
+        <span className="truncate text-fg">{slot.title}</span>
+        <span className="sr-only">
+          · {accountsLabel(slot)} · {status}
         </span>
-      ) : (
-        <>
-          <span className="min-w-0">
-            <span className="tabular text-fg-muted">{time(e)}</span>{' '}
-            <span className="font-medium">{e.title}</span>{' '}
-            <span className="text-fg-muted">· {e.account_name}</span>
-          </span>
-          <DestinationStatusBadge status={e.status} />
-        </>
-      )}
-    </Link>
-  )
+      </Link>
+    ) : (
+      <Link
+        key={slot.key}
+        to={`/content/${slot.contentId}`}
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-[13px] hover:bg-surface-muted"
+      >
+        <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-fg-subtle tabular">
+          {time(slot)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium text-fg">{slot.title}</span>
+          <span className="block truncate text-xs text-fg-subtle">{slot.accounts.join(', ')}</span>
+        </span>
+        <DestinationStatusBadge status={slot.status} />
+      </Link>
+    )
+  }
 
   const grid = (
     <div className="overflow-x-auto">
-      <div className="grid min-w-[42rem] grid-cols-7 border-s border-t border-border">
+      <div className="grid min-w-[42rem] grid-cols-7 overflow-hidden rounded-card border-s border-t border-border bg-surface">
         {days.slice(0, 7).map((d) => (
           <div
             key={`h${d.getDay()}`}
-            className="border-e border-b border-border px-2 py-1 text-xs font-medium text-fg-muted"
+            className="border-e border-b border-border bg-canvas px-2 py-1.5 text-xs font-medium text-fg-subtle"
           >
             {d.toLocaleDateString(i18n.language, { weekday: 'short' })}
           </div>
@@ -139,26 +208,26 @@ export function CalendarPage() {
             <div
               key={dayKey(d)}
               className={cn(
-                'flex flex-col gap-0.5 border-e border-b border-border p-1',
-                view === 'week' ? 'min-h-48' : 'min-h-24',
-                outside && 'bg-surface-muted/60',
+                'flex min-w-0 flex-col gap-px border-e border-b border-border p-1',
+                view === 'week' ? 'min-h-56' : 'min-h-24',
+                outside && 'bg-canvas',
               )}
             >
               <span
                 className={cn(
-                  'inline-flex size-6 items-center justify-center rounded-full font-mono text-[11px] tabular',
+                  'mb-0.5 inline-flex size-6 items-center justify-center rounded-full text-xs tabular',
                   dayKey(d) === today
                     ? 'bg-accent-anchor font-semibold text-white dark:text-[#0b0f17]'
                     : outside
-                      ? 'text-fg-muted/70'
-                      : 'text-fg',
+                      ? 'text-fg-subtle'
+                      : 'text-fg-muted',
                 )}
               >
                 {d.getDate()}
               </span>
               {entries.slice(0, view === 'week' ? 12 : 3).map((e) => entryLink(e, true))}
               {view === 'month' && entries.length > 3 && (
-                <span className="px-1 text-xs text-fg-muted">
+                <span className="px-1 text-xs text-fg-subtle">
                   {t('calendar.more', { count: entries.length - 3 })}
                 </span>
               )}
@@ -175,7 +244,7 @@ export function CalendarPage() {
         .filter((d) => byDay.has(dayKey(d)))
         .map((d) => (
           <li key={dayKey(d)}>
-            <h3 className="mb-1 text-sm font-semibold">
+            <h3 className="mb-1.5 text-[13px] font-semibold text-fg">
               {d.toLocaleDateString(i18n.language, {
                 weekday: 'long',
                 day: 'numeric',
@@ -198,7 +267,7 @@ export function CalendarPage() {
   )
 
   const body = query.isPending ? (
-    <LoadingState />
+    <LoadingState rows={6} />
   ) : query.isError ? (
     <ErrorState
       requestId={query.error instanceof ApiError ? query.error.requestId : undefined}
@@ -217,41 +286,49 @@ export function CalendarPage() {
         description={t('calendar.description')}
         actions={
           can('content.create') ? (
-            <Button asChild variant="primary">
+            <Button asChild variant="primary" size="sm">
               <Link to="/content/new">{t('content.create')}</Link>
             </Button>
           ) : undefined
         }
       />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <IconButton
-          label={t('calendar.previous')}
-          icon={<ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />}
-          onClick={() => step(-1)}
-        />
-        <IconButton
-          label={t('calendar.next')}
-          icon={<ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />}
-          onClick={() => step(1)}
-        />
-        <Button size="sm" variant="ghost" onClick={() => setAnchor(startOfDay(new Date()))}>
+      <Toolbar
+        label={t('calendar.views')}
+        end={
+          <SegmentedControl<View>
+            label={t('calendar.views')}
+            value={view}
+            onChange={setView}
+            options={(['month', 'week', 'list'] as const).map((v) => ({
+              value: v,
+              label: t(`calendar.view.${v}`),
+            }))}
+          />
+        }
+      >
+        <div className="flex items-center">
+          <IconButton
+            size="sm"
+            label={t('calendar.previous')}
+            icon={<ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />}
+            onClick={() => step(-1)}
+          />
+          <IconButton
+            size="sm"
+            label={t('calendar.next')}
+            icon={<ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />}
+            onClick={() => step(1)}
+          />
+        </div>
+        <Button size="sm" onClick={() => setAnchor(startOfDay(new Date()))}>
           {t('calendar.today')}
         </Button>
-        <h2 aria-live="polite" className="text-lg font-semibold">
+        <h2 aria-live="polite" className="ms-1 text-[15px] font-semibold text-fg">
           {heading}
         </h2>
-      </div>
-      <Tabs
-        label={t('calendar.views')}
-        value={view}
-        onValueChange={(v) => setView(v as View)}
-        tabs={(['month', 'week', 'list'] as const).map((v) => ({
-          value: v,
-          label: t(`calendar.view.${v}`),
-          content: view === v ? body : null,
-        }))}
-      />
-      <p className="mt-3 text-xs text-fg-muted">{t('calendar.zoneNote', { zone: viewerZone })}</p>
+      </Toolbar>
+      {body}
+      <p className="mt-3 text-xs text-fg-subtle">{t('calendar.zoneNote', { zone: viewerZone })}</p>
     </div>
   )
 }

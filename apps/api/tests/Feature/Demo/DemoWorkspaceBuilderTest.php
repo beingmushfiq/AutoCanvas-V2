@@ -46,3 +46,9 @@ it('opens inbox conversations, contacts and deals that the API serves', function
 
     $this->actingAs($this->owner)->getJson("/api/v1/workspaces/{$this->ws->id}/content")->assertOk()->assertJsonCount(9, 'data');
 });
+
+it('follows a fictional news source so Social Hub has stories', function (): void {
+    $titles = array_column($this->actingAs($this->owner)->getJson("/api/v1/workspaces/{$this->ws->id}/feed?mode=following")->assertOk()->json('data'), 'title');
+
+    expect($titles)->toHaveCount(6)->and($titles[0])->toBe('Specialty coffee shops double in Gulshan and Banani');
+});
