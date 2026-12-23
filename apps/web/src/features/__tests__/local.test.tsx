@@ -132,7 +132,7 @@ describe('local presence and reviews', () => {
     mockApi(routes())
     renderApp('/local-presence')
     expect(
-      await screen.findByText(/waiting for Google's policy path to be confirmed/),
+      await screen.findByText(/Google hasn't approved AutoCanvas for Business Profile yet/),
     ).toBeInTheDocument()
     expect(
       screen.getByText('Not enabled: needs Google policy and endpoint validation first.'),

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Sparkles, Star } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { PageHeader } from '../../app/pages/PageHeader.tsx'
 import { EmptyState } from '../../components/states/EmptyState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
@@ -58,7 +58,7 @@ export function ReviewsPage() {
   if (overview.isPending) return <LoadingState />
   if (!overview.data)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <FormAlert error={overview.error} />
       </div>
     )
@@ -78,6 +78,11 @@ export function ReviewsPage() {
           icon={Star}
           title={t('gbp.reviews.noneTitle')}
           body={t('gbp.reviews.noneBody')}
+          action={
+            <Button asChild size="sm">
+              <Link to="/local-presence">{t('gbp.reviews.openLocal')}</Link>
+            </Button>
+          }
         />
       ) : (
         <>

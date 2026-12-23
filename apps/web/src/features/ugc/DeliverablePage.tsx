@@ -43,7 +43,7 @@ export function DeliverablePage() {
   if (deliverable.isPending) return <LoadingState />
   if (!deliverable.data)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <FormAlert error={deliverable.error} />
       </div>
     )

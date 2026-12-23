@@ -30,7 +30,7 @@ export function CreatorCampaignView({ id }: { id: string }) {
   if (data.isPending) return <LoadingState />
   if (!data.data)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <FormAlert error={data.error} />
       </div>
     )

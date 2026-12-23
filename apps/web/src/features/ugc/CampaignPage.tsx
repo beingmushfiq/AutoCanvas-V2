@@ -78,7 +78,7 @@ function ManagerCampaign({ id }: { id: string }) {
   if (campaign.isPending) return <LoadingState />
   if (!campaign.data)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <FormAlert error={campaign.error} />
       </div>
     )

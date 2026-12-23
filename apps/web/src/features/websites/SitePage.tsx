@@ -42,7 +42,7 @@ export function SitePage() {
   if (site.isPending) return <LoadingState />
   if (!site.data)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <FormAlert error={site.error} />
       </div>
     )

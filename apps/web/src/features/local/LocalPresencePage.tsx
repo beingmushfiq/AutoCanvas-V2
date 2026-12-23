@@ -43,7 +43,7 @@ export function LocalPresencePage() {
   if (overview.isPending) return <LoadingState />
   if (!overview.data)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <FormAlert error={overview.error} />
       </div>
     )
@@ -228,22 +228,29 @@ function Connection({ overview: o }: { overview: GbpOverview }) {
 
 function Capabilities({ overview: o }: { overview: GbpOverview }) {
   const { t } = useTranslation()
+  // When every unavailable capability has the same reason ("Connect a profile first."), say it
+  // once at the top instead of under each item.
+  const reasons = new Set(o.capabilities.filter((c) => !c.available).map((c) => c.reason ?? ''))
+  const shared = reasons.size === 1 ? [...reasons][0] : null
   return (
     <Card title={t('gbp.capabilities')}>
-      <ul className="flex flex-col gap-2 text-sm">
+      {shared && <p className="-mt-2 mb-3 text-xs text-fg-subtle">{shared}</p>}
+      <ul className="flex flex-col gap-1.5 text-[13px]">
         {o.capabilities.map((c) => (
           <li key={c.key} className="flex items-start gap-2">
             {c.available ? (
-              <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+              <CircleCheck aria-hidden className="mt-0.5 size-3.5 shrink-0 text-success" />
             ) : (
-              <CircleX aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-muted" />
+              <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fg-subtle" />
             )}
             <span>
-              <span className={c.available ? '' : 'text-fg-muted'}>{c.label}</span>
+              <span className={c.available ? 'text-fg' : 'text-fg-muted'}>{c.label}</span>
               <span className="sr-only">
                 {c.available ? t('gbp.available') : t('gbp.unavailable')}
               </span>
-              {c.reason && <span className="block text-xs text-fg-muted">{c.reason}</span>}
+              {c.reason && !shared && (
+                <span className="block text-xs text-fg-subtle">{c.reason}</span>
+              )}
             </span>
           </li>
         ))}

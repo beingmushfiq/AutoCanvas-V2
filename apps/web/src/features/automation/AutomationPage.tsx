@@ -52,32 +52,40 @@ export function AutomationPage() {
         description={t('automation.description')}
         actions={
           manage ? (
-            stopped ? (
-              <Button
-                variant="primary"
-                loading={action.isPending}
-                onClick={() =>
-                  action.mutate(async () =>
-                    unwrap(
-                      await api.POST('/workspaces/{workspaceId}/automation/emergency-stop', {
-                        params: { path: { workspaceId: active.id } },
-                        body: { stopped: false },
-                      }),
-                    ),
-                  )
-                }
-              >
-                {t('automation.resumeAll')}
+            <>
+              {stopped ? (
+                <Button
+                  size="sm"
+                  loading={action.isPending}
+                  onClick={() =>
+                    action.mutate(async () =>
+                      unwrap(
+                        await api.POST('/workspaces/{workspaceId}/automation/emergency-stop', {
+                          params: { path: { workspaceId: active.id } },
+                          body: { stopped: false },
+                        }),
+                      ),
+                    )
+                  }
+                >
+                  {t('automation.resumeAll')}
+                </Button>
+              ) : (
+                // The emergency stop stays in reach but doesn't shout; it still asks before acting.
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-danger hover:text-danger"
+                  icon={<OctagonX aria-hidden className="size-4" />}
+                  onClick={() => setConfirmStop(true)}
+                >
+                  {t('automation.stopAll')}
+                </Button>
+              )}
+              <Button asChild size="sm" variant="primary">
+                <Link to="/automation/new">{t('automation.newWorkflow')}</Link>
               </Button>
-            ) : (
-              <Button
-                variant="danger"
-                icon={<OctagonX aria-hidden className="size-4" />}
-                onClick={() => setConfirmStop(true)}
-              >
-                {t('automation.stopAll')}
-              </Button>
-            )
+            </>
           ) : undefined
         }
       />
@@ -168,13 +176,6 @@ function WorkflowList() {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="flex flex-col gap-3">
-        {manage && (
-          <div className="flex gap-2">
-            <Button asChild variant="primary">
-              <Link to="/automation/new">{t('automation.newWorkflow')}</Link>
-            </Button>
-          </div>
-        )}
         {workflows.length === 0 && (
           <EmptyState
             icon={WorkflowIcon}

@@ -2084,7 +2084,7 @@
       "optOuts": "Opt-outs (30 days)"
     },
     "noNumberTitle": "Connect a number first",
-    "noNumberBody": "Go to Setup to connect your WhatsApp Business number.",
+    "noNumberBody": "Connect your WhatsApp Business number to start receiving and sending messages.",
     "tabs": {
       "inbox": "Inbox",
       "contacts": "Contacts",
@@ -2322,7 +2322,8 @@
       "customerName": "Customer name",
       "message": "Message",
       "sendInbound": "Receive message"
-    }
+    },
+    "goToSetup": "Set up a number"
   },
   "site": {
     "offTitle": "Website Studio isn't switched on here",
@@ -2776,7 +2777,7 @@
     "offTitle": "Local presence isn't switched on here",
     "offBody": "This service is turned on per deployment. Ask your administrator if you need it.",
     "description": "Business Profile locations, profile details and changes, with a health checklist.",
-    "gateNotice": "Google Business Profile access is waiting for Google's policy path to be confirmed (checked {{date}}). Until then, AutoCanvas works with labelled sample data and never contacts Google. Make real changes in Google Business Profile.",
+    "gateNotice": "Google hasn't approved AutoCanvas for Business Profile yet (last checked {{date}}). Until it does, you can try everything with labelled sample data, and nothing is sent to Google. To change your real profile now, use Google Business Profile.",
     "openGoogle": "Open Google Business Profile",
     "notConnectedTitle": "No Business Profile connected",
     "askAdmin": "Ask an admin to connect an account.",
@@ -2939,7 +2940,8 @@
       "aiUnavailable": "No AI provider is available",
       "aiSuggestion": "AI suggestion (not sent)",
       "useSuggestion": "Use this text",
-      "fixFirst": "Fix the problems above first"
+      "fixFirst": "Fix the problems above first",
+      "openLocal": "Go to Local presence"
     },
     "fixture": {
       "title": "Add a sample review",
@@ -3155,12 +3157,12 @@
   },
   "crm": {
     "offTitle": "CRM isn't switched on here",
-    "offBody": "Ask your administrator to enable the CRM feature flag for this deployment.",
-    "description": "Unified contacts, companies, pipelines, deterministic identity resolution, and evidence-grounded next-best-action briefs.",
+    "offBody": "CRM isn't switched on for this workspace yet.",
+    "description": "Everyone who comments, messages or fills in a form, linked into one contact with their whole history.",
     "exportCsv": "Export CSV",
     "tabs": {
       "contacts": "Contacts",
-      "deals": "Deals & Pipeline",
+      "deals": "Deals",
       "companies": "Companies"
     },
     "contacts": {
@@ -3170,28 +3172,58 @@
       "phone": "Phone",
       "create": "Add contact",
       "search": "Search contacts",
-      "none": "No contacts yet.",
+      "none": "No contacts yet",
       "pickTitle": "Select a contact",
-      "pickBody": "View linked channel identities, unified timeline, score signals, and next-best-action brief.",
+      "pickBody": "See their channels, full history and an AI brief on what to do next.",
       "aiBrief": "Generate AI brief",
       "piiRedacted": "Raw email and phone were redacted before evaluating this brief.",
-      "timeline": "Unified timeline",
-      "addNote": "Add note",
-      "log": "Log"
+      "timeline": "History",
+      "addNote": "Add a note…",
+      "log": "Add",
+      "noMatch": "No contacts match “{{q}}”",
+      "noDetails": "No email or phone yet",
+      "score": "Score {{score}}"
     },
     "deals": {
       "addTitle": "New deal",
       "title": "Deal title",
       "amount": "Amount",
       "currency": "Currency",
-      "create": "Create deal"
+      "create": "New deal"
     },
     "companies": {
       "addTitle": "Add company",
       "name": "Company name",
       "domain": "Domain",
       "create": "Add company",
-      "none": "No companies yet."
+      "none": "No companies yet",
+      "contacts_one": "{{count}} contact",
+      "contacts_other": "{{count}} contacts"
+    },
+    "lifecycle": {
+      "lead": "Lead",
+      "prospect": "Prospect",
+      "customer": "Customer",
+      "churned": "Churned"
+    },
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "phone": "Phone",
+      "social_comment": "Social comment",
+      "website_form": "Website form",
+      "ad_lead": "Ad lead",
+      "facebook": "Facebook",
+      "instagram": "Instagram"
+    },
+    "eventTypes": {
+      "note": "Note",
+      "call": "Call",
+      "meeting": "Meeting",
+      "form_submitted": "Form submitted",
+      "whatsapp_message": "WhatsApp message",
+      "ad_lead": "Ad lead",
+      "merged": "Merged contact"
     }
   },
   "advertising": {

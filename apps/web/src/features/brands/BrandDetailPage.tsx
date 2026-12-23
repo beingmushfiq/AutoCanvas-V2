@@ -25,7 +25,7 @@ export function BrandDetailPage() {
 
   if (brand.isPending)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <LoadingState />
       </div>
     )

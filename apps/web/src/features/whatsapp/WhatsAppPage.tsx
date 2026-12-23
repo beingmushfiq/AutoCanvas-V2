@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { PageHeader } from '../../app/pages/PageHeader.tsx'
 import { EmptyState } from '../../components/states/EmptyState.tsx'
+import { Button } from '../../components/ui/Button.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
 import { FormAlert } from '../../components/ui/FormAlert.tsx'
 import { Notice } from '../../components/ui/Notice.tsx'
@@ -44,7 +45,7 @@ export function WhatsAppPage() {
   if (overview.isPending) return <LoadingState />
   if (!overview.data)
     return (
-      <div className="p-8">
+      <div className="page-frame">
         <FormAlert error={overview.error} />
       </div>
     )
@@ -69,20 +70,15 @@ export function WhatsAppPage() {
             [t('wa.stats.delivered'), n(delivered)],
             [t('wa.stats.optOuts'), n(o.last_30_days.opt_outs)],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-card border border-border bg-surface p-3">
-              <dt className="text-xs text-fg-muted">{label}</dt>
-              <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+            <div key={label} className="rounded-card border border-border bg-surface p-4">
+              <dt className="text-[13px] text-fg-muted">{label}</dt>
+              <dd className="mt-1 text-[28px] leading-8 font-semibold tracking-[-0.02em] tabular-nums">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
       )}
-      {o.numbers.length === 0 && tab !== 'setup' ? (
-        <EmptyState
-          icon={MessageCircle}
-          title={t('wa.noNumberTitle')}
-          body={t('wa.noNumberBody')}
-        />
-      ) : null}
       <Tabs
         label={t('nav.modules.whatsapp.label')}
         value={tab}
@@ -94,7 +90,19 @@ export function WhatsAppPage() {
               ? `${t('wa.tabs.inbox')} (${o.needs_review})`
               : t(`wa.tabs.${k}`),
           content:
-            k !== tab ? null : k === 'inbox' ? (
+            k !== tab ? null : o.numbers.length === 0 && k !== 'setup' ? (
+              // Nothing works without a number: every tab but Setup says so and points there.
+              <EmptyState
+                icon={MessageCircle}
+                title={t('wa.noNumberTitle')}
+                body={t('wa.noNumberBody')}
+                action={
+                  <Button size="sm" variant="primary" onClick={() => setParams({ tab: 'setup' })}>
+                    {t('wa.goToSetup')}
+                  </Button>
+                }
+              />
+            ) : k === 'inbox' ? (
               <WaInbox numbers={o.numbers} />
             ) : k === 'contacts' ? (
               <WaContacts />
