@@ -28,6 +28,29 @@ final class BillingController
         return new JsonResponse(['data' => $this->billing->overview($ctx)]);
     }
 
+    /**
+     * Public plan catalogue for the signed-out landing page: the same public plans and prices the
+     * billing page shows, without anything about a workspace (no current plan, no gateways).
+     */
+    public function publicPlans(): JsonResponse
+    {
+        $plans = [];
+        foreach (Entitlements::planKeys() as $key) {
+            $plan = Entitlements::planConfig($key);
+            if ($plan['public']) {
+                $plans[] = [
+                    'key' => $key, 'name' => $plan['name'], 'description' => $plan['description'], 'placeholder' => $plan['placeholder'],
+                    'prices' => $plan['prices'], 'prices_bdt' => $plan['prices_bdt'], 'entitlements' => $plan['entitlements'],
+                ];
+            }
+        }
+
+        return (new JsonResponse(['data' => [
+            'plans' => $plans,
+            'currencies' => (array) config('plans.currencies', ['USD', 'BDT']),
+        ]]))->setPublic()->setMaxAge(300);
+    }
+
     public function plans(Entitlements $entitlements, WorkspaceContext $ctx): JsonResponse
     {
         $plans = [];

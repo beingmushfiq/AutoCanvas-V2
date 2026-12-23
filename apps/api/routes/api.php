@@ -70,6 +70,9 @@ Route::prefix('auth')->group(function (): void {
 Route::post('invitations/lookup', [InvitationAcceptanceController::class, 'lookup'])
     ->middleware('throttle:invitation-lookup')->name('invitations.lookup');
 
+// Public plan catalogue for the landing page's pricing section: read-only, no workspace data.
+Route::get('public/plans', [BillingController::class, 'publicPlans'])->middleware('throttle:60,1')->name('public.plans');
+
 // Payment gateway webhooks & server-verified redirect callbacks: no session; every outcome is verified server-to-server.
 Route::post('billing/webhooks/{gateway}', [BillingController::class, 'webhook'])->whereIn('gateway', ['stripe', 'bkash', 'nagad', 'simulated'])->middleware('throttle:120,1')->name('billing.webhooks');
 Route::get('billing/callbacks/{gateway}', [BillingController::class, 'callback'])->whereIn('gateway', ['bkash', 'nagad'])->middleware('throttle:60,1')->name('billing.callbacks');

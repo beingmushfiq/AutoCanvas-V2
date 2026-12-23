@@ -12,7 +12,7 @@ describe('public SEO, AEO & GEO pages', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /One calm canvas for social, ads, CRM/i,
+        name: /Social, ads and AI\s—\sfinally in one place\./i,
       }),
     ).toBeInTheDocument()
     expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(

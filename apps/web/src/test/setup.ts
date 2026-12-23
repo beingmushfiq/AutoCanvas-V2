@@ -3,11 +3,13 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import '../i18n/index.ts'
 
-// Full-app tests render the shell after several mocked requests; under parallel load the default
-// 1s wait for elements to appear is too tight. Assertions still fail fast when something is wrong.
-configure({ asyncUtilTimeout: 5000 })
+// Full-app tests render the shell after several mocked requests, and routes are lazy-loaded, so a
+// page's first render also waits for its chunk. Under a full parallel run on a slow machine that has
+// taken ~8 s, so allow 10 s (inside the 15 s per-test limit in vite.config.ts). Assertions still fail
+// fast when something is wrong.
+configure({ asyncUtilTimeout: 10_000 })
 
-// --- Browser APIs jsdom lacks, needed by Radix and cmdk -------------------------------------
+// --- Browser APIs jsdom lacks, needed by Radix, cmdk and motion ---------------------------
 
 type Listener = (event: MediaQueryListEvent) => void
 const mediaListeners = new Map<string, Set<Listener>>()
@@ -54,6 +56,19 @@ class ResizeObserverStub {
   disconnect() {}
 }
 window.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver
+// Scroll-in reveals (motion's whileInView) watch visibility; nothing ever scrolls into view here.
+class IntersectionObserverStub {
+  readonly root = null
+  readonly rootMargin = ''
+  readonly thresholds = []
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return []
+  }
+}
+window.IntersectionObserver ??= IntersectionObserverStub as unknown as typeof IntersectionObserver
 Element.prototype.scrollIntoView ??= function scrollIntoView() {}
 Element.prototype.hasPointerCapture ??= () => false
 Element.prototype.releasePointerCapture ??= () => {}

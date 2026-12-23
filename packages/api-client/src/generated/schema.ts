@@ -3348,6 +3348,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public plan catalogue for the landing page (prices are placeholders until commercial validation)
+         * @description No sign-in. Returns only the public plans, their prices and entitlements; nothing about any workspace.
+         */
+        get: operations["listPublicPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/billing/plans": {
         parameters: {
             query?: never;
@@ -8966,6 +8986,27 @@ export interface components {
                 [key: string]: number | boolean | null;
             };
             current: boolean;
+        };
+        PublicPlan: {
+            key: string;
+            name: string;
+            description: string;
+            /** @description Prices are placeholders until commercial validation. */
+            placeholder: boolean;
+            prices: {
+                /** @description Minor USD currency units. */
+                month: number;
+                year: number;
+            };
+            prices_bdt: {
+                /** @description Minor BDT currency units (paisa). */
+                month: number;
+                year: number;
+            };
+            /** @description null means unlimited. */
+            entitlements: {
+                [key: string]: number | boolean | null;
+            };
         };
         BillingGatewayInfo: {
             key: string;
@@ -17237,6 +17278,32 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["BillingOverview"];
+        };
+    };
+    listPublicPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public plans */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            currencies: ("USD" | "BDT")[];
+                            plans: components["schemas"]["PublicPlan"][];
+                        };
+                    };
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listBillingPlans: {

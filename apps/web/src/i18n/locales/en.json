@@ -3422,10 +3422,13 @@
       "privacy": "Privacy",
       "terms": "Terms",
       "signIn": "Sign in",
-      "getStarted": "Create account"
+      "getStarted": "Create account",
+      "language": "Language",
+      "langEn": "EN",
+      "langBn": "বাংলা"
     },
     "footer": {
-      "tagline": "Unified Editorial Studio OS — direct official APIs, zero fabricated metrics, strict tenant isolation.",
+      "tagline": "Social, ads, AI, websites and customers in one workspace.",
       "product": "Product",
       "resources": "Resources",
       "github": "GitHub",
@@ -3434,50 +3437,245 @@
       "updated": "Last updated {{date}}"
     },
     "landing": {
-      "eyebrow": "Editorial Studio OS",
-      "headline": "One calm canvas for social, ads, CRM & AI automation.",
-      "subhead": "Operate organic social publishing, paid advertising across Meta, Google, TikTok & LinkedIn, AI Studio, Website Studio, CRM, and Unified Inbox without jumping between disconnected tools.",
-      "primaryCta": "Create free account",
-      "secondaryCta": "Sign in",
       "tldrLabel": "What is AutoCanvas?",
-      "tldrBody": "AutoCanvas is a multi-tenant operating environment that unifies organic social management, official-API paid advertising with server-side financial guardrails, brand-grounded AI generation, static SEO/AEO/GEO Website Studio, and canonical CRM workflows in a single workspace.",
-      "pillarsTitle": "Built as one connected system",
-      "pillarsLead": "Every module shares the same brands, permissions, audit trail, and AI Gateway.",
-      "pillars": {
-        "social": {
-          "title": "Social Hub & Calendar",
-          "body": "Unified feeds, saved views, approval-gated scheduling, and transparent publishing history across connected accounts."
+      "tldrBody": "AutoCanvas is one workspace for social posts, ads, AI writing, websites, messages and customers. It is built for agencies and businesses in Bangladesh to plan, approve and publish everything in one place, and to pay in taka.",
+      "faqTitle": "Frequently asked questions",
+      "faqAll": "View full FAQ",
+      "hero": {
+        "eyebrow": "Social · Ads · AI · CRM · Websites",
+        "line1": "Social, ads and AI —",
+        "line2": "finally in one place.",
+        "subhead": "AutoCanvas puts planning, AI drafting, approvals, publishing, ads and customer replies on one canvas — built for agencies and growing businesses in Bangladesh and beyond.",
+        "primaryCta": "Create free account",
+        "demoCta": "Try the live demo",
+        "demoNote": "Your own sandbox with sample data · No card · Deleted after 24 hours"
+      },
+      "scene": {
+        "eyebrow": "The stack",
+        "title": "One stack, from idea to published",
+        "lead": "One workspace takes a post from idea to published, with a person in the loop at every step that matters.",
+        "steps": {
+          "plan": {
+            "title": "Plan",
+            "body": "Lay out the week on one calendar across every brand and account."
+          },
+          "create": {
+            "title": "Create with AI",
+            "body": "AI drafts posts from your brand profile. You stay the editor."
+          },
+          "approve": {
+            "title": "Approve",
+            "body": "Nothing goes out until the right person signs off."
+          },
+          "publish": {
+            "title": "Publish",
+            "body": "Posts go live on schedule, with a clear record of what was sent where."
+          }
         },
-        "ads": {
-          "title": "Advertising Management Suite",
-          "body": "Native workspaces for Meta Ads v27.0, Google Ads v26, TikTok Smart+ v2, and LinkedIn 202611 — plus a unified builder with partial-launch safety."
-        },
-        "ai": {
-          "title": "AI Studio with Guardrails",
-          "body": "Brand-grounded copy, rewrites, translations, and image runs routed through one cost-tracked AI Gateway with human-approved autonomy."
-        },
-        "websites": {
-          "title": "Website Studio (SEO / AEO / GEO)",
-          "body": "Publish static, script-free HTML sites complete with OpenGraph, Twitter cards, canonical links, sitemap.xml, robots.txt, llms.txt, and JSON-LD."
-        },
-        "crm": {
-          "title": "Canonical CRM & Inbox",
-          "body": "Deterministic identity linking, pipelines, evidence-grounded contact briefs, WhatsApp desk, and approval-gated replies."
-        },
-        "local": {
-          "title": "Local Presence & Reviews",
-          "body": "Monitor listing health, route review responses through explicit approval, and track reputation cleanly without fabricated data."
+        "mock": {
+          "posts": {
+            "p1": "Weekend brunch menu",
+            "p2": "Behind the roast",
+            "p3": "Customer spotlight",
+            "p4": "Eid opening hours",
+            "p5": "New cold brew",
+            "p6": "Team Friday"
+          },
+          "draftLabel": "AI draft · brand voice",
+          "draftText": "Our new cold brew is steeped for 18 hours. Smooth, never bitter — try it this weekend at either branch.",
+          "checks": "Brand and policy checks passed",
+          "approved": "Approved",
+          "live": "Live",
+          "scheduled": "Scheduled"
         }
       },
-      "principlesTitle": "Non-negotiable engineering guardrails",
-      "principles": {
-        "noWallet": "No ad wallet — Meta, Google, TikTok & LinkedIn bill your own advertiser account directly.",
-        "aiBlock": "Hard-blocked AI spend increases — server-side guardrails prevent autonomous budget raises at Levels 1–4.",
-        "realApis": "Honest capability states — awaiting credentials or provider approvals are shown plainly with zero fake metrics.",
-        "isolation": "Tenant-isolated & encrypted — strict RBAC on every route, encrypted OAuth tokens, and SHA-256 hashed conversion PII."
+      "panels": {
+        "sample": "Sample data",
+        "dashboard": "Social Hub · This week",
+        "reach": "Reach this week",
+        "reachValue": "48.2K",
+        "reachDelta": "+18%",
+        "inbox": "WhatsApp",
+        "inboxNew": "2 new",
+        "inboxMessage": "Is the cold brew available at the Gulshan branch?",
+        "inboxSuggest": "AI suggested a reply",
+        "approval": "Waiting for approval",
+        "approver": "Brand lead",
+        "ads": "Meta campaign",
+        "adsCap": "Daily cap ৳5,000",
+        "adsLive": "Live"
       },
-      "faqTitle": "Frequently asked questions",
-      "faqAll": "View full FAQ"
+      "app": {
+        "search": "Search or jump to…",
+        "workspace": "Dhaka Roasters",
+        "nav": {
+          "home": "Home",
+          "hub": "Social Hub",
+          "calendar": "Calendar",
+          "ai": "AI Studio",
+          "inbox": "Inbox",
+          "ads": "Ads",
+          "crm": "CRM",
+          "sites": "Websites",
+          "analytics": "Analytics"
+        },
+        "title": "Social Hub",
+        "tabs": {
+          "week": "This week",
+          "drafts": "Drafts",
+          "approvals": "Approvals"
+        },
+        "kpi": {
+          "reach": "Reach",
+          "reachValue": "48.2K",
+          "reachDelta": "+18%",
+          "engagement": "Engagement",
+          "engagementValue": "6.4%",
+          "engagementDelta": "+0.9 pt",
+          "pending": "Waiting for approval",
+          "pendingValue": "3",
+          "spend": "Ad spend today",
+          "spendValue": "৳3,120",
+          "spendCap": "of ৳5,000 cap"
+        },
+        "times": {
+          "t1": "9:00 AM",
+          "t2": "1:30 PM",
+          "t3": "6:00 PM"
+        },
+        "assistant": "AI assistant",
+        "prompt": "Write a weekend post for the new cold brew",
+        "sendForApproval": "Send for approval"
+      },
+      "services": {
+        "eyebrow": "Growth services",
+        "title": "Everything that grows the business. One login.",
+        "lead": "Each service works on its own, and all of them share the same brands, team and approvals.",
+        "ads": {
+          "title": "Ads on Meta, Google, TikTok and LinkedIn",
+          "body": "Launch and track campaigns from one screen. Spend is billed to your own ad account, with daily caps in taka."
+        },
+        "inbox": {
+          "title": "Every message in one inbox",
+          "body": "Facebook, Instagram and WhatsApp messages arrive together, with AI-suggested replies you approve."
+        },
+        "websites": {
+          "title": "Websites that get found",
+          "body": "Publish a fast site for a brand or campaign, set up for Google and AI search."
+        },
+        "reviews": {
+          "title": "Reviews and Google listings",
+          "body": "Catch new reviews and reply to them, with an approval step before anything is posted."
+        },
+        "ugc": {
+          "title": "Creator content",
+          "body": "Run creator campaigns and collect their content in one place."
+        },
+        "crm": {
+          "title": "A CRM that fills itself",
+          "body": "Comments, messages and form entries link to one contact, with their whole history."
+        },
+        "mock": {
+          "cap": "Daily cap",
+          "spent": "spent today",
+          "contact": "Nusrat Jahan",
+          "t1": "Commented on a post",
+          "t2": "Sent a WhatsApp message",
+          "t3": "Filled in the website form",
+          "ago1": "2d",
+          "ago2": "5h",
+          "ago3": "now"
+        }
+      },
+      "audiences": {
+        "eyebrow": "Who it's for",
+        "title": "Made for agencies and the businesses they serve",
+        "agency": {
+          "label": "Agencies",
+          "title": "Run every client from one place",
+          "p1": "A separate workspace for each client, with its own limits",
+          "p2": "Your own brand and domain with white-label",
+          "p3": "Approval steps before anything goes live"
+        },
+        "business": {
+          "label": "Businesses",
+          "title": "Grow without a big marketing team",
+          "p1": "Write posts in Bangla or English with AI",
+          "p2": "Pay in taka with bKash or Nagad",
+          "p3": "Start free and upgrade when it pays off"
+        },
+        "mock": {
+          "c1": "Dhaka Roasters",
+          "c2": "Padma Textiles",
+          "c3": "Sylhet Tea House",
+          "toApprove": "{{value}} to approve",
+          "live": "All live",
+          "sample": "আজ থেকে নতুন শীতের কফি — প্রথম কাপে ২০% ছাড়!",
+          "aiWrote": "Written with AI in Bangla"
+        }
+      },
+      "trust": {
+        "title": "Rules we don't bend",
+        "money": {
+          "title": "Your ad money stays yours",
+          "body": "We never hold ad money. Each ad network bills your own ad account directly."
+        },
+        "ai": {
+          "title": "AI never raises your spend",
+          "body": "AI can suggest changes, but it is blocked from increasing a budget or removing a limit."
+        },
+        "honest": {
+          "title": "No made-up numbers",
+          "body": "If a channel isn't connected or approved yet, we say so. We never show fake results."
+        },
+        "data": {
+          "title": "Your data stays separate",
+          "body": "Every workspace is sealed off from the others, and connected account keys are encrypted."
+        }
+      },
+      "pricing": {
+        "eyebrow": "Pricing",
+        "title": "Simple plans, priced in taka",
+        "lead": "Start free. Upgrade when it pays for itself.",
+        "currency": "Currency",
+        "period": "Billing period",
+        "monthly": "Monthly",
+        "yearly": "Yearly",
+        "yearlySave": "2 months free",
+        "perMonth": "/month",
+        "perYear": "/year",
+        "recommended": "Recommended",
+        "ctaFree": "Create free account",
+        "ctaPaid": "Choose {{name}}",
+        "placeholder": "Prices are placeholders until launch and may change.",
+        "error": "Pricing couldn't load right now.",
+        "retry": "Try again",
+        "loading": "Loading plans…",
+        "features": {
+          "seats": "{{value}} team members",
+          "brands": "{{value}} brands",
+          "social_accounts": "{{value}} connected accounts",
+          "posts_per_month": "{{value}} posts a month",
+          "monthly_ai_credits": "{{value}} AI credits a month",
+          "ad_accounts": "{{value}} ad accounts",
+          "client_workspaces": "{{value}} client workspaces",
+          "white_label": "White-label brand and domain",
+          "ad_ai_optimization": "AI ad suggestions",
+          "unlimited": "Unlimited"
+        },
+        "plans": {
+          "free": "For trying AutoCanvas on your own.",
+          "creator": "For creators and freelancers publishing every day.",
+          "pro": "For teams and growing businesses.",
+          "agency": "For agencies managing clients, with white-label."
+        }
+      },
+      "finalCta": {
+        "title": "Your next campaign starts here.",
+        "lead": "Create a free account in a minute, or look around the live demo first.",
+        "primary": "Create free account",
+        "demo": "Try the live demo"
+      }
     },
     "faq": {
       "eyebrow": "Answers & Architecture",

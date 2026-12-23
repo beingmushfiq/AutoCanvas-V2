@@ -3360,6 +3360,29 @@ paths:
       operationId: getBillingOverview
       responses:
         "200": {$ref: "#/components/responses/BillingOverview"}
+  /public/plans:
+    get:
+      tags: [Billing]
+      summary: Public plan catalogue for the landing page (prices are placeholders until commercial validation)
+      description: No sign-in. Returns only the public plans, their prices and entitlements; nothing about any workspace.
+      operationId: listPublicPlans
+      security: []
+      responses:
+        "200":
+          description: Public plans
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [plans, currencies]
+                    properties:
+                      currencies: {type: array, items: {type: string, enum: [USD, BDT]}}
+                      plans: {type: array, items: {$ref: "#/components/schemas/PublicPlan"}}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
   /workspaces/{workspaceId}/billing/plans:
     parameters:
       - {$ref: "#/components/parameters/WorkspaceId"}
@@ -9713,6 +9736,27 @@ components:
         currency: {type: string}
         entitlements: {type: object, additionalProperties: {type: [integer, boolean, "null"]}, description: "null means unlimited."}
         current: {type: boolean}
+    PublicPlan:
+      type: object
+      required: [key, name, description, placeholder, prices, prices_bdt, entitlements]
+      properties:
+        key: {type: string}
+        name: {type: string}
+        description: {type: string}
+        placeholder: {type: boolean, description: Prices are placeholders until commercial validation.}
+        prices:
+          type: object
+          required: [month, year]
+          properties:
+            month: {type: integer, description: Minor USD currency units.}
+            year: {type: integer}
+        prices_bdt:
+          type: object
+          required: [month, year]
+          properties:
+            month: {type: integer, description: Minor BDT currency units (paisa).}
+            year: {type: integer}
+        entitlements: {type: object, additionalProperties: {type: [integer, boolean, "null"]}, description: "null means unlimited."}
     BillingGatewayInfo:
       type: object
       required: [key, label, currencies, enabled, simulated, recurring]
