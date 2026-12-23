@@ -1,26 +1,29 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, Megaphone, ShieldAlert } from 'lucide-react'
+import { ChevronDown, Megaphone, ShieldAlert } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { PageHeader } from '../../app/pages/PageHeader.tsx'
 import { EmptyState } from '../../components/states/EmptyState.tsx'
+import { ErrorState } from '../../components/states/ErrorState.tsx'
 import { LoadingState } from '../../components/states/LoadingState.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { FormAlert } from '../../components/ui/FormAlert.tsx'
+import { Menu } from '../../components/ui/Menu.tsx'
 import { NativeSelect } from '../../components/ui/NativeSelect.tsx'
 import { Notice } from '../../components/ui/Notice.tsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
 import { Tabs } from '../../components/ui/Tabs.tsx'
+import { Toolbar } from '../../components/ui/Toolbar.tsx'
 import { TextField } from '../../components/ui/TextField.tsx'
 import { DataTable, type StudioColumn } from '../../components/ui/DataTable.tsx'
-import { api, unwrap } from '../../lib/api.ts'
+import { api, ApiError, unwrap } from '../../lib/api.ts'
 import { useDocumentTitle } from '../../lib/hooks/useDocumentTitle.ts'
 import { useWorkspace } from '../workspaces/workspaceStore.ts'
 import { AiAutonomyGauge } from './AiAutonomyGauge.tsx'
 
-const TABS = ['providers', 'accounts', 'guardrails', 'fx', 'audit'] as const
+const TABS = ['accounts', 'providers', 'guardrails', 'fx', 'audit'] as const
 
 type ProviderStatus =
   'available' | 'awaiting_credentials' | 'awaiting_approval' | 'temporarily_disabled'
@@ -46,7 +49,8 @@ export function AdvertisingPage() {
   const { t } = useTranslation()
   useDocumentTitle(t('nav.modules.advertising.label'))
   const { active } = useWorkspace()
-  const [tab, setTab] = useState<(typeof TABS)[number]>('providers')
+  const [tab, setTab] = useState<(typeof TABS)[number]>('accounts')
+  const navigate = useNavigate()
 
   if (!active.features.includes('advertising')) {
     return (
@@ -66,34 +70,37 @@ export function AdvertisingPage() {
         title={t('nav.modules.advertising.label')}
         description={t('advertising.description')}
         actions={
-          <div className="flex flex-wrap gap-2">
-            {[
-              { to: '/advertising/builder', label: t('advertising.builder.openButton') },
-              { to: '/advertising/creatives', label: t('advertising.creatives.openButton') },
-              { to: '/advertising/audiences', label: t('advertising.audiences.title') },
-              { to: '/advertising/tracking', label: t('advertising.tracking.title') },
-              { to: '/advertising/leads', label: t('advertising.leads.title') },
-              { to: '/advertising/automation', label: t('advertising.automation.title') },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="inline-flex h-8.5 items-center rounded-control border border-border bg-surface px-3 text-[13px] font-medium text-fg shadow-card transition-colors hover:border-fg/25 hover:bg-surface-muted"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          <>
+            <Menu
+              label={t('advertising.moreTools')}
+              trigger={
+                <Button size="sm">
+                  {t('advertising.moreTools')}
+                  <ChevronDown aria-hidden className="size-3.5 text-fg-subtle" />
+                </Button>
+              }
+              items={[
+                { to: '/advertising/creatives', label: t('advertising.creatives.openButton') },
+                { to: '/advertising/audiences', label: t('advertising.audiences.title') },
+                { to: '/advertising/tracking', label: t('advertising.tracking.title') },
+                { to: '/advertising/leads', label: t('advertising.leads.title') },
+                { to: '/advertising/automation', label: t('advertising.automation.title') },
+              ].map((item) => ({
+                id: item.to,
+                label: item.label,
+                onSelect: () => void navigate(item.to),
+              }))}
+            />
+            <Button asChild size="sm" variant="primary">
+              <Link to="/advertising/builder">{t('advertising.builder.openButton')}</Link>
+            </Button>
+          </>
         }
       />
-      <div className="mb-4">
-        <Notice tone="info">
-          <div className="flex items-start gap-2">
-            <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>{t('advertising.billingNotice')}</span>
-          </div>
-        </Notice>
-      </div>
+      <p className="mb-4 flex items-start gap-2 text-[13px] text-fg-muted">
+        <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
+        {t('advertising.billingNotice')}
+      </p>
       <Tabs
         label={t('nav.modules.advertising.label')}
         value={tab}
@@ -119,76 +126,54 @@ export function AdvertisingPage() {
   )
 }
 
-function ProvidersTab() {
-  const { t } = useTranslation()
-  const { active } = useWorkspace()
-  const query = useQuery({
-    queryKey: ['advertising', active.id, 'providers'],
+function useProviders(workspaceId: string) {
+  return useQuery({
+    queryKey: ['advertising', workspaceId, 'providers'],
     queryFn: async () =>
       unwrap(
         await api.GET('/workspaces/{workspaceId}/advertising/providers', {
-          params: { path: { workspaceId: active.id } },
+          params: { path: { workspaceId } },
         }),
       ).data,
   })
+}
 
-  if (query.isPending) return <LoadingState />
-  if (query.isError) return <FormAlert error={query.error} />
+function ProvidersTab() {
+  const { t } = useTranslation()
+  const { active } = useWorkspace()
+  const query = useProviders(active.id)
 
+  if (query.isPending) return <LoadingState rows={4} />
+  if (query.isError)
+    return (
+      <ErrorState
+        compact
+        requestId={query.error instanceof ApiError ? query.error.requestId : undefined}
+        onRetry={() => void query.refetch()}
+      />
+    )
+
+  // Customer view: is each network ready, and what happens next. Versions, keys and API notes live
+  // in the platform admin's provider readiness page.
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
       {query.data.map((p) => (
-        <Card key={p.key} className="flex flex-col gap-3 p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold">{p.name}</h2>
-              <p className="text-xs text-fg-muted">
-                {t('advertising.providers.version')}: {p.api_version}
-              </p>
-            </div>
-            <StatusBadge tone={statusTone(p.status)}>
-              {t(`advertising.providers.status.${p.status}`)}
-            </StatusBadge>
-          </div>
-          <p className="text-sm text-fg-muted">
-            <span className="font-medium text-fg">{t('advertising.providers.hierarchy')}: </span>
-            {p.hierarchy}
-          </p>
-          {p.limitations && p.limitations.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-xs text-fg-muted">
-              {p.limitations.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          )}
-          {!p.configured && p.required_env && p.required_env.length > 0 && (
-            <p className="text-xs text-fg-muted">
-              <span className="font-medium text-fg">
-                {t('advertising.providers.requiredEnv')}:{' '}
-              </span>
-              <span className="font-mono">{p.required_env.join(', ')}</span>
+        <li key={p.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[13px] font-semibold text-fg">{p.name}</h2>
+            <p className="text-[13px] text-fg-muted">
+              {t(`advertising.providers.next.${p.status}`)}
             </p>
-          )}
-          <Link
-            to={`/advertising/${p.key}`}
-            className="text-xs font-medium text-accent hover:underline"
-          >
-            {t('advertising.providers.openWorkspace')}
-          </Link>
-          {p.docs_url && (
-            <a
-              href={p.docs_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-auto inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-            >
-              {t('advertising.providers.docs')}
-              <ExternalLink aria-hidden className="size-3.5" />
-            </a>
-          )}
-        </Card>
+          </div>
+          <StatusBadge tone={statusTone(p.status)}>
+            {t(`advertising.providers.status.${p.status}`)}
+          </StatusBadge>
+          <Button asChild size="sm" variant="ghost">
+            <Link to={`/advertising/${p.key}`}>{t('advertising.providers.open')}</Link>
+          </Button>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
@@ -197,6 +182,7 @@ function AccountsTab() {
   const { active } = useWorkspace()
   const [connectError, setConnectError] = useState<unknown>(null)
   const [connecting, setConnecting] = useState<string | null>(null)
+  const providers = useProviders(active.id)
 
   const query = useQuery({
     queryKey: ['advertising', active.id, 'accounts'],
@@ -228,60 +214,68 @@ function AccountsTab() {
     }
   }
 
-  return (
-    <div className="space-y-4">
-      <Card className="p-5">
-        <h2 className="mb-3 text-base font-semibold">{t('advertising.accounts.connectTitle')}</h2>
-        <div className="flex flex-wrap gap-2">
-          {(['meta', 'google', 'tiktok', 'linkedin'] as const).map((provider) => (
-            <Button
-              key={provider}
-              variant="secondary"
-              disabled={connecting !== null}
-              onClick={() => void handleConnect(provider)}
-            >
-              {t(`advertising.accounts.connect.${provider}`)}
-            </Button>
-          ))}
-        </div>
-        {connectError ? (
-          <div className="mt-3">
-            <FormAlert error={connectError} />
-          </div>
-        ) : null}
-      </Card>
+  // A network can only be connected once it's set up and approved; say why instead of failing.
+  const status = (provider: string) => providers.data?.find((p) => p.key === provider)?.status
+  const connectButtons = (
+    <>
+      {(['meta', 'google', 'tiktok', 'linkedin'] as const).map((provider) => {
+        const state = status(provider)
+        return (
+          <Button
+            key={provider}
+            size="sm"
+            loading={connecting === provider}
+            disabled={connecting !== null && connecting !== provider}
+            unavailableReason={
+              state && state !== 'available' ? t(`advertising.providers.next.${state}`) : undefined
+            }
+            onClick={() => void handleConnect(provider)}
+          >
+            {t(`advertising.accounts.connect.${provider}`)}
+          </Button>
+        )
+      })}
+    </>
+  )
 
+  return (
+    <div className="flex flex-col gap-4">
+      {connectError ? <FormAlert error={connectError} /> : null}
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState rows={3} />
       ) : query.isError ? (
-        <FormAlert error={query.error} />
+        <ErrorState
+          compact
+          requestId={query.error instanceof ApiError ? query.error.requestId : undefined}
+          onRetry={() => void query.refetch()}
+        />
       ) : query.data.length === 0 ? (
         <EmptyState
           icon={Megaphone}
           title={t('advertising.accounts.emptyTitle')}
           body={t('advertising.accounts.emptyBody')}
+          action={connectButtons}
         />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {query.data.map((a) => (
-            <Card key={a.id} className="p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-semibold">{a.name}</h3>
-                  <p className="text-xs text-fg-muted">
-                    {a.provider.toUpperCase()} · {a.external_account_id}
+        <>
+          <Toolbar label={t('advertising.accounts.connectTitle')}>{connectButtons}</Toolbar>
+          <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
+            {query.data.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-[13px] font-semibold text-fg">{a.name}</h3>
+                  <p className="text-xs text-fg-subtle">
+                    {t(`advertising.networks.${a.provider}`, { defaultValue: a.provider })} ·{' '}
+                    {a.external_account_id} · {a.currency} · {a.timezone}
                   </p>
                 </div>
                 <StatusBadge tone={a.status === 'active' ? 'success' : 'warning'}>
-                  {a.status}
+                  {t(`advertising.accounts.status.${a.status}`, { defaultValue: a.status })}
                 </StatusBadge>
-              </div>
-              <p className="mt-2 text-xs text-fg-muted">
-                {a.currency} · {a.timezone}
-              </p>
-            </Card>
-          ))}
-        </div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   )

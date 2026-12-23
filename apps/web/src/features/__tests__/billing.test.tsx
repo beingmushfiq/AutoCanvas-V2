@@ -17,6 +17,8 @@ function overview(overrides: Partial<Overview> = {}): Overview {
       { key: 'social_accounts', label: 'Connected accounts', limit: 6, used: 2 },
       { key: 'monthly_ai_credits', label: 'AI credits per month', limit: 2500, used: null },
       { key: 'white_label', label: 'White-label branding and domain', limit: false, used: null },
+      { key: 'ad_accounts', label: 'Connected advertiser accounts', limit: 0, used: 0 },
+      { key: 'ad_history_days', label: 'Advertising reporting history', limit: 365, used: 0 },
     ],
     credits: { balance: 12000, monthly_allowance: 2500, allowance_left: 2000, purchased: 10000 },
     can_manage: true,
@@ -75,7 +77,11 @@ describe('billing', () => {
     expect(await screen.findByText('Free')).toBeInTheDocument()
     expect(screen.getByText(/3 of 3/)).toHaveTextContent('limit reached')
     expect(screen.getByText('2 of 6')).toBeInTheDocument()
-    expect(screen.getByText('Not included')).toBeInTheDocument()
+    // Features the plan doesn't include say so, instead of "0 of 0 · limit reached".
+    expect(screen.getAllByText('Not on your plan')).toHaveLength(2)
+    expect(screen.queryByText(/0 of 0/)).not.toBeInTheDocument()
+    // A history length reads as days, never as something used up ("0 of 365").
+    expect(screen.getByText('365 days')).toBeInTheDocument()
     expect(screen.getByText('12,000')).toBeInTheDocument()
     expect(screen.getByText('2,000 of 2,500')).toBeInTheDocument()
     expect(screen.getByText(/never expire/)).toBeInTheDocument()

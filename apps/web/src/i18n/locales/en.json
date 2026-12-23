@@ -1715,7 +1715,8 @@
       "declined": "The card was declined. Nothing changed; you can try again.",
       "back": "Back to billing",
       "finished": "This checkout is finished. Back to billing"
-    }
+    },
+    "notOnPlan": "Not on your plan"
   },
   "agency": {
     "title": "Clients",
@@ -2988,7 +2989,8 @@
       "note": "Only services you can use appear here. Assign brands inside each service.",
       "unassigned": "Not assigned to a brand",
       "posts_one": "{{count}} post",
-      "posts_other": "{{count}} posts"
+      "posts_other": "{{count}} posts",
+      "none": "None yet"
     },
     "plans": {
       "note": "A plan links work that lives in other services. Each piece keeps its own approvals, consent and limits.",
@@ -3193,28 +3195,30 @@
     }
   },
   "advertising": {
-    "description": "Manage official advertiser integrations, verified API capabilities, financial guardrails, and audit history. AutoCanvas never simulates accounts or metrics.",
+    "description": "Run campaigns on Meta, Google, TikTok and LinkedIn from one place, with spending limits you control.",
     "offTitle": "Advertising suite is turned off",
-    "offBody": "This feature flag is currently disabled for your environment.",
-    "billingNotice": "No ad wallet: advertising spend is billed directly to your own Meta, Google, TikTok, or LinkedIn accounts. AutoCanvas bills only for your SaaS subscription.",
+    "offBody": "Advertising isn't switched on for this workspace yet.",
+    "billingNotice": "AutoCanvas never holds ad money: each network bills your own ad account directly.",
     "tabs": {
-      "providers": "Providers",
-      "accounts": "Ad Accounts",
-      "guardrails": "Guardrails & AI Autonomy",
-      "fx": "FX Rates",
-      "audit": "Audit Log"
+      "providers": "Networks",
+      "accounts": "Ad accounts",
+      "guardrails": "Spending limits and AI",
+      "fx": "Exchange rates",
+      "audit": "Activity"
     },
     "providers": {
-      "version": "Pinned API version",
-      "hierarchy": "Native hierarchy",
-      "requiredEnv": "Required environment keys",
-      "docs": "Official documentation",
-      "openWorkspace": "Open native workspace",
       "status": {
         "available": "Available",
-        "awaiting_credentials": "Awaiting credentials",
+        "awaiting_credentials": "Not set up yet",
         "awaiting_approval": "Awaiting provider approval",
         "temporarily_disabled": "Temporarily disabled"
+      },
+      "open": "Open",
+      "next": {
+        "available": "Ready: connect an ad account to start.",
+        "awaiting_credentials": "Your AutoCanvas administrator hasn't set this network up yet.",
+        "awaiting_approval": "Waiting for the network to approve AutoCanvas. You can connect once it does.",
+        "temporarily_disabled": "Paused by your AutoCanvas administrator for now."
       }
     },
     "accounts": {
@@ -3225,8 +3229,14 @@
         "tiktok": "Connect TikTok Ads",
         "linkedin": "Connect LinkedIn Ads"
       },
-      "emptyTitle": "No advertiser accounts connected",
-      "emptyBody": "Connect an authorized Meta, Google, TikTok, or LinkedIn account once provider credentials and approvals are configured."
+      "emptyTitle": "Connect your first ad account",
+      "emptyBody": "Campaigns, spend and results come straight from the network's own ad account.",
+      "status": {
+        "active": "Active",
+        "disconnected": "Disconnected",
+        "needs_reauthorization": "Reconnect needed",
+        "pending": "Pending"
+      }
     },
     "guardrails": {
       "aiHardBlockNotice": "AI safety rule: AI agents are hard-blocked server-side from increasing advertising spend or removing spending limits at all autonomy levels (1–4).",
@@ -3309,7 +3319,7 @@
       }
     },
     "builder": {
-      "openButton": "Unified Builder",
+      "openButton": "Campaign builder",
       "title": "Unified Campaign Builder",
       "description": "Create one shared campaign brief that spawns independent, PAUSED native campaigns across selected advertiser accounts.",
       "notice": "Multi-platform launch supports partial success: overall status becomes published only when EVERY selected provider succeeds.",
@@ -3391,6 +3401,13 @@
       "recsTitle": "AI recommendations",
       "emptyRecsTitle": "No AI recommendations yet",
       "emptyRecsBody": "Evidence-grounded recommendations appear once real campaign performance data is synced."
+    },
+    "moreTools": "More tools",
+    "networks": {
+      "meta": "Meta",
+      "google": "Google",
+      "tiktok": "TikTok",
+      "linkedin": "LinkedIn"
     }
   },
   "mobileNav": {

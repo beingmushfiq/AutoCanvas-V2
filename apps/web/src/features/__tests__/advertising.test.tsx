@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { expectNoA11yViolations } from '../../test/axe.ts'
 import { fixtures, mockApi } from '../../test/mockApi.ts'
@@ -237,13 +237,24 @@ describe('Advertising Suite UI', () => {
       ...advertisingRoutes(),
     })
 
-    const { container } = renderApp('/advertising')
+    const { container, user } = renderApp('/advertising')
+    expect(await screen.findByText(/never holds ad money/i)).toBeInTheDocument()
+
+    // Ad accounts come first; a network that isn't set up explains why instead of failing.
+    const connectMeta = await screen.findByRole('button', { name: 'Connect Meta Ads' })
+    await waitFor(() => expect(connectMeta).toHaveAttribute('aria-disabled', 'true'))
+    expect(connectMeta).toHaveAccessibleDescription(
+      "Your AutoCanvas administrator hasn't set this network up yet.",
+    )
+
+    await user.click(screen.getByRole('tab', { name: 'Networks' }))
     expect(await screen.findByText('Meta Ads')).toBeInTheDocument()
     expect(screen.getByText('Google Ads')).toBeInTheDocument()
     expect(screen.getByText('TikTok Ads')).toBeInTheDocument()
     expect(screen.getByText('LinkedIn Ads')).toBeInTheDocument()
-    expect(screen.getByText(/No ad wallet/i)).toBeInTheDocument()
-    expect(screen.getAllByText('Awaiting credentials')).toHaveLength(4)
+    expect(screen.getAllByText('Not set up yet')).toHaveLength(4)
+    // Developer details (env keys, pinned API versions) stay off the customer page.
+    expect(screen.queryByText(/_APP_ID|_CLIENT_ID|Pinned API version/)).not.toBeInTheDocument()
 
     await expectNoA11yViolations(container)
   })

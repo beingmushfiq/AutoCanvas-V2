@@ -10,7 +10,9 @@ import { Card } from '../../components/ui/Card.tsx'
 import { Dialog } from '../../components/ui/Dialog.tsx'
 import { FormAlert } from '../../components/ui/FormAlert.tsx'
 import { IconButton } from '../../components/ui/IconButton.tsx'
+import { FilterMenu } from '../../components/ui/FilterMenu.tsx'
 import { NativeSelect } from '../../components/ui/NativeSelect.tsx'
+import { Toolbar } from '../../components/ui/Toolbar.tsx'
 import { Notice } from '../../components/ui/Notice.tsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
 import { Tabs } from '../../components/ui/Tabs.tsx'
@@ -60,18 +62,21 @@ export function GrowthPage() {
 
   return (
     <div className="page-frame">
-      <PageHeader title={t('nav.modules.growthHub.label')} description={t('growth.description')} />
-      <div className="mb-4 w-64">
-        <NativeSelect
-          label={t('growth.brand')}
-          value={brand}
-          onChange={(e) => setBrand(e.target.value)}
-          options={[
-            { value: '', label: t('growth.allBrands') },
-            ...(brands.data ?? []).map((x) => ({ value: x.id, label: x.name })),
-          ]}
-        />
-      </div>
+      <PageHeader
+        title={t('nav.modules.growthHub.label')}
+        description={t('growth.description')}
+        actions={
+          <FilterMenu
+            label={t('growth.brand')}
+            value={brand}
+            onChange={setBrand}
+            options={[
+              { value: '', label: t('growth.allBrands') },
+              ...(brands.data ?? []).map((x) => ({ value: x.id, label: x.name })),
+            ]}
+          />
+        }
+      />
       <Tabs
         label={t('nav.modules.growthHub.label')}
         value={tab}
@@ -125,7 +130,7 @@ function ServiceMap({ brand }: { brand: string | null }) {
   if (!map.data) return <FormAlert error={map.error} />
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-fg-muted">{t('growth.map.note')}</p>
+      <p className="text-xs text-fg-subtle">{t('growth.map.note')}</p>
       {map.data.brands.map((b) => (
         <Card key={b.id ?? 'none'} title={b.id ? b.name : t('growth.map.unassigned')}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -134,11 +139,11 @@ function ServiceMap({ brand }: { brand: string | null }) {
                 key={s}
                 aria-label={`${b.id ? b.name : t('growth.map.unassigned')}: ${t(`growth.services.${s as 'website'}`)}`}
               >
-                <h3 className="mb-1 text-xs font-semibold text-fg-muted uppercase">
+                <h3 className="mb-1 text-xs font-medium text-fg-subtle">
                   {t(`growth.services.${s as 'website'}`)}
                 </h3>
                 {(b.channels[s] ?? []).length === 0 ? (
-                  <p className="text-sm text-fg-muted">—</p>
+                  <p className="text-[13px] text-fg-subtle">{t('growth.map.none')}</p>
                 ) : (
                   <ul className="flex flex-col gap-1 text-sm">
                     {b.channels[s]?.map((o) => (
@@ -518,20 +523,18 @@ function Metrics({ brand }: { brand: string | null }) {
   const metrics = useGrowthMetrics(active.id, days, brand)
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="w-40">
-          <NativeSelect
-            label={t('growth.metrics.period')}
-            value={String(days)}
-            onChange={(e) => setDays(Number(e.target.value))}
-            options={[7, 30, 90].map((d) => ({
-              value: String(d),
-              label: t('growth.metrics.days', { count: d }),
-            }))}
-          />
-        </div>
-      </div>
-      <Notice>{t('growth.metrics.note')}</Notice>
+      <Toolbar label={t('growth.metrics.period')} className="mb-0">
+        <FilterMenu
+          label={t('growth.metrics.period')}
+          value={String(days)}
+          onChange={(value) => setDays(Number(value))}
+          options={[30, 7, 90].map((d) => ({
+            value: String(d),
+            label: t('growth.metrics.days', { count: d }),
+          }))}
+        />
+        <span className="text-xs text-fg-subtle">{t('growth.metrics.note')}</span>
+      </Toolbar>
       {metrics.isPending ? (
         <LoadingState />
       ) : !metrics.data ? (
@@ -661,21 +664,21 @@ function Activity({ brand }: { brand: string | null }) {
   const activity = useGrowthActivity(active.id, service, brand)
   return (
     <div className="flex flex-col gap-3">
-      <div className="w-56">
-        <NativeSelect
+      <Toolbar label={t('growth.activity.service')} className="mb-1">
+        <FilterMenu
           label={t('growth.activity.service')}
           value={service}
-          onChange={(e) => setService(e.target.value)}
+          onChange={setService}
           options={[
             { value: '', label: t('growth.activity.all') },
             ...PLAN_SERVICES.map((s) => ({ value: s, label: t(`growth.services.${s}`) })),
           ]}
         />
-      </div>
+      </Toolbar>
       {activity.isPending ? (
         <LoadingState />
       ) : (activity.data ?? []).length === 0 ? (
-        <p className="text-sm text-fg-muted">{t('growth.activity.none')}</p>
+        <EmptyState compact icon={Rocket} headingLevel={3} title={t('growth.activity.none')} />
       ) : (
         <ol className="flex flex-col gap-1 text-sm">
           {activity.data?.map((e) => (
@@ -746,12 +749,12 @@ function Usage() {
         ) : (
           <div className="flex flex-col gap-2 text-sm">
             <Notice tone="warning">{t('growth.usage.costsNote')}</Notice>
-            <div className="w-44">
-              <NativeSelect
+            <div>
+              <FilterMenu
                 label={t('growth.usage.period')}
                 value={String(costDays)}
-                onChange={(e) => setCostDays(Number(e.target.value) as 7 | 30 | 90)}
-                options={[7, 30, 90].map((d) => ({
+                onChange={(value) => setCostDays(Number(value) as 7 | 30 | 90)}
+                options={[30, 7, 90].map((d) => ({
                   value: String(d),
                   label: t('site.analytics.days', { days: d }),
                 }))}

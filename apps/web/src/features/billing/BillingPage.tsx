@@ -131,7 +131,7 @@ function Overview({ data, onChangePlan }: { data: BillingOverview; onChangePlan:
         <Card title={t('billing.currentPlan')}>
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-2xl font-semibold capitalize">{data.plan.name}</span>
+              <span className="text-xl font-semibold capitalize">{data.plan.name}</span>
               {sub && (
                 <StatusBadge tone={statusTone[sub.status]}>
                   {t(`billing.status.${sub.status}`)}
@@ -169,7 +169,7 @@ function Overview({ data, onChangePlan }: { data: BillingOverview; onChangePlan:
             )}
             {data.can_manage && (
               <div className="flex flex-wrap gap-2">
-                <Button variant="primary" onClick={onChangePlan}>
+                <Button variant="primary" size="sm" onClick={onChangePlan}>
                   {live ? t('billing.changePlan') : t('billing.seePlans')}
                 </Button>
                 {live && sub.auto_renew === false && (
@@ -193,7 +193,7 @@ function Overview({ data, onChangePlan }: { data: BillingOverview; onChangePlan:
                   </Button>
                 )}
                 {live && !sub.cancel_at_period_end && (
-                  <Button variant="ghost" onClick={() => setConfirmCancel(true)}>
+                  <Button variant="ghost" size="sm" onClick={() => setConfirmCancel(true)}>
                     {t('billing.cancel')}
                   </Button>
                 )}
@@ -237,7 +237,7 @@ function Overview({ data, onChangePlan }: { data: BillingOverview; onChangePlan:
         </Card>
 
         <Card title={t('billing.limits')}>
-          <ul className="flex flex-col gap-4">
+          <ul className="-my-2.5 flex flex-col divide-y divide-border">
             {data.entitlements.map((e) => (
               <LimitRow key={e.key} label={e.label} limit={e.limit} used={e.used} unit={e.key} />
             ))}
@@ -286,7 +286,7 @@ function Overview({ data, onChangePlan }: { data: BillingOverview; onChangePlan:
       <Card title={t('billing.credits')}>
         <div className="flex flex-col gap-3">
           <p>
-            <span className="text-3xl font-semibold tabular-nums">
+            <span className="text-[28px] leading-none font-semibold tabular-nums">
               {data.credits.balance.toLocaleString(i18n.language)}
             </span>{' '}
             <span className="text-sm text-fg-muted">{t('billing.creditsAvailable')}</span>
@@ -383,34 +383,46 @@ function LimitRow({
 }) {
   const { t, i18n } = useTranslation()
   const n = (v: number) => v.toLocaleString(i18n.language)
+  // A zero limit means the plan doesn't include the feature: say so, not "0 of 0 · limit reached".
+  const notOnPlan = limit === 0 || limit === false
   let value: string
-  if (typeof limit === 'boolean') value = limit ? t('billing.included') : t('billing.notIncluded')
+  if (notOnPlan) value = t('billing.notOnPlan')
+  else if (limit === true) value = t('billing.included')
   else if (limit === null)
     value = used === null ? t('billing.unlimited') : t('billing.usedUnlimited', { used: n(used) })
-  else if (used === null)
-    value = unit === 'analytics_history_days' ? t('billing.days', { count: limit }) : n(limit)
+  // History lengths (analytics, ad reporting) are a number of days, not something you use up.
+  else if (unit.endsWith('_history_days')) value = t('billing.days', { count: limit })
+  else if (used === null) value = n(limit)
   else value = t('billing.usedOf', { used: n(used), limit: n(limit) })
+  const isDays = unit.endsWith('_history_days')
   const ratio =
-    typeof limit === 'number' && used !== null && limit > 0 ? Math.min(1, used / limit) : null
-  const full = typeof limit === 'number' && used !== null && used >= limit
+    typeof limit === 'number' && used !== null && limit > 0 && !isDays
+      ? Math.min(1, used / limit)
+      : null
+  const full = typeof limit === 'number' && limit > 0 && used !== null && used >= limit && !isDays
 
   return (
-    <li className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span>{label}</span>
-        <span className={cn('tabular-nums', full ? 'font-medium text-warning' : 'text-fg-muted')}>
-          {value}
-          {full && <span className="ms-1">· {t('billing.limitReached')}</span>}
-        </span>
-      </div>
-      {ratio !== null && (
-        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
-          <div
-            className={cn('h-full rounded-full', full ? 'bg-warning' : 'bg-accent')}
-            style={{ width: `${Math.max(ratio * 100, used ? 2 : 0)}%` }}
-          />
-        </div>
-      )}
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 text-[13px] sm:grid-cols-[minmax(0,1fr)_8rem_10rem]">
+      <span className={notOnPlan ? 'text-fg-subtle' : 'text-fg'}>{label}</span>
+      <span aria-hidden className="hidden sm:block">
+        {ratio !== null && (
+          <span className="block h-1 overflow-hidden rounded-full bg-surface-muted">
+            <span
+              className={cn('block h-full rounded-full', full ? 'bg-warning' : 'bg-fg-muted')}
+              style={{ width: `${Math.max(ratio * 100, used ? 3 : 0)}%` }}
+            />
+          </span>
+        )}
+      </span>
+      <span
+        className={cn(
+          'text-end tabular-nums',
+          full ? 'font-medium text-warning' : notOnPlan ? 'text-fg-subtle' : 'text-fg-muted',
+        )}
+      >
+        {value}
+        {full && <span className="ms-1">· {t('billing.limitReached')}</span>}
+      </span>
     </li>
   )
 }
