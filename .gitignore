@@ -39,3 +39,6 @@ coverage/
 
 # Backup drill dumps (scripts/backup-drill.*)
 .backups/
+
+# Temporary output of apps/web/scripts/record-landing-clips.mjs
+apps/web/.clips-tmp/

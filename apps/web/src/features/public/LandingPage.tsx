@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSmoothScroll } from './landing/useSmoothScroll.ts'
 import {
   SITE_DESCRIPTION_DEFAULT,
   SITE_TITLE_DEFAULT,
@@ -11,12 +12,16 @@ import { FaqSection, FinalCta, IntroStatement } from './landing/ClosingSections.
 import { HeroSection } from './landing/HeroSection.tsx'
 import { PricingSection } from './landing/PricingSection.tsx'
 import { ServicesSection } from './landing/ServicesSection.tsx'
-import { StepsSection } from './landing/StepsSection.tsx'
+import { StorySection } from './landing/StorySection.tsx'
+import { ClipsSection } from './landing/ClipsSection.tsx'
+import { DemoTeaser } from './landing/DemoTeaser.tsx'
+import { NightBlock } from './landing/NightBlock.tsx'
 import { PublicLayout } from './PublicLayout.tsx'
 
 /**
- * Public landing page at `/` for signed-out visitors (DESIGN_CONTRACT §9): light, with real product
- * screenshots of the fictional demo workspace, one scroll reveal, and the facts answer engines quote.
+ * Public landing page at `/` for signed-out visitors (DESIGN_CONTRACT §9, D-236): a light hero with
+ * the animated product story, a day-to-night scroll into the pinned how-it-works story, real screen
+ * recordings and the live demo teaser, then back to day for services, pricing and the FAQ.
  */
 export function LandingPage() {
   usePageMeta({
@@ -29,15 +34,19 @@ export function LandingPage() {
   })
 
   const [demoOpen, setDemoOpen] = useState(false)
+  const [night, setNight] = useState(false)
   const openDemo = () => setDemoOpen(true)
+  useSmoothScroll()
 
   return (
-    <PublicLayout>
+    <PublicLayout night={night}>
       <HeroSection onDemo={openDemo} />
-      <StepsSection />
-      <div className="border-t border-border">
-        <IntroStatement />
-      </div>
+      <NightBlock onUnderHeader={setNight}>
+        <StorySection />
+        <ClipsSection />
+        <DemoTeaser onDemo={openDemo} />
+      </NightBlock>
+      <IntroStatement />
       <ServicesSection />
       <AudienceSection />
       <PricingSection />

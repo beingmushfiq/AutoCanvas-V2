@@ -28,9 +28,9 @@ function ServiceCard({
   const { t } = useTranslation()
   return (
     <article
-      className={`flex flex-col gap-5 rounded-card border border-border bg-surface p-6 ${className}`}
+      className={`group flex flex-col gap-5 rounded-card border border-border bg-surface p-6 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-float motion-reduce:hover:translate-y-0 ${className}`}
     >
-      <span className="inline-flex size-9 items-center justify-center rounded-control border border-border bg-canvas text-fg-muted">
+      <span className="inline-flex size-9 items-center justify-center rounded-control border border-border bg-canvas text-fg-muted transition-colors duration-300 group-hover:border-accent/40 group-hover:bg-accent-soft group-hover:text-accent">
         <Icon aria-hidden className="size-[18px]" />
       </span>
       <div className="flex flex-col gap-1.5">

@@ -1,8 +1,11 @@
 import { ArrowRight, Plus } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { PLATFORM_FAQS } from '../../../app/seo/seoConfig.ts'
 import { Button } from '../../../components/ui/Button.tsx'
+import { DemoButton } from './DemoButton.tsx'
 
 /** The plain-words answer to "what is AutoCanvas?", kept as one block for answer engines. */
 export function IntroStatement() {
@@ -16,6 +19,50 @@ export function IntroStatement() {
         {t('public.landing.tldrBody')}
       </p>
     </section>
+  )
+}
+
+/** One question; the answer opens with a height animation (instant for reduced motion). */
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false)
+  const reduced = useReducedMotion()
+  const id = useId()
+  return (
+    <div className="py-1">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((v) => !v)}
+          className="group flex w-full items-center justify-between gap-6 py-3 text-start text-[15px] font-medium text-fg"
+        >
+          {question}
+          <motion.span
+            aria-hidden
+            animate={{ rotate: open ? 45 : 0 }}
+            transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 25 }}
+            className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-subtle transition-colors group-hover:bg-surface-muted group-hover:text-fg"
+          >
+            <Plus className="size-4" />
+          </motion.span>
+        </button>
+      </h3>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={id}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={reduced ? { duration: 0 } : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <p className="max-w-2xl pb-4 text-[14px] leading-relaxed text-fg-muted">{answer}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   )
 }
 
@@ -36,18 +83,7 @@ export function FaqSection() {
       </div>
       <div className="divide-y divide-border border-y border-border">
         {PLATFORM_FAQS.slice(0, 5).map((item) => (
-          <details key={item.question} className="group py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[15px] font-medium text-fg marker:hidden">
-              {item.question}
-              <Plus
-                aria-hidden
-                className="size-4 shrink-0 text-fg-subtle transition-transform duration-150 group-open:rotate-45"
-              />
-            </summary>
-            <p className="mt-2.5 max-w-2xl text-[14px] leading-relaxed text-fg-muted">
-              {item.answer}
-            </p>
-          </details>
+          <FaqItem key={item.question} question={item.question} answer={item.answer} />
         ))}
       </div>
     </section>
@@ -73,15 +109,16 @@ export function FinalCta({ onDemo }: { onDemo: () => void }) {
           {t('public.landing.finalCta.lead')}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button asChild variant="primary" className="h-11 px-5 text-[15px]">
+          <Button asChild variant="primary" className="group h-11 px-5 text-[15px]">
             <Link to="/sign-up">
               {t('public.landing.finalCta.primary')}
-              <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              <ArrowRight
+                aria-hidden
+                className="size-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100"
+              />
             </Link>
           </Button>
-          <Button className="h-11 px-5 text-[15px]" onClick={onDemo}>
-            {t('public.landing.finalCta.demo')}
-          </Button>
+          <DemoButton onClick={onDemo} label={t('public.landing.finalCta.demo')} />
         </div>
       </div>
     </section>

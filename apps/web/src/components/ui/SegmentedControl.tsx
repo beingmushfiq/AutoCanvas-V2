@@ -1,8 +1,10 @@
+import { motion, useReducedMotion } from 'motion/react'
+import { useId } from 'react'
 import { cn } from '../../lib/cn.ts'
 
 /**
  * A view switch for a toolbar (Month / Week / List): one choice at a time, announced as a radio
- * group, compact enough to sit beside filters.
+ * group, compact enough to sit beside filters. The selected pill slides between options.
  */
 export function SegmentedControl<T extends string>({
   label,
@@ -15,6 +17,8 @@ export function SegmentedControl<T extends string>({
   options: { value: T; label: string }[]
   onChange: (value: T) => void
 }) {
+  const pill = useId()
+  const reduced = useReducedMotion()
   return (
     <div
       role="radiogroup"
@@ -44,13 +48,21 @@ export function SegmentedControl<T extends string>({
               }
             }}
             className={cn(
-              'h-full rounded-[4px] px-2.5 text-[13px] font-medium transition-colors',
-              selected
-                ? 'bg-surface text-fg shadow-[0_0_0_1px_var(--border)]'
-                : 'text-fg-muted hover:text-fg',
+              'relative h-full rounded-[4px] px-2.5 text-[13px] font-medium transition-colors',
+              selected ? 'text-fg' : 'text-fg-muted hover:text-fg',
             )}
           >
-            {option.label}
+            {selected && (
+              <motion.span
+                aria-hidden
+                layoutId={pill}
+                transition={
+                  reduced ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 38 }
+                }
+                className="absolute inset-0 rounded-[4px] bg-surface shadow-[0_0_0_1px_var(--border)]"
+              />
+            )}
+            <span className="relative">{option.label}</span>
           </button>
         )
       })}

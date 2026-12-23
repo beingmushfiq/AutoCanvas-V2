@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -32,6 +33,7 @@ function PlanCard({
   period: Period
 }) {
   const { t, i18n } = useTranslation()
+  const reduced = useReducedMotion()
   const lang = i18n.language
   const recommended = plan.key === RECOMMENDED
   const price = (currency === 'BDT' ? plan.prices_bdt : plan.prices)[period]
@@ -55,7 +57,7 @@ function PlanCard({
   const body = (
     <article
       aria-labelledby={`plan-${plan.key}`}
-      className={`relative flex h-full flex-col gap-6 rounded-card p-6 ${
+      className={`relative flex h-full flex-col gap-6 rounded-card p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-float motion-reduce:hover:translate-y-0 ${
         recommended ? 'border-2 border-fg bg-surface' : 'border border-border bg-surface'
       }`}
     >
@@ -71,8 +73,17 @@ function PlanCard({
       </div>
       <p className="-mt-3 min-h-10 text-[13px] leading-relaxed text-fg-muted">{description}</p>
       <p className="flex items-baseline gap-1.5">
-        <span className="text-[2.4rem] leading-none font-semibold tracking-[-0.03em] text-fg tabular">
-          {formatMoney(price, currency, lang)}
+        <span className="relative overflow-hidden text-[2.4rem] leading-none font-semibold tracking-[-0.03em] text-fg tabular">
+          {/* The price rolls when the period or currency changes. */}
+          <motion.span
+            key={`${period}-${currency}`}
+            className="inline-block"
+            initial={reduced ? false : { y: '60%', opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {formatMoney(price, currency, lang)}
+          </motion.span>
         </span>
         <span className="text-[13px] text-fg-subtle">
           {t(

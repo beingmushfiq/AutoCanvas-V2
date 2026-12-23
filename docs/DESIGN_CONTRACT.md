@@ -128,18 +128,22 @@ feedback (toast or inline) · **disabled** controls explained by a tooltip.
 
 ## 9. Landing page
 
-- **Light** by default with the app's tokens and amber accent; dark follows the theme switch.
-- **One** signature moment: the real product window (Calendar) tilts up and settles flat as it
-  scrolls into view. Screenshots are real captures of the fictional demo workspace (Dhaka Roasters,
-  `public/landing/*.jpg`), labelled "Sample workspace". One light, English set for now: the app's
-  Bangla translation is partial, so Bangla screenshots would show mixed languages. Smaller service
-  illustrations stay code-built so they translate.
-- "How it works" is four steps (Plan, Create and approve, Publish, Reply), each showing its real
-  screen; it replaces the exploded 3D stack.
-- Removed: gradient text, glow orbs, blooms, film grain, rotating light borders, frosted glass,
-  mouse spotlight, pinging dot, mono eyebrows, scroll-in reveals.
-- Sections: hero, how it works, what AutoCanvas is, services, who it's for, rules, pricing (live
-  plans), FAQ, final call to action, footer.
+The landing page is the one place where motion leads (D-236, replacing the calm page of D-234).
+The rest of the product keeps the quiet rules above.
+
+- **Day to night.** Light hero, then the page deepens to navy (`#0b0f17`) for the product story,
+  recordings and demo teaser, and returns to light for services, pricing and the FAQ. The header
+  follows. Night sections use the dark theme tokens.
+- **Hero.** Headline words rise in; a code-built product window plays one post's journey (idea, AI
+  draft, approve, schedule, publish, reply) with phase pills and a pause button. It translates.
+- **How it works.** Pinned on wide screens: four steps advance as you scroll, each showing its real
+  screenshot with a highlight ring, a cursor and a toast. Phones get a plain list.
+- **See it move.** Real screen recordings of the demo workspace, recorded by
+  `apps/web/scripts/record-landing-clips.mjs`; they play only while on screen.
+- **Demo teaser.** A looping build log and checklist beside one large "Try the live demo" button.
+- Screenshots and recordings are real captures of the fictional workspace, labelled as samples.
+- Lenis smooth scrolling, landing page only. Every animation has a still or instant version for
+  `prefers-reduced-motion`; videos then wait for play.
 - Sign-in, sign-up and recovery share one centred column with no showcase panel.
 
 ## 10. Order of work and checkpoints

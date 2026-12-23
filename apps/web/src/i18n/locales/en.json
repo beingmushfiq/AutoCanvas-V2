@@ -3547,6 +3547,12 @@
             "body": "Comments land in one inbox. AI can suggest a reply; only a person sends it.",
             "screen": "the inbox with customer comments"
           }
+        },
+        "toasts": {
+          "plan": "4 posts planned this week",
+          "create": "Approved · scheduled for Thu 11:00",
+          "publish": "4 published · 4 scheduled",
+          "reply": "AI suggested a reply"
         }
       },
       "services": {
@@ -3677,6 +3683,80 @@
         "lead": "Create a free account in a minute, or look around the live demo first.",
         "primary": "Create free account",
         "demo": "Try the live demo"
+      },
+      "story": {
+        "label": "AutoCanvas taking a post from idea to published, then a customer reply (animation with sample data)",
+        "phases": {
+          "idea": "Idea",
+          "draft": "AI draft",
+          "approve": "Approve",
+          "schedule": "Schedule",
+          "publish": "Publish",
+          "reply": "Reply"
+        },
+        "pause": "Pause the animation",
+        "play": "Play the animation",
+        "brief": "Winter blend launch · warm, short",
+        "briefLabel": "What should we post?",
+        "draftBadge": "Drafted with AI from the brand voice",
+        "draft": "Our winter blend is here: Sylhet beans with notes of jaggery and orange peel. Pour one this week in Gulshan or Dhanmondi.",
+        "approve": "Approve",
+        "approved": "Approved by Nusrat",
+        "week": "This week",
+        "slot": "Thu 10:00",
+        "scheduled": "Scheduled",
+        "published": "Published",
+        "replyFrom": "Tanvir · WhatsApp",
+        "replyText": "Is the winter blend at Gulshan too?",
+        "suggest": "AI suggests: \"Yes, in both cafés from today!\"",
+        "send": "Send",
+        "nav": {
+          "home": "Home",
+          "create": "Create",
+          "calendar": "Calendar",
+          "inbox": "Inbox"
+        },
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        "others": [
+          ["Mon 09:00", "Cold brew is back"],
+          ["Tue 18:00", "Pour-over class this Saturday"],
+          ["Fri 12:00", "Barista's pick of the week"]
+        ]
+      },
+      "teaser": {
+        "title": "Your own workspace, ready in seconds.",
+        "lead": "No form, no card. One click builds a private copy of Dhaka Roasters, full of sample posts, conversations and customers, and opens it for you. It's yours for 24 hours.",
+        "cta": "Try the live demo",
+        "note": "Sample data only · Nothing is posted anywhere · Deleted after 24 hours",
+        "log": {
+          "check": "Checking you're a person",
+          "build": "Creating Dhaka Roasters",
+          "fill": "Adding 9 posts, 4 conversations and 4 customers",
+          "open": "Opening your workspace"
+        },
+        "ready": "Ready",
+        "checklist": "Try these",
+        "tasks": [
+          "Draft a post with AI",
+          "Approve a post",
+          "Schedule a post",
+          "Reply to a customer"
+        ]
+      },
+      "clips": {
+        "title": "See it move",
+        "lead": "Real recordings of AutoCanvas with the sample Dhaka Roasters workspace. Nothing sped up, nothing mocked.",
+        "tabs": {
+          "calendar": "Calendar",
+          "inbox": "Inbox",
+          "hub": "Social Hub"
+        },
+        "captions": {
+          "calendar": "Switching between month, week and list",
+          "inbox": "Answering a customer",
+          "hub": "Reading and searching your sources"
+        },
+        "label": "Screen recording: {{caption}}"
       }
     },
     "faq": {

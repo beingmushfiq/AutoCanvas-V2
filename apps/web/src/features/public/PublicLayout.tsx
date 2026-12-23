@@ -6,16 +6,25 @@ import { ThemeToggle } from '../../app/theme/ThemeToggle.tsx'
 import { useTheme } from '../../app/theme/useTheme.ts'
 import { LAST_UPDATED_ISO, SITE_GITHUB_URL } from '../../app/seo/seoConfig.ts'
 import { Button } from '../../components/ui/Button.tsx'
+import { cn } from '../../lib/cn.ts'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
 
 /**
  * Shared chrome for public, indexable Editorial Studio pages (/, /faq, /privacy, /terms).
  * Clean semantic landmarks: header, main, footer.
  */
-export function PublicLayout({ children }: { children: ReactNode }) {
+export function PublicLayout({
+  children,
+  night = false,
+}: {
+  children: ReactNode
+  /** The landing page's night section is under the header: show it dark too (D-236). */
+  night?: boolean
+}) {
   const { t } = useTranslation()
   const { resolved } = useTheme()
   const logoSrc = `/brand/logo-horizontal-${resolved === 'dark' ? 'dark' : 'light'}.svg`
+  const headerLogoSrc = night ? '/brand/logo-horizontal-dark.svg' : logoSrc
 
   return (
     <MotionConfig reducedMotion="user">
@@ -27,20 +36,26 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           {t('app.skipToContent')}
         </a>
 
-        <header className="sticky top-0 z-20 border-b border-border bg-canvas/95 backdrop-blur-sm">
+        <header
+          data-theme={night ? 'dark' : undefined}
+          className={cn(
+            'sticky top-0 z-20 border-b backdrop-blur-sm transition-colors duration-500',
+            night ? 'border-white/10 bg-[#0b0f17]/80 text-fg' : 'border-border bg-canvas/95',
+          )}
+        >
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
             <div className="flex items-center gap-7">
               <Link to="/" className="inline-flex shrink-0 items-center" aria-label={t('app.name')}>
                 {/* Full wordmark from tablet up; the compact symbol keeps phone headers uncluttered. */}
                 <img
-                  src={logoSrc}
+                  src={headerLogoSrc}
                   alt=""
                   className="hidden h-7 w-auto select-none sm:block"
                   width={154}
                   height={28}
                 />
                 <img
-                  src={logoSrc.replace('logo-horizontal', 'symbol')}
+                  src={headerLogoSrc.replace('logo-horizontal', 'symbol')}
                   alt=""
                   className="h-7 w-7 select-none sm:hidden"
                   width={28}
