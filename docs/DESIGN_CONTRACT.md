@@ -1,6 +1,6 @@
 # AutoCanvas design contract
 
-Status: **draft for approval** (23 Dec 2026). Applies to the landing page, auth pages and every
+Status: **approved** (23 Dec 2026); all six areas delivered. Applies to the landing page, auth pages and every
 workspace screen. Written for the anti-UI-slop pass: the product should read as engineered and
 finished, not as a generated demo.
 
@@ -129,14 +129,18 @@ feedback (toast or inline) · **disabled** controls explained by a tooltip.
 ## 9. Landing page
 
 - **Light** by default with the app's tokens and amber accent; dark follows the theme switch.
-- Keep **one** signature moment: the scroll reveal of the product window. It shows a **real
-  screenshot** of the seeded workspace (captured light and dark, EN and BN). Smaller service
+- **One** signature moment: the real product window (Calendar) tilts up and settles flat as it
+  scrolls into view. Screenshots are real captures of the fictional demo workspace (Dhaka Roasters,
+  `public/landing/*.jpg`), labelled "Sample workspace". One light, English set for now: the app's
+  Bangla translation is partial, so Bangla screenshots would show mixed languages. Smaller service
   illustrations stay code-built so they translate.
-- Remove: gradient text, glow orbs, blooms, film grain, rotating light borders, frosted glass,
-  mouse spotlight, pinging dot, mono eyebrows, the exploded 3D stack (replaced by a plain
-  four-step "Plan → Create → Approve → Publish" row with real screenshots).
-- Sections stay: hero, how it works, services, who it's for, rules, pricing (live plans), FAQ,
-  final call to action, footer. Type: Geist, headline 56–64px, body 17px, generous but not empty.
+- "How it works" is four steps (Plan, Create and approve, Publish, Reply), each showing its real
+  screen; it replaces the exploded 3D stack.
+- Removed: gradient text, glow orbs, blooms, film grain, rotating light borders, frosted glass,
+  mouse spotlight, pinging dot, mono eyebrows, scroll-in reveals.
+- Sections: hero, how it works, what AutoCanvas is, services, who it's for, rules, pricing (live
+  plans), FAQ, final call to action, footer.
+- Sign-in, sign-up and recovery share one centred column with no showcase panel.
 
 ## 10. Order of work and checkpoints
 

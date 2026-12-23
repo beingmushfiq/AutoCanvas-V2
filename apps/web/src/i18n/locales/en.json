@@ -282,18 +282,6 @@
       "done": "Your password has been changed. Sign in with your new password.",
       "invalidLink": "This reset link is invalid or has expired.",
       "requestNew": "Request a new link"
-    },
-    "showcase": {
-      "eyebrow": "Editorial Studio OS",
-      "headline": "Craft every post, campaign, and reply from one calm canvas.",
-      "subhead": "Organic publishing, paid advertising across Meta, Google, TikTok & LinkedIn, CRM, and permission-checked AI automation — unified with zero clutter.",
-      "items": {
-        "organic": "Unified Social Hub & Publishing Calendar",
-        "paid": "Cross-Platform Ads with Financial Guardrails",
-        "crm": "Canonical CRM, Inbox & WhatsApp Desk",
-        "ai": "AI Studio with Human-Approved Autonomy"
-      },
-      "footer": "Direct API integrations · Tenant-isolated · Built for real teams"
     }
   },
   "roles": {
@@ -3525,113 +3513,43 @@
       "faqTitle": "Frequently asked questions",
       "faqAll": "View full FAQ",
       "hero": {
-        "eyebrow": "Social · Ads · AI · CRM · Websites",
         "line1": "Social, ads and AI —",
         "line2": "finally in one place.",
         "subhead": "AutoCanvas puts planning, AI drafting, approvals, publishing, ads and customer replies on one canvas — built for agencies and growing businesses in Bangladesh and beyond.",
         "primaryCta": "Create free account",
         "demoCta": "Try the live demo",
-        "demoNote": "Your own sandbox with sample data · No card · Deleted after 24 hours"
+        "demoNote": "Your own sandbox with sample data · No card · Deleted after 24 hours",
+        "shotAlt": "The AutoCanvas content calendar for the fictional brand Dhaka Roasters",
+        "sample": "Sample workspace"
       },
       "scene": {
-        "eyebrow": "The stack",
-        "title": "One stack, from idea to published",
-        "lead": "One workspace takes a post from idea to published, with a person in the loop at every step that matters.",
+        "title": "From idea to published, with a person in the loop",
+        "lead": "One workspace takes a post from the calendar to your audience, and brings their replies back.",
+        "shotAlt": "AutoCanvas showing {{screen}} for the fictional brand Dhaka Roasters",
         "steps": {
           "plan": {
             "title": "Plan",
-            "body": "Lay out the week on one calendar across every brand and account."
+            "body": "Lay out the week on one calendar across every brand and account.",
+            "screen": "the content calendar"
           },
           "create": {
-            "title": "Create with AI",
-            "body": "AI drafts posts from your brand profile. You stay the editor."
-          },
-          "approve": {
-            "title": "Approve",
-            "body": "Nothing goes out until the right person signs off."
+            "title": "Create and approve",
+            "body": "Write, or draft with AI from your brand profile. Nothing is scheduled until the right person approves it.",
+            "screen": "a post with its approval and schedule"
           },
           "publish": {
             "title": "Publish",
-            "body": "Posts go live on schedule, with a clear record of what was sent where."
-          }
-        },
-        "mock": {
-          "posts": {
-            "p1": "Weekend brunch menu",
-            "p2": "Behind the roast",
-            "p3": "Customer spotlight",
-            "p4": "Eid opening hours",
-            "p5": "New cold brew",
-            "p6": "Team Friday"
+            "body": "Posts go out on schedule, with a clear record of what went where.",
+            "screen": "the content library with published and scheduled posts"
           },
-          "draftLabel": "AI draft · brand voice",
-          "draftText": "Our new cold brew is steeped for 18 hours. Smooth, never bitter — try it this weekend at either branch.",
-          "checks": "Brand and policy checks passed",
-          "approved": "Approved",
-          "live": "Live",
-          "scheduled": "Scheduled"
+          "reply": {
+            "title": "Reply",
+            "body": "Comments land in one inbox. AI can suggest a reply; only a person sends it.",
+            "screen": "the inbox with customer comments"
+          }
         }
       },
-      "panels": {
-        "sample": "Sample data",
-        "dashboard": "Social Hub · This week",
-        "reach": "Reach this week",
-        "reachValue": "48.2K",
-        "reachDelta": "+18%",
-        "inbox": "WhatsApp",
-        "inboxNew": "2 new",
-        "inboxMessage": "Is the cold brew available at the Gulshan branch?",
-        "inboxSuggest": "AI suggested a reply",
-        "approval": "Waiting for approval",
-        "approver": "Brand lead",
-        "ads": "Meta campaign",
-        "adsCap": "Daily cap ৳5,000",
-        "adsLive": "Live"
-      },
-      "app": {
-        "search": "Search or jump to…",
-        "workspace": "Dhaka Roasters",
-        "nav": {
-          "home": "Home",
-          "hub": "Social Hub",
-          "calendar": "Calendar",
-          "ai": "AI Studio",
-          "inbox": "Inbox",
-          "ads": "Ads",
-          "crm": "CRM",
-          "sites": "Websites",
-          "analytics": "Analytics"
-        },
-        "title": "Social Hub",
-        "tabs": {
-          "week": "This week",
-          "drafts": "Drafts",
-          "approvals": "Approvals"
-        },
-        "kpi": {
-          "reach": "Reach",
-          "reachValue": "48.2K",
-          "reachDelta": "+18%",
-          "engagement": "Engagement",
-          "engagementValue": "6.4%",
-          "engagementDelta": "+0.9 pt",
-          "pending": "Waiting for approval",
-          "pendingValue": "3",
-          "spend": "Ad spend today",
-          "spendValue": "৳3,120",
-          "spendCap": "of ৳5,000 cap"
-        },
-        "times": {
-          "t1": "9:00 AM",
-          "t2": "1:30 PM",
-          "t3": "6:00 PM"
-        },
-        "assistant": "AI assistant",
-        "prompt": "Write a weekend post for the new cold brew",
-        "sendForApproval": "Send for approval"
-      },
       "services": {
-        "eyebrow": "Growth services",
         "title": "Everything that grows the business. One login.",
         "lead": "Each service works on its own, and all of them share the same brands, team and approvals.",
         "ads": {
@@ -3667,11 +3585,13 @@
           "t3": "Filled in the website form",
           "ago1": "2d",
           "ago2": "5h",
-          "ago3": "now"
+          "ago3": "now",
+          "sample": "Sample data",
+          "inboxMessage": "Is the cold brew available at the Gulshan branch?",
+          "inboxSuggest": "AI suggested a reply"
         }
       },
       "audiences": {
-        "eyebrow": "Who it's for",
         "title": "Made for agencies and the businesses they serve",
         "agency": {
           "label": "Agencies",
@@ -3717,7 +3637,6 @@
         }
       },
       "pricing": {
-        "eyebrow": "Pricing",
         "title": "Simple plans, priced in taka",
         "lead": "Start free. Upgrade when it pays for itself.",
         "currency": "Currency",

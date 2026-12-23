@@ -1,5 +1,5 @@
-import { MotionConfig, useMotionValueEvent, useScroll } from 'motion/react'
-import { useState, type ReactNode } from 'react'
+import { MotionConfig } from 'motion/react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ThemeToggle } from '../../app/theme/ThemeToggle.tsx'
@@ -11,31 +11,11 @@ import { LanguageSwitch } from './LanguageSwitch.tsx'
 /**
  * Shared chrome for public, indexable Editorial Studio pages (/, /faq, /privacy, /terms).
  * Clean semantic landmarks: header, main, footer.
- *
- * `overlay` (the cinematic landing page): the header floats over the full-bleed dark hero and stays
- * dark until the dark stage ends (the element with id `stage-end`), then turns to glass.
  */
-export function PublicLayout({
-  children,
-  overlay = false,
-}: {
-  children: ReactNode
-  overlay?: boolean
-}) {
+export function PublicLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const { resolved } = useTheme()
-  const { scrollY } = useScroll()
-  const [overDark, setOverDark] = useState(overlay)
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    if (!overlay) return
-    // Dark until the page's dark stage ends (marked by #stage-end), less the header's own height.
-    const end = document.getElementById('stage-end')
-    const stageEnd = end ? end.getBoundingClientRect().top + y : window.innerHeight
-    setOverDark(y < stageEnd - 64)
-  })
-  const darkHeader = overlay && overDark
-  const logoSrc = `/brand/logo-horizontal-${resolved === 'dark' || darkHeader ? 'dark' : 'light'}.svg`
-  const footerLogoSrc = `/brand/logo-horizontal-${resolved === 'dark' || overlay ? 'dark' : 'light'}.svg`
+  const logoSrc = `/brand/logo-horizontal-${resolved === 'dark' ? 'dark' : 'light'}.svg`
 
   return (
     <MotionConfig reducedMotion="user">
@@ -47,18 +27,7 @@ export function PublicLayout({
           {t('app.skipToContent')}
         </a>
 
-        <header
-          data-theme={darkHeader ? 'dark' : undefined}
-          className={
-            overlay
-              ? `fixed inset-x-0 top-0 z-30 border-b transition-colors duration-500 ${
-                  darkHeader
-                    ? 'border-white/[0.06] bg-[#030308]/55 text-fg backdrop-blur-md'
-                    : 'surface-glass border-border/80'
-                }`
-              : 'surface-glass sticky top-0 z-20 border-b border-border/80'
-          }
-        >
+        <header className="sticky top-0 z-20 border-b border-border bg-canvas/95 backdrop-blur-sm">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
             <div className="flex items-center gap-7">
               <Link to="/" className="inline-flex shrink-0 items-center" aria-label={t('app.name')}>
@@ -110,18 +79,11 @@ export function PublicLayout({
           {children}
         </main>
 
-        <footer
-          data-theme={overlay ? 'dark' : undefined}
-          className={
-            overlay
-              ? 'border-t border-white/[0.06] bg-[#030308]'
-              : 'border-t border-border bg-surface'
-          }
-        >
+        <footer className="border-t border-border bg-canvas">
           <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-[1.5fr_1fr_1fr] md:px-8">
             <div className="flex flex-col gap-3">
               <img
-                src={footerLogoSrc}
+                src={logoSrc}
                 alt={t('app.name')}
                 className="h-6.5 w-auto self-start select-none"
                 width={143}

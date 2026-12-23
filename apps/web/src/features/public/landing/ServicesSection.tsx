@@ -8,58 +8,41 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
-import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EASE } from './motion.ts'
-import { NetBadge, SampleChip } from './panels.tsx'
 import { formatMoney } from './format.ts'
-import { Reveal, SectionHeading, SpotlightCard } from './Section.tsx'
-
-const TONES = {
-  indigo: 'from-indigo-500/30 to-indigo-500/5 text-indigo-200 ring-indigo-400/30',
-  fuchsia: 'from-fuchsia-500/30 to-fuchsia-500/5 text-fuchsia-200 ring-fuchsia-400/30',
-  emerald: 'from-emerald-500/30 to-emerald-500/5 text-emerald-200 ring-emerald-400/30',
-  amber: 'from-amber-500/30 to-amber-500/5 text-amber-200 ring-amber-400/30',
-  sky: 'from-sky-500/30 to-sky-500/5 text-sky-200 ring-sky-400/30',
-  rose: 'from-rose-500/30 to-rose-500/5 text-rose-200 ring-rose-400/30',
-} as const
+import { NetBadge, SampleChip } from './marks.tsx'
+import { SectionHeading } from './Section.tsx'
 
 function ServiceCard({
   service,
   icon: Icon,
-  tone,
   className = '',
-  delay = 0,
   children,
 }: {
   service: string
   icon: LucideIcon
-  tone: keyof typeof TONES
   className?: string
-  delay?: number
   children?: ReactNode
 }) {
   const { t } = useTranslation()
   return (
-    <Reveal className={className} delay={delay}>
-      <SpotlightCard className="flex h-full flex-col gap-6 p-7 md:p-8">
-        <span
-          className={`inline-flex size-11 items-center justify-center rounded-xl bg-gradient-to-b ring-1 ${TONES[tone]}`}
-        >
-          <Icon aria-hidden className="size-5" />
-        </span>
-        <div className="flex flex-col gap-2.5">
-          <h3 className="text-[1.3rem] leading-snug font-semibold tracking-[-0.02em] text-white">
-            {t(`public.landing.services.${service}.title` as never)}
-          </h3>
-          <p className="max-w-md text-[0.95rem] leading-relaxed text-white/55">
-            {t(`public.landing.services.${service}.body` as never)}
-          </p>
-        </div>
-        {children ? <div className="mt-auto">{children}</div> : null}
-      </SpotlightCard>
-    </Reveal>
+    <article
+      className={`flex flex-col gap-5 rounded-card border border-border bg-surface p-6 ${className}`}
+    >
+      <span className="inline-flex size-9 items-center justify-center rounded-control border border-border bg-canvas text-fg-muted">
+        <Icon aria-hidden className="size-[18px]" />
+      </span>
+      <div className="flex flex-col gap-1.5">
+        <h3 className="text-[17px] leading-snug font-semibold tracking-[-0.01em] text-fg">
+          {t(`public.landing.services.${service}.title` as never)}
+        </h3>
+        <p className="max-w-md text-[14px] leading-relaxed text-fg-muted">
+          {t(`public.landing.services.${service}.body` as never)}
+        </p>
+      </div>
+      {children ? <div className="mt-auto">{children}</div> : null}
+    </article>
   )
 }
 
@@ -73,34 +56,28 @@ function AdsVisual() {
     { net: 'in', value: 0.2 },
   ]
   return (
-    <div
-      aria-hidden
-      className="rounded-2xl border border-white/[0.08] bg-[#0b0a1a]/80 p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
-    >
+    <div aria-hidden className="rounded-control border border-border bg-canvas p-4">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] tracking-wide text-white/45 uppercase">
+        <span className="text-xs text-fg-subtle">
           {t('public.landing.services.mock.cap')} · {formatMoney(500000, 'BDT', i18n.language)}
         </span>
         <SampleChip />
       </div>
-      <div className="mt-4 flex flex-col gap-2.5">
-        {bars.map((bar, i) => (
+      <div className="mt-3 flex flex-col gap-2">
+        {bars.map((bar) => (
           <div key={bar.net} className="flex items-center gap-3">
             <NetBadge network={bar.net} />
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-              <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-amber-300"
-                initial={{ width: 0 }}
-                whileInView={{ width: `${bar.value * 100}%` }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.1, delay: 0.15 * i, ease: EASE }}
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
+              <div
+                className="h-full rounded-full bg-fg-muted"
+                style={{ width: `${bar.value * 100}%` }}
               />
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-4 text-sm text-white/70">
-        <span className="font-semibold text-white">
+      <p className="mt-3 text-[13px] text-fg-muted">
+        <span className="font-semibold text-fg tabular">
           {formatMoney(312000, 'BDT', i18n.language)}
         </span>{' '}
         {t('public.landing.services.mock.spent')}
@@ -113,23 +90,17 @@ function AdsVisual() {
 function InboxVisual() {
   const { t } = useTranslation()
   return (
-    <div aria-hidden className="flex flex-col gap-3">
-      <div className="flex items-start gap-2.5">
+    <div aria-hidden className="flex flex-col gap-2.5">
+      <div className="flex items-start gap-2">
         <NetBadge network="WA" />
-        <p className="rounded-2xl rounded-tl-sm border border-white/[0.07] bg-white/[0.05] px-3.5 py-2.5 text-[13px] leading-snug text-white/80">
-          {t('public.landing.panels.inboxMessage')}
+        <p className="rounded-control border border-border bg-canvas px-3 py-2 text-[13px] leading-snug text-fg">
+          {t('public.landing.services.mock.inboxMessage')}
         </p>
       </div>
-      <motion.div
-        className="ms-7 flex items-center gap-2 self-start rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[12px] font-medium text-emerald-200"
-        initial={{ opacity: 0, y: 8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
-      >
+      <p className="ms-6 inline-flex items-center gap-1.5 self-start rounded-full border border-border px-2.5 py-1 text-xs text-fg-muted">
         <Sparkles className="size-3.5" />
-        {t('public.landing.panels.inboxSuggest')}
-      </motion.div>
+        {t('public.landing.services.mock.inboxSuggest')}
+      </p>
     </div>
   )
 }
@@ -145,73 +116,63 @@ function CrmVisual() {
   return (
     <div
       aria-hidden
-      className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#0b0a1a]/80 p-5 md:flex-row md:items-center md:gap-8"
+      className="flex flex-col gap-3 rounded-control border border-border bg-canvas p-4 md:flex-row md:items-center md:gap-6"
     >
-      <div className="flex items-center gap-3 md:w-52 md:shrink-0">
-        <span className="inline-flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-rose-400 to-amber-300 text-sm font-semibold text-[#1a0f0a]">
+      <div className="flex items-center gap-3 md:w-48 md:shrink-0">
+        <span className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-xs font-semibold text-fg-muted">
           NJ
         </span>
-        <div className="flex flex-col">
-          <span className="text-sm font-semibold text-white">
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[13px] font-semibold text-fg">
             {t('public.landing.services.mock.contact')}
           </span>
           <SampleChip />
-        </div>
+        </span>
       </div>
-      <ol className="grid flex-1 gap-2.5 md:grid-cols-3">
-        {events.map((event, i) => (
-          <motion.li
+      <ol className="grid flex-1 gap-2 md:grid-cols-3">
+        {events.map((event) => (
+          <li
             key={event.text}
-            className="flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5"
-            initial={{ opacity: 0, x: -12 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 + 0.15 * i, ease: EASE }}
+            className="flex items-center gap-2 rounded-control border border-border bg-surface px-2.5 py-2"
           >
             <NetBadge network={event.net} />
-            <span className="flex-1 text-[12.5px] leading-snug text-white/75">
+            <span className="flex-1 text-[12.5px] leading-snug text-fg">
               {t(`public.landing.services.mock.${event.text}`)}
             </span>
-            <span className="font-mono text-[10px] text-white/35">
+            <span className="text-[10px] text-fg-subtle">
               {t(`public.landing.services.mock.${event.ago}`)}
             </span>
-          </motion.li>
+          </li>
         ))}
       </ol>
     </div>
   )
 }
 
-/** Growth services: a bento of the six services, the two widest with a small live illustration. */
+/** Growth services: the six services, the widest three with a small illustration. */
 export function ServicesSection() {
   const { t } = useTranslation()
   return (
     <section
       aria-labelledby="services-title"
-      className="relative mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24"
+      className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28"
     >
       <SectionHeading
         id="services-title"
-        eyebrow={t('public.landing.services.eyebrow')}
         title={t('public.landing.services.title')}
         lead={t('public.landing.services.lead')}
       />
-      <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <ServiceCard service="ads" icon={Megaphone} tone="fuchsia" className="md:col-span-2">
+      <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ServiceCard service="ads" icon={Megaphone} className="md:col-span-2">
           <AdsVisual />
         </ServiceCard>
-        <ServiceCard service="inbox" icon={MessagesSquare} tone="emerald" delay={0.08}>
+        <ServiceCard service="inbox" icon={MessagesSquare}>
           <InboxVisual />
         </ServiceCard>
-        <ServiceCard service="websites" icon={Globe} tone="sky" />
-        <ServiceCard service="reviews" icon={Star} tone="amber" delay={0.08} />
-        <ServiceCard service="ugc" icon={Clapperboard} tone="rose" delay={0.16} />
-        <ServiceCard
-          service="crm"
-          icon={UserRound}
-          tone="indigo"
-          className="md:col-span-2 lg:col-span-3"
-        >
+        <ServiceCard service="websites" icon={Globe} />
+        <ServiceCard service="reviews" icon={Star} />
+        <ServiceCard service="ugc" icon={Clapperboard} />
+        <ServiceCard service="crm" icon={UserRound} className="md:col-span-2 lg:col-span-3">
           <CrmVisual />
         </ServiceCard>
       </div>
