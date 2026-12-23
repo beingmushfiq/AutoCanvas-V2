@@ -1,8 +1,6 @@
-import { motion } from 'motion/react'
-import { House, Inbox, Megaphone, Menu, Sparkles } from 'lucide-react'
+import { CalendarDays, House, Inbox, Menu, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router'
-import { studioSpring } from '../../components/motion/motionTokens.ts'
 import { cn } from '../../lib/cn.ts'
 
 interface MobileBottomNavProps {
@@ -12,15 +10,12 @@ interface MobileBottomNavProps {
 
 const primaryTabs = [
   { key: 'home', path: '/home', icon: House },
+  { key: 'calendar', path: '/calendar', icon: CalendarDays },
   { key: 'studio', path: '/ai-studio', icon: Sparkles },
-  { key: 'ads', path: '/advertising', icon: Megaphone },
   { key: 'inbox', path: '/inbox', icon: Inbox },
 ] as const
 
-/**
- * Thumb-zone bottom tab bar for mobile PWA (<768px).
- * Frosted glass surface with spring-animated amber focal indicator.
- */
+/** Bottom tab bar on phones (<768px): the daily screens, plus More for every module. */
 export function MobileBottomNav({ onOpenMore, moreOpen }: MobileBottomNavProps) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
@@ -28,7 +23,7 @@ export function MobileBottomNav({ onOpenMore, moreOpen }: MobileBottomNavProps) 
   return (
     <nav
       aria-label={t('mobileNav.label')}
-      className="surface-glass safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-border md:hidden"
+      className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface md:hidden"
     >
       <div className="grid h-15 grid-cols-5 items-center px-1">
         {primaryTabs.map((tab) => {
@@ -44,9 +39,7 @@ export function MobileBottomNav({ onOpenMore, moreOpen }: MobileBottomNavProps) 
               )}
             >
               {active && (
-                <motion.span
-                  layoutId="mobile-tab-indicator"
-                  transition={studioSpring}
+                <span
                   aria-hidden
                   className="absolute top-0 h-0.5 w-8 rounded-full bg-accent-anchor"
                 />

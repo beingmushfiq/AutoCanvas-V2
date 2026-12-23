@@ -23,7 +23,8 @@ export function WorkspaceSwitcher() {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger
           aria-label={t('workspaces.switcherLabel', { name: active.name })}
-          className="inline-flex h-8 max-w-48 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-fg hover:bg-surface-muted"
+          title={active.name}
+          className="inline-flex h-8 max-w-64 items-center gap-1.5 rounded-control px-2 text-[13px] font-medium text-fg hover:bg-surface-muted"
         >
           {active.type === 'personal' ? (
             <User aria-hidden className="size-4 shrink-0 text-fg-muted" />
@@ -31,7 +32,7 @@ export function WorkspaceSwitcher() {
             <Building2 aria-hidden className="size-4 shrink-0 text-fg-muted" />
           )}
           <span className="truncate">{active.name}</span>
-          <ChevronDown aria-hidden className="size-4 shrink-0 text-fg-muted" />
+          <ChevronDown aria-hidden className="size-3.5 shrink-0 text-fg-subtle" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content

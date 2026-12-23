@@ -18,10 +18,16 @@ describe('app shell', () => {
     expect(screen.getByRole('tab', { name: 'For You' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('lists all 22 modules in grouped navigation', async () => {
+  it('lists all 22 modules: grouped main navigation plus the workspace group pinned below', async () => {
     renderApp('/home')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
-    expect(within(nav).getAllByRole('link')).toHaveLength(22)
+    const foot = screen.getByRole('navigation', { name: 'Workspace navigation' })
+    expect(within(nav).getAllByRole('link')).toHaveLength(18)
+    expect(
+      within(foot)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Team', 'Clients', 'Billing', 'Settings'])
     expect(allModules).toHaveLength(22)
     expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
@@ -29,11 +35,11 @@ describe('app shell', () => {
   it('collapses a navigation group', async () => {
     const { user } = renderApp('/home')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
-    const group = within(nav).getByRole('button', { name: 'Administration' })
+    const group = within(nav).getByRole('button', { name: 'Publish' })
     expect(group).toHaveAttribute('aria-expanded', 'true')
     await user.click(group)
     expect(group).toHaveAttribute('aria-expanded', 'false')
-    expect(within(nav).queryByRole('link', { name: 'Team' })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Calendar' })).not.toBeInTheDocument()
   })
 
   it('shows an icon rail with accessible names on medium screens', async () => {
@@ -41,7 +47,7 @@ describe('app shell', () => {
     renderApp('/home')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
     expect(within(nav).getByRole('link', { name: 'Calendar' })).toBeInTheDocument()
-    expect(within(nav).queryByRole('button', { name: 'Administration' })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
   })
 
   it('remembers a collapsed sidebar', async () => {

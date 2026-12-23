@@ -1,9 +1,7 @@
-import { motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router'
-import { studioSpring } from '../../components/motion/motionTokens.ts'
 import { cn } from '../../lib/cn.ts'
 import { Tooltip } from '../../components/ui/Tooltip.tsx'
 import { navGroups, type NavGroupId } from '../navigation.ts'
@@ -14,20 +12,27 @@ interface SidebarNavProps {
   /** false = 72px icon rail with tooltips. */
   expanded: boolean
   onNavigate?: () => void
-  /** Unique layoutId namespace so desktop sidebar and mobile sheet don't animate across portals. */
+  /** Unique id namespace so the desktop sidebar and the mobile sheet don't share element ids. */
   layoutNamespace?: string
+  /** Only these groups (the desktop sidebar pins the workspace group to its foot). */
+  groupIds?: NavGroupId[]
+  /** Group headings; off for the pinned foot, whose items need no label. */
+  showGroupLabels?: boolean
 }
 
 export function SidebarNav({
   expanded,
   onNavigate,
   layoutNamespace = 'desktop-sidebar',
+  groupIds,
+  showGroupLabels = true,
 }: SidebarNavProps) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const [closedGroups, setClosedGroups] = useState<Set<NavGroupId>>(new Set())
   const { active, can } = useWorkspace()
   const groups = navGroups
+    .filter((group) => !groupIds || groupIds.includes(group.id))
     .map((group) => ({
       ...group,
       modules: group.modules.filter((m) => isModuleVisible(m, active, can)),
@@ -43,28 +48,34 @@ export function SidebarNav({
     })
 
   return (
-    <nav aria-label={t('nav.label')} className="flex flex-col gap-5 px-3 py-3">
+    <nav
+      aria-label={showGroupLabels ? t('nav.label') : t('nav.workspaceLabel')}
+      className={cn('flex flex-col px-2.5', showGroupLabels ? 'gap-4 py-3' : 'gap-1 py-2')}
+    >
       {groups.map((group) => {
         const open = !expanded || !closedGroups.has(group.id)
         const listId = `nav-group-${layoutNamespace}-${group.id}`
         return (
           <div key={group.id} className="flex flex-col gap-0.5">
-            {expanded ? (
+            {!showGroupLabels ? null : expanded ? (
               <button
                 type="button"
                 aria-expanded={open}
                 aria-controls={listId}
                 onClick={() => toggleGroup(group.id)}
-                className="flex h-6.5 items-center justify-between rounded-md px-2.5 font-mono text-[10px] font-medium tracking-[0.09em] text-fg-muted/85 uppercase transition-colors hover:text-fg"
+                className="group/label flex h-6 items-center justify-between rounded-md px-2 text-xs font-medium text-fg-subtle transition-colors hover:text-fg"
               >
                 {t(`nav.groups.${group.id}`)}
                 <ChevronDown
                   aria-hidden
-                  className={cn('size-3 transition-transform duration-150', !open && '-rotate-90')}
+                  className={cn(
+                    'size-3 opacity-0 transition duration-150 group-hover/label:opacity-100 group-focus-visible/label:opacity-100',
+                    !open && '-rotate-90 opacity-100',
+                  )}
                 />
               </button>
             ) : (
-              <div aria-hidden className="mx-2.5 my-1 border-t border-border/70 first:hidden" />
+              <div aria-hidden className="mx-2 my-1 border-t border-border first:hidden" />
             )}
             <ul id={listId} hidden={!open} className="flex flex-col gap-0.5">
               {group.modules.map((module) => {
@@ -76,40 +87,28 @@ export function SidebarNav({
                     to={module.path}
                     onClick={onNavigate}
                     aria-label={expanded ? undefined : label}
-                    className={({ isActive }) =>
-                      cn(
-                        'group relative flex h-8.5 items-center gap-2.5 rounded-control text-[13.5px] font-medium tracking-[-0.01em] transition-colors duration-150',
-                        expanded ? 'px-2.5' : 'justify-center',
-                        isActive
-                          ? 'text-fg'
-                          : 'text-fg-muted hover:bg-surface-muted/75 hover:text-fg',
-                      )
-                    }
+                    className={cn(
+                      'group relative flex h-8 items-center gap-2.5 rounded-control text-[13px] font-medium transition-colors duration-150',
+                      expanded ? 'px-2' : 'justify-center',
+                      routeActive
+                        ? 'bg-surface-muted text-fg'
+                        : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+                    )}
                   >
                     {routeActive && (
-                      <motion.span
-                        layoutId={`${layoutNamespace}-active-bg`}
-                        transition={studioSpring}
+                      <span
                         aria-hidden
-                        className="absolute inset-0 rounded-control bg-surface-muted shadow-[inset_0_0_0_1px_var(--border)]"
-                      />
-                    )}
-                    {routeActive && (
-                      <motion.span
-                        layoutId={`${layoutNamespace}-active-bar`}
-                        transition={studioSpring}
-                        aria-hidden
-                        className="absolute start-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-accent-anchor"
+                        className="absolute start-0 top-2 bottom-2 w-0.5 rounded-full bg-accent-anchor"
                       />
                     )}
                     <module.icon
                       aria-hidden
                       className={cn(
-                        'relative z-10 size-[17px] shrink-0 transition-colors',
-                        routeActive ? 'text-accent' : 'text-fg-muted group-hover:text-fg',
+                        'size-4 shrink-0 transition-colors',
+                        routeActive ? 'text-fg' : 'text-fg-subtle group-hover:text-fg',
                       )}
                     />
-                    {expanded && <span className="relative z-10 truncate">{label}</span>}
+                    {expanded && <span className="truncate">{label}</span>}
                   </NavLink>
                 )
                 return (

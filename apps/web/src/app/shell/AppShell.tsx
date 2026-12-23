@@ -11,6 +11,7 @@ import { AccountBanners } from '../../features/account/AccountBanners.tsx'
 import { cn } from '../../lib/cn.ts'
 import { useMediaQuery } from '../../lib/hooks/useMediaQuery.ts'
 import { readStored, writeStored } from '../../lib/storage.ts'
+import type { NavGroupId } from '../navigation.ts'
 import { PwaStatusPrompt } from '../pwa/PwaStatusPrompt.tsx'
 import { ThemePreferenceSync } from '../theme/ThemePreferenceSync.tsx'
 import { ThemeToggle } from '../theme/ThemeToggle.tsx'
@@ -23,12 +24,14 @@ import { TopBar } from './TopBar.tsx'
 import { useBrandAccent } from './useBrandAccent.ts'
 
 const SIDEBAR_KEY = 'autocanvas.sidebar'
+const MAIN_GROUPS: NavGroupId[] = ['discover', 'create', 'publish', 'growth']
+const FOOT_GROUPS: NavGroupId[] = ['admin']
 
 /**
- * Editorial Studio responsive app shell:
- *  < 768px      thumb-zone MobileBottomNav + Vaul bottom sheet for all modules
- *  768–1023px   72px architectural icon rail
- *  ≥ 1024px     248px collapsible sidebar with layoutId active anchor
+ * Responsive app shell (DESIGN_CONTRACT §5):
+ *  < 768px      bottom tab bar + a sheet with every module
+ *  768–1023px   60px icon rail
+ *  ≥ 1024px     240px collapsible sidebar; the workspace group is pinned to its foot
  */
 export function AppShell() {
   const { t } = useTranslation()
@@ -62,32 +65,17 @@ export function AppShell() {
           <aside
             className={cn(
               'hidden shrink-0 flex-col border-e border-border bg-surface transition-[width] duration-200 md:flex',
-              expanded ? 'w-[248px]' : 'w-[72px]',
+              expanded ? 'w-60' : 'w-[60px]',
             )}
           >
             <div
               className={cn(
-                'flex h-14 shrink-0 items-center border-b border-border/60',
-                expanded ? 'px-5' : 'justify-center',
+                'flex h-12 shrink-0 items-center gap-2',
+                expanded ? 'justify-between ps-4 pe-2' : 'justify-center',
               )}
             >
-              <BrandMark expanded={expanded} />
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              <SidebarNav expanded={expanded} layoutNamespace="desktop-sidebar" />
-            </div>
-            {isWide && (
-              <div
-                className={cn(
-                  'flex border-t border-border/70 p-2.5',
-                  expanded ? 'justify-between px-3.5' : 'justify-center',
-                )}
-              >
-                {expanded && (
-                  <span className="self-center font-mono text-[10px] tracking-[0.08em] text-fg-muted/70 uppercase">
-                    Studio
-                  </span>
-                )}
+              {(expanded || !isWide) && <BrandMark expanded={expanded} />}
+              {isWide && (
                 <IconButton
                   size="sm"
                   label={expanded ? t('nav.collapse') : t('nav.expand')}
@@ -101,8 +89,24 @@ export function AppShell() {
                   }
                   onClick={toggleCollapsed}
                 />
-              </div>
-            )}
+              )}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <SidebarNav
+                expanded={expanded}
+                layoutNamespace="desktop-sidebar"
+                groupIds={MAIN_GROUPS}
+              />
+            </div>
+            {/* Team, clients, billing and settings stay in reach at the foot, without a heading. */}
+            <div className="shrink-0 border-t border-border">
+              <SidebarNav
+                expanded={expanded}
+                layoutNamespace="desktop-sidebar-foot"
+                groupIds={FOOT_GROUPS}
+                showGroupLabels={false}
+              />
+            </div>
           </aside>
 
           <div className="flex min-w-0 flex-1 flex-col">

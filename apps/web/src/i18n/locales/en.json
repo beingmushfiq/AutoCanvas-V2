@@ -12,11 +12,11 @@
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
     "groups": {
-      "discover": "Home & Discover",
-      "create": "Brand & Create",
-      "publish": "Publish & Engage",
-      "growth": "Web & Growth",
-      "admin": "Administration"
+      "discover": "Home",
+      "create": "Content",
+      "publish": "Publish",
+      "growth": "Grow",
+      "admin": "Workspace"
     },
     "modules": {
       "home": {
@@ -107,7 +107,8 @@
         "label": "CRM",
         "description": "Contacts, companies, pipelines, unified timeline and evidence-grounded scoring."
       }
-    }
+    },
+    "workspaceLabel": "Workspace navigation"
   },
   "topBar": {
     "workspace": "Workspace",
@@ -3386,10 +3387,10 @@
     "label": "Primary mobile navigation",
     "home": "Home",
     "studio": "Studio",
-    "ads": "Ads",
     "inbox": "Inbox",
     "more": "More",
-    "allModules": "All modules"
+    "allModules": "All modules",
+    "calendar": "Calendar"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",

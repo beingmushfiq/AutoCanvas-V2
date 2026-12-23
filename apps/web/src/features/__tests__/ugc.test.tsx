@@ -132,11 +132,15 @@ describe('ugc studio', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/ugc-studio'))
     // The shell is lazy-loaded, so its navigation renders just after the redirect.
     const nav = await screen.findByRole('navigation', { name: /main/i })
-    expect(
-      within(nav)
+    const links = (region: HTMLElement) =>
+      within(region)
         .getAllByRole('link')
-        .map((a) => a.textContent),
-    ).toEqual(['UGC Studio', 'Settings'])
+        .map((a) => a.textContent)
+    expect(links(nav)).toEqual(['UGC Studio'])
+    // Settings sits in the workspace group pinned below the main navigation.
+    expect(links(screen.getByRole('navigation', { name: 'Workspace navigation' }))).toEqual([
+      'Settings',
+    ])
     const card = await screen.findByRole('link', { name: /Cold brew summer/ })
     expect(card).toHaveTextContent('Invited')
     expect(card).toHaveTextContent('$500.00')

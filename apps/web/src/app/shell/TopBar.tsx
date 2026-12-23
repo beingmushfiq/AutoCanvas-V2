@@ -1,4 +1,4 @@
-import { Keyboard, Menu as MenuIcon, Plus, Search } from 'lucide-react'
+import { Menu as MenuIcon, Plus, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { useWorkspace } from '../../features/workspaces/workspaceStore.ts'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +8,6 @@ import { AccountMenu } from '../../features/account/AccountMenu.tsx'
 import { BrandSelector } from '../../features/brands/BrandSelector.tsx'
 import { NotificationsMenu } from '../../features/notifications/NotificationsMenu.tsx'
 import { WorkspaceSwitcher } from '../../features/workspaces/WorkspaceSwitcher.tsx'
-import { ThemeToggle } from '../theme/ThemeToggle.tsx'
 
 interface TopBarProps {
   onOpenMobileNav: () => void
@@ -17,8 +16,8 @@ interface TopBarProps {
 }
 
 /**
- * Frosted Editorial Studio top bar with workspace/brand breadcrumbs, tactile Cmd+K trigger,
- * quick-create ink CTA, keyboard shortcuts guide, notifications, theme toggle and account menu.
+ * The top bar: where you are (workspace / brand), search and commands, Create, notifications and
+ * the account menu (which also holds theme and keyboard shortcuts).
  */
 export function TopBar({ onOpenMobileNav, onOpenCommandPalette, onOpenShortcuts }: TopBarProps) {
   const { t } = useTranslation()
@@ -26,7 +25,7 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette, onOpenShortcuts 
   const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
 
   return (
-    <header className="surface-glass sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border/80 px-3 md:px-5">
+    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-border bg-canvas px-3 md:px-4">
       <IconButton
         className="md:hidden"
         label={t('nav.openMenu')}
@@ -36,7 +35,7 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette, onOpenShortcuts 
 
       <div className="flex shrink-0 items-center gap-1.5">
         <WorkspaceSwitcher />
-        <span aria-hidden className="hidden text-border sm:inline">
+        <span aria-hidden className="hidden text-fg-subtle/60 sm:inline">
           /
         </span>
         {can('brand.view') && (
@@ -51,14 +50,11 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette, onOpenShortcuts 
           type="button"
           onClick={onOpenCommandPalette}
           aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-          className="group flex h-8.5 w-full max-w-md min-w-0 items-center gap-2 overflow-hidden rounded-control border border-border/90 bg-surface/80 px-3 text-[13px] text-fg-muted shadow-card transition-colors hover:border-fg/25 hover:text-fg"
+          className="group flex h-8 w-full max-w-md min-w-0 items-center gap-2 overflow-hidden rounded-control border border-border bg-surface px-2.5 text-[13px] text-fg-subtle transition-colors hover:border-border-strong hover:text-fg-muted"
         >
-          <Search
-            aria-hidden
-            className="size-3.5 shrink-0 text-fg-muted transition-colors group-hover:text-accent"
-          />
+          <Search aria-hidden className="size-3.5 shrink-0" />
           <span className="hidden flex-1 truncate text-start xl:inline">{t('topBar.search')}</span>
-          <kbd className="hidden rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-muted sm:inline">
+          <kbd className="ms-auto hidden rounded border border-border bg-surface-muted px-1.5 py-px font-mono text-[10px] text-fg-subtle sm:inline">
             {isMac ? '⌘K' : 'Ctrl K'}
           </kbd>
           <span className="sr-only xl:hidden">{t('topBar.search')}</span>
@@ -85,18 +81,8 @@ export function TopBar({ onOpenMobileNav, onOpenCommandPalette, onOpenShortcuts 
             {t('topBar.create')}
           </Button>
         )}
-        <IconButton
-          size="sm"
-          label={t('shortcuts.openHint')}
-          icon={<Keyboard aria-hidden className="size-4" />}
-          onClick={onOpenShortcuts}
-          className="hidden lg:inline-flex"
-        />
         <NotificationsMenu />
-        <div className="hidden sm:block">
-          <ThemeToggle />
-        </div>
-        <AccountMenu />
+        <AccountMenu onOpenShortcuts={onOpenShortcuts} />
       </div>
     </header>
   )
