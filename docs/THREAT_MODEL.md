@@ -13,7 +13,7 @@ any real payment-gateway work, both currently out of scope / simulated).
 ## 1. Scope
 
 **In scope:** the multi-tenant API (`apps/api`, Laravel 13), the SPA (`apps/web`, React), the data
-stores (MySQL, Redis, SeaweedFS/S3-compatible object storage), inbound webhooks, outbound
+stores (MySQL, Redis, S3-compatible object storage when deployed — local disk in development), inbound webhooks, outbound
 third-party publishing via connected social accounts, the AI gateway, and the self-serve
 privacy surfaces.
 
@@ -47,8 +47,8 @@ senders, fetched/connected content — is untrusted.
                         └───┬──────────┬───────────┬───────────┬────────────────────┘
                             │ [B3]     │ [B3]      │ [B3]       │ [B4] egress
                         ┌───▼──┐  ┌────▼───┐  ┌────▼─────┐  ┌───▼──────────────┐
-                        │MySQL │  │ Redis  │  │ SeaweedFS│  │ third-party APIs │
-                        │      │  │(queue/ │  │ /S3      │  │ (social, AI,     │
+                        │MySQL │  │ Redis  │  │ S3 / disk│  │ third-party APIs │
+                        │      │  │(queue/ │  │          │  │ (social, AI,     │
                         │      │  │ cache) │  │ (media)  │  │ Stripe webhooks) │
                         └──────┘  └────────┘  └──────────┘  └──────────────────┘
 ```
@@ -69,7 +69,7 @@ Trust boundaries:
 
 | # | Asset | Sensitivity | Where |
 |---|---|---|---|
-| A1 | Tenant content & analytics (posts, drafts, metrics) | Tenant-confidential | MySQL, SeaweedFS |
+| A1 | Tenant content & analytics (posts, drafts, metrics) | Tenant-confidential | MySQL, object storage (S3; local disk in dev) |
 | A2 | OAuth tokens for connected social accounts | **Secret** | `OAuthCredential` — `encrypted_access_token` / `encrypted_refresh_token`, hidden |
 | A3 | End-customer personal data (WhatsApp contacts, website form submissions, UGC creators, GBP reviews) | **Personal data** | per `PersonalDataRegistry`; form `data` is `encrypted:array` |
 | A4 | User credentials & 2FA secrets | **Secret** | `password` (`hashed`), `two_factor_secret` (hidden) |
@@ -110,7 +110,7 @@ Trust boundaries:
 |---|---|
 | Request forgery (CSRF) | `validateCsrfTokens` on all stateful routes; only `api/v1/website-forms/*` is exempt (public, unauthenticated by design) and is rate-limited + validated server-side. |
 | Mass-assignment / privilege fields | Eloquent guarding + explicit form-request validation; role changes go through `MembershipService`, not raw updates. |
-| Tampering with media / object storage | Uploads go through the app (signed, size/type-validated, `media-uploads` limiter 60/min); SeaweedFS not publicly writable. |
+| Tampering with media / object storage | Uploads go through the app (signed, size/type-validated, `media-uploads` limiter 60/min); the store is never publicly writable: S3 takes only presigned PUTs, and the dev disk only signed, expiring, HMAC-verified PUTs to `/api/v1/media/signed/upload` with path-traversal guards (D-228). |
 | Replaying a signed webhook | Stripe scheme binds timestamp into the signature (`{timestamp}.{payload}`); handlers are idempotent on provider event id. |
 | Tampering with data in transit | TLS everywhere (edge + egress). |
 

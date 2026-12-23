@@ -23,4 +23,4 @@ Run and pass: `pnpm check` (repo root), `cd apps/api; composer check`, and the A
 
 ## Environment
 
-Windows, PowerShell 5.1 (no `&&`). PHP 8.5, Node 24 LTS, pnpm 12, **Laragon** (zero Docker required locally). Start local services via `.\scripts\dev-local.ps1` (MySQL 8.0, Redis 5.0, Mailpit; signed local media disk via `MEDIA_DISK=local` — see `infrastructure/README.md`). Seed accounts are fictional and local-only (`apps/api/database/seeders/DatabaseSeeder.php`).
+Windows, PowerShell 5.1 (no `&&`). PHP 8.5, Node 24 LTS, pnpm 12, **Laragon** (zero Docker required locally). First time, run `.\scripts\bootstrap.ps1` (databases and app user from `scripts/local-db.sql`); then start local services via `.\scripts\dev-local.ps1` (MySQL 8.0, Redis 5.0, Mailpit; signed local media disk via `MEDIA_DISK=local` — see `infrastructure/README.md`). Seed accounts are fictional and local-only (`apps/api/database/seeders/DatabaseSeeder.php`).

@@ -41,7 +41,7 @@
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — developer workflow.
 
 ## Local setup
-- [`infrastructure/docker-compose.dev.yml`](infrastructure/docker-compose.dev.yml) — MySQL, Redis and Mailpit.
+- [`scripts/bootstrap.ps1`](scripts/bootstrap.ps1) / [`scripts/local-db.sql`](scripts/local-db.sql) — local setup on Laragon (MySQL, Redis, Mailpit); no Docker.
 - [`.env.example`](.env.example) — configuration key inventory; contains no production secrets.
 - [`.editorconfig`](.editorconfig) and [`.gitignore`](.gitignore) — repository defaults.
 

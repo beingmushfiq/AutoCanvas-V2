@@ -43,7 +43,7 @@ Use expand/contract migrations; avoid destructive schema changes in the same rel
 
 ## 4. Local development dependencies
 
-`infrastructure/docker-compose.dev.yml` starts MySQL, Redis and Mailpit. Application containers are scaffolded in `apps/api` and `apps/web` after repository creation. Object storage can use MinIO locally when adopted; configure it in a separate profile if desired.
+Local development runs natively on Laragon (MySQL 8.4, Redis, Mailpit) with no Docker; `scripts/bootstrap.ps1` checks the services and `scripts/local-db.sql` creates the databases and app user. Media uses the signed local disk (`MEDIA_DISK=local`), uploaded and downloaded through signed, expiring URLs under `/api/v1/media/signed/*` (D-228); deployed environments set `MEDIA_DISK=media` and the `AWS_*` keys for S3 or an S3-compatible store.
 
 ## 5. Configuration and secrets
 

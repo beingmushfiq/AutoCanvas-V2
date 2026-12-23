@@ -329,7 +329,7 @@ Services: MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS (`infrastructure/docker-compo
 |---|---|
 | Approach | Production foundation first, in roadmap order (no throwaway prototype) |
 | Repository | Monorepo at `D:\autocanvas`, on GitHub (`beingmushfiq/AutoCanvas-V2`); the pack is copied into `docs/`, `contracts/`, `infrastructure/`, `reference/` |
-| Local environment | Docker Desktop + compose (MySQL 8.4, Redis 7.4, Mailpit) plus SeaweedFS for storage; pnpm |
+| Local environment | Laragon (MySQL 8.4, Redis, Mailpit), media on local disk, no Docker (D-227; originally Docker Desktop + compose with SeaweedFS); pnpm |
 | Node | Node 24 LTS pinned (`.nvmrc`, `engines`, CI) |
 | First connector | Simulated test network only; the real network is chosen once an app review is under way |
 | Git/CI | GitHub + GitHub Actions; commits to `main` with owner approval; Conventional Commits, no AI attribution lines |

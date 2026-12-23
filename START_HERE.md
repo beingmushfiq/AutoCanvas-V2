@@ -35,19 +35,20 @@ Do not introduce microservices at the start. Keep strong module boundaries insid
 - Laravel 13.x.
 - Node.js 24 LTS and pnpm (or npm if standardized); validate Node 26 against all dependencies before switching.
 - React 19.x, Vite 8.x and TypeScript.
-- MySQL 8.4, Redis 7.4, Docker Compose and Git.
-- Local object-storage option and email sandbox.
+- MySQL 8.4, Redis and Git — on Windows all local services come from Laragon (no Docker).
+- Media on local disk in development and an email sandbox (Mailpit, bundled with Laragon).
 
-Pin supported patch versions in Docker images, `composer.lock`, `pnpm-lock.yaml` and CI. Do not use floating `latest` tags in production.
+Pin supported patch versions in deployment images, `composer.lock`, `pnpm-lock.yaml` and CI. Do not use floating `latest` tags in production.
 
 ## 2. Boot local dependencies
 
-```bash
-docker compose -f infrastructure/docker-compose.dev.yml up -d
-cp .env.example .env
+Start Laragon (Start All) so MySQL, Redis and Mailpit run, then:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 ```
 
-Create `apps/api/.env` from the root environment contract when Laravel is scaffolded. Compose provides MySQL, Redis and Mailpit; it does not pretend to supply application containers before those exist.
+The bootstrap creates the local databases and app user from `scripts/local-db.sql`, creates `apps/api/.env` from `apps/api/.env.example`, migrates and generates the API client. On macOS/Linux run MySQL 8.4, Redis and Mailpit natively and use `./scripts/bootstrap.sh`.
 
 ## 3. Scaffold the applications
 

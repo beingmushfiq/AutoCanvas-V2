@@ -48,7 +48,8 @@ Composer's 300 s process timeout on Windows — if it aborts on `pint --test`, r
 ## Environment
 
 Windows, PowerShell (no `&&` — use `;` or separate lines). PHP 8.5 (NTS), Node 24 LTS, pnpm 12,
-and **Laragon** (zero Docker required locally). Start local services via `.\scripts\dev-local.ps1`
+and **Laragon** (zero Docker required locally). First time, run `.\scripts\bootstrap.ps1` (creates the databases and app user from
+`scripts/local-db.sql`); then start local services via `.\scripts\dev-local.ps1`
 (MySQL 8.0, Redis 5.0, Mailpit; signed local private media disk via `MEDIA_DISK=local` — see
 `infrastructure/README.md`). Staging/production use S3-compatible `MEDIA_DISK=media`. Seed accounts
 are fictional and local-only (`apps/api/database/seeders/DatabaseSeeder.php`).

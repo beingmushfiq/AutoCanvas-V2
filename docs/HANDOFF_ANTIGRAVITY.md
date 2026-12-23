@@ -21,7 +21,7 @@ cross-service **Growth hub**. Monorepo:
   Radix primitives; Vitest + axe unit tests, Playwright e2e.
 - `packages/api-client` — generated TypeScript client from `contracts/openapi.yaml`.
 - `contracts/openapi.yaml` — the API contract (source of truth; generate the client from it).
-- `infrastructure/docker-compose.dev.yml` — MySQL 8.4, Redis 7.4, SeaweedFS, Mailpit.
+- `scripts/bootstrap.ps1` + `scripts/local-db.sql` — local setup on Laragon (MySQL 8.4, Redis, Mailpit). No Docker.
 - `docs/` — the plan, decisions log, backlog, and these handovers.
 
 ---
@@ -31,7 +31,7 @@ cross-service **Growth hub**. Monorepo:
 - **Stages 0–18: done, committed, and pushed.** Latest commit on `main`: `3ac10a1`
   (`feat(platform-admin): Stage 18 — isolated /admin operator panel …`).
 - **Stage 19 (Canonical AI-Native CRM Core): implemented in working tree**
-  (awaiting owner approval to commit, plus MySQL 8.4 / Playwright e2e run in CI or Docker host). Decisions **D-206 – D-209**. **Track 2 is complete.**
+  (awaiting owner approval to commit, plus MySQL 8.4 / Playwright e2e run in CI or on Laragon). Decisions **D-206 – D-209**. **Track 2 is complete.**
 - **Next up: Track 3 — Complete Advertising Management Suite (Phases A–K)**, starting with Phase A (all 15 `docs/advertising/*.md` docs + provider capability/approval matrix + architecture), then Phase B–K real official API integrations (Meta `v27.0`, Google Ads `v26.x`, TikTok Smart+, LinkedIn `202611`).
   then Stage 17 (bKash/Nagad) → Stage 18 (Platform Operator `/admin`) → Stage 19 (CRM Core)
   → Advertising Management Suite Phases A–K.
@@ -52,8 +52,8 @@ screen-reader tests for the shared components · a written STRIDE threat model, 
 | Tool | Version | Notes |
 |---|---|---|
 | Git | any recent | — |
-| Docker Desktop | current | Runs MySQL, Redis, SeaweedFS, Mailpit. Start it first every session. |
-| PHP | 8.5 **NTS** | On Windows the project used Laragon's `php-8.5-nts` build. Put it on `PATH`. |
+| Laragon | 6+ | Provides MySQL 8.4, Redis and Mailpit (enable them in its menu). Click **Start All** first every session. No Docker. |
+| PHP | 8.5 **NTS** | Laragon's `php-8.5-nts` build. Put it on `PATH`. |
 | Composer | 2.x | — |
 | Node.js | 24 LTS | Pinned in `.nvmrc` / `engines`. |
 | pnpm | 12.x | `corepack enable; corepack prepare pnpm@12 --activate`. |
@@ -70,31 +70,26 @@ can't fork (see §7 gotchas).
 git clone https://github.com/beingmushfiq/AutoCanvas-V2.git autocanvas
 cd autocanvas
 
-# 1) Start infrastructure
-docker compose -f infrastructure\docker-compose.dev.yml up -d
+# 1) In Laragon: enable Redis and Mailpit, then click Start All (MySQL, Redis, Mailpit)
 
-# 2) API
-cd apps\api
-copy .env.example .env
-composer install
-php artisan key:generate
-php artisan migrate --seed          # dev DB "autocanvas" on MySQL; seeds fictional local accounts
-php artisan autocanvas:sync-permissions   # sync permission keys into the dev MySQL DB
+# 2) Everything else, in one idempotent script: creates the autocanvas, autocanvas_test and
+#    autocanvas_e2e databases and the app user (scripts/local-db.sql), composer install, .env,
+#    migrate, permission sync, pnpm install, API client generation
+powershell -ExecutionPolicy Bypass -File scripts\bootstrap.ps1
 
-# 3) Web + client (from repo root)
-cd ..\..
-pnpm install
-pnpm openapi:generate               # regenerate the typed API client from contracts/openapi.yaml
-
-# 4) Create the MySQL test database once (tests on MySQL use autocanvas_test)
-docker exec autocanvas-mysql mysql -uroot -proot_local_only -e "CREATE DATABASE IF NOT EXISTS autocanvas_test; GRANT ALL ON autocanvas_test.* TO 'autocanvas'@'%'; FLUSH PRIVILEGES;"
+# 3) Demo data (fictional local accounts)
+cd apps\api; php artisan db:seed
 ```
+
+Media uses the signed local disk (`MEDIA_DISK=local`, files in `apps/api/storage/app/private`),
+uploaded and downloaded through signed, expiring URLs under `/api/v1/media/signed/*` (D-228); deployed environments use S3 (`MEDIA_DISK=media`).
+Day to day, `scripts/dev-local.ps1` starts the Laragon services and the API, queue, scheduler and Vite.
 
 Seed sign-in (local only, fictional): `owner@autocanvas.test` / `local-demo-password`
 (also `editor@autocanvas.test`). Mailpit UI is at http://localhost:8025.
 
-> MySQL admin note: the host connects over the Docker bridge, so `-uroot` from the host is denied.
-> Run admin SQL inside the container: `docker exec autocanvas-mysql mysql -uroot -proot_local_only -e "…"`.
+> MySQL admin note: Laragon's `root` has no password, so admin SQL is just `mysql -uroot -e "…"`.
+> The app user `autocanvas` / `autocanvas_local_only` owns every `autocanvas*` schema.
 
 ---
 
@@ -127,7 +122,7 @@ pnpm check                                   # root: prettier --check, openapi l
 cd apps\api; composer check                  # Pint (--test), Larastan level 8, Pest on sqlite :memory:
 # API tests on MySQL (authoritative):
 cd apps\api; $env:DB_CONNECTION='mysql'; $env:DB_DATABASE='autocanvas_test'; php artisan test
-# End-to-end (Docker must be up; starts its own API+web on :8010/:5183):
+# End-to-end (Laragon must be running; starts its own API+web on :8010/:5183):
 cd apps\web; pnpm e2e
 ```
 
@@ -207,7 +202,7 @@ project expects:
    > suite, verify in the browser, record decisions, and **ask me before committing or pushing.**
 
 4. **Terminal/runner:** Antigravity runs commands for you. Remember the environment is
-   PowerShell on Windows (no `&&`) and Docker must be started first. Point long-running processes
+   PowerShell on Windows (no `&&`) and Laragon must be started first (Start All). Point long-running processes
    (serve, queue, schedule, vite) at background terminals.
 5. **Browser verification:** Antigravity can drive a browser/preview. Verify UI changes at the
    Vite URL against a running API, the same as §5–§6 describe.

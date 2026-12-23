@@ -23,12 +23,12 @@ This guide gets a new Windows machine to the exact point development stopped, an
 | Composer | 2.x | `winget install Composer.Composer` |
 | Node | 24 LTS | `winget install Schniz.fnm`, then `fnm install 24; fnm use 24` (add `fnm env --use-on-cd \| Out-String \| Invoke-Expression` to your PowerShell profile) |
 | pnpm | 12 (pinned in `package.json`) | `corepack enable pnpm` |
-| Docker Desktop | recent | `winget install Docker.DockerDesktop`; start it and wait for "Engine running" |
+| Laragon | 6+ with MySQL 8.4, Redis, Mailpit | `winget install LeNgocKhoa.Laragon`; enable Redis and Mailpit in its menu, then **Start All**. No Docker needed. |
 
 Check versions:
 
 ```powershell
-php -v; composer -V; node -v; pnpm -v; docker info --format '{{.ServerVersion}}'
+php -v; composer -V; node -v; pnpm -v; mysql --version
 ```
 
 ### Get the code and bootstrap
@@ -41,14 +41,14 @@ git config user.email "beingmushfiq@gmail.com"
 powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 ```
 
-The bootstrap is safe to re-run. It starts Docker services (MySQL 8.4, Redis 7.4, Mailpit, SeaweedFS), runs `composer install`, creates `apps/api/.env` from `.env.example` with a new `APP_KEY`, migrates the database, creates the media bucket, runs `pnpm install` and generates the API client.
+The bootstrap is safe to re-run. It checks that Laragon's MySQL, Redis and Mailpit are listening, creates the `autocanvas`, `autocanvas_test` and `autocanvas_e2e` databases and the local-only app user (`scripts/local-db.sql`, as MySQL `root`; set `$env:MYSQL_ROOT_PASSWORD` if yours has one), runs `composer install`, creates `apps/api/.env` from `.env.example` with a new `APP_KEY`, migrates, syncs permissions, runs `pnpm install` and generates the API client. Media uses the signed local disk (`MEDIA_DISK=local`, files in `apps/api/storage/app/private`), uploaded and downloaded through signed, expiring URLs under `/api/v1/media/signed/*` (D-228). For day-to-day work `scripts/dev-local.ps1` starts the Laragon services and the app.
 
-### Create the MySQL test database (one time)
+### MySQL test database
 
-CI runs the API tests on MySQL. To do the same locally:
+CI runs the API tests on MySQL. The bootstrap already created `autocanvas_test`; run the suite with:
 
 ```powershell
-docker exec autocanvas-mysql mysql -uroot -proot_local_only -e "CREATE DATABASE IF NOT EXISTS autocanvas_test; GRANT ALL ON autocanvas_test.* TO 'autocanvas'@'%';"
+cd apps/api; $env:DB_CONNECTION='mysql'; $env:DB_DATABASE='autocanvas_test'; php artisan test
 ```
 
 ### Run the app
@@ -87,7 +87,7 @@ Both should pass on a clean checkout of `main`.
 
 - **Node version:** the repo pins Node 24. Newer Node versions print an engine warning; use `fnm use 24`.
 - **PowerShell 5.1:** no `&&`; use `;` or `if ($?) { … }`. The bootstrap already handles PS 5.1 quirks.
-- **Docker not running** makes the bootstrap stop with a clear message; start Docker Desktop and re-run.
+- **Laragon not started** makes the bootstrap stop with a clear message (MySQL or Redis not listening); click **Start All** in Laragon and re-run.
 - **Generated API client:** after any change to `contracts/openapi.yaml`, run `pnpm openapi:generate` and commit `packages/api-client/src/generated/schema.ts`. CI fails on drift.
 - **Line endings:** `.gitattributes` forces LF. Don't change it.
 - **Scheduled posts and feeds** only run while `schedule:work` and the queue worker are running.
@@ -173,7 +173,7 @@ Both should pass on a clean checkout of `main`.
 
 ## 5k. Stage 12 — Release hardening (done)
 
-- **End-to-end journeys**: `cd apps/web && pnpm e2e` runs Playwright against a real API on its own database (`autocanvas_e2e`) with the queue inline and providers simulated — sign-in → Growth hub, WhatsApp reply, website release + rollback, review reply after approval and consent (D-172). Start Docker first.
+- **End-to-end journeys**: `cd apps/web && pnpm e2e` runs Playwright against a real API on its own database (`autocanvas_e2e`) with the queue inline and providers simulated — sign-in → Growth hub, WhatsApp reply, website release + rollback, review reply after approval and consent (D-172). Start Laragon first.
 - **Error reporter**: install `sentry/sentry-laravel` is done; it stays off until `SENTRY_LARAVEL_DSN` is set (Sentry or self-hosted GlitchTip). No PII is sent; errors carry only the `request_id` tag (D-171).
 - **Health & metrics**: `GET /api/v1/health/live` and `/ready` are public (ready probes database, cache, queue, storage); `/api/v1/health/metrics` needs `Authorization: Bearer <MONITORING_METRICS_TOKEN>` and returns 404 when no token is set (D-174). A scheduler heartbeat runs each minute.
 - **Security headers** are set-if-absent on every response (D-173). `composer audit` is clean after patching Symfony to v8.2.2 and Guzzle to 8.8.1 (D-177).
